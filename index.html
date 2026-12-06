@@ -198,6 +198,7 @@ const ENEMY = {
   fishyWarrior:{ name: 'Fishy Warrior',    hp: 50000,dmg: 540,xp: 21000,r: 17, speed: 72, tall: true, reach: 24 },   // Underwater City (the designer's design)
   fishyGeneral:{ name: 'Fishy General',    hp: 58000,dmg: 590,xp: 24000,r: 19, speed: 70, tall: true, reach: 28 },
   fishymanWarlord:{ name: 'Fishyman Warlord', hp: 420000,dmg: 650,xp: 330000,r: 52, speed: 64, boss: true, tall: true, reach: 34 },   // Underwater City's boss: he sits on a giant shell throne
+  godGuard:    { name: "God's Guard",     hp: 66000,dmg: 700,xp: 28000,r: 18, speed: 74, tall: true, reach: 28 },   // Middle Skylands (the designer's design)
   sentation:   { name: 'Sentation',        hp: 300000,dmg: 650,xp: 400000,r: 48, speed: 66, boss: true, tall: true, reach: 30 },   // Death Island's level 500 boss
 };
 function spearMesh() {             // a spear thrown by the crowd: a wooden stick with a bronze point, falling point-down
@@ -213,7 +214,7 @@ function featherMesh() {           // Flamingo's giant pink feather: a long stem
   return g;
 }
 const theName = n => /^The /.test(n) ? n : 'the ' + n;   // 'the Gorilla King', but 'The Chef' (not 'the The Chef')
-const ENEMY_COLOR = { crab: 0xe5533d, crabKing: 0xc62828, monkey: 0x8d5a3b, gorilla: 0x555555, gorillaKing: 0x263238, robot: 0x90a4ae, cyborg: 0x546e7a, chef: 0xfafafa, frostBandit: 0x1565c0, snowman: 0xffffff, yeti: 0xeceff1, sandBandit: 0xd7b98e, sandGeneral: 0xb8860b, crocodile: 0x558b2f, sentation: 0x4a148c, armySoldier: 0x558b2f, headOfDeport: 0x33691e, skyBandit: 0x4fc3f7, skyRuler: 0xfafafa, skyMonarch: 0xffd54f, criminal: 0xff6d00, dangerCriminal: 0x212121, keeper: 0x283593, chiefKeeper: 0x1a237e, flamingo: 0xff4081, romanWarrior: 0xc62828, gladiator: 0x8d6e63, champion: 0xffc107, lavaBandit: 0xbf360c, lavaSpy: 0x212121, magmaGeneral: 0xff6d00, fishyWarrior: 0x26a69a, fishyGeneral: 0x00838f, fishymanWarlord: 0x1a237e };
+const ENEMY_COLOR = { godGuard: 0xfff8e1, crab: 0xe5533d, crabKing: 0xc62828, monkey: 0x8d5a3b, gorilla: 0x555555, gorillaKing: 0x263238, robot: 0x90a4ae, cyborg: 0x546e7a, chef: 0xfafafa, frostBandit: 0x1565c0, snowman: 0xffffff, yeti: 0xeceff1, sandBandit: 0xd7b98e, sandGeneral: 0xb8860b, crocodile: 0x558b2f, sentation: 0x4a148c, armySoldier: 0x558b2f, headOfDeport: 0x33691e, skyBandit: 0x4fc3f7, skyRuler: 0xfafafa, skyMonarch: 0xffd54f, criminal: 0xff6d00, dangerCriminal: 0x212121, keeper: 0x283593, chiefKeeper: 0x1a237e, flamingo: 0xff4081, romanWarrior: 0xc62828, gladiator: 0x8d6e63, champion: 0xffc107, lavaBandit: 0xbf360c, lavaSpy: 0x212121, magmaGeneral: 0xff6d00, fishyWarrior: 0x26a69a, fishyGeneral: 0x00838f, fishymanWarlord: 0x1a237e };
 
 const ISLANDS = [
   {
@@ -415,6 +416,20 @@ const ISLANDS = [
     bossTalk: "The Fishyman Warlord rules the whole city from his giant shell throne up north! He makes WATER SPOUTS shoot out of the ground. Reach level 425 and beat him! Oh... and they say a SECRET shop is hidden somewhere in the city. Nobody knows where!",
   },
   {
+    name: 'Middle Skylands', levelToGo: 450, seed: 227, mid: true,   // the designer's design: a cloud WAY above the Lower Skylands. Fly up there with your C move!
+    theme: { sand: 0xffffff, grass: 0xf5fbff },
+    minions: [{ type: 'godGuard', count: 18 }], villages: 0, size: 2.0, trees: 0.35,
+    areas: [
+      { name: "God's Gate", x: -0.5, y: -0.1, r: 380, types: ['godGuard'], look: 'heaven', icon: '😇' },
+    ],
+    quests: [
+      { id: 'mid1', text: "Beat 8 God's Guards", target: 'godGuard', need: 8, level: 450, rewardXp: 130000,
+        talk: "Whoa, you flew all the way up here?! Welcome to the Middle Skylands! The God's Guards protect the golden gate in the west. Beat 8 of them!" },
+    ],
+    boss: null,     // no boss here (the designer): at level 475 you step on the blue pad in the temple instead
+    bossTalk: "There's no boss up here. But inside the temple in the middle there's a glowing blue pad. Reach level 475 and step on it to go to the Upper Skylands! The Ability Teacher in there can teach you Leg Aura and Instinct too.",
+  },
+  {
     name: 'Death Island', levelToGo: 500, seed: 83, death: true, special: true,   // special = shown in its own list when you teleport
     theme: { sand: 0x6d6875, grass: 0x4a4458 },
     minions: [], villages: 0, size: 1.7, trees: 0.5,
@@ -560,7 +575,7 @@ ISLANDS.forEach(isl => {
 });
 const isl = () => ISLANDS[save.island];
 // Where every island is in the big ocean (the middle of each island). You sail between them with a ship!
-const WORLD_POS = [{ x: 0, y: 0 }, { x: 7600, y: -1200 }, { x: 15200, y: 600 }, { x: 23700, y: -900 }, { x: 32100, y: 800 }, { x: 34600, y: -6900 }, { x: 42300, y: -8600 }, { x: 51200, y: -3600 }, { x: 59600, y: 2600 }, { x: 67400, y: -2200 }, { x: 75800, y: 600 }, { x: 40400, y: -600 }];
+const WORLD_POS = [{ x: 0, y: 0 }, { x: 7600, y: -1200 }, { x: 15200, y: 600 }, { x: 23700, y: -900 }, { x: 32100, y: 800 }, { x: 34600, y: -6900 }, { x: 42300, y: -8600 }, { x: 51200, y: -3600 }, { x: 59600, y: 2600 }, { x: 67400, y: -2200 }, { x: 75800, y: 600 }, { x: 42300, y: -8600 }, { x: 40400, y: -600 }];
 // the middle of island j, measured from the island you're on now
 function islandCenter(j) { return { x: CX + WORLD_POS[j].x - WORLD_POS[save.island].x, y: CY + WORLD_POS[j].y - WORLD_POS[save.island].y }; }
 // how far a point is from island j: below 1 = on the island, 1 = the beach edge, 2 = twice as far out
@@ -677,9 +692,12 @@ function spawnPoint(type) {        // minions appear inside their own area, if t
 
 // ================= Save data =================
 const SAVE_KEY = 'islandquest3d_save';
-function newSave() { return { level: 0, xp: 0, island: 0, q: {}, bosses: {}, kills: 0, inv: { combat: 1 }, equipped: 'combat', v2: true, v3: true, v4: true, v5: true, v6: true, v7: true }; }   // a new save never needs moving
+function newSave() { return { level: 0, xp: 0, island: 0, q: {}, bosses: {}, kills: 0, inv: { combat: 1 }, equipped: 'combat', v2: true, v3: true, v4: true, v5: true, v6: true, v7: true, v8: true }; }   // a new save never needs moving
 let save = newSave();
-try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s && typeof s.level === 'number') save = Object.assign(newSave(), s); } catch (e) {}
+try {                            // an old save keeps its own v2, v3... flags, so the moves below only happen once
+  const s = JSON.parse(localStorage.getItem(SAVE_KEY));
+  if (s && typeof s.level === 'number') { const base = newSave(); for (const k of Object.keys(base)) if (/^v\d+$/.test(k)) delete base[k]; save = Object.assign(base, s); }
+} catch (e) {}
 // Army Fortress became island 6, so Death Island moved from 6 to 7: move old saves along with it
 if (!save.v3) {                  // Lower Skylands became island 7, so Death Island moved from 7 to 8
   save.v3 = true;
@@ -718,6 +736,12 @@ if (!save.v7) {                  // Underwater City became island 11, so Death I
   if (save.island === 10) save.island = 11;
   if (save.bosses[10]) { save.bosses[11] = save.bosses[10]; delete save.bosses[10]; }
   if (save.q.boss10) { save.q.boss11 = save.q.boss10; delete save.q.boss10; }
+}
+if (!save.v8) {                  // Middle Skylands became island 12, so Death Island moved from 12 to 13
+  save.v8 = true;
+  if (save.island === 11) save.island = 12;
+  if (save.bosses[11]) { save.bosses[12] = save.bosses[11]; delete save.bosses[11]; }
+  if (save.q.boss11) { save.q.boss12 = save.q.boss11; delete save.q.boss11; }
 }
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
 
@@ -796,6 +820,12 @@ const TRACKS = [
     melody: ['D5','-','F5','-','A5','-','G5','F5',  'E5','-','C5','-','A4','-',0,0,  'D5','-','F5','-','A5','-','C6','-',  'A5','-','-','-',0,0,0,0,
              'F5','-','E5','-','D5','-','C5','-',  'D5','-','F5','-','A5','G5','F5','-',  'E5','-','G5','-','F5','E5','D5','-',  'D5','-','-','-',0,0,0,0],
     drums: { kick: 'x.......', shaker: '..x...x.', bongo: '....x...' } },
+  { name: 'Above the Clouds', bpm: 104,          // Middle Skylands: bright, floaty and heavenly, with a flute, sparkly chords and soft drums
+    chords: ['G', 'D', 'Em', 'C', 'G', 'D', 'C', 'D'],
+    lead: 'flute', stab: true, bassSteps: [0, 3, 6],
+    melody: ['D5','-','G5','-','B5','-','A5','G5',  'F#5','-','A5','-','D6','-',0,0,  'E5','-','G5','-','B5','-','D6','-',  'C6','-','B5','-','A5','-',0,0,
+             'B5','-','D6','-','B5','A5','G5','-',  'A5','-','F#5','-','D5','-',0,0,  'E5','-','G5','-','C6','-','B5','A5',  'A5','-','-','-','D5','-',0,0],
+    drums: { kick: 'x.......', shaker: '..x...x.' } },
   { name: 'Skull Rock', bpm: 76,                  // Death Island: a slow, creepy pipe organ, a ghost bell and deep, low drums
     chords: ['Dm', 'Dm', 'A', 'Dm', 'Gm', 'Dm', 'A', 'A'],
     lead: 'organ', stab: false, bell: true, bassSteps: [0, 4],
@@ -917,8 +947,8 @@ function toast(text, c, secs = 2) { toasts.push({ text, c, life: secs, max: secs
 
 function setupIsland(arriving) {   // arriving = you came across the sea (keep your power effects going)
   applySize(isl());
-  if (isl().uw && ship) {           // under the sea: your ship stays parked up at the top (you get it back at the Bubble Lift)
-    uwShipType = ship.type; scene.remove(ship.mesh); ship = null;
+  if ((isl().uw || isl().mid) && ship) {   // under the sea (or up in the Middle Skylands): your ship stays parked up at the top (you get it back at the Bubble Lift)
+    uwShipType = ship.type; if (isl().mid) midShip = { type: ship.type, x: ship.x, y: ship.y, dir: ship.dir }; scene.remove(ship.mesh); ship = null;
     if (player && player.boat) camState.dist = player.camBefore || 170;
   }
   const d = dockPoint();
@@ -959,10 +989,11 @@ const allQuestsDone = island => island.quests.every(everDone);
 // The boss quest: after you beat an island's boss once, the Quest Giver asks you to beat it again (as often as you like).
 function bossQuest(island = isl()) {
   const i = ISLANDS.indexOf(island);
+  if (!island.boss) return { id: 'boss' + i, text: '', need: 1, rewardXp: 0, boss: true };   // an island with no boss (Middle Skylands)
   return { id: 'boss' + i, text: `Beat ${theName(ENEMY[island.boss.type].name)}`, need: 1, rewardXp: island.boss.rewardXp, boss: true };
 }
 const bossQuestActive = () => !!(save.q[bossQuest().id] && save.q[bossQuest().id].accepted);
-function bossReady() { return allQuestsDone(isl()) && save.level >= isl().boss.level; }
+function bossReady() { return !!isl().boss && allQuestsDone(isl()) && save.level >= isl().boss.level; }
 function bossCheck(silent) {
   if (!bossReady() || bossTimer > 0 || enemies.some(e => e.def.boss && !e.dead)) return;
   for (const e of enemies) if (e.def.boss) removeEnemyMesh(e);
@@ -1166,15 +1197,16 @@ function update(dt) {
   }
   const ml = Math.hypot(mx, my);
   { const nd = islandNd(save.island, p.x, p.y), sea = Music.track === 'sea';   // out on the open sea (ship, swimming, flying, anything)? play the adventure song!
-    if (!isl().uw && (sea ? nd > 1.15 : nd > 1.3)) { if (!sea) Music.play('sea'); } else if (sea) Music.play(save.island); }
+    if (!isl().uw && !isl().mid && (sea ? nd > 1.15 : nd > 1.3)) { if (!sea) Music.play('sea'); } else if (sea) Music.play(save.island); }
   if (p.boat) { if (steerShip(dt, ml ? mx / ml : 0, ml ? my / ml : 0)) return; }   // true = we just arrived at a new island
   else if (ml > 0) {
     mx /= ml; my /= ml;
-    const sp = (p.flying ? 380 : p.surf ? (p.surf.fire ? 580 : p.surf.kick ? 540 : p.surf.wax ? 440 : 480) : p.swimming ? 170 : 240) * dt;   // swimming is a bit slower   // the glass airplane and the slime tide are faster than walking   // the glass airplane is faster than walking
+    const sp = (p.flying ? 380 : p.surf ? (p.surf.fire ? 580 : p.surf.kick ? 540 : p.surf.wax ? 440 : 480) : p.swimming ? 170 : hasAbil('legAura') ? 360 : 240) * dt;   // Leg Aura: run 50% faster   // swimming is a bit slower   // the glass airplane and the slime tide are faster than walking   // the glass airplane is faster than walking
     // you can walk somewhere if it's on the island and not a wall that is too high to step up
     // you can swim (or fly) out into the sea, but not forever: far out the sea is too rough (sail with the Islands list instead)
     // riding your power (flying or surfing), you can cross the whole sea to the next island!
     const seaOk = (x, y) => {
+      if (isl().mid) return true;                       // Middle Skylands: walk off the edge and you fall back down to the Lower Skylands!
       if (isl().uw) return insideIsland(x, y, 0.97);   // Underwater City: you walk on the sea floor, and you can't leave the city on foot
       if (!(p.flying || p.surf || iceWalker())) return insideIsland(x, y, SEA_LIMIT) || islandNd(save.island, x, y) < islandNd(save.island, p.x, p.y);
       const why = seaBlock(x, y); if (!why) return true;
@@ -1182,7 +1214,7 @@ function update(dt) {
       return false;
     };
     const canGo = (x, y) => seaOk(x, y) && groundAt(x, y, p.r, Math.max(p.h, 0)) <= Math.max(p.h, 0) + STEP_UP;
-    if (!isl().uw && !(p.flying || p.surf || iceWalker()) && !insideIsland(p.x + mx * sp * 8, p.y + my * sp * 8, SEA_LIMIT) && clock - (p.roughT || -9) > 4) { p.roughT = clock; toast('🌊 The sea is too rough to swim out there! Get a ship from the ⚓ Ship Seller, or fly / ride your power.', '#80d8ff', 2.5); }
+    if (!isl().uw && !isl().mid && !(p.flying || p.surf || iceWalker()) && !insideIsland(p.x + mx * sp * 8, p.y + my * sp * 8, SEA_LIMIT) && clock - (p.roughT || -9) > 4) { p.roughT = clock; toast('🌊 The sea is too rough to swim out there! Get a ship from the ⚓ Ship Seller, or fly / ride your power.', '#80d8ff', 2.5); }
     if (canGo(p.x + mx * sp, p.y)) p.x += mx * sp;     // slide along walls and the beach edge
     if (canGo(p.x, p.y + my * sp)) p.y += my * sp;
     const want = Math.atan2(mx, my);
@@ -1191,9 +1223,10 @@ function update(dt) {
   // jumping
   // jumping and falling: the floor is the grass, or a roof / step if you're standing on one
   if (powerTravelCheck()) return;
+  if (skyTravelCheck()) return;      // flying way up from the Lower Skylands, or falling off the Middle Skylands
   // swimming: in the sea (not on the beach), you float with your head above the water
   const wasSwim = p.swimming;
-  p.swimming = !isl().uw && !p.boat && !p.flying && !p.surf && !iceWalker() && !insideIsland(p.x, p.y, 1.0) && !onDock(p.x, p.y);
+  p.swimming = !isl().uw && !isl().mid && !p.boat && !p.flying && !p.surf && !iceWalker() && !insideIsland(p.x, p.y, 1.0) && !onDock(p.x, p.y);
   if (p.swimming && !wasSwim) {
     burst(p.x, p.y, ['#ffffff', '#b3e5fc', '#4fc3f7'], 20, 140, 0);
     toast(save.power ? `💧 Your ${POWERS[save.power].name} power makes you weak in the sea! Get out fast!` : '🏊 Swimming!', save.power ? '#ff8a80' : '#80d8ff', 2.5);
@@ -1269,6 +1302,7 @@ function update(dt) {
         e.cd -= dt;
         if (e.cd <= 0 && sameLevel(e) && !(p.invis > 0) && !(p.god > 0) && !e.hidden) {
           e.cd = 1; e.lunge = 0.2;
+          if (hasAbil('instinct') && Math.random() < 1 / 3) { floatText('DODGE!', p.x, p.y, '#80d8ff', 55); burst(p.x, p.y, ['#80d8ff', '#ffffff'], 6, 90, 20); continue; }   // Instinct: you sensed it coming!
           const dmg = Math.round(e.def.dmg * rand(0.85, 1.15) * (p.steel > 0 ? 0.2 : 1) * (p.aura ? AURA_ARMOR : 1));   // steel body: only 20% damage; Aura: less damage
           p.hp -= dmg; floatText(`-${dmg}`, p.x + rand(-6, 6), p.y, '#ff8a80', 50);
           p.hurt = 0.2; shake = Math.max(shake, e.def.boss ? 7 : 3);
@@ -1382,6 +1416,7 @@ function instanced(geo, material, list, place) {   // many copies of one shape, 
 // a simple far-away version of another island (sand, grass, trees, and Big Town's buildings), seen across the sea
 function farIsland3D(j) {
   if (ISLANDS[j].uw) return whirlpool3D();     // Underwater City: there's no island on top, just the whirlpool
+  if (ISLANDS[j].mid) return midCloudFar3D(j); // Middle Skylands: a big cloud WAY up in the sky
   const il = ISLANDS[j], sz = il.size || 1, rx = 1100 * sz, ry = 700 * sz, g = new THREE.Group();
   const shp = k => islandShape(k, il, rx, ry);
   const shallow = new THREE.Mesh(new THREE.ShapeGeometry(shp(1.16), 1).rotateX(-Math.PI / 2), mat(0x4fc3f7, { transparent: true, opacity: 0.55 })); shallow.position.y = -5.5; g.add(shallow);
@@ -1406,7 +1441,7 @@ function buildIsland3D() {
   bridgePlanks = []; whirls = [];
   const g = islandGroup = new THREE.Group(); scene.add(g);
   const il = isl(), th = il.theme, jungle = save.island === 1;
-  const sky = il.uw ? 0x0d5c8f : il.death ? 0x5e5873 : il.volc ? 0xd9a08a : il.sky ? 0xc6ecff : 0x8fd3ff; scene.background.set(sky); scene.fog.color.set(sky);   // Death Island has a dark, gloomy sky
+  const sky = il.uw ? 0x0d5c8f : il.death ? 0x5e5873 : il.volc ? 0xd9a08a : il.mid ? 0xa8dcff : il.sky ? 0xc6ecff : 0x8fd3ff; scene.background.set(sky); scene.fog.color.set(sky);   // Death Island has a dark, gloomy sky
 
   // shallow water, foam, beach, grass
   g.add(flatShapeMesh(1.16, 0x4fc3f7, -5.5, { transparent: true, opacity: 0.55 }));
@@ -1414,7 +1449,18 @@ function buildIsland3D() {
   const sand = new THREE.Mesh(new THREE.ExtrudeGeometry(islandShape(1), { depth: 12, bevelEnabled: false, curveSegments: 1 }).rotateX(-Math.PI / 2), mat(th.sand));
   sand.position.set(CX, -10, CY); sand.receiveShadow = true; g.add(sand);
   const grass = flatShapeMesh(0.86, th.grass, 2.2); grass.receiveShadow = true; g.add(grass);
-  ocean.material.color.set(il.uw ? 0xbfae86 : 0x1e88e5);   // under the sea, the "ocean" around you is the sandy sea floor
+  ocean.material.color.set(il.uw ? 0xbfae86 : il.mid ? 0xffffff : 0x1e88e5);   // under the sea, the "ocean" around you is the sandy sea floor (and way up in the sky it's a sea of clouds far below)
+  ocean.position.y = il.mid ? -1200 : -6;
+  if (il.mid) {                     // Middle Skylands: the whole island is one big cloud, with a fluffy bottom and clouds far below
+    foam.visible = false; g.children[0].visible = false;
+    const rr = seeded(il.seed + 7), under = [];
+    for (let i = 0; i < 46; i++) { const a = rr() * 6.28, k = Math.sqrt(rr()) * 0.95; under.push({ x: CX + Math.cos(a) * RX * il.f(a) * k, y: CY + Math.sin(a) * RY * il.f(a) * k, s: 0.8 + rr() * 0.8 }); }
+    g.add(instanced(new THREE.SphereGeometry(120, 12, 10), flatMat(0xffffff), under, (d, t) => { d.position.set(t.x, -40, t.y); d.scale.set(t.s, t.s * 0.4, t.s); }));
+    const far = [];
+    for (let i = 0; i < 40; i++) { const a = rr() * 6.28, k = 1.6 + rr() * 3; far.push({ x: CX + Math.cos(a) * RX * k, y: CY + Math.sin(a) * RY * k, s: 1.5 + rr() * 2 }); }
+    g.add(instanced(new THREE.SphereGeometry(160, 10, 8), flatMat(0xf5fbff), far, (d, t) => { d.position.set(t.x, -1150, t.y); d.scale.set(t.s, t.s * 0.35, t.s); }));
+    g.add(temple3D());
+  }
   if (il.uw) {                      // under the sea: no foam, the top of the water far above you, and tall city towers with glowing windows
     foam.visible = false;
     const top = new THREE.Mesh(new THREE.PlaneGeometry(30000, 30000).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x4fc3f7, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false })); top.position.set(CX, 1100, CY); g.add(top);
@@ -1459,6 +1505,9 @@ function buildIsland3D() {
     }
     g.add(instanced(new THREE.SphereGeometry(16, 10, 8).translate(0, 9, 0), flatMat(0xffffff), D, (d, t) => { d.position.set(t.x, 2 + il.skyH, t.y); d.scale.set(t.s * 1.4, t.s * 0.7, t.s); d.rotation.y = t.rot; }));
     g.add(instanced(new THREE.SphereGeometry(11, 10, 8).translate(13, 14, 0), flatMat(0xf5f5f5), D, (d, t) => { d.position.set(t.x, 2 + il.skyH, t.y); d.scale.setScalar(t.s); d.rotation.y = t.rot; }));
+  } else if (il.mid) {              // Middle Skylands: little cloud puffs instead of trees
+    g.add(instanced(new THREE.SphereGeometry(16, 10, 8).translate(0, 9, 0), flatMat(0xffffff, { emissive: 0xb0bec5 }), D, (d, t) => { d.position.set(t.x, 2, t.y); d.scale.set(t.s * 1.4, t.s * 0.7, t.s); d.rotation.y = t.rot; }));
+    g.add(instanced(new THREE.SphereGeometry(11, 10, 8).translate(13, 14, 0), flatMat(0xeef7ff, { emissive: 0xb0bec5 }), D, (d, t) => { d.position.set(t.x, 2, t.y); d.scale.setScalar(t.s); d.rotation.y = t.rot; }));
   } else if (il.uw) {               // Underwater City: tall wavy seaweed and bright coral instead of trees
     g.add(instanced(new THREE.CylinderGeometry(2, 3.5, 90, 5).translate(0, 45, 0), flatMat(0x2e7d32), D, (d, t) => { d.position.set(t.x, 2, t.y); d.rotation.set(0.15, t.rot, 0.12); d.scale.setScalar(t.s); }));
     g.add(instanced(new THREE.CylinderGeometry(1.5, 2.5, 70, 5).translate(0, 35, 0), flatMat(0x558b2f), D, (d, t) => { d.position.set(t.x + 9, 2, t.y + 5); d.rotation.set(-0.2, t.rot, -0.1); d.scale.setScalar(t.s); }));
@@ -1520,18 +1569,18 @@ function buildIsland3D() {
 
   // dock + boat (south side)
   const dy = CY + RY * il.f(Math.PI / 2);
-  const dock = new THREE.Mesh(new THREE.BoxGeometry(32, 4, 236), flatMat(0x8d6e63)); dock.position.set(CX, 0, dy + 60); dock.receiveShadow = dock.castShadow = true; g.add(dock); dock.visible = !il.uw;
-  if (!il.uw) for (const ox of [-14, 14]) for (const oz of [-50, 0, 50, 100, 160]) { const pole = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, 16, 6), flatMat(0x5d4037)); pole.position.set(CX + ox, -4, dy + 10 + oz); g.add(pole); }
+  const dock = new THREE.Mesh(new THREE.BoxGeometry(32, 4, 236), flatMat(0x8d6e63)); dock.position.set(CX, 0, dy + 60); dock.receiveShadow = dock.castShadow = true; g.add(dock); dock.visible = !il.uw && !il.mid;
+  if (!il.uw && !il.mid) for (const ox of [-14, 14]) for (const oz of [-50, 0, 50, 100, 160]) { const pole = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, 16, 6), flatMat(0x5d4037)); pole.position.set(CX + ox, -4, dy + 10 + oz); g.add(pole); }
   // the Ship Seller stands next to the dock
-  shipSeller = shipSeller3D(); const ssp = shipSellerPos(); shipSeller.position.set(ssp.x, 2, ssp.y); shipSeller.rotation.y = Math.PI; g.add(shipSeller); shipSeller.visible = !il.uw;
+  shipSeller = shipSeller3D(); const ssp = shipSellerPos(); shipSeller.position.set(ssp.x, 2, ssp.y); shipSeller.rotation.y = Math.PI; g.add(shipSeller); shipSeller.visible = !il.uw && !il.mid;
   // the other islands, far away across the sea
   if (il.uw) g.add(bubbleLift3D(liftPos()));
-  ISLANDS.forEach((il2, j) => { if (j !== save.island && !il.uw) { const far = farIsland3D(j), c = islandCenter(j); far.position.set(c.x, 0, c.y); g.add(far); } });
+  ISLANDS.forEach((il2, j) => { if (j !== save.island && !il.uw && !il.mid) { const far = farIsland3D(j), c = islandCenter(j); far.position.set(c.x, 0, c.y); g.add(far); } });
 
   // boss arena ring
   arenaRing = new THREE.Mesh(new THREE.RingGeometry(160, 170, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffd54f, transparent: true, opacity: 0.5 }));
-  const bh = bossHome(); arenaRing.position.set(bh.x, 3 + platH(bh.x, bh.y), bh.y); g.add(arenaRing);
-  const AREA3D = { reef: reef3D, lava: lava3D, roman: roman3D, prison: prison3D, cloud: cloud3D, barracks: barracks3D, fortress: fortress3D, skullrock: skullRock3D, sandcamp: sandCamp3D, fort: fort3D, oasis: oasis3D, hideout: hideout3D, valley: valley3D, icepeak: icePeak3D, camp: crabCamp3D, town: town3D, lair: kingLair3D, bigtown: bigTown3D, factory: factory3D, lab: lab3D, kitchen: kitchen3D };
+  const bh = bossHome(); arenaRing.position.set(bh.x, 3 + platH(bh.x, bh.y), bh.y); g.add(arenaRing); arenaRing.visible = !!il.boss;
+  const AREA3D = { heaven: heaven3D, reef: reef3D, lava: lava3D, roman: roman3D, prison: prison3D, cloud: cloud3D, barracks: barracks3D, fortress: fortress3D, skullrock: skullRock3D, sandcamp: sandCamp3D, fort: fort3D, oasis: oasis3D, hideout: hideout3D, valley: valley3D, icepeak: icePeak3D, camp: crabCamp3D, town: town3D, lair: kingLair3D, bigtown: bigTown3D, factory: factory3D, lab: lab3D, kitchen: kitchen3D };
   for (const a of il.areas || []) g.add(AREA3D[a.look](a));
   for (const l of il.ladders || []) g.add(ladder3D(l));
   for (const h of il.houses) g.add(house3D(h));
@@ -2082,7 +2131,7 @@ function buildNpc() {
   addTo(head, new THREE.BoxGeometry(6, 1.5, 6), white, 0, 9.5, 8);                              // anchor badge
   return g;
 }
-const HELD_IDS = ['warlordTrident', 'crabKatana', 'gorillaHammer', 'waxSword', 'cyborgSpear', 'chefCutlass', 'slingshot', 'musket', 'dragonBreath', 'iceDagger', 'frostbiteBlade', 'scimitar', 'crocChomper', 'sandBlaster', 'tidebreaker', 'lightSpear', 'iceTrident', 'bayonet', 'commandSaber', 'cloudCutter', 'rulerStaff', 'monarchScepter', 'tripleKatana', 'bigento', 'ballAndChain', 'keeperBaton', 'chiefMace', 'flamingoBlade', 'gladius', 'gladiatorAxe', 'championSpear', 'magmaDagger', 'spyKnife', 'magmaSword', 'deathCane', 'darkDaggers', 'rubberFist', 'magmaSaber'];   // every weapon that has a 3D model in your hand
+const HELD_IDS = ['warlordTrident', 'crabKatana', 'gorillaHammer', 'waxSword', 'cyborgSpear', 'chefCutlass', 'slingshot', 'musket', 'dragonBreath', 'iceDagger', 'frostbiteBlade', 'scimitar', 'crocChomper', 'sandBlaster', 'tidebreaker', 'lightSpear', 'iceTrident', 'bayonet', 'commandSaber', 'cloudCutter', 'rulerStaff', 'monarchScepter', 'tripleKatana', 'bigento', 'ballAndChain', 'keeperBaton', 'chiefMace', 'flamingoBlade', 'gladius', 'gladiatorAxe', 'championSpear', 'magmaDagger', 'spyKnife', 'magmaSword', 'deathCane', 'darkDaggers', 'rubberFist', 'magmaSaber', 'heavenSpear'];   // every weapon that has a 3D model in your hand
 function buildPlayer() {
   const g = new THREE.Group(), skin = flatMat(0xf1c27d), shirt = flatMat(0x2979ff), dark = flatMat(0x37474f), hair = flatMat(0x6d4c41);
   g.userData.legL = addTo(g, new THREE.CapsuleGeometry(3, 6, 2, 6), dark, -4, 6, 0);
@@ -2145,6 +2194,14 @@ function buildPlayer() {
   addTo(wax, new THREE.BoxGeometry(3, 3.5, 34), new THREE.MeshStandardMaterial({ color: 0xfff8e1, roughness: 0.5, emissive: 0xffe0b2, emissiveIntensity: 0.2 }), 0, 0, 24);
   addTo(wax, new THREE.SphereGeometry(3, 8, 6), new THREE.MeshStandardMaterial({ color: 0xffab40, emissive: 0xff6d00, emissiveIntensity: 1.5 }), 0, 0, 43);
   g.userData.armR.add(wax); g.userData.waxSword = wax;
+  const hvs = new THREE.Group(); hvs.position.set(0, -15, 0);             // Heaven's Spear: a long golden spear with little white wings and a glowing tip
+  const hgold = new THREE.MeshStandardMaterial({ color: 0xffc107, metalness: 0.75, roughness: 0.25 });
+  addTo(hvs, new THREE.CylinderGeometry(1.4, 1.4, 70, 6).rotateX(Math.PI / 2), hgold, 0, 0, 20);
+  addTo(hvs, new THREE.ConeGeometry(4.5, 16, 6).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xfff59d }), 0, 0, 62);
+  addTo(hvs, new THREE.SphereGeometry(7, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.45, depthWrite: false }), 0, 0, 58);
+  for (const sx of [-1, 1]) addTo(hvs, new THREE.BoxGeometry(12, 1, 7), flatMat(0xffffff), sx * 7, 0, 50).rotation.y = sx * 0.4;   // little wings
+  addTo(hvs, new THREE.TorusGeometry(4, 0.8, 6, 14), new THREE.MeshBasicMaterial({ color: 0xfff59d }), 0, 0, 53);                   // a tiny halo ring
+  g.userData.armR.add(hvs); g.userData.heavenSpear = hvs;
   const ls = new THREE.Group(); ls.position.set(0, -15, 0);                 // Spear of Light: a glowing white shaft with a bright golden tip
   addTo(ls, new THREE.CylinderGeometry(1.2, 1.2, 64, 6).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xfffde7 }), 0, 0, 18);
   addTo(ls, new THREE.CylinderGeometry(3, 3, 64, 8).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xfff59d, transparent: true, opacity: 0.35, depthWrite: false }), 0, 0, 18);
@@ -2362,6 +2419,9 @@ function rocketMesh(sc = 1) {
   g.userData.flame = flame; return g;
 }
 // 2 Rocket Deport: a rocket on each foot, pointing down, blasting fire
+const legAuras = playerMesh.userData ? [playerMesh.userData.legL, playerMesh.userData.legR].map(leg => {   // Leg Aura: a blue glow around your legs
+  const m = new THREE.Mesh(new THREE.CapsuleGeometry(4.6, 7, 2, 8), new THREE.MeshBasicMaterial({ color: 0x40c4ff, transparent: true, opacity: 0.4, depthWrite: false })); m.visible = false; leg.add(m); return m;
+}) : [];
 const rocketBoots = playerMesh.userData ? [playerMesh.userData.legL, playerMesh.userData.legR].map(leg => {
   const b = rocketMesh(0.45); b.rotation.x = -Math.PI / 2; b.position.y = -6; b.visible = false; leg.add(b); return b;
 }) : [];
@@ -2656,6 +2716,31 @@ function buildEnemy(type) {
       addTo(tr, new THREE.BoxGeometry(r * 0.6, r * 0.08, r * 0.08), tm, 0, 0, r * 1.9);
       for (const px of [-0.27, 0, 0.27]) addTo(tr, new THREE.ConeGeometry(r * 0.07, r * (px ? 0.4 : 0.55), 4).rotateX(Math.PI / 2), tm, px * r, 0, r * (px ? 2.1 : 2.17));
     }
+  } else if (type === 'godGuard') {
+    // God's Guards (the designer's design): tall heavenly guards in white robes with gold armor, a winged gold helmet, a glowing halo, white wings and a golden spear
+    const robe = flatMat(0xfafafa), skin = flatMat(0xf1c27d), gold = new THREE.MeshStandardMaterial({ color: 0xffc107, metalness: 0.75, roughness: 0.25 });
+    const glow = new THREE.MeshBasicMaterial({ color: 0xfff59d }), wing = flatMat(0xffffff);
+    parts.body = addTo(g, new THREE.CapsuleGeometry(r * 0.56, r * 0.85, 3, 8), robe, 0, r * 1.35, 0);
+    addTo(g, new THREE.CylinderGeometry(r * 0.6, r * 0.56, r * 0.75, 12), gold, 0, r * 1.6, 0);                       // gold chest armor
+    addTo(g, new THREE.ConeGeometry(r * 0.75, r * 1.0, 12, 1, true), robe, 0, r * 0.75, 0);                              // a long robe skirt
+    addTo(g, new THREE.SphereGeometry(r * 0.46, 12, 10), skin, 0, r * 2.45, 0);
+    addTo(g, new THREE.SphereGeometry(r * 0.5, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), gold, 0, r * 2.52, 0);           // gold helmet
+    for (const sx of [-1, 1]) {
+      addTo(g, new THREE.BoxGeometry(r * 0.05, r * 0.35, r * 0.3), wing, sx * r * 0.5, r * 2.65, -r * 0.05).rotation.z = sx * -0.5;   // little wings on the helmet
+      addTo(g, new THREE.SphereGeometry(r * 0.07, 6, 6), flatMat(0x1565c0), sx * r * 0.16, r * 2.5, r * 0.42);          // blue eyes
+      const w = addTo(g, new THREE.BoxGeometry(r * 0.08, r * 1.3, r * 0.7), wing, sx * r * 0.55, r * 1.95, -r * 0.55);    // big white wings on the back
+      w.rotation.set(0.3, sx * 0.5, sx * -0.5);
+      addTo(g, new THREE.CapsuleGeometry(r * 0.2, r * 0.6, 2, 6), robe, sx * r * 0.3, r * 0.45, 0);
+      addTo(g, new THREE.CylinderGeometry(r * 0.24, r * 0.24, r * 0.3, 8), gold, sx * r * 0.3, r * 0.2, 0);              // gold boots
+      addTo(g, new THREE.SphereGeometry(r * 0.26, 10, 8), gold, sx * r * 0.68, r * 2.0, 0);                              // gold shoulders
+    }
+    addTo(g, new THREE.TorusGeometry(r * 0.38, r * 0.05, 6, 20).rotateX(Math.PI / 2), glow, 0, r * 3.15, 0);              // a glowing halo
+    parts.armL = addTo(g, new THREE.CapsuleGeometry(r * 0.18, r * 0.8, 2, 6), robe, -r * 0.8, r * 1.45, 0);
+    parts.armR = addTo(g, new THREE.CapsuleGeometry(r * 0.18, r * 0.8, 2, 6), robe, r * 0.8, r * 1.45, 0);
+    addTo(parts.armL, new THREE.CylinderGeometry(r * 0.55, r * 0.55, r * 0.1, 16).rotateZ(Math.PI / 2), gold, -r * 0.15, -r * 0.3, r * 0.2);   // round gold shield
+    const sp = new THREE.Group(); sp.position.set(0, -r * 0.5, 0); parts.armR.add(sp);                                    // a golden spear with a glowing tip
+    addTo(sp, new THREE.CylinderGeometry(r * 0.05, r * 0.05, r * 3.0, 6).rotateX(Math.PI / 2), gold, 0, 0, r * 0.9);
+    addTo(sp, new THREE.ConeGeometry(r * 0.13, r * 0.55, 6).rotateX(Math.PI / 2), glow, 0, 0, r * 2.65);
   } else if (type === 'flamingo') {   // Flamingo (our own boss): a tall showman in a HUGE fluffy pink feather coat, a pink suit, a flamingo-head hat, shades and a pink feather blade
     const pink = flatMat(0xff4081), soft = flatMat(0xff80ab), suit = flatMat(0xad1457), skin = flatMat(0xf1c27d), gold = new THREE.MeshStandardMaterial({ color: 0xffc107, metalness: 0.7, roughness: 0.3 });
     parts.body = addTo(g, new THREE.CapsuleGeometry(r * 0.5, r * 0.95, 3, 8), suit, 0, r * 1.4, 0);
@@ -2886,6 +2971,7 @@ function sync3D() {
     if (on) { voidEquipT = Math.max(0, voidEquipT - 0.016);
       v.children.forEach((c, i) => { if (i) { c.rotation.z = clock * (4 + i * 2) * (i % 2 ? 1 : -1); c.position.y = -4 + ((i - 1) * 4 + clock * 6) % 12; } });
       const pop = 1 + voidEquipT * 2.5; v.scale.setScalar(pop); v.children[0].material.opacity = 0.35 + Math.sin(clock * 6) * 0.12 + voidEquipT * 0.4; } }
+  for (const la of legAuras) { la.visible = hasAbil('legAura'); la.material.opacity = 0.3 + Math.sin(clock * 6) * 0.12; la.scale.setScalar(1 + Math.sin(clock * 6) * 0.06); }
   for (const w of [u.okfL, u.okfR]) { w.visible = save.equipped === 'oceanKungFu'; w.rotation.y = clock * 7; w.scale.setScalar(okfAnim ? 1.6 : 1); }
   if (okfAnim && save.equipped === 'oceanKungFu') {   // Ocean Kung Fu: your whole body does the kung fu move!
     const a = okfAnim, k = Math.min(1, a.t / a.dur), s = Math.sin(k * Math.PI);
@@ -2916,6 +3002,14 @@ function sync3D() {
     const m = e.mesh, parts = m.userData.parts, r = e.r;
     m.visible = !e.dead;
     if (e.dead) continue;
+    if (hasAbil('instinct') && !m.userData.sense) {   // Instinct: a red glow you can see through walls
+      const see = new THREE.MeshBasicMaterial({ color: 0xff1744, transparent: true, opacity: 0.75, depthTest: false, depthWrite: false });
+      const sg = new THREE.Group(); sg.renderOrder = 999;
+      const rg = new THREE.Mesh(new THREE.RingGeometry(r * 1.1, r * 1.35, 24).rotateX(-Math.PI / 2), see); rg.position.y = 2; rg.renderOrder = 999; sg.add(rg);
+      const dm = new THREE.Mesh(new THREE.OctahedronGeometry(r * 0.22), see); dm.position.y = r * 3.7; dm.renderOrder = 999; sg.add(dm);
+      m.add(sg); m.userData.sense = sg;
+    }
+    if (m.userData.sense) m.userData.sense.visible = hasAbil('instinct') && dist(e, player) < 1300;
     const hop = e.moving ? Math.abs(Math.sin(e.walk)) * r * 0.25 : Math.sin(clock * (e.aggro ? 8 : 3) + e.x) * r * 0.05;
     const lk = e.lunge > 0 ? Math.sin((1 - e.lunge / 0.2) * Math.PI) * 10 : 0;
     m.position.set(e.x + Math.sin(e.dir) * lk, 2 + hop + (e.lift || 0) + platH(e.x, e.y), e.y + Math.cos(e.dir) * lk);
@@ -2956,10 +3050,11 @@ function sync3D() {
     if (m.userData.flag) m.userData.flag.rotation.y = Math.PI / 2 + Math.sin(clock * 6) * 0.25;
     if (m.userData['oar1']) for (const sx of [-1, 1]) m.userData['oar' + sx].rotation.x = Math.sin(clock * 6) * 0.6 * rock;
   }
-  snowFall.visible = !!(isl().snow || isl().uw);   // snow falls down... and under the sea, bubbles float UP
+  snowFall.visible = !!(isl().snow || isl().uw);
+  if (isl().mid) midTick();   // snow falls down... and under the sea, bubbles float UP
   if (snowFall.visible) { snowFall.position.set(player.x, 0, player.y); const a = snowFall.geometry.attributes.position; for (let i = 0; i < a.count; i++) { let y = a.getY(i) + (isl().uw ? 1.1 : -1.6); if (y < 0) y = 600; if (y > 600) y = 0; a.setY(i, y); } a.needsUpdate = true; }
   ocean.position.x = player.x; ocean.position.z = player.y;
-  scene.fog.far += ((isl().uw ? 2300 : player.boat || islandNd(save.island, player.x, player.y) > 1.3 ? 9000 : isl().volc ? 4200 : 2600) - scene.fog.far) * 0.04;   // you can see much further out at sea (and the big volcano from anywhere on Lava Village)
+  scene.fog.far += ((isl().uw ? 2300 : isl().mid ? 6000 : player.boat || islandNd(save.island, player.x, player.y) > 1.3 ? 9000 : isl().volc ? 4200 : 2600) - scene.fog.far) * 0.04;   // you can see much further out at sea (and the big volcano from anywhere on Lava Village)
   if (boat) { boat.position.y = -4 + Math.sin(clock * 2) * 1.5; boat.rotation.z = Math.sin(clock * 1.6) * 0.05; }
   if (npcMesh) {   // the Quest Giver breathes and turns to look at you when you come close
     const np = npcPos(), d = dist(player, np);
@@ -3041,12 +3136,12 @@ function drawHUD() {
   { const sp = shopPos(), d = dist(player, sp), q = d < 1200 && proj(sp.x, sp.y, 105);
     if (q) { label('🛒 Perm Shop', q.x, q.y, 15, '#e1bee7', 900, 4); if (d < 100 && $('shop').hidden) label('Press E to shop', q.x, q.y + 18, 14, '#ffffff', 800, 4); } }
   { const ssp = shipSellerPos(), d = dist(player, ssp), q = d < 1200 && proj(ssp.x, ssp.y, 90);
-    if (q && !player.boat && !isl().uw) { label('⚓ Ship Seller', q.x, q.y, 15, '#80d8ff', 900, 4); if (d < 90 && $('shop').hidden) label('Press E to buy a ship', q.x, q.y + 18, 14, '#ffffff', 800, 4); } }
+    if (q && !player.boat && !isl().uw && !isl().mid) { label('⚓ Ship Seller', q.x, q.y, 15, '#80d8ff', 900, 4); if (d < 90 && $('shop').hidden) label('Press E to buy a ship', q.x, q.y + 18, 14, '#ffffff', 800, 4); } }
   if (ship && !player.boat && nearShip()) { const q = proj(player.x, player.y, 70); if (q) label(`Press E to get on your ${SHIPS[ship.type].name}`, q.x, q.y, 15, '#ffffff', 900, 4); }
   ISLANDS.forEach((il2, j) => {                 // names over the far-away islands
-    if (j === save.island) return;
-    const c = islandCenter(j), d = dist(player, c), q = d < 14000 && proj(c.x, c.y, 420);
-    if (q) label(`${il2.uw ? '🌀' : '🏝️'} ${il2.name}${save.level < il2.levelToGo ? ` · 🔒 Lv ${il2.levelToGo}` : ''}`, q.x, q.y, 18, '#ffffff', 900, 4);
+    if (j === save.island || isl().uw || isl().mid) return;
+    const c = islandCenter(j), d = dist(player, c), q = d < 14000 && proj(c.x, c.y, il2.mid ? MID_UP + 120 : 420);
+    if (q) label(`${il2.uw ? '🌀' : il2.mid ? '☁️' : '🏝️'} ${il2.name}${save.level < il2.levelToGo ? ` · 🔒 Lv ${il2.levelToGo}` : ''}`, q.x, q.y, 18, '#ffffff', 900, 4);
   });
   { const gp = gunShopPos();
     if (gp) { const d = dist(player, gp), q = d < 1500 && proj(gp.x, gp.y, 110 + gp.h);
@@ -3058,6 +3153,9 @@ function drawHUD() {
   { const ss = styleShopPos();
     if (ss && (!ss.secret || dist(player, ss) < 260)) { const d = dist(player, ss), q = d < 1500 && proj(ss.x, ss.y, ss.h + 80);   // the secret shop: you only see its sign when you find it
       if (q) { label(ss.secret ? '🤫 Secret Fighting Style Shop' : '🥋 Fighting Style Shop', q.x, q.y, 15, '#d1c4e9', 900, 4); if (d < 70 && Math.abs(player.h - ss.h) < 30 && $('shop').hidden) label('Press E to shop', q.x, q.y + 18, 14, '#ffffff', 800, 4); } } }
+  if (isl().mid) { const pp = padPos(), d = dist(player, pp), q = d < 1400 && proj(pp.x, pp.y, 60);
+    if (q) { label('🔵 Teleport Pad', q.x, q.y, 15, '#80d8ff', 900, 4); if (d < 120) label(save.level >= 475 ? 'Step on it to go to the Upper Skylands!' : '🔒 Reach level 475 to use it', q.x, q.y + 18, 14, '#ffffff', 800, 4); }
+    const tc = { x: CX, y: CY }, q2 = dist(player, tc) < 2500 && dist(player, tc) > 300 && proj(tc.x, tc.y, 260); if (q2) label('🏛️ Sky Temple', q2.x, q2.y, 16, '#fff59d', 900, 4); }
   if (isl().uw) { const lp = liftPos(), d = dist(player, lp), q = d < 1400 && proj(lp.x, lp.y, 110);
     if (q) { label('🫧 Bubble Lift', q.x, q.y, 15, '#b3e5fc', 900, 4); if (d < 80 && $('shop').hidden) label('Press E to go up to the top of the sea', q.x, q.y + 18, 14, '#ffffff', 800, 4); } }
   // Special Chest: a name and "Press E" only when you are right next to it (it's hidden!)
@@ -3148,7 +3246,7 @@ window.addEventListener('keydown', e => {
   // Ctrl / Alt / Cmd shortcuts belong to the browser; if we counted them, the key could get stuck.
   if (e.ctrlKey || e.altKey || e.metaKey) { releaseAllKeys(); return; }
   keys[k] = true;
-  if (k === ' ') { e.preventDefault(); if (player.onGround && !player.swimming) player.vh = 320; else if (!e.repeat) airJump(); }
+  if (k === ' ') { e.preventDefault(); if (player.onGround && !player.swimming) player.vh = hasAbil('legAura') ? 470 : 320; else if (!e.repeat) airJump(); }
   if (k === 'q' && !e.repeat) dash();
   if (k === 't' && !e.repeat) toggleAura();
   if (k === 'f') swing();
@@ -3226,12 +3324,14 @@ const ITEMS = {
   gladius:     { name: 'Gladius',         icon: '🗡️', type: 'weapon', dmg: 6.0, reach: 22, cd: 0.28, desc: 'A short Roman sword. Super fast! Roman Warriors drop it 8% of the time.' },
   gladiatorAxe:{ name: 'Gladiator Axe',   icon: '🪓', type: 'weapon', dmg: 6.8, reach: 28, cd: 0.5, slam: true, desc: 'A huge two-handed axe. Every hit slams the ground! Gladiators drop it 6% of the time.' },
   laurelWreath:{ name: 'Golden Laurel',   icon: '🏅', type: 'trophy', desc: "The Champion's golden laurel wreath. Proof YOU are the new champion of the Colosseum!" },
+  heavenSpear: { name: "Heaven's Spear", icon: '🔱', type: 'weapon', dmg: 8.4, reach: 48, cd: 0.4, light: true, desc: "A God's Guard's golden spear with little wings and a glowing tip. It reaches REALLY far and sparkles with holy light! God's Guards drop it 6% of the time." },
   championSpear:{ name: "Champion's Spear", icon: '🔱', type: 'weapon', dmg: 7.4, reach: 46, cd: 0.42, desc: "The Champion's huge golden spear. It hits from REALLY far away! Dropped by the Champion (50%)." },
   lavaRock:    { name: 'Lava Rock',       icon: '🌋', type: 'item',   desc: 'A still-warm rock from Lava Village. Good for the Perm Shop!' },
   magmaDagger: { name: 'Magma Dagger',    icon: '🗡️', type: 'weapon', dmg: 6.4, reach: 20, cd: 0.26, desc: 'A glowing-hot dagger. Super fast! Lava Bandits drop it 8% of the time.' },
   spyKnife:    { name: 'Spy Knife',       icon: '🔪', type: 'weapon', dmg: 6.8, reach: 24, cd: 0.24, desc: 'A sneaky black knife with a red-hot edge. The fastest blade around! Lava Spies drop it 6% of the time.' },
   magmaBadge:  { name: 'Magma Badge',     icon: '🎖️', type: 'trophy', desc: "The Magma General's glowing badge. Proof you went INTO the volcano and won!" },
   magmaSword:  { name: 'Magma Greatsword', icon: '⚔️', type: 'weapon', dmg: 8.2, reach: 34, cd: 0.5, slam: true, desc: "The Magma General's huge sword, glowing with lava. Every hit slams the ground! Dropped by the Magma General (50%)." },
+  holyFeather: { name: 'Holy Feather',    icon: '🕊️', type: 'item',   desc: "A glowing white feather from a God's Guard's wings. Good for the Perm Shop!" },
   pearl:       { name: 'Pearl',           icon: '🦪', type: 'item',   desc: 'A shiny pearl from Underwater City. Good for the Perm Shop!' },
   warlordShell:{ name: "Warlord's Shell", icon: '🐚', type: 'trophy', desc: "A golden shell from the Fishyman Warlord's throne. Proof you beat the ruler of Underwater City!" },
   warlordTrident:{ name: "Warlord's Trident", icon: '🔱', type: 'weapon', dmg: 8.8, reach: 48, cd: 0.44, desc: "The Fishyman Warlord's golden trident with a pearl in the middle. Strong AND it hits from far away! Dropped by the Fishyman Warlord 50% of the time." },
@@ -3277,7 +3377,7 @@ const CHEST_LOOT = [['commonScroll', 0.60], ['rareScroll', 0.25], ['legendaryScr
 const DROPS = {
   crab: [['crabClaw', 0.3]], monkey: [['banana', 0.35]], gorilla: [['gorillaFur', 0.3]],
   lavaBandit: [['lavaRock', 0.3], ['magmaDagger', 0.08]], lavaSpy: [['lavaRock', 0.45], ['spyKnife', 0.06]], magmaGeneral: [['magmaBadge', 1], ['magmaSword', 0.5]],
-  fishyWarrior: [['pearl', 0.3]], fishyGeneral: [['pearl', 0.45]], fishymanWarlord: [['warlordShell', 1], ['warlordTrident', 0.5]],
+  godGuard: [['holyFeather', 0.35], ['heavenSpear', 0.06]], fishyWarrior: [['pearl', 0.3]], fishyGeneral: [['pearl', 0.45]], fishymanWarlord: [['warlordShell', 1], ['warlordTrident', 0.5]],
   crabKing: [['kingCrown', 1], ['crabKatana', 0.5]], gorillaKing: [['gorillaCrown', 1], ['gorillaHammer', 0.5]],
   robot: [['robotGear', 0.3]], cyborg: [['robotGear', 0.45], ['cyborgSpear', 0.08]], chef: [['chefHat', 1], ['chefCutlass', 0.5]],
   frostBandit: [['frostShard', 0.3], ['iceDagger', 0.08]], snowman: [['carrot', 0.35], ['frostShard', 0.15]], yeti: [['yetiFang', 1], ['frostbiteBlade', 0.5]],
@@ -5371,19 +5471,19 @@ function leaveShip(quiet) {
 function shipSpotOk(x, y, dir) {
   const S = SHIPS[ship.type], c = Math.cos(dir), sn = Math.sin(dir);
   const pts = [[0, S.len / 2], [0, -S.len / 2], [S.wid / 2, 0], [-S.wid / 2, 0], [S.wid / 3, S.len / 3], [-S.wid / 3, S.len / 3]].map(([lx, lz]) => ({ x: x + lx * c + lz * sn, y: y - lx * sn + lz * c }));
-  for (let j = 0; j < ISLANDS.length; j++) if (!ISLANDS[j].uw && pts.some(q => islandNd(j, q.x, q.y) < 1.03)) return '💥 Bonk! Steer away from the land.';
+  for (let j = 0; j < ISLANDS.length; j++) if (!ISLANDS[j].uw && !ISLANDS[j].mid && pts.some(q => islandNd(j, q.x, q.y) < 1.03)) return '💥 Bonk! Steer away from the land.';
   return seaBlock(x, y);
 }
 // out on the open sea (by ship or riding your power): you can't get close to a locked island, or go too far out
 function seaBlock(x, y) {
   for (let j = 0; j < ISLANDS.length; j++)
-    if (save.level < ISLANDS[j].levelToGo && islandNd(j, x, y) < 1.9) return `🔒 ${ISLANDS[j].name} needs level ${ISLANDS[j].levelToGo}. Come back when you're stronger!`;
+    if (!ISLANDS[j].mid && save.level < ISLANDS[j].levelToGo && islandNd(j, x, y) < 1.9) return `🔒 ${ISLANDS[j].name} needs level ${ISLANDS[j].levelToGo}. Come back when you're stronger!`;
   if (ISLANDS.every((il, j) => islandNd(j, x, y) > 4)) return '🌊 The sea is too wild out there! Turn back.';
   return '';
 }
 // can you arrive at island j from here? Underwater City has no land on top: you only go there by sailing INTO its whirlpool
 const WHIRL_R = 230;
-const canArrive = (j, x, y, here) => j !== save.island && save.level >= ISLANDS[j].levelToGo && (ISLANDS[j].uw ? Math.hypot(x - islandCenter(j).x, y - islandCenter(j).y) < WHIRL_R : islandNd(j, x, y) < here);
+const canArrive = (j, x, y, here) => j !== save.island && !ISLANDS[j].mid && !isl().mid && save.level >= ISLANDS[j].levelToGo && (ISLANDS[j].uw ? Math.hypot(x - islandCenter(j).x, y - islandCenter(j).y) < WHIRL_R : islandNd(j, x, y) < here);
 // riding your power (flying, Slime Tide, Wax Cycle, Flying Kick) over the sea: reached another island?
 function powerTravelCheck() {
   const p = player; if (p.boat || !(p.flying || p.surf || iceWalker())) return;
@@ -5419,6 +5519,92 @@ function arriveAt(j) {             // switch which island is loaded, but keep th
   Object.assign(player, keep); camState.yaw = yaw; camState.dist = cam; updateCamera(0, true);
   toast(keep.boat ? `🏝️ Land ho! ${isl().name}! Sail to the dock to get off.` : `🏝️ ${isl().name}! Land on the beach.`, '#80d8ff', 4);
 }
+// ---- Middle Skylands (the designer's design): a cloud WAY above the Lower Skylands. Fly up with your C move; fall off the edge to go back down ----
+let midShip = null;              // your ship waits down at the Lower Skylands while you're up on the Middle Skylands
+const MID_UP = 2100;               // how high above the sea you have to fly in the Lower Skylands to reach it
+const midIndex = () => ISLANDS.findIndex(il => il.mid);
+const lowerSkyIndex = () => ISLANDS.findIndex(il => il.sky);
+const padPos = () => ({ x: CX + 55, y: CY - 25 });
+function skyTravelCheck() {
+  const p = player, il = isl();
+  if (il.sky && p.h > MID_UP - 200) {                     // flying up past the Lower Skylands' clouds...
+    const mid = ISLANDS[midIndex()];
+    if (save.level < mid.levelToGo) {
+      p.h = Math.min(p.h, MID_UP - 200);
+      if (clock - (p.midLockT || -9) > 3) { p.midLockT = clock; toast(`🔒 The ${mid.name} are up there, but you need level ${mid.levelToGo}!`, '#ffcc80', 3); }
+      return false;
+    }
+    if (p.h > MID_UP) { flyUpToMid(); return true; }
+  }
+  if (il.mid && !insideIsland(p.x, p.y, 1.04)) { fallToLowerSky(); return true; }   // walked (or flew) off the edge of the cloud
+  return false;
+}
+function flyUpToMid() {
+  const flying = player.flying;
+  save.island = midIndex(); persist(); setupIsland(true);
+  const p = player; p.x = CX; p.y = CY + RY * isl().f(Math.PI / 2) * 0.72; p.h = 0; p.dir = Math.PI; p.flying = false;
+  if (flying) { burst(p.x, p.y, ['#ffffff', '#e1f5fe', '#fff59d'], 40, 220, 20); }
+  camState.yaw = Math.PI; updateCamera(0, true);
+  shake = Math.max(shake, 5); toast('☁️ You flew up through the clouds... Welcome to the Middle Skylands! 😇', '#fff59d', 5);
+}
+function fallToLowerSky() {
+  const flying = player.flying, dir = player.dir;
+  save.island = lowerSkyIndex(); persist(); setupIsland(true);
+  if (midShip && !ship) { ship = Object.assign({ speed: 0, mesh: shipMesh(midShip.type) }, midShip); midShip = null; }
+  const p = player; p.x = CX; p.y = CY - 120; p.h = MID_UP - 300; p.vh = 0; p.dir = dir; p.flying = flying;
+  camState.yaw = dir + Math.PI; updateCamera(0, true);
+  toast(flying ? '☁️ You flew back down to the Lower Skylands.' : '😱 You fell off the cloud... down to the Lower Skylands!', '#80d8ff', 4);
+}
+function midTick() {               // stepping on the blue Teleport Pad in the Sky Temple
+  const p = player, pp = padPos();
+  if (dist(p, pp) < 40 && p.h < 20) {
+    if (clock - (p.padT || -9) < 3) return; p.padT = clock;
+    if (save.level < 475) { toast('🔒 The Teleport Pad only works at level 475!', '#ffcc80', 3); return; }
+    burst(pp.x, pp.y, ['#40c4ff', '#ffffff', '#80d8ff'], 40, 220, 10); ring(pp.x, pp.y, 70, '#40c4ff', 0.6);
+    toast('🔵 The Teleport Pad glows... the Upper Skylands are coming soon! Tell Tim what\'s up there!', '#80d8ff', 4);
+  }
+}
+function midCloudFar3D(j) {        // the Middle Skylands seen from far below: a huge white cloud way up in the sky
+  const il = ISLANDS[j], g = new THREE.Group(), rr = seeded(il.seed + 3), sz = il.size || 1;
+  for (let i = 0; i < 26; i++) { const a = rr() * 6.28, k = Math.sqrt(rr()) * 0.9; addTo(g, new THREE.SphereGeometry(150 + rr() * 90, 12, 10), flatMat(i % 2 ? 0xffffff : 0xf1f8ff), Math.cos(a) * 1100 * sz * il.f(a) * k, MID_UP + 20, Math.sin(a) * 700 * sz * il.f(a) * k).scale.y = 0.35; }
+  addTo(g, new THREE.CylinderGeometry(60, 70, 120, 16), flatMat(0xfff8e1), 0, MID_UP + 90, 0);                          // the Sky Temple on top
+  addTo(g, new THREE.SphereGeometry(70, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xffd54f, metalness: 0.6, roughness: 0.3 }), 0, MID_UP + 150, 0);
+  return g;
+}
+function temple3D() {              // the Sky Temple in the middle of the cloud: white pillars, a gold dome, the blue Teleport Pad inside
+  const g = new THREE.Group(), marble = flatMat(0xfafafa, { emissive: 0x9e9e9e }), gold = new THREE.MeshStandardMaterial({ color: 0xffd54f, metalness: 0.6, roughness: 0.3 });
+  g.position.set(CX, 0, CY);
+  addTo(g, new THREE.CylinderGeometry(175, 185, 6, 40), flatMat(0xeceff1), 0, 3, 0).receiveShadow = true;   // a round marble floor
+  for (let i = 0; i < 14; i++) {     // white pillars all around (a gap at the front so you can walk in)
+    const a = i / 14 * Math.PI * 2; if (Math.abs(angleDiff(a, Math.PI / 2)) < 0.3) continue;
+    const x = Math.cos(a) * 160, z = Math.sin(a) * 160;
+    addTo(g, new THREE.CylinderGeometry(9, 11, 170, 12), marble, x, 88, z); addTo(g, new THREE.BoxGeometry(26, 8, 26), gold, x, 176, z);
+  }
+  addTo(g, new THREE.TorusGeometry(165, 8, 8, 48).rotateX(Math.PI / 2), gold, 0, 182, 0);
+  addTo(g, new THREE.SphereGeometry(170, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xfff8e1, side: THREE.DoubleSide }), 0, 182, 0).scale.y = 0.55;   // the dome
+  addTo(g, new THREE.SphereGeometry(16, 12, 10), gold, 0, 182 + 170 * 0.55 + 10, 0);
+  const pp = padPos(), pad = new THREE.Group(); pad.position.set(pp.x - CX, 6, pp.y - CY); g.add(pad);   // the blue Teleport Pad
+  addTo(pad, new THREE.CylinderGeometry(38, 40, 4, 32), new THREE.MeshBasicMaterial({ color: 0x1e88e5 }), 0, 2, 0);
+  addTo(pad, new THREE.CylinderGeometry(30, 30, 4.5, 32), new THREE.MeshBasicMaterial({ color: 0x40c4ff }), 0, 2.2, 0);
+  const spin = new THREE.Group(); pad.add(spin); whirls.push(spin);
+  for (let i = 0; i < 3; i++) addTo(spin, new THREE.TorusGeometry(20 + i * 7, 1.6, 6, 24, Math.PI * 1.2).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff }), 0, 6 + i * 2, 0).rotation.y = i * 2;
+  addTo(pad, new THREE.CylinderGeometry(36, 36, 120, 24, 1, true), new THREE.MeshBasicMaterial({ color: 0x40c4ff, transparent: true, opacity: 0.18, side: THREE.DoubleSide, depthWrite: false }), 0, 64, 0);   // a beam of blue light
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  return g;
+}
+function heaven3D(a) {             // God's Gate: a big golden gate on a cloud, with white pillars where the God's Guards stand watch
+  const g = new THREE.Group(), c = areaPos(a); g.position.set(c.x, 2, c.y);
+  const gold = new THREE.MeshStandardMaterial({ color: 0xffd54f, metalness: 0.7, roughness: 0.25 }), marble = flatMat(0xfafafa);
+  addTo(g, new THREE.CylinderGeometry(a.r * 0.5, a.r * 0.55, 4, 32), flatMat(0xfff8e1), 0, 2, 0);
+  for (const sx of [-1, 1]) { addTo(g, new THREE.CylinderGeometry(14, 16, 200, 12), marble, sx * 90, 100, -a.r * 0.5); addTo(g, new THREE.SphereGeometry(20, 12, 10), gold, sx * 90, 212, -a.r * 0.5); }
+  addTo(g, new THREE.TorusGeometry(90, 7, 8, 32, Math.PI), gold, 0, 200, -a.r * 0.5);                                 // the golden arch
+  for (let i = 0; i < 9; i++) addTo(g, new THREE.CylinderGeometry(2.5, 2.5, 190, 6), gold, -72 + i * 18, 95, -a.r * 0.5);   // gate bars
+  for (let i = 0; i < 8; i++) { const an = i / 8 * Math.PI * 2 + 0.4, x = Math.cos(an) * a.r * 0.85, z = Math.sin(an) * a.r * 0.85;
+    if (z < -a.r * 0.4) continue;
+    addTo(g, new THREE.CylinderGeometry(8, 9, 110, 10), marble, x, 55, z); addTo(g, new THREE.SphereGeometry(11, 10, 8), new THREE.MeshBasicMaterial({ color: 0xfff59d }), x, 118, z); }
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  return g;
+}
 // ---- Underwater City: the whirlpool sucks you down, and the Bubble Lift carries you back up ----
 let uwShipType = null, whirls = [];
 function diveDown(j) {
@@ -5434,7 +5620,7 @@ function openLift() {
 function riseUp() {                // up to the top of the sea: your ship waits next to the whirlpool, near the closest island
   const from = save.island, wp = WORLD_POS[from];
   let to = 0, bd = Infinity;
-  WORLD_POS.forEach((w, j) => { const d = Math.hypot(w.x - wp.x, w.y - wp.y); if (j !== from && !ISLANDS[j].special && !ISLANDS[j].uw && d < bd) { bd = d; to = j; } });
+  WORLD_POS.forEach((w, j) => { const d = Math.hypot(w.x - wp.x, w.y - wp.y); if (j !== from && !ISLANDS[j].special && !ISLANDS[j].uw && !ISLANDS[j].mid && d < bd) { bd = d; to = j; } });
   save.island = to; persist(); setupIsland();
   const c = islandCenter(from), owned = save.ships || [], type = uwShipType || owned[owned.length - 1] || Object.keys(SHIPS)[0];
   if (ship) scene.remove(ship.mesh);
@@ -5522,7 +5708,7 @@ function reef3D(a) {               // Underwater City: a big glass bubble dome o
   return g;
 }
 function openShipShop() {
-  if (isl().uw) return false;
+  if (isl().uw || isl().mid) return false;
   if (player.boat || dist(player, shipSellerPos()) > 90) return false;   // (no Ship Seller under the sea)
   shopMode = 'ship'; closeTalk(); $('inv').hidden = true; $('shop').hidden = false; renderShipShop(); return true;
 }
@@ -5636,15 +5822,21 @@ function gunShop3D(kind) {         // a wooden counter with guns (or swords, or 
 // ================= Ability Teacher (Colosseum Island) =================
 // the designer's design: you learn the abilities in order. First Air Jump, then Dash, then Aura.
 const ABILITIES = [
+  // the Colosseum teacher (in order):
   { id: 'airJump', name: 'Air Jump', icon: '💨', price: 100000, key: 'Space (in the air)', desc: 'Jump again in the middle of the air, as many times as you want! Climb up to the sky!' },
   { id: 'dash',    name: 'Dash',     icon: '⚡', price: 5000,   key: 'Q', desc: 'Zoom forward super fast, the way you are facing. Great for getting away or getting close.' },
   { id: 'aura',    name: 'Aura',     icon: '🔥', price: 700000, key: 'T (on/off)', desc: 'Your arms turn dark and glow with power: you hit 50% harder and take 30% less damage!' },
+  // the Sky Temple teacher in the Middle Skylands (the designer's design, learn them in any order):
+  { id: 'legAura',  name: 'Leg Aura', icon: '🦵', price: 1000000, key: 'always on', sky: true, desc: 'Your legs glow with blue power: you run 50% faster and jump WAY higher!' },
+  { id: 'instinct', name: 'Instinct', icon: '👁️', price: 750000,  key: 'always on', sky: true, desc: 'You can sense danger! You dodge 1 in 3 enemy attacks all by yourself, and you can see enemies through walls.' },
 ];
+const teacherList = () => ABILITIES.filter(a => !!a.sky === !!isl().mid);
 const AURA_DMG = 1.5, AURA_ARMOR = 0.7, AIR_JUMPS = Infinity, DASH_CD = 1.2;   // the designer: Air Jump works forever (no limit)
 const hasAbil = id => !!(save.abil && save.abil[id]);
-const nextAbility = () => ABILITIES.find(a => !hasAbil(a.id));
+const nextAbility = () => isl().mid ? teacherList().find(a => !hasAbil(a.id)) : ABILITIES.find(a => !a.sky && !hasAbil(a.id));
 function teacherPos() {
-  const I = isl(); if (!I.colosseum) return null;
+  const I = isl(); if (I.mid) return { x: CX - 85, y: CY + 10 };   // inside the Sky Temple
+  if (!I.colosseum) return null;
   const d = dockPoint(); return { x: d.x - 250, y: d.y - 110 };
 }
 function openTeacher() {
@@ -5654,11 +5846,12 @@ function openTeacher() {
 }
 function renderTeacher() {
   const money = save.infAcorns ? '∞' : (save.acorns || 0).toLocaleString(), nxt = nextAbility();
-  $('shopBody').innerHTML = `<h2>🏛️ Ability Teacher</h2>
-    <div class="mats">"Welcome, young fighter! I trained in this Colosseum for 50 years. I will teach you my abilities, <b>one at a time</b>." Your acorns: 🪙 <b>${money}</b></div>` +
-    ABILITIES.map((a, i) => {
-      const owned = hasAbil(a.id), turn = nxt && nxt.id === a.id, can = save.infAcorns || (save.acorns || 0) >= a.price;
-      const btn = owned ? '<button disabled>✔ Learned</button>' : !turn ? `<button disabled>🔒 Learn ${ABILITIES[i - 1].name} first</button>`
+  const sky = !!isl().mid, list = teacherList();
+  $('shopBody').innerHTML = `<h2>🏛️ ${sky ? 'Sky Temple ' : ''}Ability Teacher</h2>
+    <div class="mats">${sky ? '"You made it all the way up here? Impressive! I can teach you two secret abilities. Pick whichever one you like first."' : '"Welcome, young fighter! I trained in this Colosseum for 50 years. I will teach you my abilities, <b>one at a time</b>."'} Your acorns: 🪙 <b>${money}</b></div>` +
+    list.map((a, i) => {
+      const owned = hasAbil(a.id), turn = sky || (nxt && nxt.id === a.id), can = save.infAcorns || (save.acorns || 0) >= a.price;
+      const btn = owned ? '<button disabled>✔ Learned</button>' : !turn ? `<button disabled>🔒 Learn ${list[i - 1].name} first</button>`
         : can ? `<button data-abil-buy="${a.id}">Learn 🪙${a.price.toLocaleString()}</button>` : `<button disabled>Need 🪙${(a.price - (save.acorns || 0)).toLocaleString()} more</button>`;
       return `<div class="item"><div class="ic">${a.icon}</div><div class="info"><b>${i + 1}. ${a.name}</b> <span style="color:#ffab40;font-size:12px">· key: ${a.key}</span>
         <div class="mvs">${a.desc}</div></div>${btn}</div>`;
@@ -5666,11 +5859,11 @@ function renderTeacher() {
 }
 function learnAbility(id) {
   const a = ABILITIES.find(x => x.id === id), nxt = nextAbility();
-  if (!a || !nxt || nxt.id !== id || !(save.infAcorns || (save.acorns || 0) >= a.price)) return;
+  if (!a || hasAbil(id) || !teacherList().includes(a) || (!a.sky && (!nxt || nxt.id !== id)) || !(save.infAcorns || (save.acorns || 0) >= a.price)) return;
   if (!save.infAcorns) save.acorns -= a.price;
   save.abil = Object.assign({}, save.abil, { [id]: true }); persist(); renderTeacher(); renderPanel();
   burst(player.x, player.y, ['#ffab40', '#ffffff', '#ffd54f'], 30, 200, 30); ring(player.x, player.y, 80, '#ffab40', 0.6);
-  toast(`${a.icon} You learned ${a.name}! Press ${a.key} to use it.`, '#ffab40', 4);
+  toast(a.sky ? `${a.icon} You learned ${a.name}! It's always on.` : `${a.icon} You learned ${a.name}! Press ${a.key} to use it.`, '#ffab40', 4);
 }
 function airJump() {
   const p = player;
@@ -6095,6 +6288,9 @@ function renderPanel() {
       : '<span class="tag lock">🔒 Finish the quest above</span>';
     return `<div class="row ${st}"><span>${i + 1}. ${q.text} <span style="color:#d7a86e;font-size:11px">🪙${questAcorns(q).toLocaleString()}</span></span>${tag}</div>`;
   }).join(''));
+  if (!island.boss) {
+    setHTML('boss', `<div class="row"><span>☁️ No boss here! At level 475, step on the 🔵 blue pad in the temple</span><span class="tag ${L >= 475 ? 'ok' : 'lock'}">${L >= 475 ? '✅ Ready' : '🔒 Lv 475'}</span></div>`);
+  } else {
   const b = island.boss, bd = ENEMY[b.type];
   const bossOut = enemies.some(e => e.def.boss);
   const bTag = bossOut ? '<span class="tag ok">⚔️ Appeared! Go fight!</span>'
@@ -6105,9 +6301,11 @@ function renderPanel() {
   const bqRow = bossQuestActive() ? `<div class="row active"><span>📜 Quest: ${bossQuest(island).text} again</span><span class="tag">0 / 1</span></div>`
     : bq.times ? `<div class="row done"><span>📜 ${bossQuest(island).text} again</span><span class="tag ok">✅ Done${bq.times > 1 ? ' ×' + bq.times : ''}</span></div>` : '';
   setHTML('boss', `<div class="row ${bossOut ? 'active' : ''}"><span>👑 ${bd.name} · Lv ${b.level}</span>${bTag}</div>` + bqRow);
+  }
   setHTML('islands', ISLANDS.map((it, i) => {
     const here = i === save.island, ok = L >= it.levelToGo;
     const btn = here ? '<button disabled>📍 Here</button>'
+      : ok && it.mid ? '<span class="tag">🪂 Fly up from Lower Skylands</span>'
       : ok ? '<span class="tag">⛵ Sail there by ship</span>'
       : `<button disabled>🔒 Lv ${it.levelToGo}</button>`;
     return `<div class="row ${here ? 'active' : ''}"><span>${i + 1}. ${it.name}${save.bosses[i] ? ' 👑' : ''}</span>${btn}</div>`;
