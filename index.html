@@ -2322,9 +2322,15 @@ function buildPlayer() {
   addTo(phk, new THREE.TorusGeometry(6, 1.3, 6, 12, Math.PI * 1.3), phSteel, 0, 6, 21).rotation.y = Math.PI / 2;
   g.userData.armR.add(phk); g.userData.pirateHook = phk;
   const lsb = new THREE.Group(); lsb.position.set(0, -15, 0);              // Lieutenant's Saber: a long thin silver blade with a gold hand guard
-  addTo(lsb, new THREE.CylinderGeometry(1.6, 1.6, 10, 6).rotateX(Math.PI / 2), flatMat(0x1a237e), 0, 0, 3);
-  addTo(lsb, new THREE.TorusGeometry(5, 1, 6, 12, Math.PI), new THREE.MeshStandardMaterial({ color: 0xffc107, metalness: 0.75, roughness: 0.25 }), 0, 0, 5).rotation.y = Math.PI / 2;
-  addTo(lsb, new THREE.BoxGeometry(1.2, 2.6, 48), new THREE.MeshStandardMaterial({ color: 0xeceff1, metalness: 0.85, roughness: 0.2 }), 0, 0, 32);
+  { // a thin pointy rapier: navy grip, a swirly silver guard (two rings and a cup), a blue sea gem, and a needle-thin blade
+    const sv = flatMat(0xeceff1, { emissive: 0xb0bec5, emissiveIntensity: 0.45 });
+    addTo(lsb, new THREE.CylinderGeometry(1.3, 1.3, 9, 6).rotateX(Math.PI / 2), flatMat(0x1a237e), 0, 0, 1);
+    addTo(lsb, new THREE.SphereGeometry(2.2, 10, 8), new THREE.MeshBasicMaterial({ color: 0x00b0ff }), 0, 0, -4.5);   // blue sea gem
+    addTo(lsb, new THREE.CylinderGeometry(4, 1, 2.5, 12).rotateX(Math.PI / 2), sv, 0, 0, 6.5);                       // little cup guard
+    addTo(lsb, new THREE.TorusGeometry(4.5, 0.6, 6, 14), sv, 0, 0, 3).rotation.y = Math.PI / 2;                     // swirly rings
+    addTo(lsb, new THREE.TorusGeometry(3.5, 0.6, 6, 14), sv, 0, 0, 3).rotation.x = Math.PI / 2;
+    addTo(lsb, new THREE.CylinderGeometry(0.5, 1.1, 54, 6).rotateX(-Math.PI / 2), sv, 0, 0, 35);                    // needle-thin blade
+  }
   g.userData.armR.add(lsb); g.userData.lieutenantSaber = lsb;
   const wsb = new THREE.Group(); wsb.position.set(0, -15, 0);              // Wellspring Blade: a blade of see-through water with a foamy edge and a clay-and-gold handle
   addTo(wsb, new THREE.CylinderGeometry(1.8, 1.8, 11, 6).rotateX(Math.PI / 2), flatMat(0xa1887f), 0, 0, 3);
@@ -2422,8 +2428,15 @@ function buildPlayer() {
   addTo(spear, new THREE.ConeGeometry(3.5, 12, 4).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xcfd8dc, metalness: 0.8, roughness: 0.2 }), 0, 0, 54);
   g.userData.armR.add(spear); g.userData.cyborgSpear = spear;
   const cut = new THREE.Group(); cut.position.set(0, -15, 0);               // Chef's Cutlass
-  addTo(cut, new THREE.TorusGeometry(4.5, 1, 6, 10, Math.PI * 1.2), flatMat(0xffc107), 0, 0, 4).rotation.y = Math.PI / 2;
-  addTo(cut, new THREE.BoxGeometry(1.2, 6, 32), new THREE.MeshStandardMaterial({ color: 0xeceff1, metalness: 0.8, roughness: 0.2 }), 0, 1.5, 23).rotation.x = -0.15;
+  { // a big kitchen cleaver-cutlass: a wooden handle with rivets, and a WIDE blade with a curved tip and a hole near the back
+    const cm = flatMat(0xe0e6ea, { emissive: 0x9e9e9e, emissiveIntensity: 0.35 }), wd = flatMat(0x8d5a3b);
+    addTo(cut, new THREE.BoxGeometry(2.6, 3.4, 11), wd, 0, 0, 2);
+    for (const z of [0, 4]) addTo(cut, new THREE.CylinderGeometry(0.7, 0.7, 2.8, 6).rotateZ(Math.PI / 2), flatMat(0xbdbdbd), 0, 0, z);
+    addTo(cut, new THREE.BoxGeometry(1, 13, 22), cm, 0, 4.5, 18);                      // the wide blade
+    const tip = addTo(cut, new THREE.BoxGeometry(1, 9, 10), cm, 0, 6.5, 30); tip.rotation.x = 0.5;   // the curved tip
+    addTo(cut, new THREE.BoxGeometry(1.2, 1.2, 22), flatMat(0xffffff), 0, -1.6, 18);   // the sharp edge
+    addTo(cut, new THREE.CylinderGeometry(1.6, 1.6, 1.4, 10).rotateZ(Math.PI / 2), flatMat(0x37474f), 0, 8, 11);   // the hole
+  }
   g.userData.armR.add(cut); g.userData.chefCutlass = cut;
   const iceM = new THREE.MeshStandardMaterial({ color: 0xb3e5fc, emissive: 0x4fc3f7, emissiveIntensity: 0.5, transparent: true, opacity: 0.85, roughness: 0.1 });
   const dag = new THREE.Group(); dag.position.set(0, -15, 0);                // Ice Dagger
@@ -2453,9 +2466,16 @@ function buildPlayer() {
   addTo(bay, new THREE.ConeGeometry(1.6, 18, 4).rotateX(Math.PI / 2), steel, 0, 1.5, 49);
   g.userData.armR.add(bay); g.userData.bayonet = bay;
   const csab = new THREE.Group(); csab.position.set(0, -15, 0);            // Commander's Saber: a gold hand guard and a long shiny blade
-  addTo(csab, new THREE.CylinderGeometry(1.4, 1.4, 8, 6).rotateX(Math.PI / 2), flatMat(0x3e2723), 0, 0, 1);
-  addTo(csab, new THREE.TorusGeometry(5, 0.9, 6, 10, Math.PI * 1.2), goldM, 0, 0, 3).rotation.y = Math.PI / 2;
-  addTo(csab, new THREE.BoxGeometry(1.6, 4, 40), steel, 0, 0, 26).rotation.x = -0.08;
+  { // a heavy army saber: a dark blade with a red stripe, a round gold basket guard and a red tassel
+    addTo(csab, new THREE.CylinderGeometry(1.6, 1.6, 9, 6).rotateX(Math.PI / 2), flatMat(0x212121), 0, 0, 0);
+    addTo(csab, new THREE.SphereGeometry(5.5, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI / 2), goldM, 0, 0, 5);   // basket guard
+    addTo(csab, new THREE.SphereGeometry(2, 8, 6), goldM, 0, 0, -5);                                                     // pommel
+    const tas = addTo(csab, new THREE.ConeGeometry(1.6, 7, 6), flatMat(0xc62828), 0, -4, -5); tas.rotation.x = Math.PI;   // red tassel
+    const bl = new THREE.MeshStandardMaterial({ color: 0x455a64, metalness: 0.8, roughness: 0.3 });
+    addTo(csab, new THREE.BoxGeometry(1.8, 6, 38), bl, 0, 0.5, 26).rotation.x = -0.08;                                  // dark wide blade
+    addTo(csab, new THREE.BoxGeometry(2, 1.2, 36), new THREE.MeshBasicMaterial({ color: 0xff1744 }), 0, 1.8, 26).rotation.x = -0.08;   // red stripe
+    addTo(csab, new THREE.ConeGeometry(3, 7, 4).rotateX(Math.PI / 2), bl, 0, 2, 47);
+  }
   g.userData.armR.add(csab); g.userData.commandSaber = csab;
   const ccut = new THREE.Group(); ccut.position.set(0, -15, 0);            // Cloud Cutter: a white curved blade
   addTo(ccut, new THREE.CylinderGeometry(1.4, 1.4, 8, 6).rotateX(Math.PI / 2), flatMat(0x90caf9), 0, 0, 1);
@@ -3632,7 +3652,7 @@ const ITEMS = {
   slingshot:   { name: 'Slingshot',       icon: '🪃', type: 'weapon', gun: 'pebble', dmg: 1.3, reach: 0, range: 420, cd: 0.35, desc: "Shoots fast little pebbles. Bought from Tsuchiro's Gun Shop in Big Town." },
   musket:      { name: 'Musket',          icon: '🔫', type: 'weapon', gun: 'ball',   dmg: 5.0, reach: 0, range: 700, cd: 1.4,  desc: "Slow to reload, but every shot hits HARD and goes far. From Tsuchiro's Gun Shop." },
   dragonBreath:{ name: 'Dragon Breath',   icon: '🐉', type: 'weapon', gun: 'fire',   dmg: 9.0, reach: 0, range: 650, cd: 0.7,  desc: "Shoots fireballs that EXPLODE. The strongest weapon there is! Only for level 250+, from Tsuchiro." },
-  chefCutlass: { name: "Chef's Cutlass",  icon: '⚔️', type: 'weapon', dmg: 3.0, reach: 20, cd: 0.42, desc: "The Chef's curved cutlass. Super sharp! Dropped by The Chef (50% chance)." },
+  chefCutlass: { name: "Chef's Cutlass",  icon: '🔪', type: 'weapon', dmg: 3.0, reach: 20, cd: 0.42, desc: "The Chef's curved cutlass. Super sharp! Dropped by The Chef (50% chance)." },
   robotGear:   { name: 'Robot Gear',      icon: '⚙️', type: 'item',   desc: 'A shiny gear from a Robot or Cyborg. Good for the Perm Shop!' },
   desertGem:   { name: 'Desert Gem',      icon: '💎', type: 'item',   desc: 'A shiny orange gem found in the Lost Desert. Good for the Perm Shop!' },
   cactusFruit: { name: 'Cactus Fruit',    icon: '🌵', type: 'food',   heal: 0.5, desc: 'Juicy and sweet (no spikes, promise). Eat it to get back 50% of your HP.' },
