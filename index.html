@@ -199,6 +199,11 @@ const ENEMY = {
   fishyGeneral:{ name: 'Fishy General',    hp: 58000,dmg: 590,xp: 24000,r: 19, speed: 70, tall: true, reach: 28 },
   fishymanWarlord:{ name: 'Fishyman Warlord', hp: 420000,dmg: 650,xp: 330000,r: 52, speed: 64, boss: true, tall: true, reach: 34 },   // Underwater City's boss: he sits on a giant shell throne
   godGuard:    { name: "God's Guard",     hp: 66000,dmg: 700,xp: 28000,r: 18, speed: 74, tall: true, reach: 28 },   // Middle Skylands (the designer's design)
+  scronda:     { name: 'Scronda',          hp: 74000,dmg: 740,xp: 31000,r: 17, speed: 76, tall: true, reach: 22 },   // Upper Skylands (the designer's design)
+  wsker:       { name: 'Wsker',            hp: 520000,dmg: 800,xp: 380000,r: 40, speed: 70, tall: true, mini: true, reach: 28 },   // the 1st boss of the Upper Skylands
+  royalSquad:  { name: 'Royal Squad',      hp: 84000,dmg: 800,xp: 34000,r: 18, speed: 72, tall: true, reach: 30 },
+  royalGeneral:{ name: 'Royal General',    hp: 96000,dmg: 860,xp: 38000,r: 20, speed: 70, tall: true, reach: 32 },
+  enru:        { name: 'Enru',             hp: 800000,dmg: 960,xp: 520000,r: 56, speed: 66, boss: true, tall: true, reach: 36 },   // the Thunder God: the Upper Skylands' boss
   sentation:   { name: 'Sentation',        hp: 300000,dmg: 650,xp: 400000,r: 48, speed: 66, boss: true, tall: true, reach: 30 },   // Death Island's level 500 boss
 };
 function spearMesh() {             // a spear thrown by the crowd: a wooden stick with a bronze point, falling point-down
@@ -214,7 +219,7 @@ function featherMesh() {           // Flamingo's giant pink feather: a long stem
   return g;
 }
 const theName = n => /^The /.test(n) ? n : 'the ' + n;   // 'the Gorilla King', but 'The Chef' (not 'the The Chef')
-const ENEMY_COLOR = { godGuard: 0xfff8e1, crab: 0xe5533d, crabKing: 0xc62828, monkey: 0x8d5a3b, gorilla: 0x555555, gorillaKing: 0x263238, robot: 0x90a4ae, cyborg: 0x546e7a, chef: 0xfafafa, frostBandit: 0x1565c0, snowman: 0xffffff, yeti: 0xeceff1, sandBandit: 0xd7b98e, sandGeneral: 0xb8860b, crocodile: 0x558b2f, sentation: 0x4a148c, armySoldier: 0x558b2f, headOfDeport: 0x33691e, skyBandit: 0x4fc3f7, skyRuler: 0xfafafa, skyMonarch: 0xffd54f, criminal: 0xff6d00, dangerCriminal: 0x212121, keeper: 0x283593, chiefKeeper: 0x1a237e, flamingo: 0xff4081, romanWarrior: 0xc62828, gladiator: 0x8d6e63, champion: 0xffc107, lavaBandit: 0xbf360c, lavaSpy: 0x212121, magmaGeneral: 0xff6d00, fishyWarrior: 0x26a69a, fishyGeneral: 0x00838f, fishymanWarlord: 0x1a237e };
+const ENEMY_COLOR = { scronda: 0x5c6bc0, wsker: 0x283593, royalSquad: 0x7b1fa2, royalGeneral: 0xffc107, enru: 0xfafafa, godGuard: 0xfff8e1, crab: 0xe5533d, crabKing: 0xc62828, monkey: 0x8d5a3b, gorilla: 0x555555, gorillaKing: 0x263238, robot: 0x90a4ae, cyborg: 0x546e7a, chef: 0xfafafa, frostBandit: 0x1565c0, snowman: 0xffffff, yeti: 0xeceff1, sandBandit: 0xd7b98e, sandGeneral: 0xb8860b, crocodile: 0x558b2f, sentation: 0x4a148c, armySoldier: 0x558b2f, headOfDeport: 0x33691e, skyBandit: 0x4fc3f7, skyRuler: 0xfafafa, skyMonarch: 0xffd54f, criminal: 0xff6d00, dangerCriminal: 0x212121, keeper: 0x283593, chiefKeeper: 0x1a237e, flamingo: 0xff4081, romanWarrior: 0xc62828, gladiator: 0x8d6e63, champion: 0xffc107, lavaBandit: 0xbf360c, lavaSpy: 0x212121, magmaGeneral: 0xff6d00, fishyWarrior: 0x26a69a, fishyGeneral: 0x00838f, fishymanWarlord: 0x1a237e };
 
 const ISLANDS = [
   {
@@ -430,6 +435,30 @@ const ISLANDS = [
     bossTalk: "There's no boss up here. But inside the temple in the middle there's a glowing blue pad. Reach level 475 and step on it to go to the Upper Skylands! The Ability Teacher in there can teach you Leg Aura and Instinct too.",
   },
   {
+    name: 'Upper Skylands', levelToGo: 475, seed: 241, mid: true, upper: true,   // the designer's design: the Thunder God's stormy cloud kingdom. Get there with the blue Teleport Pad in the Middle Skylands
+    theme: { sand: 0xe8eaf6, grass: 0xc5cae9 },
+    minions: [{ type: 'scronda', count: 18 }, { type: 'wsker', count: 1 }, { type: 'royalSquad', count: 16 }, { type: 'royalGeneral', count: 14 }], villages: 0, size: 2.3, trees: 0.3,
+    areas: [
+      { name: 'Scronda Storm Field',   x: -0.5, y: 0.2,   r: 360, types: ['scronda'], look: 'storm', style: 'field', icon: '⛈️' },
+      { name: "Wsker's Den",           x: -0.45, y: -0.45, r: 230, types: ['wsker'], look: 'storm', style: 'den', icon: '🐾' },
+      { name: 'Royal Barracks',        x: 0.5, y: 0.2,    r: 340, types: ['royalSquad'], look: 'storm', style: 'barracks', icon: '🛡️' },
+      { name: 'Royal Palace',          x: 0.5, y: -0.4,   r: 300, types: ['royalGeneral'], look: 'storm', style: 'palace', icon: '🏰' },
+      { name: "Enru's Thunder Throne", x: 0, y: -0.15,    r: 300, boss: true, look: 'storm', style: 'throne', icon: '⚡' },
+    ],
+    quests: [
+      { id: 'up1', text: 'Beat 8 Scrondas', target: 'scronda', need: 8, level: 475, rewardXp: 140000,
+        talk: "You came through the Teleport Pad! Welcome to the Upper Skylands, the kingdom of Enru the Thunder God. Those little storm creatures in the west are Scrondas. Beat 8 of them!" },
+      { id: 'up2', text: 'Beat Wsker', target: 'wsker', need: 1, level: 500, rewardXp: 150000,
+        talk: "The Scrondas work for Wsker, a giant storm cat with LIGHTNING CLAWS! He's in his den in the north-west. He's the 1st boss here. Beat him!" },
+      { id: 'up3', text: 'Beat 8 Royal Squads', target: 'royalSquad', need: 8, level: 525, rewardXp: 160000,
+        talk: "Enru's Royal Squads guard the Royal Barracks in the east. They have long halberds! Beat 8 of them!" },
+      { id: 'up4', text: 'Beat 8 Royal Generals', target: 'royalGeneral', need: 8, level: 550, rewardXp: 170000,
+        talk: "The Royal Generals command the whole army from the Royal Palace up north-east. Beat 8 Royal Generals!" },
+    ],
+    boss: { type: 'enru', level: 600, rewardXp: 200000 },
+    bossTalk: "Enru, the Thunder God, sits on his Thunder Throne in the middle of the kingdom. He calls down LIGHTNING everywhere! Reach level 600 and beat him!",
+  },
+  {
     name: 'Death Island', levelToGo: 500, seed: 83, death: true, special: true,   // special = shown in its own list when you teleport
     theme: { sand: 0x6d6875, grass: 0x4a4458 },
     minions: [], villages: 0, size: 1.7, trees: 0.5,
@@ -575,7 +604,7 @@ ISLANDS.forEach(isl => {
 });
 const isl = () => ISLANDS[save.island];
 // Where every island is in the big ocean (the middle of each island). You sail between them with a ship!
-const WORLD_POS = [{ x: 0, y: 0 }, { x: 7600, y: -1200 }, { x: 15200, y: 600 }, { x: 23700, y: -900 }, { x: 32100, y: 800 }, { x: 34600, y: -6900 }, { x: 42300, y: -8600 }, { x: 51200, y: -3600 }, { x: 59600, y: 2600 }, { x: 67400, y: -2200 }, { x: 75800, y: 600 }, { x: 42300, y: -8600 }, { x: 40400, y: -600 }];
+const WORLD_POS = [{ x: 0, y: 0 }, { x: 7600, y: -1200 }, { x: 15200, y: 600 }, { x: 23700, y: -900 }, { x: 32100, y: 800 }, { x: 34600, y: -6900 }, { x: 42300, y: -8600 }, { x: 51200, y: -3600 }, { x: 59600, y: 2600 }, { x: 67400, y: -2200 }, { x: 75800, y: 600 }, { x: 42300, y: -8600 }, { x: 42300, y: -8600 }, { x: 40400, y: -600 }];
 // the middle of island j, measured from the island you're on now
 function islandCenter(j) { return { x: CX + WORLD_POS[j].x - WORLD_POS[save.island].x, y: CY + WORLD_POS[j].y - WORLD_POS[save.island].y }; }
 // how far a point is from island j: below 1 = on the island, 1 = the beach edge, 2 = twice as far out
@@ -692,7 +721,7 @@ function spawnPoint(type) {        // minions appear inside their own area, if t
 
 // ================= Save data =================
 const SAVE_KEY = 'islandquest3d_save';
-function newSave() { return { level: 0, xp: 0, island: 0, q: {}, bosses: {}, kills: 0, inv: { combat: 1 }, equipped: 'combat', v2: true, v3: true, v4: true, v5: true, v6: true, v7: true, v8: true }; }   // a new save never needs moving
+function newSave() { return { level: 0, xp: 0, island: 0, q: {}, bosses: {}, kills: 0, inv: { combat: 1 }, equipped: 'combat', v2: true, v3: true, v4: true, v5: true, v6: true, v7: true, v8: true, v9: true }; }   // a new save never needs moving
 let save = newSave();
 try {                            // an old save keeps its own v2, v3... flags, so the moves below only happen once
   const s = JSON.parse(localStorage.getItem(SAVE_KEY));
@@ -742,6 +771,12 @@ if (!save.v8) {                  // Middle Skylands became island 12, so Death I
   if (save.island === 11) save.island = 12;
   if (save.bosses[11]) { save.bosses[12] = save.bosses[11]; delete save.bosses[11]; }
   if (save.q.boss11) { save.q.boss12 = save.q.boss11; delete save.q.boss11; }
+}
+if (!save.v9) {                  // Upper Skylands became island 13, so Death Island moved from 13 to 14
+  save.v9 = true;
+  if (save.island === 12) save.island = 13;
+  if (save.bosses[12]) { save.bosses[13] = save.bosses[12]; delete save.bosses[12]; }
+  if (save.q.boss12) { save.q.boss13 = save.q.boss12; delete save.q.boss12; }
 }
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
 
@@ -826,6 +861,12 @@ const TRACKS = [
     melody: ['D5','-','G5','-','B5','-','A5','G5',  'F#5','-','A5','-','D6','-',0,0,  'E5','-','G5','-','B5','-','D6','-',  'C6','-','B5','-','A5','-',0,0,
              'B5','-','D6','-','B5','A5','G5','-',  'A5','-','F#5','-','D5','-',0,0,  'E5','-','G5','-','C6','-','B5','A5',  'A5','-','-','-','D5','-',0,0],
     drums: { kick: 'x.......', shaker: '..x...x.' } },
+  { name: 'Thunder Kingdom', bpm: 126,           // Upper Skylands: a big, stormy royal march with a trumpet synth and booming drums
+    chords: ['Am', 'F', 'G', 'Am', 'Am', 'F', 'G', 'E'],
+    lead: 'synth', stab: false, bassSteps: [0, 2, 4, 6],
+    melody: ['A4',0,'A4','C5','E5','-','A5','-',  'F5','-','E5','D5','C5','-',0,0,  'D5',0,'D5','E5','G5','-','B5','-',  'A5','-','-','-',0,'E5','A5','B5',
+             'C6','-','B5','A5','E5','-','A5','-',  'F5','-','A5','-','C6','-','A5','F5',  'G5','-','D5','-','G5','-','B5','-',  'G#5','-','-','-','E5',0,'E5',0],
+    drums: { kick: 'x..x.x..', clap: '..x...x.', tomLow: 'x...x...', shaker: 'x.x.x.x.' } },
   { name: 'Skull Rock', bpm: 76,                  // Death Island: a slow, creepy pipe organ, a ghost bell and deep, low drums
     chords: ['Dm', 'Dm', 'A', 'Dm', 'Gm', 'Dm', 'A', 'A'],
     lead: 'organ', stab: false, bell: true, bassSteps: [0, 4],
@@ -1095,6 +1136,12 @@ function swing() {
     }
     for (const e of hits) if (!e.dead) { attack(e, w.dmg * 0.25); attack(e, w.dmg * 0.25); }   // 2 more small slashes on each enemy
   }
+  if (w.storm) for (const e of hits) burst(e.x, e.y, ['#40c4ff', '#ffeb3b', '#ffffff'], 8, 140, 24);   // Storm Blade: crackly sparks
+  if (w.thunder && hits.length) {  // Enru's Thunder Hammer: LIGHTNING strikes where you hit
+    const e = hits[0], bolt = new THREE.Mesh(new THREE.CylinderGeometry(5, 9, 500, 8), new THREE.MeshBasicMaterial({ color: 0xfff59d, transparent: true, opacity: 0.95, depthWrite: false }));
+    bolt.position.set(e.x, 250, e.y); scene.add(bolt); slimeFx.push({ kind: 'tbolt', mesh: bolt, life: 0.3 });
+    hitAll(e.x, e.y, 70, w.dmg * 0.35); ring(e.x, e.y, 70, '#ffeb3b', 0.4); burst(e.x, e.y, ['#ffeb3b', '#ffffff', '#40c4ff'], 18, 200, 10); shake = Math.max(shake, 6);
+  }
   if (w.magma) {   // Magma Saber: a slash of lava, and everything it hits starts BURNING
     const m = new THREE.Mesh(new THREE.TorusGeometry(44, 4, 6, 20, Math.PI * 0.9), new THREE.MeshBasicMaterial({ color: 0xff6d00, transparent: true, opacity: 0.85, depthWrite: false }));
     m.rotation.order = 'YXZ'; m.rotation.set(Math.PI / 2 + 0.3, p.dir, 0); scene.add(m);
@@ -1270,13 +1317,13 @@ function update(dt) {
     if (e.aggro) {
       if (dist(e, p) > 420) { e.aggro = false; e.hp = e.def.hp; continue; }
       e.dir = Math.atan2(p.x - e.x, p.y - e.y);
-      if (e.type === 'headOfDeport' || e.type === 'skyMonarch' || e.type === 'flamingo' || e.type === 'champion' || e.type === 'magmaGeneral' || e.type === 'fishymanWarlord') {
+      if (e.type === 'headOfDeport' || e.type === 'skyMonarch' || e.type === 'flamingo' || e.type === 'champion' || e.type === 'magmaGeneral' || e.type === 'fishymanWarlord' || e.type === 'wsker' || e.type === 'enru') {
         e.cannon = (e.cannon ?? 5) - dt;
         if (e.cannon <= 0) {
-          const zap = e.type === 'skyMonarch', feather = e.type === 'flamingo', spear = e.type === 'champion', magma = e.type === 'magmaGeneral', water = e.type === 'fishymanWarlord';
-          e.cannon = zap || feather || spear || magma || water ? 6 : 7; floatText(water ? 'WATER SPOUTS!' : magma ? 'MAGMA RAIN!' : spear ? 'THE CROWD THROWS SPEARS!' : feather ? 'FEATHER RAIN!' : zap ? 'THUNDER FROM THE SKY!' : 'FIRE THE CANNONS!', e.x, e.y, feather ? '#ff80ab' : '#ffd54f', e.r * 3 + 30);
-          for (let i = 0; i < (feather || spear || magma || water ? 7 : 5); i++) {
-            const x = p.x + (i ? rand(-110, 110) : 0), y = p.y + (i ? rand(-110, 110) : 0);
+          const zap = e.type === 'skyMonarch' || e.type === 'wsker' || e.type === 'enru', god = e.type === 'enru', feather = e.type === 'flamingo', spear = e.type === 'champion', magma = e.type === 'magmaGeneral', water = e.type === 'fishymanWarlord';
+          e.cannon = god ? 5 : zap || feather || spear || magma || water ? 6 : 7; floatText(god ? 'THUNDER GOD STRIKE!' : e.type === 'wsker' ? 'LIGHTNING CLAWS!' : water ? 'WATER SPOUTS!' : magma ? 'MAGMA RAIN!' : spear ? 'THE CROWD THROWS SPEARS!' : feather ? 'FEATHER RAIN!' : zap ? 'THUNDER FROM THE SKY!' : 'FIRE THE CANNONS!', e.x, e.y, feather ? '#ff80ab' : '#ffd54f', e.r * 3 + 30);
+          for (let i = 0; i < (god ? 11 : feather || spear || magma || water ? 7 : 5); i++) {
+            const x = p.x + (i ? rand(god ? -170 : -110, god ? 170 : 110) : 0), y = p.y + (i ? rand(god ? -170 : -110, god ? 170 : 110) : 0);
             const warn = new THREE.Mesh(new THREE.RingGeometry(40, 50, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xff1744, transparent: true, opacity: 0.8, depthWrite: false }));
             warn.position.set(x, groundAt(x, y) + 4, y); if (zap) warn.material.color.set(0xffeb3b); if (feather) warn.material.color.set(0xff4081); if (spear) warn.material.color.set(0xffc107); if (magma) warn.material.color.set(0xff6d00); if (water) warn.material.color.set(0x00b0ff); scene.add(warn);
             const ball = water ? new THREE.Mesh(new THREE.CylinderGeometry(16, 24, 260, 10), new THREE.MeshBasicMaterial({ color: 0x4fc3f7, transparent: true, opacity: 0.75 })) : spear ? spearMesh() : feather ? featherMesh() : zap ? new THREE.Mesh(new THREE.CylinderGeometry(6, 6, 400, 8), new THREE.MeshBasicMaterial({ color: 0xfff59d })) : magma ? new THREE.Mesh(new THREE.SphereGeometry(18, 10, 8), new THREE.MeshBasicMaterial({ color: 0xff6d00 })) : new THREE.Mesh(new THREE.SphereGeometry(12, 10, 8), flatMat(0x212121)); ball.visible = false; scene.add(ball); warn.userData.ball = ball;
@@ -1416,6 +1463,7 @@ function instanced(geo, material, list, place) {   // many copies of one shape, 
 // a simple far-away version of another island (sand, grass, trees, and Big Town's buildings), seen across the sea
 function farIsland3D(j) {
   if (ISLANDS[j].uw) return whirlpool3D();     // Underwater City: there's no island on top, just the whirlpool
+  if (ISLANDS[j].upper) return new THREE.Group();   // the Upper Skylands are too high up to see
   if (ISLANDS[j].mid) return midCloudFar3D(j); // Middle Skylands: a big cloud WAY up in the sky
   const il = ISLANDS[j], sz = il.size || 1, rx = 1100 * sz, ry = 700 * sz, g = new THREE.Group();
   const shp = k => islandShape(k, il, rx, ry);
@@ -1441,7 +1489,7 @@ function buildIsland3D() {
   bridgePlanks = []; whirls = [];
   const g = islandGroup = new THREE.Group(); scene.add(g);
   const il = isl(), th = il.theme, jungle = save.island === 1;
-  const sky = il.uw ? 0x0d5c8f : il.death ? 0x5e5873 : il.volc ? 0xd9a08a : il.mid ? 0xa8dcff : il.sky ? 0xc6ecff : 0x8fd3ff; scene.background.set(sky); scene.fog.color.set(sky);   // Death Island has a dark, gloomy sky
+  const sky = il.uw ? 0x0d5c8f : il.death ? 0x5e5873 : il.volc ? 0xd9a08a : il.upper ? 0x7986cb : il.mid ? 0xa8dcff : il.sky ? 0xc6ecff : 0x8fd3ff; scene.background.set(sky); scene.fog.color.set(sky);   // Death Island has a dark, gloomy sky
 
   // shallow water, foam, beach, grass
   g.add(flatShapeMesh(1.16, 0x4fc3f7, -5.5, { transparent: true, opacity: 0.55 }));
@@ -1449,7 +1497,7 @@ function buildIsland3D() {
   const sand = new THREE.Mesh(new THREE.ExtrudeGeometry(islandShape(1), { depth: 12, bevelEnabled: false, curveSegments: 1 }).rotateX(-Math.PI / 2), mat(th.sand));
   sand.position.set(CX, -10, CY); sand.receiveShadow = true; g.add(sand);
   const grass = flatShapeMesh(0.86, th.grass, 2.2); grass.receiveShadow = true; g.add(grass);
-  ocean.material.color.set(il.uw ? 0xbfae86 : il.mid ? 0xffffff : 0x1e88e5);   // under the sea, the "ocean" around you is the sandy sea floor (and way up in the sky it's a sea of clouds far below)
+  ocean.material.color.set(il.uw ? 0xbfae86 : il.upper ? 0x9fa8da : il.mid ? 0xffffff : 0x1e88e5);   // under the sea, the "ocean" around you is the sandy sea floor (and way up in the sky it's a sea of clouds far below)
   ocean.position.y = il.mid ? -1200 : -6;
   if (il.mid) {                     // Middle Skylands: the whole island is one big cloud, with a fluffy bottom and clouds far below
     foam.visible = false; g.children[0].visible = false;
@@ -1458,8 +1506,8 @@ function buildIsland3D() {
     g.add(instanced(new THREE.SphereGeometry(120, 12, 10), flatMat(0xffffff), under, (d, t) => { d.position.set(t.x, -40, t.y); d.scale.set(t.s, t.s * 0.4, t.s); }));
     const far = [];
     for (let i = 0; i < 40; i++) { const a = rr() * 6.28, k = 1.6 + rr() * 3; far.push({ x: CX + Math.cos(a) * RX * k, y: CY + Math.sin(a) * RY * k, s: 1.5 + rr() * 2 }); }
-    g.add(instanced(new THREE.SphereGeometry(160, 10, 8), flatMat(0xf5fbff), far, (d, t) => { d.position.set(t.x, -1150, t.y); d.scale.set(t.s, t.s * 0.35, t.s); }));
-    g.add(temple3D());
+    g.add(instanced(new THREE.SphereGeometry(160, 10, 8), flatMat(il.upper ? 0x9fa8da : 0xf5fbff), far, (d, t) => { d.position.set(t.x, -1150, t.y); d.scale.set(t.s, t.s * 0.35, t.s); }));
+    if (!il.upper) g.add(temple3D());
   }
   if (il.uw) {                      // under the sea: no foam, the top of the water far above you, and tall city towers with glowing windows
     foam.visible = false;
@@ -1580,7 +1628,7 @@ function buildIsland3D() {
   // boss arena ring
   arenaRing = new THREE.Mesh(new THREE.RingGeometry(160, 170, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffd54f, transparent: true, opacity: 0.5 }));
   const bh = bossHome(); arenaRing.position.set(bh.x, 3 + platH(bh.x, bh.y), bh.y); g.add(arenaRing); arenaRing.visible = !!il.boss;
-  const AREA3D = { heaven: heaven3D, reef: reef3D, lava: lava3D, roman: roman3D, prison: prison3D, cloud: cloud3D, barracks: barracks3D, fortress: fortress3D, skullrock: skullRock3D, sandcamp: sandCamp3D, fort: fort3D, oasis: oasis3D, hideout: hideout3D, valley: valley3D, icepeak: icePeak3D, camp: crabCamp3D, town: town3D, lair: kingLair3D, bigtown: bigTown3D, factory: factory3D, lab: lab3D, kitchen: kitchen3D };
+  const AREA3D = { storm: storm3D, heaven: heaven3D, reef: reef3D, lava: lava3D, roman: roman3D, prison: prison3D, cloud: cloud3D, barracks: barracks3D, fortress: fortress3D, skullrock: skullRock3D, sandcamp: sandCamp3D, fort: fort3D, oasis: oasis3D, hideout: hideout3D, valley: valley3D, icepeak: icePeak3D, camp: crabCamp3D, town: town3D, lair: kingLair3D, bigtown: bigTown3D, factory: factory3D, lab: lab3D, kitchen: kitchen3D };
   for (const a of il.areas || []) g.add(AREA3D[a.look](a));
   for (const l of il.ladders || []) g.add(ladder3D(l));
   for (const h of il.houses) g.add(house3D(h));
@@ -2131,7 +2179,7 @@ function buildNpc() {
   addTo(head, new THREE.BoxGeometry(6, 1.5, 6), white, 0, 9.5, 8);                              // anchor badge
   return g;
 }
-const HELD_IDS = ['warlordTrident', 'crabKatana', 'gorillaHammer', 'waxSword', 'cyborgSpear', 'chefCutlass', 'slingshot', 'musket', 'dragonBreath', 'iceDagger', 'frostbiteBlade', 'scimitar', 'crocChomper', 'sandBlaster', 'tidebreaker', 'lightSpear', 'iceTrident', 'bayonet', 'commandSaber', 'cloudCutter', 'rulerStaff', 'monarchScepter', 'tripleKatana', 'bigento', 'ballAndChain', 'keeperBaton', 'chiefMace', 'flamingoBlade', 'gladius', 'gladiatorAxe', 'championSpear', 'magmaDagger', 'spyKnife', 'magmaSword', 'deathCane', 'darkDaggers', 'rubberFist', 'magmaSaber', 'heavenSpear'];   // every weapon that has a 3D model in your hand
+const HELD_IDS = ['warlordTrident', 'crabKatana', 'gorillaHammer', 'waxSword', 'cyborgSpear', 'chefCutlass', 'slingshot', 'musket', 'dragonBreath', 'iceDagger', 'frostbiteBlade', 'scimitar', 'crocChomper', 'sandBlaster', 'tidebreaker', 'lightSpear', 'iceTrident', 'bayonet', 'commandSaber', 'cloudCutter', 'rulerStaff', 'monarchScepter', 'tripleKatana', 'bigento', 'ballAndChain', 'keeperBaton', 'chiefMace', 'flamingoBlade', 'gladius', 'gladiatorAxe', 'championSpear', 'magmaDagger', 'spyKnife', 'magmaSword', 'deathCane', 'darkDaggers', 'rubberFist', 'magmaSaber', 'heavenSpear', 'stormBlade', 'royalGreatsword', 'thunderHammer'];   // every weapon that has a 3D model in your hand
 function buildPlayer() {
   const g = new THREE.Group(), skin = flatMat(0xf1c27d), shirt = flatMat(0x2979ff), dark = flatMat(0x37474f), hair = flatMat(0x6d4c41);
   g.userData.legL = addTo(g, new THREE.CapsuleGeometry(3, 6, 2, 6), dark, -4, 6, 0);
@@ -2194,6 +2242,24 @@ function buildPlayer() {
   addTo(wax, new THREE.BoxGeometry(3, 3.5, 34), new THREE.MeshStandardMaterial({ color: 0xfff8e1, roughness: 0.5, emissive: 0xffe0b2, emissiveIntensity: 0.2 }), 0, 0, 24);
   addTo(wax, new THREE.SphereGeometry(3, 8, 6), new THREE.MeshStandardMaterial({ color: 0xffab40, emissive: 0xff6d00, emissiveIntensity: 1.5 }), 0, 0, 43);
   g.userData.armR.add(wax); g.userData.waxSword = wax;
+  const stb = new THREE.Group(); stb.position.set(0, -15, 0);              // Storm Blade: a blue blade with a yellow lightning stripe
+  addTo(stb, new THREE.CylinderGeometry(1.6, 1.6, 10, 6).rotateX(Math.PI / 2), flatMat(0x1a237e), 0, 0, 3);
+  addTo(stb, new THREE.BoxGeometry(11, 2.5, 2.5), flatMat(0xffc107), 0, 0, 8);
+  addTo(stb, new THREE.BoxGeometry(2.4, 1.6, 40), new THREE.MeshBasicMaterial({ color: 0x40c4ff }), 0, 0, 29);
+  addTo(stb, new THREE.BoxGeometry(0.8, 1.8, 36), new THREE.MeshBasicMaterial({ color: 0xffeb3b }), 0, 0, 29);
+  g.userData.armR.add(stb); g.userData.stormBlade = stb;
+  const rgs = new THREE.Group(); rgs.position.set(0, -15, 0);              // Royal Greatsword: a huge silver blade with a gold guard and a purple gem
+  addTo(rgs, new THREE.CylinderGeometry(1.8, 1.8, 12, 6).rotateX(Math.PI / 2), flatMat(0x4a148c), 0, 0, 3);
+  addTo(rgs, new THREE.BoxGeometry(18, 3, 3), new THREE.MeshStandardMaterial({ color: 0xffc107, metalness: 0.75, roughness: 0.25 }), 0, 0, 10);
+  addTo(rgs, new THREE.BoxGeometry(6, 2, 54), new THREE.MeshStandardMaterial({ color: 0xeceff1, metalness: 0.8, roughness: 0.2 }), 0, 0, 38);
+  addTo(rgs, new THREE.SphereGeometry(2.4, 8, 6), new THREE.MeshBasicMaterial({ color: 0xe040fb }), 0, 0, 10);
+  g.userData.armR.add(rgs); g.userData.royalGreatsword = rgs;
+  const thm = new THREE.Group(); thm.position.set(0, -15, 0);              // Enru's Thunder Hammer: a gold handle and a giant gold head with a glowing lightning band
+  const tgold = new THREE.MeshStandardMaterial({ color: 0xffc107, metalness: 0.75, roughness: 0.25 });
+  addTo(thm, new THREE.CylinderGeometry(1.8, 1.8, 40, 6).rotateX(Math.PI / 2), tgold, 0, 0, 14);
+  addTo(thm, new THREE.BoxGeometry(24, 14, 14), tgold, 0, 0, 36);
+  addTo(thm, new THREE.BoxGeometry(25, 5, 15), new THREE.MeshBasicMaterial({ color: 0xffeb3b }), 0, 0, 36);
+  g.userData.armR.add(thm); g.userData.thunderHammer = thm;
   const hvs = new THREE.Group(); hvs.position.set(0, -15, 0);             // Heaven's Spear: a long golden spear with little white wings and a glowing tip
   const hgold = new THREE.MeshStandardMaterial({ color: 0xffc107, metalness: 0.75, roughness: 0.25 });
   addTo(hvs, new THREE.CylinderGeometry(1.4, 1.4, 70, 6).rotateX(Math.PI / 2), hgold, 0, 0, 20);
@@ -2716,6 +2782,88 @@ function buildEnemy(type) {
       addTo(tr, new THREE.BoxGeometry(r * 0.6, r * 0.08, r * 0.08), tm, 0, 0, r * 1.9);
       for (const px of [-0.27, 0, 0.27]) addTo(tr, new THREE.ConeGeometry(r * 0.07, r * (px ? 0.4 : 0.55), 4).rotateX(Math.PI / 2), tm, px * r, 0, r * (px ? 2.1 : 2.17));
     }
+  } else if (type === 'scronda' || type === 'wsker' || type === 'royalSquad' || type === 'royalGeneral' || type === 'enru') {
+    // Upper Skylands (the designer named them, Tim drew them):
+    // Scrondas: little storm-cloud creatures with yellow lightning horns and a lightning club. Wsker: a giant storm cat with whiskers and lightning claws.
+    // Royal Squads: purple and silver guards with halberds. Royal Generals: gold armor, a purple cape and a big sword.
+    // Enru, the Thunder God (our own design): a huge god in white and gold, a crown of lightning, a storm-cloud cape and a giant thunder hammer
+    const yel = new THREE.MeshBasicMaterial({ color: 0xffeb3b }), gold = new THREE.MeshStandardMaterial({ color: 0xffc107, metalness: 0.75, roughness: 0.25 });
+    const silver = new THREE.MeshStandardMaterial({ color: 0xcfd8dc, metalness: 0.7, roughness: 0.3 }), purple = flatMat(0x6a1b9a), skin = flatMat(0xf1c27d);
+    if (type === 'scronda') {
+      const cloud = flatMat(0x5c6bc0), dark = flatMat(0x3949ab);
+      parts.body = addTo(g, new THREE.SphereGeometry(r * 0.7, 12, 10), cloud, 0, r * 1.3, 0);
+      for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; addTo(g, new THREE.SphereGeometry(r * 0.35, 8, 6), i % 2 ? cloud : dark, Math.cos(a) * r * 0.55, r * 1.25 + (i % 2) * r * 0.2, Math.sin(a) * r * 0.45); }   // puffy cloud body
+      addTo(g, new THREE.SphereGeometry(r * 0.5, 12, 10), cloud, 0, r * 2.2, 0);
+      for (const sx of [-1, 1]) {
+        addTo(g, new THREE.ConeGeometry(r * 0.1, r * 0.6, 4), yel, sx * r * 0.28, r * 2.75, 0).rotation.z = -sx * 0.4;   // lightning horns
+        addTo(g, new THREE.SphereGeometry(r * 0.09, 6, 6), yel, sx * r * 0.18, r * 2.3, r * 0.44);                       // glowing eyes
+        addTo(g, new THREE.CapsuleGeometry(r * 0.18, r * 0.5, 2, 6), dark, sx * r * 0.3, r * 0.4, 0);
+      }
+      addTo(g, new THREE.BoxGeometry(r * 0.4, r * 0.06, r * 0.05), flatMat(0x1a237e), 0, r * 2.08, r * 0.47);           // a grumpy mouth
+      parts.armL = addTo(g, new THREE.CapsuleGeometry(r * 0.16, r * 0.7, 2, 6), dark, -r * 0.8, r * 1.4, 0);
+      parts.armR = addTo(g, new THREE.CapsuleGeometry(r * 0.16, r * 0.7, 2, 6), dark, r * 0.8, r * 1.4, 0);
+      for (let i = 0; i < 3; i++) addTo(parts.armR, new THREE.BoxGeometry(r * 0.12, r * 0.12, r * 0.45), yel, (i % 2 ? 0.1 : -0.1) * r, -r * 0.5, r * (0.35 + i * 0.35)).rotation.y = (i % 2 ? 0.6 : -0.6);   // a zig-zag lightning club
+    } else if (type === 'wsker') {
+      const fur = flatMat(0x283593), belly = flatMat(0x7986cb), white = flatMat(0xffffff);
+      parts.body = addTo(g, new THREE.CapsuleGeometry(r * 0.6, r * 0.9, 3, 10), fur, 0, r * 1.35, 0);
+      addTo(g, new THREE.SphereGeometry(r * 0.45, 10, 8), belly, 0, r * 1.3, r * 0.25).scale.set(1, 1.3, 0.6);
+      addTo(g, new THREE.SphereGeometry(r * 0.55, 14, 12), fur, 0, r * 2.4, 0);                                             // cat head
+      addTo(g, new THREE.SphereGeometry(r * 0.26, 10, 8), belly, 0, r * 2.25, r * 0.42).scale.set(1.2, 0.8, 0.8);          // muzzle
+      addTo(g, new THREE.SphereGeometry(r * 0.08, 6, 6), flatMat(0xf48fb1), 0, r * 2.35, r * 0.62);                         // nose
+      for (const sx of [-1, 1]) {
+        addTo(g, new THREE.ConeGeometry(r * 0.2, r * 0.4, 4), fur, sx * r * 0.33, r * 2.95, 0).rotation.z = -sx * 0.3;    // pointy ears
+        addTo(g, new THREE.SphereGeometry(r * 0.11, 8, 6), yel, sx * r * 0.2, r * 2.5, r * 0.47);                           // glowing eyes
+        for (let k = 0; k < 3; k++) addTo(g, new THREE.BoxGeometry(r * 0.7, r * 0.025, r * 0.025), white, sx * r * 0.5, r * (2.2 + k * 0.06), r * 0.5).rotation.z = sx * (k - 1) * 0.15;   // long WHISKERS
+        addTo(g, new THREE.CapsuleGeometry(r * 0.22, r * 0.6, 2, 6), fur, sx * r * 0.32, r * 0.45, 0);
+      }
+      const tail = addTo(g, new THREE.CapsuleGeometry(r * 0.1, r * 1.2, 2, 6), fur, 0, r * 1.0, -r * 0.8); tail.rotation.x = -0.9; parts.tail = tail;
+      parts.armL = addTo(g, new THREE.CapsuleGeometry(r * 0.2, r * 0.8, 2, 6), fur, -r * 0.82, r * 1.45, 0);
+      parts.armR = addTo(g, new THREE.CapsuleGeometry(r * 0.2, r * 0.8, 2, 6), fur, r * 0.82, r * 1.45, 0);
+      for (const arm of [parts.armL, parts.armR]) for (let k = -1; k <= 1; k++) addTo(arm, new THREE.ConeGeometry(r * 0.05, r * 0.4, 4).rotateX(Math.PI / 2), yel, k * r * 0.1, -r * 0.55, r * 0.3);   // lightning claws
+    } else if (type === 'royalSquad' || type === 'royalGeneral') {
+      const gen = type === 'royalGeneral', cloth = gen ? purple : flatMat(0x7b1fa2), armor = gen ? gold : silver;
+      parts.body = addTo(g, new THREE.CapsuleGeometry(r * 0.56, r * 0.85, 3, 8), cloth, 0, r * 1.35, 0);
+      addTo(g, new THREE.CylinderGeometry(r * 0.6, r * 0.56, r * 0.75, 12), armor, 0, r * 1.6, 0);
+      addTo(g, new THREE.SphereGeometry(r * 0.46, 12, 10), skin, 0, r * 2.45, 0);
+      addTo(g, new THREE.SphereGeometry(r * 0.5, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), armor, 0, r * 2.52, 0);            // helmet
+      for (const sx of [-1, 1]) {
+        addTo(g, new THREE.SphereGeometry(r * 0.07, 6, 6), flatMat(0x111111), sx * r * 0.16, r * 2.5, r * 0.42);
+        addTo(g, new THREE.CapsuleGeometry(r * 0.2, r * 0.6, 2, 6), cloth, sx * r * 0.3, r * 0.45, 0);
+        addTo(g, new THREE.CylinderGeometry(r * 0.24, r * 0.24, r * 0.3, 8), armor, sx * r * 0.3, r * 0.2, 0);
+        addTo(g, new THREE.SphereGeometry(r * 0.26, 10, 8), armor, sx * r * 0.68, r * 2.0, 0);
+      }
+      if (gen) {
+        for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; addTo(g, new THREE.ConeGeometry(r * 0.07, r * 0.3, 4), gold, Math.cos(a) * r * 0.32, r * 3.0, Math.sin(a) * r * 0.32); }   // crown spikes on the helmet
+        addTo(g, new THREE.BoxGeometry(r * 1.3, r * 1.9, r * 0.08), purple, 0, r * 1.45, -r * 0.6);                       // purple cape
+      } else addTo(g, new THREE.BoxGeometry(r * 0.12, r * 0.5, r * 0.6), purple, 0, r * 3.0, 0);                         // purple plume
+      parts.armL = addTo(g, new THREE.CapsuleGeometry(r * 0.18, r * 0.8, 2, 6), cloth, -r * 0.8, r * 1.45, 0);
+      parts.armR = addTo(g, new THREE.CapsuleGeometry(r * 0.18, r * 0.8, 2, 6), cloth, r * 0.8, r * 1.45, 0);
+      const wp = new THREE.Group(); wp.position.set(0, -r * 0.5, 0); parts.armR.add(wp);
+      if (gen) { addTo(wp, new THREE.BoxGeometry(r * 0.12, r * 0.3, r * 2.2), silver, 0, 0, r * 1.3); addTo(wp, new THREE.BoxGeometry(r * 0.6, r * 0.1, r * 0.1), gold, 0, 0, r * 0.2); }   // a big sword
+      else { addTo(wp, new THREE.CylinderGeometry(r * 0.05, r * 0.05, r * 3.0, 6).rotateX(Math.PI / 2), flatMat(0x5d4037), 0, 0, r * 0.9);
+             addTo(wp, new THREE.BoxGeometry(r * 0.06, r * 0.5, r * 0.4), silver, 0, r * 0.15, r * 2.3); addTo(wp, new THREE.ConeGeometry(r * 0.08, r * 0.4, 4).rotateX(Math.PI / 2), silver, 0, 0, r * 2.6); }   // a halberd
+    } else {   // Enru, the Thunder God
+      const white = flatMat(0xfafafa), cloud = flatMat(0x78909c);
+      parts.body = addTo(g, new THREE.CapsuleGeometry(r * 0.6, r * 0.9, 3, 10), white, 0, r * 1.35, 0);
+      addTo(g, new THREE.CylinderGeometry(r * 0.64, r * 0.6, r * 0.8, 14), gold, 0, r * 1.6, 0);                           // gold chest armor
+      addTo(g, new THREE.BoxGeometry(r * 0.08, r * 0.5, r * 0.05), yel, 0, r * 1.6, r * 0.64).rotation.z = 0.4;           // a lightning bolt on his chest
+      addTo(g, new THREE.SphereGeometry(r * 0.48, 14, 12), skin, 0, r * 2.45, 0);
+      addTo(g, new THREE.SphereGeometry(r * 0.5, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2.2), flatMat(0xeeeeee), 0, r * 2.5, -r * 0.05);   // white hair
+      for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2; addTo(g, new THREE.ConeGeometry(r * 0.07, r * 0.45, 4), yel, Math.cos(a) * r * 0.38, r * 3.05, Math.sin(a) * r * 0.38).rotation.z = Math.cos(a) * -0.3; }   // a crown of lightning
+      for (const sx of [-1, 1]) {
+        addTo(g, new THREE.SphereGeometry(r * 0.09, 6, 6), yel, sx * r * 0.17, r * 2.5, r * 0.44);                            // glowing eyes
+        addTo(g, new THREE.CapsuleGeometry(r * 0.24, r * 0.6, 2, 6), white, sx * r * 0.32, r * 0.45, 0);
+        addTo(g, new THREE.CylinderGeometry(r * 0.27, r * 0.27, r * 0.3, 8), gold, sx * r * 0.32, r * 0.2, 0);
+        addTo(g, new THREE.SphereGeometry(r * 0.3, 10, 8), gold, sx * r * 0.72, r * 2.0, 0);
+      }
+      for (let i = 0; i < 7; i++) addTo(g, new THREE.SphereGeometry(r * (0.35 + (i % 3) * 0.08), 10, 8), cloud, (i - 3) * r * 0.22, r * (1.2 + (i % 2) * 0.5), -r * 0.7).scale.z = 0.5;   // a storm-cloud cape
+      parts.armL = addTo(g, new THREE.CapsuleGeometry(r * 0.22, r * 0.8, 2, 6), skin, -r * 0.85, r * 1.45, 0);
+      parts.armR = addTo(g, new THREE.CapsuleGeometry(r * 0.22, r * 0.8, 2, 6), skin, r * 0.85, r * 1.45, 0);
+      const hm = new THREE.Group(); hm.position.set(0, -r * 0.5, 0); parts.armR.add(hm);                                  // the giant thunder hammer
+      addTo(hm, new THREE.CylinderGeometry(r * 0.06, r * 0.06, r * 1.8, 6).rotateX(Math.PI / 2), gold, 0, 0, r * 0.6);
+      addTo(hm, new THREE.BoxGeometry(r * 0.8, r * 0.5, r * 0.5), gold, 0, 0, r * 1.5);
+      addTo(hm, new THREE.BoxGeometry(r * 0.84, r * 0.2, r * 0.54), yel, 0, 0, r * 1.5);
+    }
   } else if (type === 'godGuard') {
     // God's Guards (the designer's design): tall heavenly guards in white robes with gold armor, a winged gold helmet, a glowing halo, white wings and a golden spear
     const robe = flatMat(0xfafafa), skin = flatMat(0xf1c27d), gold = new THREE.MeshStandardMaterial({ color: 0xffc107, metalness: 0.75, roughness: 0.25 });
@@ -2854,7 +3002,7 @@ function buildEnemy(type) {
     if (king) addTo(g, new THREE.CylinderGeometry(r * 0.4, r * 0.45, r * 0.35, 6, 1, true), M(0xffd54f), 0, r * 2.5, r * 0.1).material.side = THREE.DoubleSide;
   }
   if (ENEMY[type].boss || ENEMY[type].mini) {
-    parts.aura = new THREE.Mesh(new THREE.SphereGeometry(r * 1.7, 16, 12), new THREE.MeshBasicMaterial({ color: type === 'crabKing' ? 0xff5252 : type === 'chef' ? 0xff9100 : type === 'yeti' ? 0x40c4ff : type === 'crocodile' ? 0x76ff03 : type === 'sentation' ? 0xd500f9 : type === 'headOfDeport' ? 0xffd54f : type === 'skyMonarch' ? 0xfff59d : type === 'flamingo' ? 0xff4081 : type === 'champion' ? 0xffd54f : type === 'magmaGeneral' ? 0xff3d00 : type === 'keeper' ? 0x536dfe : type === 'chiefKeeper' ? 0xffd54f : 0x7c4dff, transparent: true, opacity: 0.18, depthWrite: false }));
+    parts.aura = new THREE.Mesh(new THREE.SphereGeometry(r * 1.7, 16, 12), new THREE.MeshBasicMaterial({ color: type === 'enru' ? 0xffeb3b : type === 'wsker' ? 0x40c4ff : type === 'crabKing' ? 0xff5252 : type === 'chef' ? 0xff9100 : type === 'yeti' ? 0x40c4ff : type === 'crocodile' ? 0x76ff03 : type === 'sentation' ? 0xd500f9 : type === 'headOfDeport' ? 0xffd54f : type === 'skyMonarch' ? 0xfff59d : type === 'flamingo' ? 0xff4081 : type === 'champion' ? 0xffd54f : type === 'magmaGeneral' ? 0xff3d00 : type === 'keeper' ? 0x536dfe : type === 'chiefKeeper' ? 0xffd54f : 0x7c4dff, transparent: true, opacity: 0.18, depthWrite: false }));
     parts.aura.position.y = r; g.add(parts.aura);
   }
   g.userData.parts = parts;
@@ -3051,7 +3199,7 @@ function sync3D() {
     if (m.userData['oar1']) for (const sx of [-1, 1]) m.userData['oar' + sx].rotation.x = Math.sin(clock * 6) * 0.6 * rock;
   }
   snowFall.visible = !!(isl().snow || isl().uw);
-  if (isl().mid) midTick();   // snow falls down... and under the sea, bubbles float UP
+  if (isl().upper) upperTick(); else if (isl().mid) midTick();   // snow falls down... and under the sea, bubbles float UP
   if (snowFall.visible) { snowFall.position.set(player.x, 0, player.y); const a = snowFall.geometry.attributes.position; for (let i = 0; i < a.count; i++) { let y = a.getY(i) + (isl().uw ? 1.1 : -1.6); if (y < 0) y = 600; if (y > 600) y = 0; a.setY(i, y); } a.needsUpdate = true; }
   ocean.position.x = player.x; ocean.position.z = player.y;
   scene.fog.far += ((isl().uw ? 2300 : isl().mid ? 6000 : player.boat || islandNd(save.island, player.x, player.y) > 1.3 ? 9000 : isl().volc ? 4200 : 2600) - scene.fog.far) * 0.04;   // you can see much further out at sea (and the big volcano from anywhere on Lava Village)
@@ -3139,7 +3287,7 @@ function drawHUD() {
     if (q && !player.boat && !isl().uw && !isl().mid) { label('⚓ Ship Seller', q.x, q.y, 15, '#80d8ff', 900, 4); if (d < 90 && $('shop').hidden) label('Press E to buy a ship', q.x, q.y + 18, 14, '#ffffff', 800, 4); } }
   if (ship && !player.boat && nearShip()) { const q = proj(player.x, player.y, 70); if (q) label(`Press E to get on your ${SHIPS[ship.type].name}`, q.x, q.y, 15, '#ffffff', 900, 4); }
   ISLANDS.forEach((il2, j) => {                 // names over the far-away islands
-    if (j === save.island || isl().uw || isl().mid) return;
+    if (j === save.island || isl().uw || isl().mid || il2.upper) return;
     const c = islandCenter(j), d = dist(player, c), q = d < 14000 && proj(c.x, c.y, il2.mid ? MID_UP + 120 : 420);
     if (q) label(`${il2.uw ? '🌀' : il2.mid ? '☁️' : '🏝️'} ${il2.name}${save.level < il2.levelToGo ? ` · 🔒 Lv ${il2.levelToGo}` : ''}`, q.x, q.y, 18, '#ffffff', 900, 4);
   });
@@ -3153,7 +3301,7 @@ function drawHUD() {
   { const ss = styleShopPos();
     if (ss && (!ss.secret || dist(player, ss) < 260)) { const d = dist(player, ss), q = d < 1500 && proj(ss.x, ss.y, ss.h + 80);   // the secret shop: you only see its sign when you find it
       if (q) { label(ss.secret ? '🤫 Secret Fighting Style Shop' : '🥋 Fighting Style Shop', q.x, q.y, 15, '#d1c4e9', 900, 4); if (d < 70 && Math.abs(player.h - ss.h) < 30 && $('shop').hidden) label('Press E to shop', q.x, q.y + 18, 14, '#ffffff', 800, 4); } } }
-  if (isl().mid) { const pp = padPos(), d = dist(player, pp), q = d < 1400 && proj(pp.x, pp.y, 60);
+  if (isl().mid && !isl().upper) { const pp = padPos(), d = dist(player, pp), q = d < 1400 && proj(pp.x, pp.y, 60);
     if (q) { label('🔵 Teleport Pad', q.x, q.y, 15, '#80d8ff', 900, 4); if (d < 120) label(save.level >= 475 ? 'Step on it to go to the Upper Skylands!' : '🔒 Reach level 475 to use it', q.x, q.y + 18, 14, '#ffffff', 800, 4); }
     const tc = { x: CX, y: CY }, q2 = dist(player, tc) < 2500 && dist(player, tc) > 300 && proj(tc.x, tc.y, 260); if (q2) label('🏛️ Sky Temple', q2.x, q2.y, 16, '#fff59d', 900, 4); }
   if (isl().uw) { const lp = liftPos(), d = dist(player, lp), q = d < 1400 && proj(lp.x, lp.y, 110);
@@ -3331,6 +3479,13 @@ const ITEMS = {
   spyKnife:    { name: 'Spy Knife',       icon: '🔪', type: 'weapon', dmg: 6.8, reach: 24, cd: 0.24, desc: 'A sneaky black knife with a red-hot edge. The fastest blade around! Lava Spies drop it 6% of the time.' },
   magmaBadge:  { name: 'Magma Badge',     icon: '🎖️', type: 'trophy', desc: "The Magma General's glowing badge. Proof you went INTO the volcano and won!" },
   magmaSword:  { name: 'Magma Greatsword', icon: '⚔️', type: 'weapon', dmg: 8.2, reach: 34, cd: 0.5, slam: true, desc: "The Magma General's huge sword, glowing with lava. Every hit slams the ground! Dropped by the Magma General (50%)." },
+  stormShard:  { name: 'Storm Shard',     icon: '⚡', type: 'item',   desc: 'A crackly piece of a storm cloud from the Upper Skylands. Good for the Perm Shop!' },
+  royalBadge:  { name: 'Royal Badge',     icon: '🎖️', type: 'item',   desc: "A shiny badge from Enru's royal army. Good for the Perm Shop!" },
+  wskerWhisker:{ name: "Wsker's Whisker", icon: '〰️', type: 'trophy', desc: "One of Wsker's long glowing whiskers. Proof you beat the storm cat!" },
+  enruCrown:   { name: "Enru's Lightning Crown", icon: '👑', type: 'trophy', desc: 'The crown of lightning from Enru, the Thunder God. Proof you beat a GOD!' },
+  stormBlade:  { name: 'Storm Blade',     icon: '🗡️', type: 'weapon', dmg: 9.0, reach: 34, cd: 0.28, storm: true, desc: "A fast blue sword that crackles with lightning. Dropped by Wsker (50%)." },
+  royalGreatsword:{ name: 'Royal Greatsword', icon: '⚔️', type: 'weapon', dmg: 9.6, reach: 36, cd: 0.5, slam: true, desc: 'A huge golden royal sword. Every hit slams the ground! Royal Generals drop it 6% of the time.' },
+  thunderHammer:{ name: "Enru's Thunder Hammer", icon: '🔨', type: 'weapon', dmg: 11, reach: 34, cd: 0.5, slam: true, thunder: true, desc: "The Thunder God's giant hammer: the strongest weapon in the game! Every hit calls LIGHTNING down from the sky. Dropped by Enru (50%)." },
   holyFeather: { name: 'Holy Feather',    icon: '🕊️', type: 'item',   desc: "A glowing white feather from a God's Guard's wings. Good for the Perm Shop!" },
   pearl:       { name: 'Pearl',           icon: '🦪', type: 'item',   desc: 'A shiny pearl from Underwater City. Good for the Perm Shop!' },
   warlordShell:{ name: "Warlord's Shell", icon: '🐚', type: 'trophy', desc: "A golden shell from the Fishyman Warlord's throne. Proof you beat the ruler of Underwater City!" },
@@ -3377,7 +3532,8 @@ const CHEST_LOOT = [['commonScroll', 0.60], ['rareScroll', 0.25], ['legendaryScr
 const DROPS = {
   crab: [['crabClaw', 0.3]], monkey: [['banana', 0.35]], gorilla: [['gorillaFur', 0.3]],
   lavaBandit: [['lavaRock', 0.3], ['magmaDagger', 0.08]], lavaSpy: [['lavaRock', 0.45], ['spyKnife', 0.06]], magmaGeneral: [['magmaBadge', 1], ['magmaSword', 0.5]],
-  godGuard: [['holyFeather', 0.35], ['heavenSpear', 0.06]], fishyWarrior: [['pearl', 0.3]], fishyGeneral: [['pearl', 0.45]], fishymanWarlord: [['warlordShell', 1], ['warlordTrident', 0.5]],
+  godGuard: [['holyFeather', 0.35], ['heavenSpear', 0.06]], scronda: [['stormShard', 0.3]], wsker: [['wskerWhisker', 1], ['stormBlade', 0.5]],
+  royalSquad: [['stormShard', 0.4], ['royalBadge', 0.25]], royalGeneral: [['royalBadge', 0.45], ['royalGreatsword', 0.06]], enru: [['enruCrown', 1], ['thunderHammer', 0.5]], fishyWarrior: [['pearl', 0.3]], fishyGeneral: [['pearl', 0.45]], fishymanWarlord: [['warlordShell', 1], ['warlordTrident', 0.5]],
   crabKing: [['kingCrown', 1], ['crabKatana', 0.5]], gorillaKing: [['gorillaCrown', 1], ['gorillaHammer', 0.5]],
   robot: [['robotGear', 0.3]], cyborg: [['robotGear', 0.45], ['cyborgSpear', 0.08]], chef: [['chefHat', 1], ['chefCutlass', 0.5]],
   frostBandit: [['frostShard', 0.3], ['iceDagger', 0.08]], snowman: [['carrot', 0.35], ['frostShard', 0.15]], yeti: [['yetiFang', 1], ['frostbiteBlade', 0.5]],
@@ -3987,7 +4143,7 @@ function slimeTick(dt) {
       lightTick(o, dt);
     } else if (['iwall', 'ifist', 'icart', 'isteel', 'golem'].includes(o.kind)) {
       ironTick(o, dt);
-    } else if (['mchop', 'mcrack', 'mdoze', 'mboulder', 'mcorrupt', 'mshower', 'mmeteor', 'mburn'].includes(o.kind)) {
+    } else if (['mchop', 'mcrack', 'mdoze', 'mboulder', 'mcorrupt', 'mshower', 'mmeteor', 'mburn', 'tbolt'].includes(o.kind)) {
       magmaTick(o, dt);
     } else if (['rpistol', 'rwrap', 'rsling', 'rbullet', 'rgiant'].includes(o.kind)) {
       rubberTick(o, dt);
@@ -4823,6 +4979,7 @@ function magmaMeteor(x, y) {       // one flaming rock falling from the sky
 function magmaTick(o, dt) {
   const p = player;
   o.t += dt;
+  if (o.kind === 'tbolt') { o.mesh.material.opacity = Math.max(0, o.life / 0.3) * 0.95; o.mesh.scale.x = o.mesh.scale.z = 0.5 + o.life * 2; return; }
   if (o.kind === 'mburn') {
     const e = o.e; if (e.dead) { o.life = 0; return; }
     if (Math.random() < 0.5) burst(e.x, e.y, MAGMA_COLORS, 1, 50, e.r * 1.6);
@@ -5522,7 +5679,8 @@ function arriveAt(j) {             // switch which island is loaded, but keep th
 // ---- Middle Skylands (the designer's design): a cloud WAY above the Lower Skylands. Fly up with your C move; fall off the edge to go back down ----
 let midShip = null;              // your ship waits down at the Lower Skylands while you're up on the Middle Skylands
 const MID_UP = 2100;               // how high above the sea you have to fly in the Lower Skylands to reach it
-const midIndex = () => ISLANDS.findIndex(il => il.mid);
+const midIndex = () => ISLANDS.findIndex(il => il.mid && !il.upper);
+const upperIndex = () => ISLANDS.findIndex(il => il.upper);
 const lowerSkyIndex = () => ISLANDS.findIndex(il => il.sky);
 const padPos = () => ({ x: CX + 55, y: CY - 25 });
 function skyTravelCheck() {
@@ -5536,7 +5694,7 @@ function skyTravelCheck() {
     }
     if (p.h > MID_UP) { flyUpToMid(); return true; }
   }
-  if (il.mid && !insideIsland(p.x, p.y, 1.04)) { fallToLowerSky(); return true; }   // walked (or flew) off the edge of the cloud
+  if (il.mid && !insideIsland(p.x, p.y, 1.04)) { if (il.upper) fallToMidSky(); else fallToLowerSky(); return true; }   // walked (or flew) off the edge of the cloud
   return false;
 }
 function flyUpToMid() {
@@ -5561,8 +5719,62 @@ function midTick() {               // stepping on the blue Teleport Pad in the S
     if (clock - (p.padT || -9) < 3) return; p.padT = clock;
     if (save.level < 475) { toast('🔒 The Teleport Pad only works at level 475!', '#ffcc80', 3); return; }
     burst(pp.x, pp.y, ['#40c4ff', '#ffffff', '#80d8ff'], 40, 220, 10); ring(pp.x, pp.y, 70, '#40c4ff', 0.6);
-    toast('🔵 The Teleport Pad glows... the Upper Skylands are coming soon! Tell Tim what\'s up there!', '#80d8ff', 4);
+    goUpper();
   }
+}
+function goUpper() {               // the blue Teleport Pad: ZAP! up to the Upper Skylands
+  save.island = upperIndex(); persist(); setupIsland(true);
+  const p = player; p.x = CX; p.y = CY + RY * isl().f(Math.PI / 2) * 0.72; p.h = 0; p.dir = Math.PI; p.flying = false;
+  camState.yaw = Math.PI; updateCamera(0, true);
+  burst(p.x, p.y, ['#40c4ff', '#ffffff', '#ffeb3b'], 50, 240, 20); ring(p.x, p.y, 90, '#40c4ff', 0.7); shake = Math.max(shake, 6);
+  toast('⚡ ZAP! The Teleport Pad sent you up to the Upper Skylands, the kingdom of Enru the Thunder God!', '#ffeb3b', 5);
+}
+function fallToMidSky() {          // fell off the Upper Skylands: you land back in the Middle Skylands, near the Sky Temple
+  const flying = player.flying, dir = player.dir;
+  save.island = midIndex(); persist(); setupIsland(true);
+  const p = player; p.x = CX; p.y = CY + 300; p.h = 700; p.vh = 0; p.dir = dir; p.flying = flying;
+  camState.yaw = dir + Math.PI; updateCamera(0, true);
+  toast(flying ? '☁️ You flew back down to the Middle Skylands.' : '😱 You fell off the cloud... down to the Middle Skylands!', '#80d8ff', 4);
+}
+function upperTick() {             // the Upper Skylands are stormy: the sky flashes with lightning now and then
+  if (Math.random() < 0.004) {
+    const fl = $('scrollFlash'); fl.style.transition = 'none'; fl.style.background = 'radial-gradient(circle, rgba(255,255,255,.55) 0%, rgba(255,245,157,.25) 60%, transparent 100%)'; fl.style.opacity = 1;
+    requestAnimationFrame(() => { fl.style.transition = 'opacity .5s'; fl.style.opacity = 0; });
+  }
+}
+function storm3D(a) {              // the Upper Skylands' places
+  const g = new THREE.Group(), c = areaPos(a); g.position.set(c.x, 2, c.y);
+  const gold = new THREE.MeshStandardMaterial({ color: 0xffc107, metalness: 0.7, roughness: 0.25 }), yel = new THREE.MeshBasicMaterial({ color: 0xffeb3b });
+  const stone = flatMat(0x9fa8da, { emissive: 0x3949ab, emissiveIntensity: 0.15 }), purple = flatMat(0x6a1b9a), white = flatMat(0xfafafa, { emissive: 0x9e9e9e });
+  const rod = (x, z, h) => { addTo(g, new THREE.CylinderGeometry(3, 4, h, 6), gold, x, h / 2, z); addTo(g, new THREE.SphereGeometry(7, 10, 8), yel, x, h + 4, z); };   // a lightning rod with a glowing ball
+  if (a.style === 'field') {         // dark storm clouds sitting on the ground, and lightning rods
+    for (let i = 0; i < 9; i++) { const an = i / 9 * Math.PI * 2, d = a.r * (0.55 + (i % 3) * 0.15); addTo(g, new THREE.SphereGeometry(26 + (i % 3) * 8, 12, 10), flatMat(i % 2 ? 0x5c6bc0 : 0x7986cb), Math.cos(an) * d * 1.1, 4, Math.sin(an) * d * 1.1).scale.y = 0.4; }
+    for (let i = 0; i < 4; i++) { const an = i / 4 * Math.PI * 2 + 0.4; rod(Math.cos(an) * a.r * 0.35, Math.sin(an) * a.r * 0.35, 110); }
+  } else if (a.style === 'den') {    // Wsker's Den: a big round cave of storm clouds with a glowing doorway, and scratch marks
+    addTo(g, new THREE.CylinderGeometry(a.r * 1.05, a.r * 1.05, 110, 28, 1, true, Math.PI * 0.6, Math.PI * 0.8), flatMat(0x3949ab, { side: THREE.DoubleSide }), 0, 55, 0);   // a curved storm-cloud wall around the back
+    for (let i = 0; i < 3; i++) addTo(g, new THREE.BoxGeometry(6, 70, 3), yel, -16 + i * 16, 60, -a.r * 1.0).rotation.z = 0.3;   // giant claw scratches on the wall
+    for (let i = 0; i < 6; i++) { const an = i / 6 * Math.PI * 2; addTo(g, new THREE.SphereGeometry(10, 8, 6), white, Math.cos(an) * a.r * 0.8, 5, Math.sin(an) * a.r * 0.8).scale.set(2.2, 0.6, 0.6); }   // bones? no... fluffy cloud pillows
+  } else if (a.style === 'barracks') {   // purple tents and a weapon rack
+    for (let i = 0; i < 6; i++) { const an = i / 6 * Math.PI * 2 + 0.3, x = Math.cos(an) * a.r * 0.7, z = Math.sin(an) * a.r * 0.7;
+      const t = addTo(g, new THREE.ConeGeometry(42, 60, 4), i % 2 ? purple : flatMat(0x8e24aa), x, 30, z); t.rotation.y = Math.PI / 4;
+      addTo(g, new THREE.SphereGeometry(5, 8, 6), gold, x, 64, z); }
+    addTo(g, new THREE.BoxGeometry(80, 6, 8), flatMat(0x5d4037), 0, 46, 0);
+    for (let i = 0; i < 5; i++) addTo(g, new THREE.CylinderGeometry(1.5, 1.5, 90, 5), flatMat(0x5d4037), -32 + i * 16, 45, 4);
+  } else if (a.style === 'palace') {     // the Royal Palace: white walls, gold-topped towers and purple banners
+    addTo(g, new THREE.BoxGeometry(260, 90, 30), white, 0, 45, -a.r * 0.5);
+    for (const sx of [-1, 0, 1]) { addTo(g, new THREE.CylinderGeometry(26, 28, sx ? 150 : 190, 12), white, sx * 140, sx ? 75 : 95, -a.r * 0.5); addTo(g, new THREE.ConeGeometry(32, 50, 12), gold, sx * 140, (sx ? 150 : 190) + 25, -a.r * 0.5); }
+    for (const sx of [-1, 1]) addTo(g, new THREE.BoxGeometry(30, 60, 2), purple, sx * 70, 55, -a.r * 0.5 + 16);
+  } else {                               // Enru's Thunder Throne: a giant gold throne on a storm cloud, ringed by lightning rods
+    addTo(g, new THREE.CylinderGeometry(a.r * 0.75, a.r * 0.8, 10, 40), stone, 0, 5, 0);
+    const back = -a.r * 0.55;
+    addTo(g, new THREE.BoxGeometry(120, 30, 70), gold, 0, 25, back + 20);
+    addTo(g, new THREE.BoxGeometry(120, 160, 16), gold, 0, 100, back - 10);
+    addTo(g, new THREE.BoxGeometry(20, 110, 4), yel, 0, 110, back - 1).rotation.z = 0.35;   // a big lightning bolt on the throne
+    for (let i = 0; i < 5; i++) addTo(g, new THREE.SphereGeometry(60 + i * 6, 12, 10), flatMat(0x546e7a), -120 + i * 60, 200, back - 30).scale.y = 0.5;   // a storm cloud over it
+    for (let i = 0; i < 8; i++) { const an = i / 8 * Math.PI * 2; rod(Math.cos(an) * a.r * 0.85, Math.sin(an) * a.r * 0.85, 140); }
+  }
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  return g;
 }
 function midCloudFar3D(j) {        // the Middle Skylands seen from far below: a huge white cloud way up in the sky
   const il = ISLANDS[j], g = new THREE.Group(), rr = seeded(il.seed + 3), sz = il.size || 1;
@@ -5835,7 +6047,7 @@ const AURA_DMG = 1.5, AURA_ARMOR = 0.7, AIR_JUMPS = Infinity, DASH_CD = 1.2;   /
 const hasAbil = id => !!(save.abil && save.abil[id]);
 const nextAbility = () => isl().mid ? teacherList().find(a => !hasAbil(a.id)) : ABILITIES.find(a => !a.sky && !hasAbil(a.id));
 function teacherPos() {
-  const I = isl(); if (I.mid) return { x: CX - 85, y: CY + 10 };   // inside the Sky Temple
+  const I = isl(); if (I.mid && !I.upper) return { x: CX - 85, y: CY + 10 };   // inside the Sky Temple
   if (!I.colosseum) return null;
   const d = dockPoint(); return { x: d.x - 250, y: d.y - 110 };
 }
@@ -6305,6 +6517,7 @@ function renderPanel() {
   setHTML('islands', ISLANDS.map((it, i) => {
     const here = i === save.island, ok = L >= it.levelToGo;
     const btn = here ? '<button disabled>📍 Here</button>'
+      : ok && it.upper ? '<span class="tag">🔵 Teleport Pad in Middle Skylands</span>'
       : ok && it.mid ? '<span class="tag">🪂 Fly up from Lower Skylands</span>'
       : ok ? '<span class="tag">⛵ Sail there by ship</span>'
       : `<button disabled>🔒 Lv ${it.levelToGo}</button>`;
