@@ -192,6 +192,9 @@ const ENEMY = {
   romanWarrior:{ name: 'Roman Warrior',    hp: 24000,dmg: 380,xp: 11000,r: 17, speed: 66, tall: true, reach: 22 },
   gladiator:   { name: 'Gladiator',        hp: 30000,dmg: 420,xp: 13000,r: 19, speed: 62, tall: true, reach: 26 },
   champion:    { name: 'Champion',         hp: 280000,dmg: 520,xp: 220000,r: 48, speed: 64, boss: true, tall: true, reach: 30 },   // Colosseum Island's boss
+  lavaBandit:  { name: 'Lava Bandit',      hp: 34000,dmg: 460,xp: 15000,r: 17, speed: 68, tall: true, reach: 20 },
+  lavaSpy:     { name: 'Lava Spy',         hp: 42000,dmg: 500,xp: 18000,r: 17, speed: 76, tall: true, reach: 24 },
+  magmaGeneral:{ name: 'Magma General',    hp: 320000,dmg: 580,xp: 260000,r: 50, speed: 62, boss: true, tall: true, reach: 30 },   // Lava Village's boss: he lives INSIDE the volcano
   sentation:   { name: 'Sentation',        hp: 300000,dmg: 650,xp: 400000,r: 48, speed: 66, boss: true, tall: true, reach: 30 },   // Death Island's level 500 boss
 };
 function spearMesh() {             // a spear thrown by the crowd: a wooden stick with a bronze point, falling point-down
@@ -207,7 +210,7 @@ function featherMesh() {           // Flamingo's giant pink feather: a long stem
   return g;
 }
 const theName = n => /^The /.test(n) ? n : 'the ' + n;   // 'the Gorilla King', but 'The Chef' (not 'the The Chef')
-const ENEMY_COLOR = { crab: 0xe5533d, crabKing: 0xc62828, monkey: 0x8d5a3b, gorilla: 0x555555, gorillaKing: 0x263238, robot: 0x90a4ae, cyborg: 0x546e7a, chef: 0xfafafa, frostBandit: 0x1565c0, snowman: 0xffffff, yeti: 0xeceff1, sandBandit: 0xd7b98e, sandGeneral: 0xb8860b, crocodile: 0x558b2f, sentation: 0x4a148c, armySoldier: 0x558b2f, headOfDeport: 0x33691e, skyBandit: 0x4fc3f7, skyRuler: 0xfafafa, skyMonarch: 0xffd54f, criminal: 0xff6d00, dangerCriminal: 0x212121, keeper: 0x283593, chiefKeeper: 0x1a237e, flamingo: 0xff4081, romanWarrior: 0xc62828, gladiator: 0x8d6e63, champion: 0xffc107 };
+const ENEMY_COLOR = { crab: 0xe5533d, crabKing: 0xc62828, monkey: 0x8d5a3b, gorilla: 0x555555, gorillaKing: 0x263238, robot: 0x90a4ae, cyborg: 0x546e7a, chef: 0xfafafa, frostBandit: 0x1565c0, snowman: 0xffffff, yeti: 0xeceff1, sandBandit: 0xd7b98e, sandGeneral: 0xb8860b, crocodile: 0x558b2f, sentation: 0x4a148c, armySoldier: 0x558b2f, headOfDeport: 0x33691e, skyBandit: 0x4fc3f7, skyRuler: 0xfafafa, skyMonarch: 0xffd54f, criminal: 0xff6d00, dangerCriminal: 0x212121, keeper: 0x283593, chiefKeeper: 0x1a237e, flamingo: 0xff4081, romanWarrior: 0xc62828, gladiator: 0x8d6e63, champion: 0xffc107, lavaBandit: 0xbf360c, lavaSpy: 0x212121, magmaGeneral: 0xff6d00 };
 
 const ISLANDS = [
   {
@@ -371,6 +374,25 @@ const ISLANDS = [
     bossTalk: "The greatest fighter of all is the Champion! He waits in the middle of the Grand Colosseum, and when he fights, the crowd throws SPEARS! Reach level 275 and beat him!",
   },
   {
+    name: 'Lava Village', levelToGo: 300, seed: 167,   // the designer's design: a volcano next to two baseplates, the boss lives INSIDE the volcano
+    volc: { x: 0, y: -0.4, R: 700, top: 400, rc: 280, rf: 200, floor: 200, gap: 0.17, back: 0.6 },   // R = how wide, top = how tall, rc = the crater rim, rf/floor = the crater floor, gap/back = the hole in the side
+    theme: { sand: 0x6d4c41, grass: 0x4e342e },
+    minions: [{ type: 'lavaBandit', count: 18 }, { type: 'lavaSpy', count: 14 }], villages: 0, size: 2.4, trees: 0.15,
+    areas: [
+      { name: 'Lava Bandit Baseplate', x: -0.55, y: 0.1, r: 340, types: ['lavaBandit'], look: 'lava', style: 'base1', icon: '🔥', plate: { top: 10, ramp: 0 } },
+      { name: 'Lava Spy Baseplate',    x: 0.55, y: 0.1, r: 300, types: ['lavaSpy'], look: 'lava', style: 'base2', icon: '🕵️', plate: { top: 150, ramp: 300 } },   // higher than the first one: walk up the ramp
+      { name: 'The Volcano',           x: 0, y: -0.4, r: 700, boss: true, look: 'lava', style: 'volcano', icon: '🌋' },
+    ],
+    quests: [
+      { id: 'lava1', text: 'Beat 8 Lava Bandits', target: 'lavaBandit', need: 8, level: 300, rewardXp: 70000,
+        talk: "Welcome to Lava Village! Careful, the ground is HOT. The Lava Bandits hang out on the big baseplate to the west. Beat 8 Lava Bandits!" },
+      { id: 'lava2', text: 'Beat 9 Lava Spies', target: 'lavaSpy', need: 9, level: 330, rewardXp: 80000,
+        talk: "Someone is watching us... it's the Lava Spies! They hide on the HIGH baseplate in the east. Walk up the ramp and beat 9 Lava Spies!" },
+    ],
+    boss: { type: 'magmaGeneral', level: 350, rewardXp: 90000 },
+    bossTalk: "The Magma General lives INSIDE the volcano! Climb to the top, jump down into the crater and beat him. He makes MAGMA rain from the sky! Reach level 350 first. Oh, and there's a spooky shop in the hole on the side of the volcano...",
+  },
+  {
     name: 'Death Island', levelToGo: 500, seed: 83, death: true, special: true,   // special = shown in its own list when you teleport
     theme: { sand: 0x6d6875, grass: 0x4a4458 },
     minions: [], villages: 0, size: 1.7, trees: 0.5,
@@ -405,6 +427,10 @@ ISLANDS.forEach(isl => {
   const inZone = (x, y, pad) => isl.zone && x > isl.zone.x0 - pad && x < isl.zone.x1 + pad && y > isl.zone.y0 - pad && y < isl.zone.y1 + pad;
   const r = seeded(isl.seed); const p1 = r() * 6, p2 = r() * 6, p3 = r() * 6;
   isl.f = a => 0.9 + 0.06 * Math.sin(3 * a + p1) + 0.035 * Math.sin(5 * a + p2) + 0.02 * Math.sin(7 * a + p3);
+  if (isl.volc) {                   // Lava Village: where the volcano and the baseplates are on the map
+    const V = isl.volc; V.cx = CX + V.x * RX; V.cy = CY + V.y * RY;
+    isl.lavaPlates = isl.areas.filter(a => a.plate).map(a => Object.assign(a.plate, { x: CX + a.x * RX, y: CY + a.y * RY, half: a.r }));
+  }
   if (isl.sky) {                    // the sky clouds: the first one is placed by hand, each next one sits at the top of a ladder
     isl.clouds = []; isl.ladders = [];
     for (const a of isl.areas) a.cloud.top += isl.skyH;   // the clouds sit on top of the floating island
@@ -504,6 +530,7 @@ ISLANDS.forEach(isl => {
   for (let i = 0; i < 8000 * S * S && isl.deco.length < 150 * S * S * (isl.trees ?? 1); i++) {
     const { x, y } = spot(0.12, 0.86);
     if (!clearOfPaths(x, y, 0)) continue;
+    if (isl.volc && lavaH(isl, x, y) > 0) continue;   // no trees on the volcano or the baseplates
     if (isl.huts.some(h => Math.hypot(h.x - x, h.y - y) < 70)) continue;
     if (isl.deco.some(d => Math.hypot(d.x - x, d.y - y) < 58)) continue;
     isl.deco.push({ x, y, s: 0.8 + r() * 0.6, rot: r() * 6.28 });
@@ -511,7 +538,7 @@ ISLANDS.forEach(isl => {
 });
 const isl = () => ISLANDS[save.island];
 // Where every island is in the big ocean (the middle of each island). You sail between them with a ship!
-const WORLD_POS = [{ x: 0, y: 0 }, { x: 7600, y: -1200 }, { x: 15200, y: 600 }, { x: 23700, y: -900 }, { x: 32100, y: 800 }, { x: 34600, y: -6900 }, { x: 42300, y: -8600 }, { x: 51200, y: -3600 }, { x: 59600, y: 2600 }, { x: 40400, y: -600 }];
+const WORLD_POS = [{ x: 0, y: 0 }, { x: 7600, y: -1200 }, { x: 15200, y: 600 }, { x: 23700, y: -900 }, { x: 32100, y: 800 }, { x: 34600, y: -6900 }, { x: 42300, y: -8600 }, { x: 51200, y: -3600 }, { x: 59600, y: 2600 }, { x: 67400, y: -2200 }, { x: 40400, y: -600 }];
 // the middle of island j, measured from the island you're on now
 function islandCenter(j) { return { x: CX + WORLD_POS[j].x - WORLD_POS[save.island].x, y: CY + WORLD_POS[j].y - WORLD_POS[save.island].y }; }
 // how far a point is from island j: below 1 = on the island, 1 = the beach edge, 2 = twice as far out
@@ -551,11 +578,30 @@ function platH(x, y, fromH = Infinity) {   // fromH = how high YOU are: a cloud 
     }
     return h;
   }
+  if (I.volc) return lavaH(I, x, y);
   const P = I.plat; if (!P) return 0;
   const dx = x - P.x, dy = y - P.y;
   if (Math.hypot(dx, dy) < P.R) return P.top;
   if (dy > 0 && Math.abs(dx) < 60 && dy < P.R + P.ramp) return Math.max(0, P.top * (1 - (dy - Math.sqrt(P.R * P.R - dx * dx)) / P.ramp));
   return 0;
+}
+// Lava Village: how high the ground is on the baseplates (and their ramp) and on the volcano
+function lavaH(I, x, y) {
+  let h = 0;
+  for (const P of I.lavaPlates) {
+    const dx = x - P.x, dy = y - P.y;
+    if (Math.abs(dx) < P.half && Math.abs(dy) < P.half) h = Math.max(h, P.top);
+    else if (P.ramp && Math.abs(dx) < 60 && dy >= P.half && dy < P.half + P.ramp) h = Math.max(h, P.top * (1 - (dy - P.half) / P.ramp));   // the ramp goes down to the south
+  }
+  const V = I.volc, dx = x - V.cx, dy = y - V.cy, d = Math.hypot(dx, dy);
+  if (d < V.R) {
+    const a = Math.atan2(dy, dx) - Math.PI / 2, off = Math.abs(Math.atan2(Math.sin(a), Math.cos(a)));
+    if (off < V.gap && d > V.R * V.back) return h;                                       // the hole in the side (the shop is in here)
+    if (d > V.rc) h = Math.max(h, V.top * (V.R - d) / (V.R - V.rc));                     // the outside slope: walk up it!
+    else if (d > V.rf) h = Math.max(h, V.floor + (V.top - V.floor) * (d - V.rf) / (V.rc - V.rf));   // the inside of the crater
+    else h = Math.max(h, V.floor);                                                       // the crater floor, where the Magma General lives
+  }
+  return h;
 }
 function solidAt(x, y, r = 0) {    // walls and houses (not the platform): enemies can't walk through these
   let g = 0;
@@ -586,7 +632,7 @@ function randomPoint(minR = 0.25) {
   for (let i = 0; i < 500; i++) {
     const a = Math.random() * Math.PI * 2, k = minR + Math.random() * (0.82 - minR);
     const x = CX + Math.cos(a) * RX * isl().f(a) * k, y = CY + Math.sin(a) * RY * isl().f(a) * k;
-    if (insideIsland(x, y, 0.85)) return { x, y };
+    if (insideIsland(x, y, 0.85) && !(isl().volc && lavaH(isl(), x, y) > 0)) return { x, y };
   }
   return { x: CX, y: CY };
 }
@@ -609,7 +655,7 @@ function spawnPoint(type) {        // minions appear inside their own area, if t
 
 // ================= Save data =================
 const SAVE_KEY = 'islandquest3d_save';
-function newSave() { return { level: 0, xp: 0, island: 0, q: {}, bosses: {}, kills: 0, inv: { combat: 1 }, equipped: 'combat' }; }
+function newSave() { return { level: 0, xp: 0, island: 0, q: {}, bosses: {}, kills: 0, inv: { combat: 1 }, equipped: 'combat', v2: true, v3: true, v4: true, v5: true, v6: true }; }   // a new save never needs moving
 let save = newSave();
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s && typeof s.level === 'number') save = Object.assign(newSave(), s); } catch (e) {}
 // Army Fortress became island 6, so Death Island moved from 6 to 7: move old saves along with it
@@ -638,6 +684,12 @@ if (!save.v5) {                  // Colosseum Island became island 9, so Death I
   if (save.island === 8) save.island = 9;
   if (save.bosses[8]) { save.bosses[9] = save.bosses[8]; delete save.bosses[8]; }
   if (save.q.boss8) { save.q.boss9 = save.q.boss8; delete save.q.boss8; }
+}
+if (!save.v6) {                  // Lava Village became island 10, so Death Island moved from 10 to 11
+  save.v6 = true;
+  if (save.island === 9) save.island = 10;
+  if (save.bosses[9]) { save.bosses[10] = save.bosses[9]; delete save.bosses[9]; }
+  if (save.q.boss9) { save.q.boss10 = save.q.boss9; delete save.q.boss9; }
 }
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
 
@@ -704,6 +756,12 @@ const TRACKS = [
     melody: ['C5',0,'C5','E5','G5','-','-',0,  'G5',0,'B5','G5','D5','-',0,0,  'A5','-','G5',0,'E5','-','C5',0,  'F5','-','A5','-','C6','-',0,0,
              'C6','-','B5','A5','G5','-','E5',0,  'D5','-','G5',0,'B5','-','D6',0,  'C6','-','A5',0,'F5','-','A5',0,  'G5','-','-','-','G4','G4','C5',0],
     drums: { kick: 'x..xx...', clap: '..x...x.', tomLow: 'x.......' } },
+  { name: 'Volcano Rumble', bpm: 132,             // Lava Village: fast, fiery and a bit scary, with rumbling drums
+    chords: ['Em', 'Em', 'C', 'D', 'Em', 'Em', 'C', 'B'],
+    lead: 'synth', stab: false, bassSteps: [0, 2, 3, 4, 6],
+    melody: ['E5',0,'E5','G5','B5','-','A5','G5',  'E5','-',0,0,'D5','E5','G5',0,  'C5','-','E5','-','G5','-','E5',0,  'D5','-','F#5','-','A5','-','F#5',0,
+             'E5','G5','B5','-','E6','-','D6','B5',  'G5','-','E5',0,'B4','-','E5',0,  'C6','-','B5','A5','G5','-','E5',0,  'D#5','-','F#5','-','B5','-','-',0],
+    drums: { kick: 'x.x.x.x.', clap: '..x...x.', tomLow: 'x..x..x.' } },
   { name: 'Skull Rock', bpm: 76,                  // Death Island: a slow, creepy pipe organ, a ghost bell and deep, low drums
     chords: ['Dm', 'Dm', 'A', 'Dm', 'Gm', 'Dm', 'A', 'A'],
     lead: 'organ', stab: false, bell: true, bassSteps: [0, 4],
@@ -948,6 +1006,11 @@ function swing() {
     if (near) { p.dir = Math.atan2(near.x - p.x, near.y - p.y); hits = [near]; }
   }
   for (const e of hits) { attack(e, w.dmg); if (w.light) burst(e.x, e.y, LIGHT_COLORS, 8, 120, 24); if (w.freeze && !e.dead) { e.stuck = Math.max(e.stuck || 0, e.def.boss ? 0.4 : 0.9); burst(e.x, e.y, ['#e1f5fe', '#81d4fa', '#ffffff'], 8, 100, 20); } }
+  if (w.soul && hits.length) {   // Death Cane: every hit steals a little soul and heals you
+    const mh = playerMaxHp(save.level); p.hp = Math.min(mh, p.hp + mh * 0.02 * hits.length);
+    for (const e of hits) burst(e.x, e.y, ['#b9f6ca', '#69f0ae', '#e1bee7'], 8, 110, 24);
+    floatText('+SOUL', p.x, p.y, '#69f0ae', 60);
+  }
   if (w.triple) {  // Triple Katana: three quick slashes (one from each sword)
     for (let i = 0; i < 3; i++) {
       const m = new THREE.Mesh(new THREE.TorusGeometry(38 + i * 6, 1.6, 4, 20, Math.PI * 0.8), new THREE.MeshBasicMaterial({ color: [0xffffff, 0xa5d6a7, 0xffcdd2][i], transparent: true, opacity: 0.85, depthWrite: false }));
@@ -1120,16 +1183,16 @@ function update(dt) {
     if (e.aggro) {
       if (dist(e, p) > 420) { e.aggro = false; e.hp = e.def.hp; continue; }
       e.dir = Math.atan2(p.x - e.x, p.y - e.y);
-      if (e.type === 'headOfDeport' || e.type === 'skyMonarch' || e.type === 'flamingo' || e.type === 'champion') {
+      if (e.type === 'headOfDeport' || e.type === 'skyMonarch' || e.type === 'flamingo' || e.type === 'champion' || e.type === 'magmaGeneral') {
         e.cannon = (e.cannon ?? 5) - dt;
         if (e.cannon <= 0) {
-          const zap = e.type === 'skyMonarch', feather = e.type === 'flamingo', spear = e.type === 'champion';
-          e.cannon = zap || feather || spear ? 6 : 7; floatText(spear ? 'THE CROWD THROWS SPEARS!' : feather ? 'FEATHER RAIN!' : zap ? 'THUNDER FROM THE SKY!' : 'FIRE THE CANNONS!', e.x, e.y, feather ? '#ff80ab' : '#ffd54f', e.r * 3 + 30);
-          for (let i = 0; i < (feather || spear ? 7 : 5); i++) {
+          const zap = e.type === 'skyMonarch', feather = e.type === 'flamingo', spear = e.type === 'champion', magma = e.type === 'magmaGeneral';
+          e.cannon = zap || feather || spear || magma ? 6 : 7; floatText(magma ? 'MAGMA RAIN!' : spear ? 'THE CROWD THROWS SPEARS!' : feather ? 'FEATHER RAIN!' : zap ? 'THUNDER FROM THE SKY!' : 'FIRE THE CANNONS!', e.x, e.y, feather ? '#ff80ab' : '#ffd54f', e.r * 3 + 30);
+          for (let i = 0; i < (feather || spear || magma ? 7 : 5); i++) {
             const x = p.x + (i ? rand(-110, 110) : 0), y = p.y + (i ? rand(-110, 110) : 0);
             const warn = new THREE.Mesh(new THREE.RingGeometry(40, 50, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xff1744, transparent: true, opacity: 0.8, depthWrite: false }));
-            warn.position.set(x, groundAt(x, y) + 4, y); if (zap) warn.material.color.set(0xffeb3b); if (feather) warn.material.color.set(0xff4081); if (spear) warn.material.color.set(0xffc107); scene.add(warn);
-            const ball = spear ? spearMesh() : feather ? featherMesh() : zap ? new THREE.Mesh(new THREE.CylinderGeometry(6, 6, 400, 8), new THREE.MeshBasicMaterial({ color: 0xfff59d })) : new THREE.Mesh(new THREE.SphereGeometry(12, 10, 8), flatMat(0x212121)); ball.visible = false; scene.add(ball); warn.userData.ball = ball;
+            warn.position.set(x, groundAt(x, y) + 4, y); if (zap) warn.material.color.set(0xffeb3b); if (feather) warn.material.color.set(0xff4081); if (spear) warn.material.color.set(0xffc107); if (magma) warn.material.color.set(0xff6d00); scene.add(warn);
+            const ball = spear ? spearMesh() : feather ? featherMesh() : zap ? new THREE.Mesh(new THREE.CylinderGeometry(6, 6, 400, 8), new THREE.MeshBasicMaterial({ color: 0xfff59d })) : magma ? new THREE.Mesh(new THREE.SphereGeometry(18, 10, 8), new THREE.MeshBasicMaterial({ color: 0xff6d00 })) : new THREE.Mesh(new THREE.SphereGeometry(12, 10, 8), flatMat(0x212121)); ball.visible = false; scene.add(ball); warn.userData.ball = ball;
             slimeFx.push({ kind: 'cball', zap, feather, spear, mesh: warn, x, y, t: 0, delay: i * 0.15, life: 1.6, dmg: Math.round(e.def.dmg * 0.7) });
           }
         }
@@ -1272,6 +1335,7 @@ function farIsland3D(j) {
   const r = seeded(il.seed + 99), trees = [];
   for (let i = 0; i < (j === 2 ? 30 : 90); i++) { const a = r() * Math.PI * 2, k = 0.15 + r() * 0.65; trees.push({ x: Math.cos(a) * rx * il.f(a) * k, y: Math.sin(a) * ry * il.f(a) * k, s: 0.8 + r() * 0.7 }); }
   g.add(instanced(new THREE.ConeGeometry(34, 120, 6), flatMat(il.sky ? 0xffffff : il.army ? 0x558b2f : il.death ? 0x3e2f4a : il.snow ? 0x1b5e20 : il.desert ? 0x689f38 : j === 1 ? 0x2e7d32 : 0x43a047), trees, (d, t) => { d.position.set(t.x, 60 * t.s, t.y); d.scale.setScalar(t.s); }));
+  if (il.volc) { const v = new THREE.Mesh(new THREE.ConeGeometry(il.volc.R, il.volc.top, 24), flatMat(0x3e2723)); v.position.set(il.volc.cx - 1300 * sz, il.volc.top / 2, il.volc.cy - 850 * sz); g.add(v); }   // Lava Village's volcano, seen from far away
   if (il.pyramid) { const py = new THREE.Mesh(new THREE.ConeGeometry(170, 230, 4), flatMat(0xd7b46a)); py.rotation.y = Math.PI / 4; py.position.set(il.pyramid.x - 1300 * sz, 115, il.pyramid.y - 850 * sz); g.add(py); }
   if (j === 2) {                    // Big Town: houses and the tall tower
     const hs = [];
@@ -1287,7 +1351,7 @@ function buildIsland3D() {
   bridgePlanks = [];
   const g = islandGroup = new THREE.Group(); scene.add(g);
   const il = isl(), th = il.theme, jungle = save.island === 1;
-  const sky = il.death ? 0x5e5873 : il.sky ? 0xc6ecff : 0x8fd3ff; scene.background.set(sky); scene.fog.color.set(sky);   // Death Island has a dark, gloomy sky
+  const sky = il.death ? 0x5e5873 : il.volc ? 0xd9a08a : il.sky ? 0xc6ecff : 0x8fd3ff; scene.background.set(sky); scene.fog.color.set(sky);   // Death Island has a dark, gloomy sky
 
   // shallow water, foam, beach, grass
   g.add(flatShapeMesh(1.16, 0x4fc3f7, -5.5, { transparent: true, opacity: 0.55 }));
@@ -1325,7 +1389,7 @@ function buildIsland3D() {
     }
     g.add(instanced(new THREE.SphereGeometry(16, 10, 8).translate(0, 9, 0), flatMat(0xffffff), D, (d, t) => { d.position.set(t.x, 2 + il.skyH, t.y); d.scale.set(t.s * 1.4, t.s * 0.7, t.s); d.rotation.y = t.rot; }));
     g.add(instanced(new THREE.SphereGeometry(11, 10, 8).translate(13, 14, 0), flatMat(0xf5f5f5), D, (d, t) => { d.position.set(t.x, 2 + il.skyH, t.y); d.scale.setScalar(t.s); d.rotation.y = t.rot; }));
-  } else if (il.death) {            // dead trees: bare, crooked trunks with two branches
+  } else if (il.death || il.volc) {   // dead trees (burnt ones on Lava Village): bare, crooked trunks with two branches
     const bark = flatMat(0x3e2f2a);
     g.add(instanced(new THREE.CylinderGeometry(2.5, 5, 60, 6).translate(0, 30, 0), bark, D, (d, t) => { d.position.set(t.x, 2, t.y); d.rotation.set(0.15, t.rot, 0.1); d.scale.setScalar(t.s); }));
     for (const side of [-1, 1]) g.add(instanced(new THREE.CylinderGeometry(1.2, 2.2, 28, 5).translate(0, 14, 0).rotateZ(side * 0.9).translate(0, 36 + side * 6, 0), bark, D, (d, t) => { d.position.set(t.x, 2, t.y); d.rotation.y = t.rot; d.scale.setScalar(t.s); }));
@@ -1391,7 +1455,7 @@ function buildIsland3D() {
   // boss arena ring
   arenaRing = new THREE.Mesh(new THREE.RingGeometry(160, 170, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffd54f, transparent: true, opacity: 0.5 }));
   const bh = bossHome(); arenaRing.position.set(bh.x, 3 + platH(bh.x, bh.y), bh.y); g.add(arenaRing);
-  const AREA3D = { roman: roman3D, prison: prison3D, cloud: cloud3D, barracks: barracks3D, fortress: fortress3D, skullrock: skullRock3D, sandcamp: sandCamp3D, fort: fort3D, oasis: oasis3D, hideout: hideout3D, valley: valley3D, icepeak: icePeak3D, camp: crabCamp3D, town: town3D, lair: kingLair3D, bigtown: bigTown3D, factory: factory3D, lab: lab3D, kitchen: kitchen3D };
+  const AREA3D = { lava: lava3D, roman: roman3D, prison: prison3D, cloud: cloud3D, barracks: barracks3D, fortress: fortress3D, skullrock: skullRock3D, sandcamp: sandCamp3D, fort: fort3D, oasis: oasis3D, hideout: hideout3D, valley: valley3D, icepeak: icePeak3D, camp: crabCamp3D, town: town3D, lair: kingLair3D, bigtown: bigTown3D, factory: factory3D, lab: lab3D, kitchen: kitchen3D };
   for (const a of il.areas || []) g.add(AREA3D[a.look](a));
   for (const l of il.ladders || []) g.add(ladder3D(l));
   for (const h of il.houses) g.add(house3D(h));
@@ -1400,7 +1464,7 @@ function buildIsland3D() {
   const stall = shopStall3D(), sp = shopPos(); stall.position.set(sp.x, 2, sp.y); stall.rotation.y = Math.PI; g.add(stall);
   styleKiosk = null; gunShopMesh = null; teacherMesh = null;
   if (teacherPos()) { const tp = teacherPos(); teacherMesh = teacher3D(); teacherMesh.position.set(tp.x, 2 + groundAt(tp.x, tp.y), tp.y); g.add(teacherMesh); }
-  if (gunShopPos()) { const gp = gunShopPos(); gunShopMesh = gunShop3D(isJr()); gunShopMesh.position.set(gp.x, 2 + gp.h, gp.y); g.add(gunShopMesh); }
+  if (gunShopPos()) { const gp = gunShopPos(); gunShopMesh = gunShop3D(isDead() ? 'dead' : isJr() ? 'jr' : ''); gunShopMesh.position.set(gp.x, 2 + gp.h, gp.y); gunShopMesh.rotation.y = gp.rot || 0; g.add(gunShopMesh); }
   if (styleShopPos()) { const ss = styleShopPos(); styleKiosk = styleKiosk3D(); styleKiosk.position.set(ss.x, 2 + ss.h, ss.y - 4); g.add(styleKiosk); }
 }
 // ---- the purple Special Chest: purple box, gold bands and lock, and a magic glow ----
@@ -1506,6 +1570,59 @@ function ladder3D(l) {             // two wooden rails and rungs, from the botto
   return g;
 }
 // ---- Army Fortress ----
+function lava3D(a) {               // Lava Village: the two baseplates and the big volcano (with a crater on top and a hole in the side)
+  const I = isl(), g = new THREE.Group(), lava = new THREE.MeshBasicMaterial({ color: 0xff6d00, side: THREE.DoubleSide }), lavaY = new THREE.MeshBasicMaterial({ color: 0xffab00 });
+  const torch = (x, y, z) => { addTo(g, new THREE.CylinderGeometry(3, 4, 40, 6), flatMat(0x3e2723), x, y + 20, z); addTo(g, new THREE.SphereGeometry(8, 8, 6), lavaY, x, y + 44, z); };
+  if (a.style === 'volcano') {
+    const V = I.volc, R = V.R, gap = V.gap, dB = R * V.back, hB = V.top * (R - dB) / (R - V.rc);
+    g.position.set(V.cx, 2, V.cy);
+    const rock = new THREE.MeshStandardMaterial({ color: 0x3e2723, roughness: 0.95, side: THREE.DoubleSide }), dark = new THREE.MeshStandardMaterial({ color: 0x261a17, roughness: 1, side: THREE.DoubleSide });
+    const prof = pts => pts.map(([r, h]) => new THREE.Vector2(r, h));
+    // the mountain: from the foot, up to the rim, down into the crater. It goes all the way around except for the hole in the south side
+    g.add(new THREE.Mesh(new THREE.LatheGeometry(prof([[R, 0], [V.rc, V.top], [V.rf, V.floor], [0, V.floor]]), 64, gap, Math.PI * 2 - gap * 2), rock));
+    g.add(new THREE.Mesh(new THREE.LatheGeometry(prof([[dB, hB], [V.rc, V.top], [V.rf, V.floor], [0, V.floor]]), 6, -gap, gap * 2), rock));   // the rock above the back of the hole
+    const back = new THREE.Mesh(new THREE.CylinderGeometry(dB, dB, hB, 6, 1, true, -gap, gap * 2), dark); back.position.y = hB / 2; g.add(back);   // the back wall of the hole
+    for (const s of [-1, 1]) {      // the two side walls of the hole
+      const sn = Math.sin(s * gap), cs = Math.cos(s * gap), geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute([dB * sn, 0, dB * cs, dB * sn, hB, dB * cs, R * sn, 0, R * cs], 3)); geo.computeVertexNormals();
+      g.add(new THREE.Mesh(geo, dark));
+    }
+    for (const ph of [0.9, 1.7, 2.6, 3.5, 4.3, 5.3]) {   // glowing lava streams running down the outside
+      const st = new THREE.Mesh(new THREE.LatheGeometry(prof([[V.rc + 4, V.top + 1.5], [R - 120, V.top * 120 / (R - V.rc) + 1.5]]), 1, ph, 0.05), lava); g.add(st);
+    }
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(V.rc, 7, 6, 64).rotateX(Math.PI / 2), lava); rim.position.y = V.top + 2; g.add(rim);   // the glowing crater rim
+    addTo(g, new THREE.CircleGeometry(V.rf, 48).rotateX(-Math.PI / 2), flatMat(0x212121), 0, V.floor + 0.6, 0);   // the crater floor
+    addTo(g, new THREE.RingGeometry(V.rf - 16, V.rf + 4, 48).rotateX(-Math.PI / 2), lava, 0, V.floor + 1, 0);    // a ring of lava around the floor
+    for (let i = 0; i < 6; i++) addTo(g, new THREE.BoxGeometry(4, 1, 70 + (i % 3) * 20), lava, Math.cos(i) * 110, V.floor + 1, Math.sin(i * 2.3) * 100).rotation.y = i * 1.1;   // lava cracks
+    addTo(g, new THREE.BoxGeometry(110, 60, 50), dark, 0, V.floor + 30, -V.rf * 0.72);           // the Magma General's rock throne
+    addTo(g, new THREE.BoxGeometry(110, 110, 16), dark, 0, V.floor + 55, -V.rf * 0.72 - 26);
+    for (const sx of [-1, 1]) addTo(g, new THREE.SphereGeometry(12, 8, 6), lavaY, sx * 50, V.floor + 115, -V.rf * 0.72 - 26);
+    const smoke = new THREE.MeshBasicMaterial({ color: 0x757575, transparent: true, opacity: 0.35, depthWrite: false });
+    for (let i = 0; i < 7; i++) addTo(g, new THREE.SphereGeometry(60 + i * 14, 10, 8), smoke, Math.sin(i * 2.1) * 60, V.top + 90 + i * 55, Math.cos(i * 1.7) * 50);   // smoke puffing out of the top
+    for (const s of [-1, 1]) torch(Math.sin(s * gap * 0.75) * (R - 30), 0, Math.cos(s * gap * 0.75) * (R - 30));   // lava lamps at the door of the hole
+  } else {
+    const P = a.plate, base1 = a.style === 'base1';
+    g.position.set(P.x, 2, P.y);
+    addTo(g, new THREE.BoxGeometry(P.half * 2, P.top + 12, P.half * 2), flatMat(base1 ? 0x616161 : 0x455a64), 0, (P.top - 12) / 2, 0);   // the baseplate
+    const grid = new THREE.GridHelper(P.half * 2, 14, 0xff6d00, 0x212121); grid.position.y = P.top + 0.6; g.add(grid);
+    if (P.ramp) { const ramp = addTo(g, new THREE.BoxGeometry(120, 4, Math.hypot(P.ramp, P.top)), flatMat(0x37474f), 0, P.top / 2, P.half + P.ramp / 2); ramp.rotation.x = Math.atan2(P.top, P.ramp); }
+    for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) torch(sx * (P.half - 18), P.top, sy * (P.half - 18));
+    if (base1) {                    // the Lava Bandits' rock huts and a campfire
+      for (const [x, z] of [[-200, -200], [200, -200], [-200, 180], [220, 160]]) {
+        addTo(g, new THREE.SphereGeometry(48, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), flatMat(0x4e342e), x, P.top, z);
+        addTo(g, new THREE.BoxGeometry(24, 30, 4), flatMat(0x111111), x, P.top + 15, z + 46);
+      }
+      for (let i = 0; i < 3; i++) addTo(g, new THREE.CylinderGeometry(4, 4, 50, 6).rotateZ(Math.PI / 2), flatMat(0x5d4037), 0, P.top + 4, 0).rotation.y = i * 1.05;
+      addTo(g, new THREE.ConeGeometry(16, 40, 8), lava, 0, P.top + 22, 0);
+    } else {                        // the Lava Spies' hideout: a black tent and a spy telescope pointing at the volcano
+      const tent = addTo(g, new THREE.ConeGeometry(70, 80, 4), flatMat(0x212121), -120, P.top + 40, -120); tent.rotation.y = Math.PI / 4;
+      addTo(g, new THREE.CylinderGeometry(3, 3, 40, 6), flatMat(0x424242), 120, P.top + 20, -120);
+      const tel = addTo(g, new THREE.CylinderGeometry(5, 8, 50, 10), flatMat(0x37474f), 120, P.top + 46, -120); tel.rotation.set(-1.1, 0, 0.9);
+      for (const [x, z] of [[60, 120], [100, 140], [-80, 140]]) addTo(g, new THREE.BoxGeometry(34, 34, 34), flatMat(0x5d4037), x, P.top + 17, z);
+    }
+  }
+  return g;
+}
 function roman3D(a) {              // Colosseum Island: the Roman Camp (tents, banners), the Gladiator Pits (low walls, weapon racks) and the Grand Colosseum (a giant ring of arches)
   const g = new THREE.Group(), c = areaPos(a), stone = flatMat(0xe0cfa9), dark = flatMat(0xbfa77a), red = flatMat(0xc62828), gold = new THREE.MeshStandardMaterial({ color: 0xffc107, metalness: 0.7, roughness: 0.3 });
   if (a.style === 'arena') {          // two rings of arches around a sandy floor, with a gate in the south
@@ -1889,7 +2006,7 @@ function buildNpc() {
   addTo(head, new THREE.BoxGeometry(6, 1.5, 6), white, 0, 9.5, 8);                              // anchor badge
   return g;
 }
-const HELD_IDS = ['crabKatana', 'gorillaHammer', 'waxSword', 'cyborgSpear', 'chefCutlass', 'slingshot', 'musket', 'dragonBreath', 'iceDagger', 'frostbiteBlade', 'scimitar', 'crocChomper', 'sandBlaster', 'tidebreaker', 'lightSpear', 'iceTrident', 'bayonet', 'commandSaber', 'cloudCutter', 'rulerStaff', 'monarchScepter', 'tripleKatana', 'bigento', 'ballAndChain', 'keeperBaton', 'chiefMace', 'flamingoBlade', 'gladius', 'gladiatorAxe', 'championSpear'];   // every weapon that has a 3D model in your hand
+const HELD_IDS = ['crabKatana', 'gorillaHammer', 'waxSword', 'cyborgSpear', 'chefCutlass', 'slingshot', 'musket', 'dragonBreath', 'iceDagger', 'frostbiteBlade', 'scimitar', 'crocChomper', 'sandBlaster', 'tidebreaker', 'lightSpear', 'iceTrident', 'bayonet', 'commandSaber', 'cloudCutter', 'rulerStaff', 'monarchScepter', 'tripleKatana', 'bigento', 'ballAndChain', 'keeperBaton', 'chiefMace', 'flamingoBlade', 'gladius', 'gladiatorAxe', 'championSpear', 'magmaDagger', 'spyKnife', 'magmaSword', 'deathCane'];   // every weapon that has a 3D model in your hand
 function buildPlayer() {
   const g = new THREE.Group(), skin = flatMat(0xf1c27d), shirt = flatMat(0x2979ff), dark = flatMat(0x37474f), hair = flatMat(0x6d4c41);
   g.userData.legL = addTo(g, new THREE.CapsuleGeometry(3, 6, 2, 6), dark, -4, 6, 0);
@@ -2048,6 +2165,28 @@ function buildPlayer() {
   addTo(csp, new THREE.ConeGeometry(3.5, 14, 6).rotateX(Math.PI / 2), goldM, 0, 0, 70);
   addTo(csp, new THREE.TorusGeometry(2.4, 0.7, 4, 10), goldM, 0, 0, 62);
   g.userData.armR.add(csp); g.userData.championSpear = csp;
+  const hot = new THREE.MeshBasicMaterial({ color: 0xff6d00 });
+  const mdg = new THREE.Group(); mdg.position.set(0, -15, 0);              // Magma Dagger: a short glowing blade
+  addTo(mdg, new THREE.CylinderGeometry(1.5, 1.5, 8, 6).rotateX(Math.PI / 2), flatMat(0x212121), 0, 0, 2);
+  addTo(mdg, new THREE.BoxGeometry(1, 3.5, 16), hot, 0, 0, 13);
+  g.userData.armR.add(mdg); g.userData.magmaDagger = mdg;
+  const spk = new THREE.Group(); spk.position.set(0, -15, 0);              // Spy Knife: black with a red-hot edge
+  addTo(spk, new THREE.CylinderGeometry(1.4, 1.4, 8, 6).rotateX(Math.PI / 2), flatMat(0x424242), 0, 0, 2);
+  addTo(spk, new THREE.BoxGeometry(1, 3, 18), flatMat(0x212121), 0, 0, 14);
+  addTo(spk, new THREE.BoxGeometry(1.2, 0.8, 18), hot, 0, 1.6, 14);
+  g.userData.armR.add(spk); g.userData.spyKnife = spk;
+  const msw = new THREE.Group(); msw.position.set(0, -15, 0);              // Magma Greatsword: a huge rock blade with lava inside
+  addTo(msw, new THREE.CylinderGeometry(1.6, 1.6, 12, 6).rotateX(Math.PI / 2), flatMat(0x212121), 0, 0, 2);
+  addTo(msw, new THREE.BoxGeometry(14, 2.5, 3), flatMat(0x212121), 0, 0, 8);
+  addTo(msw, new THREE.BoxGeometry(2.4, 9, 46), flatMat(0x3e2723), 0, 0, 33);
+  addTo(msw, new THREE.BoxGeometry(2.8, 3, 42), hot, 0, 0, 33);
+  g.userData.armR.add(msw); g.userData.magmaSword = msw;
+  const dcn = new THREE.Group(); dcn.position.set(0, -15, 0);              // Death Cane: a long black cane with a skull on top and a purple glow
+  addTo(dcn, new THREE.CylinderGeometry(1.2, 1.2, 50, 6).rotateX(Math.PI / 2), flatMat(0x212121), 0, 0, 18);
+  addTo(dcn, new THREE.SphereGeometry(4.5, 10, 8), flatMat(0xeceff1), 0, 0, 45);
+  for (const sx of [-1.6, 1.6]) addTo(dcn, new THREE.SphereGeometry(1.1, 6, 6), flatMat(0x111111), sx, 1.5, 48.5);
+  addTo(dcn, new THREE.TorusGeometry(3.2, 0.8, 4, 12), new THREE.MeshBasicMaterial({ color: 0xb388ff }), 0, 0, 39);
+  g.userData.armR.add(dcn); g.userData.deathCane = dcn;
   const tide = new THREE.Group(); tide.position.set(0, -15, 0);             // Tidebreaker: a huge deep-blue blade with white wave tips
   addTo(tide, new THREE.CylinderGeometry(1.6, 1.6, 10, 6).rotateX(Math.PI / 2), flatMat(0x3e2723), 0, 0, 1);
   addTo(tide, new THREE.BoxGeometry(14, 2.5, 3), goldM, 0, 0, 6.5);
@@ -2327,6 +2466,47 @@ function buildEnemy(type) {
       addTo(sp, new THREE.CylinderGeometry(r * 0.05, r * 0.05, r * 3.2, 6).rotateX(Math.PI / 2), flatMat(0x5d4037), 0, 0, r * 1.0);
       addTo(sp, new THREE.ConeGeometry(r * 0.14, r * 0.6, 6).rotateX(Math.PI / 2), gold, 0, 0, r * 2.85);
     }
+  } else if (type === 'lavaBandit' || type === 'lavaSpy' || type === 'magmaGeneral') {
+    // Lava Bandits: ash-gray clothes, a red bandana over the face and a glowing magma dagger. Lava Spies: a black hooded cloak, glowing orange goggles and two hot knives.
+    // The Magma General: a giant made of black volcano rock with glowing lava cracks, a general's cap and a huge magma sword
+    const kind = type === 'lavaBandit' ? 0 : type === 'lavaSpy' ? 1 : 2, skin = flatMat(0xd7a27a);
+    const glow = new THREE.MeshBasicMaterial({ color: 0xff6d00 }), glowY = new THREE.MeshBasicMaterial({ color: 0xffd54f });
+    const rock = flatMat(0x3e2723), ash = flatMat(0x616161), black = flatMat(0x212121), red = flatMat(0xbf360c);
+    const cloth = [ash, black, rock][kind];
+    parts.body = addTo(g, new THREE.CapsuleGeometry(r * 0.58, r * 0.85, 3, 8), cloth, 0, r * 1.35, 0);
+    addTo(g, new THREE.CylinderGeometry(r * 0.6, r * 0.6, r * 0.14, 12), kind === 1 ? red : glow, 0, r * 1.0, 0);   // belt
+    addTo(g, new THREE.SphereGeometry(r * 0.48, 12, 10), kind === 2 ? rock : skin, 0, r * 2.45, 0);
+    for (const sx of [-1, 1]) {
+      addTo(g, new THREE.CapsuleGeometry(r * 0.2, r * 0.6, 2, 6), cloth, sx * r * 0.3, r * 0.45, 0);
+      addTo(g, new THREE.CylinderGeometry(r * 0.24, r * 0.24, r * 0.3, 8), black, sx * r * 0.3, r * 0.2, 0);   // boots
+      if (kind === 1) addTo(g, new THREE.CylinderGeometry(r * 0.13, r * 0.13, r * 0.12, 10).rotateX(Math.PI / 2), glow, sx * r * 0.18, r * 2.5, r * 0.44);   // glowing goggles
+      else addTo(g, new THREE.SphereGeometry(r * 0.08, 6, 6), kind === 2 ? glowY : flatMat(0x111111), sx * r * 0.17, r * 2.52, r * 0.43);
+    }
+    parts.armL = addTo(g, new THREE.CapsuleGeometry(r * 0.18, r * 0.8, 2, 6), cloth, -r * 0.8, r * 1.45, 0);
+    parts.armR = addTo(g, new THREE.CapsuleGeometry(r * 0.18, r * 0.8, 2, 6), cloth, r * 0.8, r * 1.45, 0);
+    if (kind === 0) {
+      addTo(g, new THREE.SphereGeometry(r * 0.5, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), red, 0, r * 2.5, 0);   // red bandana on the head
+      addTo(g, new THREE.BoxGeometry(r * 0.8, r * 0.25, r * 0.1), red, 0, r * 2.3, r * 0.42);                      // and over the face
+      addTo(parts.armR, new THREE.BoxGeometry(r * 0.12, r * 0.12, r * 0.3), black, 0, -r * 0.5, r * 0.2);
+      addTo(parts.armR, new THREE.BoxGeometry(r * 0.08, r * 0.16, r * 0.8), glow, 0, -r * 0.5, r * 0.7);         // magma dagger
+    } else if (kind === 1) {
+      addTo(g, new THREE.SphereGeometry(r * 0.56, 12, 8, 0, Math.PI * 2, 0, Math.PI / 1.7), black, 0, r * 2.48, -r * 0.04);   // hood
+      addTo(g, new THREE.BoxGeometry(r * 1.2, r * 1.8, r * 0.08), black, 0, r * 1.4, -r * 0.58);                   // cloak
+      for (const arm of [parts.armL, parts.armR]) addTo(arm, new THREE.BoxGeometry(r * 0.06, r * 0.12, r * 0.7), glow, 0, -r * 0.5, r * 0.5);   // two hot knives
+    } else {
+      for (let i = 0; i < 6; i++) addTo(g, new THREE.BoxGeometry(r * 0.06, r * 0.5, r * 0.04), glow, (-0.3 + i * 0.12) * r, r * (1.1 + (i % 2) * 0.35), r * 0.57).rotation.z = (i % 3 - 1) * 0.5;   // lava cracks
+      for (const sx of [-1, 1]) { addTo(g, new THREE.SphereGeometry(r * 0.32, 10, 8), rock, sx * r * 0.7, r * 2.0, 0); addTo(g, new THREE.SphereGeometry(r * 0.12, 8, 6), glow, sx * r * 0.7, r * 2.3, 0); }   // big rock shoulders
+      addTo(g, new THREE.CylinderGeometry(r * 0.5, r * 0.52, r * 0.3, 14), flatMat(0x4e342e), 0, r * 2.85, 0);   // the general's cap
+      addTo(g, new THREE.BoxGeometry(r * 0.7, r * 0.06, r * 0.3), black, 0, r * 2.72, r * 0.4);                   // visor
+      addTo(g, new THREE.SphereGeometry(r * 0.1, 8, 6), new THREE.MeshStandardMaterial({ color: 0xffc107, metalness: 0.75, roughness: 0.25 }), 0, r * 2.9, r * 0.5);   // gold badge
+      addTo(g, new THREE.BoxGeometry(r * 0.4, r * 0.06, r * 0.05), glow, 0, r * 2.28, r * 0.44);                  // a glowing mouth
+      addTo(g, new THREE.BoxGeometry(r * 1.3, r * 1.8, r * 0.08), red, 0, r * 1.5, -r * 0.6);                     // cape
+      const sw = new THREE.Group(); sw.position.set(0, -r * 0.5, 0); parts.armR.add(sw);                           // a huge magma sword
+      addTo(sw, new THREE.CylinderGeometry(r * 0.06, r * 0.06, r * 0.5, 6).rotateX(Math.PI / 2), black, 0, 0, r * 0.2);
+      addTo(sw, new THREE.BoxGeometry(r * 0.5, r * 0.1, r * 0.1), black, 0, 0, r * 0.45);
+      addTo(sw, new THREE.BoxGeometry(r * 0.12, r * 0.4, r * 2.4), rock, 0, 0, r * 1.7);
+      addTo(sw, new THREE.BoxGeometry(r * 0.14, r * 0.14, r * 2.2), glow, 0, 0, r * 1.7);
+    }
   } else if (type === 'flamingo') {   // Flamingo (our own boss): a tall showman in a HUGE fluffy pink feather coat, a pink suit, a flamingo-head hat, shades and a pink feather blade
     const pink = flatMat(0xff4081), soft = flatMat(0xff80ab), suit = flatMat(0xad1457), skin = flatMat(0xf1c27d), gold = new THREE.MeshStandardMaterial({ color: 0xffc107, metalness: 0.7, roughness: 0.3 });
     parts.body = addTo(g, new THREE.CapsuleGeometry(r * 0.5, r * 0.95, 3, 8), suit, 0, r * 1.4, 0);
@@ -2440,7 +2620,7 @@ function buildEnemy(type) {
     if (king) addTo(g, new THREE.CylinderGeometry(r * 0.4, r * 0.45, r * 0.35, 6, 1, true), M(0xffd54f), 0, r * 2.5, r * 0.1).material.side = THREE.DoubleSide;
   }
   if (ENEMY[type].boss || ENEMY[type].mini) {
-    parts.aura = new THREE.Mesh(new THREE.SphereGeometry(r * 1.7, 16, 12), new THREE.MeshBasicMaterial({ color: type === 'crabKing' ? 0xff5252 : type === 'chef' ? 0xff9100 : type === 'yeti' ? 0x40c4ff : type === 'crocodile' ? 0x76ff03 : type === 'sentation' ? 0xd500f9 : type === 'headOfDeport' ? 0xffd54f : type === 'skyMonarch' ? 0xfff59d : type === 'flamingo' ? 0xff4081 : type === 'champion' ? 0xffd54f : type === 'keeper' ? 0x536dfe : type === 'chiefKeeper' ? 0xffd54f : 0x7c4dff, transparent: true, opacity: 0.18, depthWrite: false }));
+    parts.aura = new THREE.Mesh(new THREE.SphereGeometry(r * 1.7, 16, 12), new THREE.MeshBasicMaterial({ color: type === 'crabKing' ? 0xff5252 : type === 'chef' ? 0xff9100 : type === 'yeti' ? 0x40c4ff : type === 'crocodile' ? 0x76ff03 : type === 'sentation' ? 0xd500f9 : type === 'headOfDeport' ? 0xffd54f : type === 'skyMonarch' ? 0xfff59d : type === 'flamingo' ? 0xff4081 : type === 'champion' ? 0xffd54f : type === 'magmaGeneral' ? 0xff3d00 : type === 'keeper' ? 0x536dfe : type === 'chiefKeeper' ? 0xffd54f : 0x7c4dff, transparent: true, opacity: 0.18, depthWrite: false }));
     parts.aura.position.y = r; g.add(parts.aura);
   }
   g.userData.parts = parts;
@@ -2453,12 +2633,20 @@ function removeEnemyMesh(e) { if (e.mesh) { disposeGroup(e.mesh); e.mesh = null;
 function updateCamera(dt, snap) {
   const p = player, cs = camState;
   const fx = Math.sin(cs.yaw), fz = Math.cos(cs.yaw);
-  const tx = p.x - fx * cs.dist * Math.cos(cs.pitch), tz = p.y - fz * cs.dist * Math.cos(cs.pitch);
+  let tx = p.x - fx * cs.dist * Math.cos(cs.pitch), tz = p.y - fz * cs.dist * Math.cos(cs.pitch);
+  { const V = isl().volc; if (V && Math.hypot(p.x - V.cx, p.y - V.cy) < V.rc) {   // down in the crater: keep the camera inside the crater too, so the rim is not in the way
+    let s = 1; while (s > 0.2 && Math.hypot(p.x + (tx - p.x) * s - V.cx, p.y + (tz - p.y) * s - V.cy) > V.rc - 30) s -= 0.05;
+    tx = p.x + (tx - p.x) * s; tz = p.y + (tz - p.y) * s;
+  } }
   let ty = 30 + p.h + cs.dist * Math.sin(cs.pitch) + 20;
   { const I = isl(); if (I.skyH && p.h < I.skyH - 100 && (islandNd(save.island, tx, tz) < I.slab + 0.03 || islandNd(save.island, p.x, p.y) < I.slab)) ty = Math.min(ty, I.skyH - 70); }   // under the floating island
   for (const c of isl().clouds || []) {   // walking under a cloud: keep the camera below it, so you can still see
     if (c.top - CLOUD_THICK > p.h + 40 && (Math.hypot(tx - c.x, tz - c.y) < c.R + 30 || Math.hypot(p.x - c.x, p.y - c.y) < c.R)) ty = Math.min(ty, c.top - CLOUD_THICK - 6);
   }
+  { const I = isl(), V = I.volc; if (V) {   // Lava Village: the camera never goes inside the volcano, and in the crater it looks down over the rim
+    ty = Math.max(ty, lavaH(I, tx, tz) + 25);
+    if (Math.hypot(p.x - V.cx, p.y - V.cy) < V.rc) ty = Math.max(ty, V.top + 20);
+  } }
   const k = snap ? 1 : 1 - Math.exp(-dt * 10);
   camera.position.x += (tx - camera.position.x) * k;
   camera.position.y += (ty - camera.position.y) * k;
@@ -2574,7 +2762,7 @@ function sync3D() {
       const gl = chestMesh.userData.glow; gl.material.opacity = 0.12 + Math.sin(clock * 4) * 0.08; gl.scale.setScalar(1 + Math.sin(clock * 4) * 0.1); }
   }
   if (styleKiosk) styleKiosk.userData.portal.rotation.z += 0.03;
-  if (gunShopMesh) { const t = gunShopMesh.userData.tsuchiro; t.position.y = Math.abs(Math.sin(clock * 2)) * 1.5; }
+  if (gunShopMesh) { const t = gunShopMesh.userData.tsuchiro; t.position.y = t.userData.ghost ? 8 + Math.sin(clock * 1.5) * 4 : Math.abs(Math.sin(clock * 2)) * 1.5; }   // the ghost floats up and down
   if (ship) {
     const S = SHIPS[ship.type], m = ship.mesh, rock = ship.speed / S.speed;
     m.position.set(ship.x, Math.sin(clock * 1.8) * 1.5, ship.y); m.rotation.set(Math.sin(clock * 1.3) * 0.02, ship.dir, Math.sin(clock * 1.6) * 0.03);
@@ -2584,7 +2772,7 @@ function sync3D() {
   snowFall.visible = !!isl().snow;
   if (snowFall.visible) { snowFall.position.set(player.x, 0, player.y); const a = snowFall.geometry.attributes.position; for (let i = 0; i < a.count; i++) { let y = a.getY(i) - 1.6; if (y < 0) y = 600; a.setY(i, y); } a.needsUpdate = true; }
   ocean.position.x = player.x; ocean.position.z = player.y;
-  scene.fog.far += ((player.boat || islandNd(save.island, player.x, player.y) > 1.3 ? 9000 : 2600) - scene.fog.far) * 0.04;   // you can see much further out at sea
+  scene.fog.far += ((player.boat || islandNd(save.island, player.x, player.y) > 1.3 ? 9000 : isl().volc ? 4200 : 2600) - scene.fog.far) * 0.04;   // you can see much further out at sea (and the big volcano from anywhere on Lava Village)
   if (boat) { boat.position.y = -4 + Math.sin(clock * 2) * 1.5; boat.rotation.z = Math.sin(clock * 1.6) * 0.05; }
   if (npcMesh) {   // the Quest Giver breathes and turns to look at you when you come close
     const np = npcPos(), d = dist(player, np);
@@ -2675,7 +2863,7 @@ function drawHUD() {
   });
   { const gp = gunShopPos();
     if (gp) { const d = dist(player, gp), q = d < 1500 && proj(gp.x, gp.y, 110 + gp.h);
-      if (q) { label(isJr() ? "⚔️ Tsuchiro Jr.'s Sword Shop" : "🔫 Tsuchiro's Gun Shop", q.x, q.y, 15, '#ffcc80', 900, 4); if (d < 90 && Math.abs(player.h - gp.h) <= 30 && $('shop').hidden) label('Press E to shop', q.x, q.y + 18, 14, '#ffffff', 800, 4); } } }
+      if (q) { label(isDead() ? "💀 Tsuchiro Dead's Cane Shop" : isJr() ? "⚔️ Tsuchiro Jr.'s Sword Shop" : "🔫 Tsuchiro's Gun Shop", q.x, q.y, 15, '#ffcc80', 900, 4); if (d < 90 && Math.abs(player.h - gp.h) <= 30 && $('shop').hidden) label('Press E to shop', q.x, q.y + 18, 14, '#ffffff', 800, 4); } } }
   { const tp = teacherPos();
     if (tp) { const d = dist(player, tp), q = d < 1500 && proj(tp.x, tp.y, 95);
       if (q) { const nxt = nextAbility(); if (nxt && save.level >= 0) label('!', q.x, q.y - 22 - Math.abs(Math.sin(clock * 4)) * 5, 28, '#ffab40', 900, 5);
@@ -2846,6 +3034,12 @@ const ITEMS = {
   gladiatorAxe:{ name: 'Gladiator Axe',   icon: '🪓', type: 'weapon', dmg: 6.8, reach: 28, cd: 0.5, slam: true, desc: 'A huge two-handed axe. Every hit slams the ground! Gladiators drop it 6% of the time.' },
   laurelWreath:{ name: 'Golden Laurel',   icon: '🏅', type: 'trophy', desc: "The Champion's golden laurel wreath. Proof YOU are the new champion of the Colosseum!" },
   championSpear:{ name: "Champion's Spear", icon: '🔱', type: 'weapon', dmg: 7.4, reach: 46, cd: 0.42, desc: "The Champion's huge golden spear. It hits from REALLY far away! Dropped by the Champion (50%)." },
+  lavaRock:    { name: 'Lava Rock',       icon: '🌋', type: 'item',   desc: 'A still-warm rock from Lava Village. Good for the Perm Shop!' },
+  magmaDagger: { name: 'Magma Dagger',    icon: '🗡️', type: 'weapon', dmg: 6.4, reach: 20, cd: 0.26, desc: 'A glowing-hot dagger. Super fast! Lava Bandits drop it 8% of the time.' },
+  spyKnife:    { name: 'Spy Knife',       icon: '🔪', type: 'weapon', dmg: 6.8, reach: 24, cd: 0.24, desc: 'A sneaky black knife with a red-hot edge. The fastest blade around! Lava Spies drop it 6% of the time.' },
+  magmaBadge:  { name: 'Magma Badge',     icon: '🎖️', type: 'trophy', desc: "The Magma General's glowing badge. Proof you went INTO the volcano and won!" },
+  magmaSword:  { name: 'Magma Greatsword', icon: '⚔️', type: 'weapon', dmg: 8.2, reach: 34, cd: 0.5, slam: true, desc: "The Magma General's huge sword, glowing with lava. Every hit slams the ground! Dropped by the Magma General (50%)." },
+  deathCane:   { name: 'Death Cane',      icon: '🦯', type: 'weapon', dmg: 6.5, reach: 30, cd: 0.36, soul: true, desc: "A spooky black cane with a skull on top, from Tsuchiro Dead's shop. Every hit steals a little soul and HEALS you!" },
   prisonKey:   { name: 'Prison Key',      icon: '🗝️', type: 'item',   desc: 'An old iron key from Prison Island. Good for the Perm Shop!' },
   ballAndChain:{ name: 'Ball and Chain',  icon: '⛓️', type: 'weapon', dmg: 4.6, reach: 30, cd: 0.5, slam: true, desc: 'A heavy iron ball on a chain. Slow, but every hit SLAMS the ground! Dangerous Criminals drop it 6% of the time.' },
   keeperBaton: { name: "Keeper's Baton",  icon: '🏏', type: 'weapon', dmg: 5.0, reach: 22, cd: 0.3, desc: "The Keeper's black baton. Fast and strong! The Keeper drops it 25% of the time." },
@@ -2885,6 +3079,7 @@ const CHEST_LOOT = [['commonScroll', 0.60], ['rareScroll', 0.25], ['legendaryScr
 // what each enemy can drop: [item, chance from 0 to 1]
 const DROPS = {
   crab: [['crabClaw', 0.3]], monkey: [['banana', 0.35]], gorilla: [['gorillaFur', 0.3]],
+  lavaBandit: [['lavaRock', 0.3], ['magmaDagger', 0.08]], lavaSpy: [['lavaRock', 0.45], ['spyKnife', 0.06]], magmaGeneral: [['magmaBadge', 1], ['magmaSword', 0.5]],
   crabKing: [['kingCrown', 1], ['crabKatana', 0.5]], gorillaKing: [['gorillaCrown', 1], ['gorillaHammer', 0.5]],
   robot: [['robotGear', 0.3]], cyborg: [['robotGear', 0.45], ['cyborgSpear', 0.08]], chef: [['chefHat', 1], ['chefCutlass', 0.5]],
   frostBandit: [['frostShard', 0.3], ['iceDagger', 0.08]], snowman: [['carrot', 0.35], ['frostShard', 0.15]], yeti: [['yetiFang', 1], ['frostbiteBlade', 0.5]],
@@ -4705,10 +4900,14 @@ function shipSeller3D() {          // a sailor in a yellow raincoat next to a si
 // ================= Tsuchiro's Gun Shop (Big Town square) =================
 const GUN_SHOP = [{ id: 'slingshot', price: 5000 }, { id: 'musket', price: 20000 }, { id: 'dragonBreath', price: 10000000, level: 250 }];
 const JR_SHOP = [{ id: 'tripleKatana', price: 300000 }, { id: 'bigento', price: 2000000 }];   // Tsuchiro Jr. (Tsuchiro's son!) sells swords up in the Lower Skylands
+const DEAD_SHOP = [{ id: 'deathCane', price: 500000 }];   // Tsuchiro Dead (Tsuchiro... but a ghost!) sells canes in the hole of the volcano
 const isJr = () => !!isl().skyLadderTop;
-const shopList = () => isJr() ? JR_SHOP : GUN_SHOP;
+const isDead = () => !!isl().volc;
+const shopList = () => isDead() ? DEAD_SHOP : isJr() ? JR_SHOP : GUN_SHOP;
+const shopOwner = () => isDead() ? 'Tsuchiro Dead' : isJr() ? 'Tsuchiro Jr.' : 'Tsuchiro';
 function gunShopPos() {
-  const I = isl(); if (I.skyLadderTop) { const n = npcPos(); return { x: n.x + 200, y: n.y - 90, h: I.skyH }; }
+  const I = isl(); if (I.volc) { const V = I.volc; return { x: V.cx, y: V.cy + V.R * V.back + 50, h: 0, rot: Math.PI }; }   // inside the hole, facing out
+  if (I.skyLadderTop) { const n = npcPos(); return { x: n.x + 200, y: n.y - 90, h: I.skyH }; }
   const T = I.tower; return T ? { x: T.x + 150, y: T.y + 190, h: 0 } : null;
 }
 function openGunShop() {
@@ -4718,7 +4917,9 @@ function openGunShop() {
 }
 function renderGunShop() {
   const money = save.infAcorns ? '∞' : (save.acorns || 0).toLocaleString();
-  $('shopBody').innerHTML = (isJr() ? `<h2>⚔️ Tsuchiro Jr.'s Sword Shop</h2>
+  $('shopBody').innerHTML = (isDead() ? `<h2>💀 Tsuchiro Dead's Cane Shop</h2>
+    <div class="mats">"Boooo! Don't be scared. I'm <b>Tsuchiro Dead</b>. I used to sell guns... now I'm a ghost, and I sell spooky canes!" Your acorns: 🪙 <b>${money}</b><br>
+    Canes go in your hotbar (slot 3). <b>Left click</b> (or F) to swing.</div>` : isJr() ? `<h2>⚔️ Tsuchiro Jr.'s Sword Shop</h2>
     <div class="mats">"Hey hey! I'm <b>Tsuchiro Jr.</b> My dad sells guns down in Big Town, but up here in the sky, I sell the BEST swords!" Your acorns: 🪙 <b>${money}</b><br>
     Swords go in your hotbar (slot 3). <b>Left click</b> (or F) to swing.</div>` : `<h2>🔫 Tsuchiro's Gun Shop</h2>
     <div class="mats">"Welcome, welcome! I'm <b>Tsuchiro</b>. Best guns on the whole ocean!" Your acorns: 🪙 <b>${money}</b><br>
@@ -4736,21 +4937,26 @@ function buyGun(id) {
   if (!g || save.inv[id] || (g.level && save.level < g.level) || !(save.infAcorns || (save.acorns || 0) >= g.price)) return;
   if (!save.infAcorns) save.acorns -= g.price;
   save.inv[id] = 1; persist(); equip(id); renderHotbar(); renderGunShop();
-  toast(`${ITEMS[id].icon} You bought the ${ITEMS[id].name}! ${isJr() ? 'Tsuchiro Jr.' : 'Tsuchiro'} says: "Use it well!"`, '#ffcc80', 3.5);
+  toast(`${ITEMS[id].icon} You bought the ${ITEMS[id].name}! ${shopOwner()} says: "Use it well!"`, '#ffcc80', 3.5);
 }
-function gunShop3D(jr) {           // a wooden counter with guns (or swords) on the wall, and Tsuchiro (or Tsuchiro Jr.) behind it
-  const g = new THREE.Group(), wood = flatMat(0x6d4c41);
+function gunShop3D(kind) {         // a wooden counter with guns (or swords, or canes) on the wall, and Tsuchiro (or Tsuchiro Jr., or Tsuchiro Dead) behind it
+  const jr = kind === 'jr', dead = kind === 'dead';
+  const g = new THREE.Group(), wood = flatMat(dead ? 0x3e2723 : 0x6d4c41);
   addTo(g, new THREE.BoxGeometry(70, 22, 16), wood, 0, 11, 0);
   addTo(g, new THREE.BoxGeometry(74, 3, 20), flatMat(0xa1887f), 0, 23, 0);
   addTo(g, new THREE.BoxGeometry(90, 70, 6), flatMat(0x8d6e63), 0, 35, 46);                              // back wall
-  if (jr) for (const x of [-28, -14, 0, 14, 28]) addTo(g, new THREE.BoxGeometry(2, 30, 2), flatMat(0xeceff1), x, 50, 42).rotation.z = 0.3;   // swords on the wall
+  if (dead) for (const x of [-28, -14, 0, 14, 28]) { addTo(g, new THREE.BoxGeometry(2, 30, 2), flatMat(0x212121), x, 50, 42); addTo(g, new THREE.SphereGeometry(3, 8, 6), flatMat(0xeceff1), x, 66, 42); }   // canes with skulls on the wall
+  else if (jr) for (const x of [-28, -14, 0, 14, 28]) addTo(g, new THREE.BoxGeometry(2, 30, 2), flatMat(0xeceff1), x, 50, 42).rotation.z = 0.3;   // swords on the wall
   else for (const [x, c] of [[-28, 0x757575], [0, 0x546e7a], [28, 0xc62828]]) addTo(g, new THREE.BoxGeometry(18, 4, 2), flatMat(c), x, 52, 42);   // guns on the wall
   for (const x of [-42, 42]) addTo(g, new THREE.BoxGeometry(4, 80, 4), wood, x, 40, 20);
-  addTo(g, new THREE.BoxGeometry(94, 4, 40), flatMat(jr ? 0x1e88e5 : 0xd84315), 0, 82, 26);                              // roof (blue for Tsuchiro Jr.)
+  addTo(g, new THREE.BoxGeometry(94, 4, 40), flatMat(dead ? 0x4a148c : jr ? 0x1e88e5 : 0xd84315), 0, 82, 26);                              // roof (blue for Tsuchiro Jr., purple for Tsuchiro Dead)
   const t = new THREE.Group(); t.position.set(0, 0, 26); t.rotation.y = Math.PI; g.add(t);              // Tsuchiro
-  const skin = flatMat(0xf1c27d), robe = flatMat(jr ? 0x0d47a1 : 0x263238), red = flatMat(jr ? 0x42a5f5 : 0xd32f2f);
+  const ghostly = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.8, transparent: true, opacity: 0.7 });
+  const skin = dead ? ghostly(0xcfd8dc) : flatMat(0xf1c27d), robe = dead ? ghostly(0x37474f) : flatMat(jr ? 0x0d47a1 : 0x263238), red = dead ? ghostly(0x7c4dff) : flatMat(jr ? 0x42a5f5 : 0xd32f2f);
   if (jr) t.scale.setScalar(0.85);   // Tsuchiro Jr. is a bit smaller than his dad
-  for (const sx of [-4, 4]) addTo(t, new THREE.CapsuleGeometry(3, 6, 2, 6), flatMat(0x212121), sx, 6, 0);
+  t.userData.ghost = dead;           // Tsuchiro Dead is see-through and floats
+  if (dead) addTo(t, new THREE.ConeGeometry(9, 16, 10).rotateX(Math.PI), robe, 0, 6, 0);   // a ghost has a wispy tail, not legs
+  else for (const sx of [-4, 4]) addTo(t, new THREE.CapsuleGeometry(3, 6, 2, 6), flatMat(0x212121), sx, 6, 0);
   addTo(t, new THREE.CapsuleGeometry(9, 10, 3, 8), robe, 0, 20, 0);
   addTo(t, new THREE.BoxGeometry(19, 3, 19), red, 0, 17, 0);                                             // red belt
   for (const sx of [-1, 1]) addTo(t, new THREE.CapsuleGeometry(2.8, 9, 2, 6), robe, sx * 11.5, 21, 0).rotation.z = sx * 0.15;
@@ -4758,7 +4964,8 @@ function gunShop3D(jr) {           // a wooden counter with guns (or swords) on 
   addTo(t, new THREE.SphereGeometry(8.6, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), flatMat(0x111111), 0, 37, -0.5);   // black hair
   addTo(t, new THREE.CylinderGeometry(8.9, 8.9, 2.4, 16), red, 0, 40, 0);                                // red headband
   addTo(t, new THREE.SphereGeometry(2.6, 6, 6), flatMat(0x111111), 0, 44, -7);                           // hair bun
-  for (const sx of [-3, 3]) addTo(t, new THREE.BoxGeometry(2.6, 1, 1), flatMat(0x222222), sx, 37, 7.6);  // squinty smile-eyes
+  if (dead) for (const sx of [-3, 3]) for (const rz of [0.8, -0.8]) addTo(t, new THREE.BoxGeometry(3, 0.8, 1), flatMat(0x222222), sx, 37, 7.6).rotation.z = rz;   // X eyes: he's a ghost!
+  else for (const sx of [-3, 3]) addTo(t, new THREE.BoxGeometry(2.6, 1, 1), flatMat(0x222222), sx, 37, 7.6);  // squinty smile-eyes
   addTo(t, new THREE.BoxGeometry(4, 1, 1), flatMat(0x8d3f3f), 0, 32.5, 7.6);
   g.userData.tsuchiro = t; return g;
 }
