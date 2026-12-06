@@ -137,7 +137,7 @@
       <div class="avatar">🧭</div>
       <div><div class="pname">Explorer</div><div class="sub" id="pIsland"></div></div>
     </div>
-    <div class="lvl">Level <span id="pLevel">0</span><span class="muted"> / 2000</span></div>
+    <div class="lvl">Level <span id="pLevel">0</span></div>
     <div class="bar xp"><div id="xpFill"></div><span id="xpText"></span></div>
     <div class="bar hp"><div id="hpFill"></div><span id="hpText"></span></div>
     <div class="stats">
@@ -159,7 +159,7 @@
 import * as THREE from 'three';
 
 // ================= Game data (the designer's design) =================
-const MAX_LEVEL = 2000;
+const MAX_LEVEL = Infinity;   // the designer: no max level for now (he'll pick one later)
 const xpToNext = L => 30 + L * 10;         // XP needed to go from level L to L+1
 const playerDmg = L => 8 + L * 3;
 const playerMaxHp = L => 100 + L * 12;
