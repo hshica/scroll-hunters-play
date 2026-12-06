@@ -3471,7 +3471,8 @@ function sync3D() {
     if (m.userData['oar1']) for (const sx of [-1, 1]) m.userData['oar' + sx].rotation.x = Math.sin(clock * 6) * 0.6 * rock;
   }
   snowFall.visible = !!(isl().snow || isl().uw);
-  if (isl().upper) upperTick(); else if (isl().mid) midTick();   // snow falls down... and under the sea, bubbles float UP
+  if (isl().upper) upperTick(); else if (isl().mid) midTick();
+  prophetPortalTick();   // snow falls down... and under the sea, bubbles float UP
   if (snowFall.visible) { snowFall.position.set(player.x, 0, player.y); const a = snowFall.geometry.attributes.position; for (let i = 0; i < a.count; i++) { let y = a.getY(i) + (isl().uw ? 1.1 : -1.6); if (y < 0) y = 600; if (y > 600) y = 0; a.setY(i, y); } a.needsUpdate = true; }
   ocean.position.x = player.x; ocean.position.z = player.y;
   scene.fog.far += ((isl().uw ? 2300 : isl().mid ? 6000 : player.boat || islandNd(save.island, player.x, player.y) > 1.3 ? 9000 : isl().volc ? 4200 : 2600) - scene.fog.far) * 0.04;   // you can see much further out at sea (and the big volcano from anywhere on Lava Village)
@@ -7118,9 +7119,76 @@ function prophetTalk() {           // the Prophet: "Do you want to take the Ques
 function prophetSecondSea(justWon) {   // you beat Aeon: you may go to the Second Sea (now or any time later)
   showTalk('🔮 The Prophet', (justWon ? 'You did it! You beat Aeon, Guardian of the Millennium! The prophecy came true. ' : 'Welcome back, hero of the Millennium. ')
     + 'The way to the Second Sea is open for you. Do you want to go to the Second Sea?', [
-    ['🌊 Yes! Take me to the Second Sea', () => { save.secondSea = true; persist(); closeTalk(); goSecondSea(); }],
+    ['🌊 Yes! Take me to the Second Sea', () => { const first = !seaPortal; save.secondSea = true; persist(); closeTalk(); openProphetPortal(first); }],
     ['No, I will stay in the First Sea', () => { closeTalk(); toast('🔮 You can come back and talk to me any time to go to the Second Sea.', '#b388ff', 3.5); }, 'no'],
   ]);
+}
+// ---- the Prophet's portal to the Second Sea ----
+let seaPortal = null, seaPortalCd = 0;
+window.__seaPortalPos = () => seaPortalPos();   // (for testing)
+function seaPortalPos() {             // a little way inland from the Prophet
+  const n = npcPos(), dx = CX - n.x, dy = CY - n.y, d = Math.hypot(dx, dy) || 1;
+  return { x: n.x + dx / d * 120, y: n.y + dy / d * 120 };
+}
+function buildPortal() {           // a tall swirling portal: a gold ring with runes, spinning purple and blue rings, a glowing swirl in the middle, and floating sparkles
+  const g = new THREE.Group(), spin = new THREE.Group(); g.add(spin); g.userData.spin = spin;
+  const gold = new THREE.MeshStandardMaterial({ color: 0xffc107, metalness: 0.75, roughness: 0.25, emissive: 0x6d4c00, emissiveIntensity: 0.4 });
+  const add = (geo, mat, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.z = z; spin.add(m); return m; };
+  g.add(new THREE.Mesh(new THREE.TorusGeometry(52, 5, 10, 48), gold));                                 // the gold frame
+  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2, r = new THREE.Mesh(new THREE.OctahedronGeometry(3.5), new THREE.MeshBasicMaterial({ color: 0xb388ff })); r.position.set(Math.cos(a) * 52, Math.sin(a) * 52, 5); g.add(r); }   // glowing runes
+  const cols = [0x311b92, 0x5e35b1, 0x7c4dff, 0x40c4ff, 0xb388ff, 0xe1f5fe];
+  cols.forEach((c, i) => add(new THREE.CircleGeometry(48 - i * 7.5, 40), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.55 + i * 0.07, side: THREE.DoubleSide, depthWrite: false }), i * 0.3));   // the glowing middle
+  for (let k = 0; k < 4; k++) {     // 4 spiral arms swirling in
+    const pts = []; for (let i = 0; i <= 24; i++) { const t = i / 24, a = k / 4 * Math.PI * 2 + t * Math.PI * 2.5, r = 46 * (1 - t); pts.push(new THREE.Vector3(Math.cos(a) * r, Math.sin(a) * r, 2)); }
+    add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 1.6, 6), new THREE.MeshBasicMaterial({ color: k % 2 ? 0xffffff : 0x80d8ff }));
+  }
+  const ringA = new THREE.Mesh(new THREE.TorusGeometry(60, 1.5, 6, 48), new THREE.MeshBasicMaterial({ color: 0xb388ff, transparent: true, opacity: 0.7 })); g.add(ringA); g.userData.ringA = ringA;
+  const ringB = new THREE.Mesh(new THREE.TorusGeometry(66, 1.2, 6, 48), new THREE.MeshBasicMaterial({ color: 0x40c4ff, transparent: true, opacity: 0.6 })); g.add(ringB); g.userData.ringB = ringB;
+  const motes = []; for (let i = 0; i < 16; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(1.8, 6, 5), new THREE.MeshBasicMaterial({ color: i % 2 ? 0xffffff : 0xb388ff })); g.add(m); motes.push({ m, a: Math.random() * 6.28, r: 55 + Math.random() * 25, sp: 0.6 + Math.random() }); }
+  g.userData.motes = motes;
+  addTo(g, new THREE.CylinderGeometry(40, 46, 6, 24), gold, 0, -58, 0);                                 // a gold base under it
+  return g;
+}
+function openProphetPortal(dramatic) {   // the Prophet raises his staff and a portal SWIRLS open
+  if (!seaPortal) makePortal();
+  if (dramatic) {
+    seaPortal.userData.born = clock; const pp = seaPortalPos(), n = npcPos();
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 1, 8), new THREE.MeshBasicMaterial({ color: 0xb388ff, transparent: true, opacity: 0.9, depthWrite: false }));   // a beam from his staff to the portal
+    const a = new THREE.Vector3(n.x + 13, groundAt(n.x, n.y) + 58, n.y + 4), b = new THREE.Vector3(pp.x, groundAt(pp.x, pp.y) + 112, pp.y), d = b.clone().sub(a);
+    beam.scale.y = d.length(); beam.position.copy(a.clone().add(b).multiplyScalar(0.5)); beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); scene.add(beam);
+    slimeFx.push({ kind: 'tflash', mesh: beam, t: 0, life: 1.2 });
+    burst(pp.x, pp.y, ['#b388ff', '#40c4ff', '#ffffff', '#ffd54f'], 60, 280, 70); ring(pp.x, pp.y, 120, '#b388ff', 0.9); ring(pp.x, pp.y, 80, '#40c4ff', 0.7); shake = Math.max(shake, 10);
+    const fl = $('scrollFlash'); fl.style.transition = 'none'; fl.style.background = 'radial-gradient(circle, rgba(179,136,255,.7) 0%, rgba(64,196,255,.3) 50%, transparent 80%)'; fl.style.opacity = 1;
+    requestAnimationFrame(() => { fl.style.transition = 'opacity 1.5s'; fl.style.opacity = 0; });
+    musicSound((ac, out, t) => { ['E5', 'G5', 'B5', 'E6', 'G6'].forEach((nn, i) => INSTR.bell(ac, out, t + i * 0.12, freq(nn))); hiss(ac, out, t, 1.4, 0.08, 'bandpass', 900); });
+  }
+  toast('🌀 The Prophet raised his staff and opened a PORTAL to the Second Sea! Walk into it!', '#b388ff', 4.5);
+}
+function makePortal() {
+  const pp = seaPortalPos(); seaPortal = buildPortal();
+  seaPortal.position.set(pp.x, groundAt(pp.x, pp.y) + 112, pp.y);
+  const n = npcPos(); seaPortal.rotation.y = Math.atan2(n.x - pp.x, n.y - pp.y);   // facing the Prophet
+  seaPortal.userData.island = save.island; seaPortal.userData.born = -99; scene.add(seaPortal);
+}
+function prophetPortalTick() {     // keep the portal open on Prophet's Isle (once you've unlocked it), spin it, and step through it
+  if (seaPortal && (seaPortal.userData.island !== save.island || !isl().prophet)) { scene.remove(seaPortal); seaPortal = null; }
+  if (!isl().prophet || !save.secondSea) return;
+  if (!seaPortal) makePortal();
+  const u = seaPortal.userData, grow = Math.min(1, (clock - u.born) / 1.4), e = 1 - Math.pow(1 - grow, 3);
+  seaPortal.scale.setScalar(Math.max(0.01, e) * 1.6 * (1 + Math.sin(clock * 3) * 0.02));
+  u.spin.rotation.z = -clock * 2.2; u.ringA.rotation.z = clock * 0.8; u.ringB.rotation.z = -clock * 0.5;
+  u.ringA.rotation.x = Math.sin(clock) * 0.3; u.ringB.rotation.y = Math.cos(clock * 0.7) * 0.3;
+  for (const o of u.motes) { o.a += 0.016 * o.sp * 2; const r = o.r - ((clock * 20 * o.sp) % 40); o.m.position.set(Math.cos(o.a) * r, Math.sin(o.a) * r, 4); }   // sparkles getting sucked in
+  const pp = seaPortalPos(); seaPortalCd = Math.max(0, seaPortalCd - 1 / 60);
+  if (grow >= 1 && seaPortalCd <= 0 && dist(player, pp) < 55 && player.h - groundAt(pp.x, pp.y) < 200) {
+    seaPortalCd = 3;
+    const fl = $('scrollFlash'); fl.style.transition = 'none'; fl.style.background = 'rgba(179,136,255,.9)'; fl.style.opacity = 1;
+    requestAnimationFrame(() => { fl.style.transition = 'opacity 1s'; fl.style.opacity = 0; });
+    burst(player.x, player.y, ['#b388ff', '#40c4ff', '#ffffff'], 40, 220, 30);
+    const n = npcPos(), dx = n.x - pp.x, dy = n.y - pp.y, d = Math.hypot(dx, dy) || 1;   // (the Second Sea isn't built yet, so the portal puts you back down in front of it)
+    player.x = pp.x + dx / d * 95; player.y = pp.y + dy / d * 95; player.lx = player.x; player.ly = player.y;
+    goSecondSea();
+  }
 }
 function goSecondSea() {           // the Second Sea isn't built yet: the designer will design its first island next
   toast('🌊 The Second Sea is opening... its islands are coming soon! Tell Tim what the first island is!', '#80d8ff', 5);
