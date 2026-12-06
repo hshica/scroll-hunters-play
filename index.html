@@ -125,7 +125,7 @@
     <div class="help">
       <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> walk ·
       <b>Left click</b> or <kbd>F</kbd> punch / swing / shoot ·
-      <b>Hold right mouse + drag</b> (or <kbd>←</kbd> <kbd>→</kbd>) turn the camera · <kbd>E</kbd> talk · <kbd>I</kbd> inventory · <kbd>M</kbd> music · <kbd>P</kbd> admin · <kbd>1</kbd>–<kbd>4</kbd> hotbar (1 = fighting style, 2 = power, 3 = sword, 4 = gun) ·
+      <b>Hold right mouse + drag</b> (or <kbd>←</kbd> <kbd>→</kbd>) turn the camera · <kbd>E</kbd> talk · <kbd>I</kbd> inventory · <kbd>M</kbd> music ·<span id="adminHelp"> <kbd>P</kbd> admin ·</span> <kbd>1</kbd>–<kbd>4</kbd> hotbar (1 = fighting style, 2 = power, 3 = sword, 4 = gun) ·
       <kbd>Space</kbd> jump · <b>Mouse wheel</b> zoom. Abilities (from the 🏛️ Ability Teacher on Colosseum Island): <kbd>Space</kbd> in the air = Air Jump · <kbd>Q</kbd> Dash · <kbd>T</kbd> Aura on/off.<br>
       Read a scroll in your inventory to get a power, then use its moves with <kbd>Z</kbd> <kbd>X</kbd> <kbd>C</kbd> <kbd>V</kbd> <kbd>Y</kbd>. Flying: <kbd>Space</kbd> up, <kbd>Shift</kbd> down.<br>
       Talk to the <b>Quest Giver</b> (O'll Jim Bob) at the dock to get quests. Finish them and reach the boss level, and the boss will appear! To go to another island, get a ship from the <b>⚓ Ship Seller</b> by the dock and sail there.
@@ -158,7 +158,7 @@
 <script type="module">
 import * as THREE from 'three';
 
-// ================= Game data (the designer's idea) =================
+// ================= Game data (the designer's design) =================
 const MAX_LEVEL = 2000;
 const xpToNext = L => 30 + L * 10;         // XP needed to go from level L to L+1
 const playerDmg = L => 8 + L * 3;
@@ -329,7 +329,7 @@ const ISLANDS = [
     bossTalk: "On the very highest cloud sits the Sky Monarch, the king of the whole sky. He calls down THUNDER! Reach level 180, climb all the ladders and beat him!",
   },
   {
-    name: 'Prison Island', levelToGo: 190, seed: 131, prison: true,   // the designer's idea: a big prison with THREE bosses
+    name: 'Prison Island', levelToGo: 190, seed: 131, prison: true,   // the designer's design: a big prison with THREE bosses
     theme: { sand: 0xbdbdbd, grass: 0x7c8a6e },
     minions: [{ type: 'criminal', count: 18 }, { type: 'dangerCriminal', count: 12 }, { type: 'keeper', count: 1 }, { type: 'chiefKeeper', count: 1 }], villages: 0, size: 2.4, trees: 0.3,
     areas: [
@@ -353,7 +353,7 @@ const ISLANDS = [
     bossTalk: "And the one behind it ALL is Flamingo, the 3rd boss! He lives in the Pink Palace in the east and makes pink FEATHERS rain from the sky. Reach level 240 and beat him!",
   },
   {
-    name: 'Colosseum Island', levelToGo: 250, seed: 149, colosseum: true,   // the designer's idea: a giant Roman arena
+    name: 'Colosseum Island', levelToGo: 250, seed: 149, colosseum: true,   // the designer's design: a giant Roman arena
     theme: { sand: 0xe8d5a3, grass: 0xb5a46a },
     minions: [{ type: 'romanWarrior', count: 18 }, { type: 'gladiator', count: 14 }], villages: 0, size: 2.4, trees: 0.3,
     areas: [
@@ -1092,7 +1092,7 @@ function update(dt) {
     p.vh = 0;
     if (keys[' ']) p.h += 220 * dt;
     if (keys.shiftleft || keys.shiftright) p.h -= 220 * dt;
-    p.h = Math.max(p.h, floor);      // no sky barrier: fly as high as you want
+    p.h = Math.max(p.h, floor);      // no sky barrier: fly as high as you want (the designer)
   } else { p.vh -= 900 * dt; p.h += p.vh * dt; }
   if (p.h <= floor) { p.h = floor; p.vh = 0; }
   p.onGround = p.h <= floor + 0.5;
@@ -2787,7 +2787,7 @@ window.addEventListener('keydown', e => {
   }
   if (k === 'escape') { closeTalk(); $('inv').hidden = true; $('shop').hidden = true; $('admin').hidden = true; }
   if (k === 'i') toggleInv();
-  if (k === 'p') $('admin').hidden = !$('admin').hidden;
+  if (k === 'p' && ADMIN_OK) $('admin').hidden = !$('admin').hidden;
   if (k === 'm') Music.toggle();
   if (k >= '1' && k <= '4') selectHotbar(+k - 1);
   if (k.startsWith('arrow')) e.preventDefault();
@@ -3074,7 +3074,7 @@ const POWERS = {
     x: { name: 'Otherworld Dimension', icon: '🌌', cd: 14 },
     c: { name: 'Teleport',             icon: '🗺️', cd: 3 },
     v: { name: 'Portal Blade',         icon: '🗡️', cd: 6 },
-    y: { name: 'God of the World',     icon: '👑', cd: 1 },   // forever! Y = on, Y again = off
+    y: { name: 'God of the World',     icon: '👑', cd: 1 },   // forever! Y = on, Y again = off (the designer: "since I'm admin")
   } },
   rocket: { name: 'Rocket', icon: '🚀', moves: {
     z: { name: 'Final Landing',     icon: '🛬', cd: 8 },
@@ -3083,35 +3083,35 @@ const POWERS = {
     v: { name: 'Nuclear Rocket',    icon: '☢️', cd: 15 },
     y: { name: 'Rocket Combo',      icon: '🎆', cd: 60 },
   } },
-  flame: { name: 'Flame', icon: '🔥', moves: {   // the first RARE scroll (the designer's idea)
+  flame: { name: 'Flame', icon: '🔥', moves: {   // the first RARE scroll (the designer's design)
     z: { name: 'Burning Bullets',   icon: '☄️', cd: 5 },
     x: { name: 'Fire Haven',        icon: '🏕️', cd: 14 },
     c: { name: 'Fire Bullet',       icon: '🔥', cd: 1 },
     v: { name: 'Wildfire Bomb',     icon: '💣', cd: 12 },
     y: { name: 'Heavy Burning',     icon: '🌋', cd: 40 },
   } },
-  light: { name: 'Light', icon: '✨', moves: {   // the second RARE scroll (the designer's idea)
+  light: { name: 'Light', icon: '✨', moves: {   // the second RARE scroll (the designer's design)
     z: { name: 'Blinding Beam',       icon: '🔦', cd: 7 },
     x: { name: 'X Mark',              icon: '❌', cd: 9 },
     c: { name: 'Shooting Star',       icon: '🌠', cd: 1 },
     v: { name: 'Light Orchestra',     icon: '🎼', cd: 12 },
     y: { name: 'Bullets from Heaven', icon: '☀️', cd: 40 },
   } },
-  iron: { name: 'Iron', icon: '🔩', moves: {   // the fifth RARE scroll (the designer's idea)
+  iron: { name: 'Iron', icon: '🔩', moves: {   // the fifth RARE scroll (the designer's design)
     z: { name: 'Iron Wall',             icon: '🧱', cd: 9 },
     x: { name: 'Iron Combat',           icon: '👊', cd: 6 },
     c: { name: 'Iron Transportation',   icon: '🛸', cd: 1 },
     v: { name: 'Steel Transformation',  icon: '🛡️', cd: 20 },
     y: { name: 'Iron Golems',           icon: '🗿', cd: 40 },
   } },
-  gem: { name: 'Gem', icon: '💎', moves: {   // the fourth RARE scroll (the designer's idea): every move is a different gem
+  gem: { name: 'Gem', icon: '💎', moves: {   // the fourth RARE scroll (the designer's design): every move is a different gem
     z: { name: 'Diamond Storm',  icon: '💎', cd: 8 },
     x: { name: 'Ruby Storm',     icon: '♦️', cd: 10 },
     c: { name: 'Treasure Plane', icon: '✈️', cd: 1 },
     v: { name: 'Topaz Storm',    icon: '🔶', cd: 7 },
     y: { name: 'Opal Storm',     icon: '🌈', cd: 40 },
   } },
-  ice: { name: 'Ice', icon: '🧊', moves: {   // the third RARE scroll (the designer's idea). Comes with the Ice Trident, and you can walk on the sea!
+  ice: { name: 'Ice', icon: '🧊', moves: {   // the third RARE scroll (the designer's design). Comes with the Ice Trident, and you can walk on the sea!
     z: { name: 'Icicle Launch',      icon: '🔷', cd: 5 },
     x: { name: 'Frozen Landscape',   icon: '🏔️', cd: 14 },
     c: { name: 'Flying Glacier',     icon: '🧊', cd: 1 },
@@ -3268,6 +3268,12 @@ $('btnAdmin').addEventListener('click', () => {
   if (!$('shop').hidden) renderShop();
 });
 updateAdminBtn();
+// 👑 Admin is only for the game's boss, on his own computer. On the public website (github.io) there's no Admin button and P does nothing.
+const ADMIN_OK = !/github\.io$/i.test(location.hostname);
+if (!ADMIN_OK) {
+  $('adminOpen').style.display = 'none'; $('adminHelp').style.display = 'none'; $('admin').hidden = true;
+  if (save.admin || save.infAcorns) { save.admin = false; save.infAcorns = false; persist(); }
+}
 function shopStall3D() {           // a wooden market stall with a purple striped roof and a big scroll sign
   const g = new THREE.Group(), wood = flatMat(0x8d6e63);
   const counter = new THREE.Mesh(new THREE.BoxGeometry(80, 26, 30), wood); counter.position.set(0, 13, 8); g.add(counter);
@@ -4064,7 +4070,7 @@ function flameTick(o, dt) {
     o.tick -= dt; if (o.tick <= 0) { o.tick = 0.35; hitAll(p.x, p.y, 150, 1.1); ring(p.x, p.y, 150, '#ff6d00', 0.25); }
   }
 }
-// ---------------- the Iron power (Rare scroll, the designer's idea) ----------------
+// ---------------- the Iron power (Rare scroll, the designer's design) ----------------
 const IRON_COLORS = ['#eceff1', '#b0bec5', '#78909c', '#ffffff'];
 const ironMat = () => new THREE.MeshStandardMaterial({ color: 0xb0bec5, metalness: 0.45, roughness: 0.35, emissive: 0x546e7a, emissiveIntensity: 0.6 });   // (not too metal-y, or it looks black)
 function ironMove(k, p, fx, fy) {
@@ -4153,7 +4159,7 @@ function ironTick(o, dt) {
     if (o.life <= 0) burst(o.x, o.y, IRON_COLORS, 20, 160, 40);
   }
 }
-// ---------------- the Gem power (Rare scroll, the designer's idea) ----------------
+// ---------------- the Gem power (Rare scroll, the designer's design) ----------------
 const GEM_COLORS = ['#ffffff', '#ff1744', '#ffc400', '#e040fb', '#40c4ff'];
 function gemMesh(color, r) {       // a shiny cut gem: a stretched diamond shape that sparkles
   const m = new THREE.Mesh(new THREE.OctahedronGeometry(r), new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.35, metalness: 0.6, roughness: 0.1, transparent: true, opacity: 0.9 }));
@@ -4758,7 +4764,7 @@ function gunShop3D(jr) {           // a wooden counter with guns (or swords) on 
 }
 
 // ================= Ability Teacher (Colosseum Island) =================
-// the designer's idea: you learn the abilities in order. First Air Jump, then Dash, then Aura.
+// the designer's design: you learn the abilities in order. First Air Jump, then Dash, then Aura.
 const ABILITIES = [
   { id: 'airJump', name: 'Air Jump', icon: '💨', price: 100000, key: 'Space (in the air)', desc: 'Jump again in the middle of the air, up to 2 extra times! Reach high places.' },
   { id: 'dash',    name: 'Dash',     icon: '⚡', price: 5000,   key: 'Q', desc: 'Zoom forward super fast, the way you are facing. Great for getting away or getting close.' },
@@ -4994,7 +5000,7 @@ function renderMoves() {           // the move buttons in the bottom-left corner
 }
 
 // ================= Talking to the Quest Giver =================
-// The designer named the Quest Givers: O'll Jim Bob on Starter Island, then O'll Jim Bob 1, O'll Jim Bob 2... on the next islands
+// the designer named the Quest Givers: O'll Jim Bob on Starter Island, then O'll Jim Bob 1, O'll Jim Bob 2... on the next islands
 const npcName = (j = save.island) => j === 0 ? "O'll Jim Bob" : `O'll Jim Bob ${j}`;
 function npcState() {        // 'new' = has a quest for you, 'busy' = you are doing his quest, '' = nothing right now
   const il = isl(), states = il.quests.map((q, i) => questState(il, i));
