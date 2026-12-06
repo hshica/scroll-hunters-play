@@ -4973,11 +4973,11 @@ function gunShop3D(kind) {         // a wooden counter with guns (or swords, or 
 // ================= Ability Teacher (Colosseum Island) =================
 // the designer's design: you learn the abilities in order. First Air Jump, then Dash, then Aura.
 const ABILITIES = [
-  { id: 'airJump', name: 'Air Jump', icon: '💨', price: 100000, key: 'Space (in the air)', desc: 'Jump again in the middle of the air, up to 2 extra times! Reach high places.' },
+  { id: 'airJump', name: 'Air Jump', icon: '💨', price: 100000, key: 'Space (in the air)', desc: 'Jump again in the middle of the air, as many times as you want! Climb up to the sky!' },
   { id: 'dash',    name: 'Dash',     icon: '⚡', price: 5000,   key: 'Q', desc: 'Zoom forward super fast, the way you are facing. Great for getting away or getting close.' },
   { id: 'aura',    name: 'Aura',     icon: '🔥', price: 700000, key: 'T (on/off)', desc: 'Your arms turn dark and glow with power: you hit 50% harder and take 30% less damage!' },
 ];
-const AURA_DMG = 1.5, AURA_ARMOR = 0.7, AIR_JUMPS = 2, DASH_CD = 1.2;
+const AURA_DMG = 1.5, AURA_ARMOR = 0.7, AIR_JUMPS = Infinity, DASH_CD = 1.2;   // the designer: Air Jump works forever (no limit)
 const hasAbil = id => !!(save.abil && save.abil[id]);
 const nextAbility = () => ABILITIES.find(a => !hasAbil(a.id));
 function teacherPos() {
