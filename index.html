@@ -1057,6 +1057,12 @@ function swing() {
     }
     for (const e of hits) if (!e.dead) { attack(e, w.dmg * 0.25); attack(e, w.dmg * 0.25); }   // 2 more small slashes on each enemy
   }
+  if (w.magma) {   // Magma Saber: a slash of lava, and everything it hits starts BURNING
+    const m = new THREE.Mesh(new THREE.TorusGeometry(44, 4, 6, 20, Math.PI * 0.9), new THREE.MeshBasicMaterial({ color: 0xff6d00, transparent: true, opacity: 0.85, depthWrite: false }));
+    m.rotation.order = 'YXZ'; m.rotation.set(Math.PI / 2 + 0.3, p.dir, 0); scene.add(m);
+    slimeFx.push({ kind: 'karc', mesh: m, x: p.x + Math.sin(p.dir) * 20, y: p.y + Math.cos(p.dir) * 20, h: p.h + 24, life: 0.25 });
+    for (const e of hits) { magmaBurn(e, 2); burst(e.x, e.y, MAGMA_COLORS, 8, 130, 24); }
+  }
   if (w.kick) {    // Void Step: a big, fast karate kick leaves a purple void slash in the air
     const m = new THREE.Mesh(new THREE.TorusGeometry(42, 5, 6, 20, Math.PI * 0.9), new THREE.MeshBasicMaterial({ color: 0xb388ff, transparent: true, opacity: 0.8, depthWrite: false }));
     m.rotation.order = 'YXZ'; m.rotation.set(Math.PI / 2 + (p.punchSide < 0 ? 0.35 : -0.35), p.dir, 0); scene.add(m);
@@ -2067,7 +2073,7 @@ function buildNpc() {
   addTo(head, new THREE.BoxGeometry(6, 1.5, 6), white, 0, 9.5, 8);                              // anchor badge
   return g;
 }
-const HELD_IDS = ['warlordTrident', 'crabKatana', 'gorillaHammer', 'waxSword', 'cyborgSpear', 'chefCutlass', 'slingshot', 'musket', 'dragonBreath', 'iceDagger', 'frostbiteBlade', 'scimitar', 'crocChomper', 'sandBlaster', 'tidebreaker', 'lightSpear', 'iceTrident', 'bayonet', 'commandSaber', 'cloudCutter', 'rulerStaff', 'monarchScepter', 'tripleKatana', 'bigento', 'ballAndChain', 'keeperBaton', 'chiefMace', 'flamingoBlade', 'gladius', 'gladiatorAxe', 'championSpear', 'magmaDagger', 'spyKnife', 'magmaSword', 'deathCane', 'darkDaggers', 'rubberFist'];   // every weapon that has a 3D model in your hand
+const HELD_IDS = ['warlordTrident', 'crabKatana', 'gorillaHammer', 'waxSword', 'cyborgSpear', 'chefCutlass', 'slingshot', 'musket', 'dragonBreath', 'iceDagger', 'frostbiteBlade', 'scimitar', 'crocChomper', 'sandBlaster', 'tidebreaker', 'lightSpear', 'iceTrident', 'bayonet', 'commandSaber', 'cloudCutter', 'rulerStaff', 'monarchScepter', 'tripleKatana', 'bigento', 'ballAndChain', 'keeperBaton', 'chiefMace', 'flamingoBlade', 'gladius', 'gladiatorAxe', 'championSpear', 'magmaDagger', 'spyKnife', 'magmaSword', 'deathCane', 'darkDaggers', 'rubberFist', 'magmaSaber'];   // every weapon that has a 3D model in your hand
 function buildPlayer() {
   const g = new THREE.Group(), skin = flatMat(0xf1c27d), shirt = flatMat(0x2979ff), dark = flatMat(0x37474f), hair = flatMat(0x6d4c41);
   g.userData.legL = addTo(g, new THREE.CapsuleGeometry(3, 6, 2, 6), dark, -4, 6, 0);
@@ -2143,6 +2149,14 @@ function buildPlayer() {
     addTo(d, new THREE.BoxGeometry(3, 6, 22), new THREE.MeshBasicMaterial({ color: 0xb388ff, transparent: true, opacity: 0.4, depthWrite: false }), 0, 0, 15);
     return d;
   };
+  const msb = new THREE.Group(); msb.position.set(0, -15, 0);              // Magma Saber: a blade of glowing lava with a black rock handle
+  addTo(msb, new THREE.CylinderGeometry(1.8, 1.8, 11, 6).rotateX(Math.PI / 2), flatMat(0x212121), 0, 0, 3);
+  addTo(msb, new THREE.BoxGeometry(12, 3, 3), flatMat(0x3e2723), 0, 0, 9);
+  addTo(msb, new THREE.BoxGeometry(2.6, 2.2, 48), new THREE.MeshBasicMaterial({ color: 0xff6d00 }), 0, 0, 34);
+  addTo(msb, new THREE.BoxGeometry(1.2, 2.4, 46), new THREE.MeshBasicMaterial({ color: 0xffe082 }), 0, 0, 34);
+  addTo(msb, new THREE.BoxGeometry(6, 5, 52), new THREE.MeshBasicMaterial({ color: 0xff3d00, transparent: true, opacity: 0.35, depthWrite: false }), 0, 0, 34);
+  for (const z of [20, 33, 46]) addTo(msb, new THREE.SphereGeometry(1.4, 6, 5), new THREE.MeshBasicMaterial({ color: 0xffab00 }), 0, -2.2, z);   // lava drips
+  g.userData.armR.add(msb); g.userData.magmaSaber = msb;
   const rub = new THREE.Group(); rub.position.set(0, -15, 0);              // Stretchy Rubber Fist: a rubber arm that stretches, with a fist on the end
   rub.userData.arm = addTo(rub, new THREE.CylinderGeometry(2.8, 2.8, 1, 8).translate(0, -0.5, 0), skin, 0, 0, 0);
   rub.userData.fist = addTo(rub, new THREE.SphereGeometry(5.5, 10, 8), skin, 0, -3, 0);
@@ -3181,6 +3195,7 @@ const ITEMS = {
   gorillaHammer:{ name: 'Gorilla Hammer', icon: '🔨', type: 'weapon', dmg: 2.5, reach: 12, cd: 0.75, slam: true, desc: 'A huge stone hammer. Slow, but it hits really hard and makes a shockwave! Dropped by the Gorilla King (50% chance).' },
   waxSword:    { name: 'Wax Sword',       icon: '🕯️', type: 'weapon', dmg: 1.8, reach: 18, cd: 0.4, desc: 'A white sword made of candle wax, with a little flame on the tip! Comes with the Wax Scroll power.' },
   iceTrident:  { name: 'Ice Trident',     icon: '🔱', type: 'weapon', dmg: 3.0, reach: 34, cd: 0.42, freeze: true, desc: 'A three-pointed trident of frozen ice! Every hit freezes enemies for a moment. Comes with the Ice Scroll power.' },
+  magmaSaber:  { name: 'Magma Saber', icon: '🔥', type: 'weapon', dmg: 9.5, reach: 40, cd: 0.3, magma: true, desc: 'A sword made of LAVA! The strongest scroll weapon. Every hit sets enemies on fire. Comes with the Legendary Magma Scroll power.' },
   rubberFist:  { name: 'Stretchy Rubber Fist', icon: '🥊', type: 'weapon', dmg: 3.2, reach: 50, cd: 0.32, rubber: true, desc: 'Your arm is made of rubber! It STRETCHES out super far and punches. Comes with the Rubber Scroll power.' },
   darkDaggers: { name: 'Double Dark Daggers', icon: '🗡️', type: 'weapon', dmg: 3.0, reach: 22, cd: 0.22, dark: true, desc: 'Two daggers made of pure darkness, one in each hand! Super fast, and every hit slashes twice. Comes with the Dark Scroll power.' },
   lightSpear:  { name: 'Spear of Light',  icon: '🌟', type: 'weapon', dmg: 3.0, reach: 36, cd: 0.38, light: true, desc: 'A long spear made of pure light! It hits from far away and sparkles on every hit. Comes with the Light Scroll power.' },
@@ -3243,7 +3258,7 @@ const ITEMS = {
   // scrolls come from the purple Special Chest. Their powers are still a secret (coming soon!)
   commonScroll:   { name: 'Common Scroll',    icon: '📜', type: 'scroll', rarity: 'Common',    color: '#e0e0e0', desc: 'A plain old scroll from a Special Chest. Its power is still a secret… (coming soon!)' },
   rareScroll:     { name: 'Rare Scroll',      icon: '📜', type: 'scroll', rarity: 'Rare',      color: '#42a5f5', desc: 'A glowing blue scroll from a Special Chest. Read it to get a Rare power, like 🔥 Flame!' },
-  legendaryScroll:{ name: 'Legendary Scroll', icon: '📜', type: 'scroll', rarity: 'Legendary', color: '#ffd54f', desc: 'A shining golden scroll! Its power is still a secret… (coming soon!)' },
+  legendaryScroll:{ name: 'Legendary Scroll', icon: '📜', type: 'scroll', rarity: 'Legendary', color: '#ffd54f', desc: 'A shining golden scroll! It gives you a LEGENDARY power: the strongest powers in the game!' },
   adminScroll:    { name: 'Admin Scroll',     icon: '📜', type: 'scroll', rarity: 'Admin',     color: '#00e5ff', desc: '👑 TOP SECRET! Only admins know about this scroll. It never comes out of a chest.' },
   mythicalScroll: { name: 'Mythical Scroll',  icon: '📜', type: 'scroll', rarity: 'Mythical',  color: '#ff5252', desc: 'WOW! A super rare red scroll that crackles with magic! Its power is still a secret… (coming soon!)' },
 };
@@ -3264,7 +3279,7 @@ const DROPS = {
 const styleId = () => save.inv[save.style] ? save.style : save.inv.oceanKungFu ? 'oceanKungFu' : save.inv.voidStep ? 'voidStep' : 'combat';   // the style you picked (Equip it in the inventory)
 // only ONE of each in the hotbar: 1 fighting style, 2 power, 3 sword, 4 gun (pick which sword/gun with Equip in the inventory)
 // a scroll's own weapon (Wax Sword, Spear of Light, Ice Trident) does NOT go in the sword slot: you use it while holding your power (slot 2)
-const POWER_WEAPON = { wax: 'waxSword', light: 'lightSpear', ice: 'iceTrident', dark: 'darkDaggers', rubber: 'rubberFist' };   // the weapon that comes with each scroll
+const POWER_WEAPON = { wax: 'waxSword', light: 'lightSpear', ice: 'iceTrident', dark: 'darkDaggers', rubber: 'rubberFist', magma: 'magmaSaber' };   // the weapon that comes with each scroll
 const isScrollWpn = id => Object.values(POWER_WEAPON).includes(id);
 const scrollWeapon = () => save.power && POWER_WEAPON[save.power] && save.inv[POWER_WEAPON[save.power]] ? POWER_WEAPON[save.power] : null;
 const heldWeaponId = () => save.equipped === 'power' ? scrollWeapon() : save.equipped;   // the weapon you can see in your hand
@@ -3474,6 +3489,13 @@ const POWERS = {
     v: { name: 'Steel Transformation',  icon: '🛡️', cd: 20 },
     y: { name: 'Iron Golems',           icon: '🗿', cd: 40 },
   } },
+  magma: { name: 'Magma', icon: '🌋', moves: {   // the FIRST LEGENDARY scroll (the designer's design): the strongest scroll so far! Comes with the Magma Saber (M1)
+    z: { name: 'Magma Chop',       icon: '🪓', cd: 5 },
+    x: { name: 'Magma Bulldozer',  icon: '🚜', cd: 9 },
+    c: { name: 'Burning Boulder',  icon: '🪨', cd: 5 },
+    v: { name: 'Magma Corruption', icon: '🌋', cd: 14 },
+    y: { name: 'Magma Shower',     icon: '☄️', cd: 40 },
+  } },
   rubber: { name: 'Rubber', icon: '🥊', moves: {   // the LAST RARE scroll (the designer's design, our own names). Comes with the Stretchy Rubber Fist (M1)
     z: { name: 'Rubber Pistol',      icon: '👊', cd: 4 },
     x: { name: 'Rubber Wraparound',  icon: '🌀', cd: 9 },
@@ -3503,7 +3525,7 @@ const POWERS = {
     y: { name: 'In the Freezer',     icon: '❄️', cd: 40 },
   } },
 };
-const SCROLL_POWERS = { Common: ['glass', 'slime', 'wax', 'coal', 'karate', 'rocket'], Rare: ['flame', 'light', 'ice', 'gem', 'iron', 'dark', 'rubber'], Legendary: [], Mythical: [], Admin: ['portal'] };   // which powers each kind of scroll can give
+const SCROLL_POWERS = { Common: ['glass', 'slime', 'wax', 'coal', 'karate', 'rocket'], Rare: ['flame', 'light', 'ice', 'gem', 'iron', 'dark', 'rubber'], Legendary: ['magma'], Mythical: [], Admin: ['portal'] };   // which powers each kind of scroll can give
 const MOVE_KEYS = ['z', 'x', 'c', 'v', 'y'];
 const moveCd = {};                 // seconds left before each move can be used again
 let glassFx = [], shards = [], glassGround = null;
@@ -3521,7 +3543,7 @@ function readScroll(id) {
 // ---- the scroll-reading animation ----
 // 1) a big scroll floats out in front of you and unrolls, 2) you touch it with your finger and it starts to glow,
 // 3) BLAST! a column of light in your new power's color, a flash, and the power's name in giant letters.
-const POWER_COLOR = { glass: '#80deea', slime: '#76ff03', wax: '#ffe0b2', coal: '#ff6d00', karate: '#ffd54f', rocket: '#ff9100', portal: '#00e5ff', flame: '#ff6d00', light: '#fff59d', ice: '#80d8ff', gem: '#e040fb', iron: '#b0bec5', dark: '#7c4dff', rubber: '#ff7043' };
+const POWER_COLOR = { glass: '#80deea', slime: '#76ff03', wax: '#ffe0b2', coal: '#ff6d00', karate: '#ffd54f', rocket: '#ff9100', portal: '#00e5ff', flame: '#ff6d00', light: '#fff59d', ice: '#80d8ff', gem: '#e040fb', iron: '#b0bec5', dark: '#7c4dff', rubber: '#ff7043', magma: '#ff3d00' };
 let scrollAnim = null;
 function startScrollAnim(pw, paperGlow) {
   if (scrollAnim) { scene.remove(scrollAnim.mesh); scene.remove(scrollAnim.beam); }
@@ -3582,15 +3604,15 @@ function setPower(pw) {            // switch to a power (from a scroll, or a per
   save.equipped = 'power';                                                          // hold your new power (slot 2)
   persist(); renderHotbar();
   toast(`✨ You learned the ${POWERS[pw].icon} ${POWERS[pw].name} power! Use Z X C V Y`, '#80deea', 4.5);
-  const cols = pw === 'slime' ? SLIME_COLORS : pw === 'wax' ? WAX_COLORS : pw === 'coal' ? COAL_COLORS : pw === 'karate' ? KARATE_COLORS : pw === 'rocket' ? ROCKET_COLORS : pw === 'portal' ? PORTAL_COLORS : pw === 'flame' ? FLAME_COLORS : pw === 'light' ? LIGHT_COLORS : pw === 'ice' ? ICE_COLORS : pw === 'gem' ? GEM_COLORS : pw === 'iron' ? IRON_COLORS : pw === 'dark' ? DARK_COLORS : pw === 'rubber' ? RUBBER_COLORS : GLASS_COLORS;
+  const cols = pw === 'slime' ? SLIME_COLORS : pw === 'wax' ? WAX_COLORS : pw === 'coal' ? COAL_COLORS : pw === 'karate' ? KARATE_COLORS : pw === 'rocket' ? ROCKET_COLORS : pw === 'portal' ? PORTAL_COLORS : pw === 'flame' ? FLAME_COLORS : pw === 'light' ? LIGHT_COLORS : pw === 'ice' ? ICE_COLORS : pw === 'gem' ? GEM_COLORS : pw === 'iron' ? IRON_COLORS : pw === 'dark' ? DARK_COLORS : pw === 'magma' ? MAGMA_COLORS : pw === 'rubber' ? RUBBER_COLORS : GLASS_COLORS;
   burst(player.x, player.y, cols, 40, 180, 40); ring(player.x, player.y, 70, cols[1], 0.7);
 }
 // ================= Perm Shop =================
 // Perm (permanent) scrolls are yours forever: switch between your perm powers any time, for free.
 // Listed from worst to best. Each costs 30 materials (any mix: Crab Claws, Gorilla Fur...).
-const PERM_SHOP = ['glass', 'slime', 'wax', 'coal', 'karate', 'rocket', 'flame', 'light', 'ice', 'gem', 'iron', 'dark', 'rubber'];
+const PERM_SHOP = ['glass', 'slime', 'wax', 'coal', 'karate', 'rocket', 'flame', 'light', 'ice', 'gem', 'iron', 'dark', 'rubber', 'magma'];
 const rarityOf = pw => Object.keys(SCROLL_POWERS).find(r => SCROLL_POWERS[r].includes(pw));
-const PERM_PRICE = { Common: 30, Rare: 60 };   // Rare perms cost double
+const PERM_PRICE = { Common: 30, Rare: 60, Legendary: 120 };   // Rare perms cost double, Legendary cost 4 times as much
 const permPrice = pw => save.admin ? 0 : PERM_PRICE[rarityOf(pw)] || 30;   // Admin mode: every perm scroll is free!
 const shopPos = () => { const d = dockPoint(); return { x: d.x + 90, y: d.y - 70 }; };
 const materials = () => Object.keys(ITEMS).filter(id => ITEMS[id].type === 'item');
@@ -3689,6 +3711,7 @@ function usePower(k) {
   if (save.power === 'iron') { ironMove(k, p, fx, fy); return; }
   if (save.power === 'dark') { darkMove(k, p, fx, fy); return; }
   if (save.power === 'rubber') { rubberMove(k, p, fx, fy); return; }
+  if (save.power === 'magma') { magmaMove(k, p, fx, fy); return; }
   if (k === 'z') {                 // Glass Shatter: glass bursts out all around you
     for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2; addShard(p.x, p.y, p.h + 30, Math.sin(a) * 420, Math.cos(a) * 420, 0.35, false); }
     ring(p.x, p.y, 130, '#80deea', 0.5); ring(p.x, p.y, 90, '#ffffff', 0.4); burst(p.x, p.y, GLASS_COLORS, 30, 260, p.h + 30); shake = Math.max(shake, 6);
@@ -3855,6 +3878,8 @@ function slimeTick(dt) {
       lightTick(o, dt);
     } else if (['iwall', 'ifist', 'icart', 'isteel', 'golem'].includes(o.kind)) {
       ironTick(o, dt);
+    } else if (['mchop', 'mcrack', 'mdoze', 'mboulder', 'mcorrupt', 'mshower', 'mmeteor', 'mburn'].includes(o.kind)) {
+      magmaTick(o, dt);
     } else if (['rpistol', 'rwrap', 'rsling', 'rbullet', 'rgiant'].includes(o.kind)) {
       rubberTick(o, dt);
     } else if (['dvilla', 'ddeep', 'dlev', 'dblade', 'shade'].includes(o.kind)) {
@@ -4618,6 +4643,154 @@ function rubberTick(o, dt) {
     }
     if (!o.landed && o.t > 0.25 && p.onGround) {   // CRASH!
       o.landed = true; o.life = 0; hitAll(p.x, p.y, 100, 2); ring(p.x, p.y, 100, '#ff7043', 0.5); burst(p.x, p.y, RUBBER_COLORS, 24, 200, 6); shake = Math.max(shake, 6);
+    }
+  }
+}
+// ---------------- the Magma power (the FIRST LEGENDARY scroll, the designer's design: the strongest scroll so far!) ----------------
+const MAGMA_COLORS = ['#ff3d00', '#ff6d00', '#ffab00', '#ffe082', '#3e2723'];
+const lavaMat = (op = 1) => new THREE.MeshBasicMaterial({ color: 0xff5722, transparent: op < 1, opacity: op, depthWrite: op >= 1 });
+const coreMat = () => new THREE.MeshBasicMaterial({ color: 0xffd54f });
+const magmaRock = () => new THREE.MeshStandardMaterial({ color: 0x3e2723, roughness: 0.9, flatShading: true, emissive: 0xbf360c, emissiveIntensity: 0.35 });
+function magmaBurn(e, secs) {      // set an enemy ON FIRE: it takes a little damage again and again
+  if (e.dead) return;
+  const f = slimeFx.find(o => o.kind === 'mburn' && o.e === e);
+  if (f) f.life = Math.max(f.life, secs); else slimeFx.push({ kind: 'mburn', mesh: new THREE.Group(), e, life: secs, tick: 0.4 });
+}
+function magmaMove(k, p, fx, fy) {
+  if (k === 'z') {                 // Magma Chop: a GIANT lava blade swings down from the sky and chops the ground in front of you
+    const g = new THREE.Group(), blade = new THREE.Group(); g.add(blade);
+    addTo(blade, new THREE.BoxGeometry(30, 8, 250), lavaMat(), 0, 0, 150);
+    addTo(blade, new THREE.BoxGeometry(12, 9, 240), coreMat(), 0, 0, 150);
+    addTo(blade, new THREE.BoxGeometry(48, 22, 270), lavaMat(0.3), 0, 0, 150);
+    addTo(blade, new THREE.BoxGeometry(60, 14, 14), magmaRock(), 0, 0, 22);
+    g.position.set(p.x, 2 + p.h + 30, p.y); g.rotation.order = 'YXZ'; g.rotation.set(-Math.PI / 2, p.dir, 0); scene.add(g);
+    slimeFx.push({ kind: 'mchop', mesh: g, blade, x: p.x, y: p.y, h: p.h, fx, fy, dir: p.dir, t: 0, life: 0.75, chopped: false });
+    toast('🪓 MAGMA CHOP!', '#ff6d00', 1.3);
+  } else if (k === 'x') {          // Magma Bulldozer: a huge wall of lava rock plows forward and SCOOPS UP every enemy in its way
+    const g = new THREE.Group();
+    addTo(g, new THREE.BoxGeometry(220, 80, 26), magmaRock(), 0, 40, 0);
+    addTo(g, new THREE.BoxGeometry(230, 70, 6), lavaMat(0.9), 0, 38, 16);
+    for (let i = 0; i < 6; i++) addTo(g, new THREE.BoxGeometry(4, 60, 2), coreMat(), -90 + i * 36, 40, 14).rotation.z = rand(-0.5, 0.5);   // glowing cracks
+    for (const sx of [-1, 1]) addTo(g, new THREE.BoxGeometry(18, 90, 40), magmaRock(), sx * 118, 45, -6);
+    g.rotation.y = p.dir; scene.add(g);
+    slimeFx.push({ kind: 'mdoze', mesh: g, x: p.x + fx * 40, y: p.y + fy * 40, h: p.h, fx, fy, t: 0, tick: 0, life: 1.2, carry: new Set() });
+    shake = Math.max(shake, 6); toast('🚜 MAGMA BULLDOZER!', '#ff6d00', 1.3);
+  } else if (k === 'c') {          // Burning Boulder: turn into a flaming rock ball and ROLL over enemies (steer while you roll!)
+    if (sailing || p.boat) return;
+    const g = new THREE.Group(), ball = new THREE.Mesh(new THREE.IcosahedronGeometry(36, 1), magmaRock()); g.add(ball);
+    for (let i = 0; i < 10; i++) { const c = new THREE.Mesh(new THREE.BoxGeometry(3, 3, 30), coreMat()); c.position.set(rand(-1, 1), rand(-1, 1), rand(-1, 1)).setLength(34); c.lookAt(0, 0, 0); ball.add(c); }
+    const fire = new THREE.Mesh(new THREE.SphereGeometry(46, 12, 10), lavaMat(0.3)); g.add(fire);
+    scene.add(g);
+    slimeFx.push({ kind: 'mboulder', mesh: g, ball, fire, t: 0, life: 0.9, hit: new Set() });
+    burst(p.x, p.y, MAGMA_COLORS, 24, 180, 20); toast('🪨 BURNING BOULDER!', '#ff6d00', 1.2);
+  } else if (k === 'v') {          // Magma Corruption: the ground all around you cracks open into a lake of lava. Enemies in it burn and get stuck
+    const g = new THREE.Group();
+    const lake = new THREE.Mesh(new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2), lavaMat(0.85)); g.add(lake);
+    const glow = new THREE.Mesh(new THREE.CircleGeometry(0.55, 32).rotateX(-Math.PI / 2), coreMat()); glow.position.y = 0.5; g.add(glow);
+    const crust = [];
+    for (let i = 0; i < 16; i++) { const a = rand(0, Math.PI * 2), r = rand(0.25, 0.95), c = new THREE.Mesh(new THREE.CylinderGeometry(rand(0.05, 0.1), rand(0.07, 0.12), 0.02, 5), magmaRock()); c.position.set(Math.sin(a) * r, 1, Math.cos(a) * r); g.add(c); crust.push(c); }
+    g.position.set(p.x, 2 + p.h, p.y); g.scale.set(1, 1, 1); scene.add(g);
+    slimeFx.push({ kind: 'mcorrupt', mesh: g, glow, x: p.x, y: p.y, h: p.h, t: 0, tick: 0, life: 6 });
+    hitAll(p.x, p.y, 240, 3); for (const e of enemies) if (!e.dead && dist(e, p) < 240 + e.r) magmaBurn(e, 3);
+    shake = Math.max(shake, 10); burst(p.x, p.y, MAGMA_COLORS, 50, 280, 10); ring(p.x, p.y, 240, '#ff3d00', 0.8);
+    floatText('MAGMA CORRUPTION!', p.x, p.y, '#ff6d00', 110); toast('🌋 MAGMA CORRUPTION!', '#ff6d00', 1.8);
+  } else if (k === 'y') {          // Magma Shower: the sky turns red and dozens of flaming magma rocks rain down all around you
+    slimeFx.push({ kind: 'mshower', mesh: new THREE.Group(), t: 0, spawn: 0, life: 3.4 });
+    const fl = $('scrollFlash'); fl.style.transition = 'none'; fl.style.background = 'radial-gradient(circle, transparent 30%, rgba(255,61,0,.55) 100%)'; fl.style.opacity = 1;
+    requestAnimationFrame(() => { fl.style.transition = 'opacity 3.4s'; fl.style.opacity = 0; });
+    floatText('MAGMA SHOWER!', p.x, p.y, '#ff3d00', 130); toast('☄️ MAGMA SHOWER!', '#ff3d00', 2.2);
+  }
+}
+function magmaMeteor(x, y) {       // one flaming rock falling from the sky
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(new THREE.IcosahedronGeometry(16, 0), magmaRock()));
+  g.add(new THREE.Mesh(new THREE.SphereGeometry(22, 10, 8), lavaMat(0.45)));
+  const tail = new THREE.Mesh(new THREE.ConeGeometry(18, 110, 10, 1, true).rotateX(Math.PI / 2), lavaMat(0.5)); tail.position.z = 60; g.add(tail);
+  const gh = groundAt(x, y);
+  g.position.set(x + 140, gh + 620, y + 90); g.lookAt(x + 280, gh + 1240, y + 180); scene.add(g);
+  slimeFx.push({ kind: 'mmeteor', mesh: g, x, y, gh, t: 0, life: 9 });
+}
+function magmaTick(o, dt) {
+  const p = player;
+  o.t += dt;
+  if (o.kind === 'mburn') {
+    const e = o.e; if (e.dead) { o.life = 0; return; }
+    if (Math.random() < 0.5) burst(e.x, e.y, MAGMA_COLORS, 1, 50, e.r * 1.6);
+    o.tick -= dt; if (o.tick <= 0) { o.tick = 0.4; attack(e, 0.35); }
+  } else if (o.kind === 'mchop') {
+    const k = Math.min(1, o.t / 0.22), e = k * k;            // swing down faster and faster
+    o.mesh.rotation.x = -Math.PI / 2 * (1 - e);
+    if (k >= 1 && !o.chopped) {                                // CHOP!
+      o.chopped = true; shake = Math.max(shake, 14);
+      for (const en of enemies) {
+        if (en.dead) continue;
+        const dx = en.x - o.x, dy = en.y - o.y, along = dx * o.fx + dy * o.fy, side = Math.abs(dx * o.fy - dy * o.fx);
+        if (along > -20 && along < 290 && side < 40 + en.r) { attack(en, 5); magmaBurn(en, 4); }
+      }
+      for (let i = 1; i <= 7; i++) { burst(o.x + o.fx * i * 40, o.y + o.fy * i * 40, MAGMA_COLORS, 8, 200, o.h + 6); }
+      ring(o.x + o.fx * 150, o.y + o.fy * 150, 110, '#ff6d00', 0.5); floatText('CHOP!', o.x + o.fx * 150, o.y + o.fy * 150, '#ffab00', 80);
+      const crack = new THREE.Group();                         // the chop leaves a glowing lava crack in the ground
+      addTo(crack, new THREE.BoxGeometry(26, 3, 280), lavaMat(0.9), 0, 0, 150); addTo(crack, new THREE.BoxGeometry(9, 4, 270), coreMat(), 0, 0.5, 150);
+      crack.position.set(o.x, 2 + o.h + 1, o.y); crack.rotation.y = o.dir; scene.add(crack);
+      slimeFx.push({ kind: 'mcrack', mesh: crack, x: o.x, y: o.y, fx: o.fx, fy: o.fy, t: 0, tick: 0.5, life: 3.5 });
+    }
+    if (o.life < 0.3) o.blade.scale.set(1, Math.max(0.01, o.life / 0.3), 1);
+  } else if (o.kind === 'mcrack') {
+    o.mesh.children.forEach(c => { c.material.opacity = Math.min(0.9, o.life / 1); c.material.transparent = true; });
+    if (Math.random() < 0.4) { const d = rand(0, 280); burst(o.x + o.fx * d, o.y + o.fy * d, MAGMA_COLORS, 1, 50, 8); }
+    o.tick -= dt;
+    if (o.tick <= 0) { o.tick = 0.5; for (const en of enemies) { if (en.dead) continue; const dx = en.x - o.x, dy = en.y - o.y, along = dx * o.fx + dy * o.fy; if (along > 0 && along < 290 && Math.abs(dx * o.fy - dy * o.fx) < 20 + en.r) attack(en, 0.6); } }
+  } else if (o.kind === 'mdoze') {
+    const sp = 240 * dt; o.x += o.fx * sp; o.y += o.fy * sp;
+    o.mesh.position.set(o.x, 2 + o.h, o.y); o.mesh.scale.y = Math.min(1, o.t * 5) * Math.min(1, o.life / 0.2 + 0.01);
+    for (const e of enemies) {                                 // scoop up enemies in front of the blade and push them along
+      if (e.dead) continue;
+      const dx = e.x - o.x, dy = e.y - o.y, along = dx * o.fx + dy * o.fy, side = dx * o.fy - dy * o.fx;
+      if (along > -30 && along < 40 + e.r && Math.abs(side) < 115 + e.r) {
+        o.carry.add(e);
+        if (!e.def.boss) { const nx = o.x + o.fx * (32 + e.r) + o.fy * side, ny = o.y + o.fy * (32 + e.r) - o.fx * side; if (insideIsland(nx, ny)) { e.x = nx; e.y = ny; e.lx = e.x; e.ly = e.y; } }
+      }
+    }
+    o.tick -= dt; if (o.tick <= 0) { o.tick = 0.25; for (const e of o.carry) if (!e.dead) { attack(e, 1.2); burst(e.x, e.y, MAGMA_COLORS, 4, 120, 20); } }
+    burst(o.x - o.fx * 10 + o.fy * rand(-100, 100), o.y - o.fy * 10 - o.fx * rand(-100, 100), MAGMA_COLORS, 2, 80, 6);
+    if (o.life <= 0) {                                         // SMASH at the end!
+      for (const e of o.carry) if (!e.dead) { attack(e, 3); magmaBurn(e, 3); }
+      burst(o.x, o.y, MAGMA_COLORS, 40, 260, 30); ring(o.x, o.y, 140, '#ff6d00', 0.6); shake = Math.max(shake, 10); floatText('SMASH!', o.x, o.y, '#ffab00', 90);
+    }
+  } else if (o.kind === 'mboulder') {
+    const fx = Math.sin(p.dir), fy = Math.cos(p.dir), sp = 560 * dt, ok = (x, y) => insideIsland(x, y, isl().uw ? 0.97 : SEA_LIMIT) && groundAt(x, y, p.r, Math.max(p.h, 0)) <= Math.max(p.h, 0) + STEP_UP;
+    if (ok(p.x + fx * sp, p.y)) p.x += fx * sp;                // it rolls the way you are facing, so you can steer
+    if (ok(p.x, p.y + fy * sp)) p.y += fy * sp;
+    const pop = Math.max(0.01, Math.min(1, o.t / 0.12, o.life / 0.12));
+    o.mesh.position.set(p.x, 2 + p.h + 30, p.y); o.mesh.rotation.y = p.dir; o.ball.rotation.x += dt * 14; o.mesh.scale.setScalar(pop);
+    o.fire.scale.setScalar(1 + Math.sin(o.t * 30) * 0.08);
+    for (const e of enemies) if (!e.dead && !o.hit.has(e) && dist(e, p) < e.r + 44) { o.hit.add(e); attack(e, 3); magmaBurn(e, 3); floatText('CRUSH!', e.x, e.y, '#ff6d00', 60); burst(e.x, e.y, MAGMA_COLORS, 12, 180, 20); shake = Math.max(shake, 4); }
+    burst(p.x - fx * 30, p.y - fy * 30, MAGMA_COLORS, 3, 90, 10);
+    if (o.life <= 0) { hitAll(p.x, p.y, 120, 2.5); burst(p.x, p.y, MAGMA_COLORS, 40, 260, 20); ring(p.x, p.y, 120, '#ff3d00', 0.6); shake = Math.max(shake, 8); floatText('KABOOM!', p.x, p.y, '#ffab00', 80); }
+  } else if (o.kind === 'mcorrupt') {
+    const R = Math.min(240, 20 + o.t * 900), fade = Math.min(1, o.life / 0.6);
+    o.mesh.scale.set(R, 1, R); o.mesh.children[0].material.opacity = 0.85 * fade; o.glow.material.transparent = true; o.glow.material.opacity = (0.55 + Math.sin(o.t * 5) * 0.25) * fade;
+    if (Math.random() < 0.7) { const a = rand(0, Math.PI * 2), r = rand(0, R); burst(o.x + Math.sin(a) * r, o.y + Math.cos(a) * r, MAGMA_COLORS, 3, 70, o.h + 4); }   // lava bubbles pop
+    o.tick -= dt;
+    if (o.tick <= 0 && o.life > 0.3) {
+      o.tick = 0.4;
+      for (const e of enemies) if (!e.dead && Math.hypot(e.x - o.x, e.y - o.y) < R + e.r) { attack(e, 1.0); if (!e.def.boss) e.stuck = Math.max(e.stuck || 0, 0.45); }   // corrupted: stuck in the lava!
+    }
+  } else if (o.kind === 'mshower') {
+    o.spawn -= dt;
+    if (o.spawn <= 0 && o.life > 0.6) {
+      o.spawn = 0.09;
+      const near = enemies.filter(e => !e.dead && dist(e, p) < 480);
+      if (near.length && Math.random() < 0.6) { const e = near[Math.floor(Math.random() * near.length)]; magmaMeteor(e.x + rand(-20, 20), e.y + rand(-20, 20)); }
+      else { const a = rand(0, Math.PI * 2), r = rand(60, 420); magmaMeteor(p.x + Math.sin(a) * r, p.y + Math.cos(a) * r); }
+    }
+  } else if (o.kind === 'mmeteor') {
+    const m = o.mesh, sp = 1100 * dt, dx = o.x - m.position.x, dy = o.gh - m.position.y, dz = o.y - m.position.z, d = Math.hypot(dx, dy, dz);
+    if (d > sp) { m.position.x += dx / d * sp; m.position.y += dy / d * sp; m.position.z += dz / d * sp; }
+    else {                                                     // BOOM!
+      o.life = 0;
+      for (const e of enemies) if (!e.dead && Math.hypot(e.x - o.x, e.y - o.y) < 75 + e.r) { attack(e, 3.5); magmaBurn(e, 3); }
+      burst(o.x, o.y, MAGMA_COLORS, 16, 220, o.gh + 6); ring(o.x, o.y, 75, '#ff6d00', 0.45); shake = Math.max(shake, 5);
     }
   }
 }
