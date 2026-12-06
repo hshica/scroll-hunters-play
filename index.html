@@ -1142,6 +1142,16 @@ function swing() {
     bolt.position.set(e.x, 250, e.y); scene.add(bolt); slimeFx.push({ kind: 'tbolt', mesh: bolt, life: 0.3 });
     hitAll(e.x, e.y, 70, w.dmg * 0.35); ring(e.x, e.y, 70, '#ffeb3b', 0.4); burst(e.x, e.y, ['#ffeb3b', '#ffffff', '#40c4ff'], 18, 200, 10); shake = Math.max(shake, 6);
   }
+  if (w.bolt) {    // Thunderbolt Blade: a yellow slash, and the lightning JUMPS to 2 more enemies near the one you hit
+    const m = new THREE.Mesh(new THREE.TorusGeometry(44, 3.5, 6, 20, Math.PI * 0.9), new THREE.MeshBasicMaterial({ color: 0xffeb3b, transparent: true, opacity: 0.85, depthWrite: false }));
+    m.rotation.order = 'YXZ'; m.rotation.set(Math.PI / 2 + 0.3, p.dir, 0); scene.add(m);
+    slimeFx.push({ kind: 'karc', mesh: m, x: p.x + Math.sin(p.dir) * 20, y: p.y + Math.cos(p.dir) * 20, h: p.h + 24, life: 0.25 });
+    if (hits.length) {
+      const e0 = hits[0], more = enemies.filter(e => !e.dead && !hits.includes(e) && dist(e, e0) < 170).sort((a, b) => dist(a, e0) - dist(b, e0)).slice(0, 2);
+      for (const e of more) { attack(e, w.dmg * 0.5); thunderBolt(e.x, e.y, 220, 2.5); burst(e.x, e.y, THUNDER_COLORS, 8, 140, 24); }
+      for (const e of hits) burst(e.x, e.y, THUNDER_COLORS, 6, 120, 24);
+    }
+  }
   if (w.music) {   // Maestro Baton: a rainbow swish, and a music note flies out at the nearest enemy
     const m = new THREE.Mesh(new THREE.TorusGeometry(42, 3, 6, 20, Math.PI * 0.9), new THREE.MeshBasicMaterial({ color: 0xe040fb, transparent: true, opacity: 0.8, depthWrite: false }));
     m.rotation.order = 'YXZ'; m.rotation.set(Math.PI / 2 + 0.3, p.dir, 0); scene.add(m);
@@ -2185,7 +2195,7 @@ function buildNpc() {
   addTo(head, new THREE.BoxGeometry(6, 1.5, 6), white, 0, 9.5, 8);                              // anchor badge
   return g;
 }
-const HELD_IDS = ['warlordTrident', 'crabKatana', 'gorillaHammer', 'waxSword', 'cyborgSpear', 'chefCutlass', 'slingshot', 'musket', 'dragonBreath', 'iceDagger', 'frostbiteBlade', 'scimitar', 'crocChomper', 'sandBlaster', 'tidebreaker', 'lightSpear', 'iceTrident', 'bayonet', 'commandSaber', 'cloudCutter', 'rulerStaff', 'monarchScepter', 'tripleKatana', 'bigento', 'ballAndChain', 'keeperBaton', 'chiefMace', 'flamingoBlade', 'gladius', 'gladiatorAxe', 'championSpear', 'magmaDagger', 'spyKnife', 'magmaSword', 'deathCane', 'darkDaggers', 'rubberFist', 'magmaSaber', 'maestroBaton', 'heavenSpear', 'stormBlade', 'royalGreatsword', 'thunderHammer'];   // every weapon that has a 3D model in your hand
+const HELD_IDS = ['warlordTrident', 'crabKatana', 'gorillaHammer', 'waxSword', 'cyborgSpear', 'chefCutlass', 'slingshot', 'musket', 'dragonBreath', 'iceDagger', 'frostbiteBlade', 'scimitar', 'crocChomper', 'sandBlaster', 'tidebreaker', 'lightSpear', 'iceTrident', 'bayonet', 'commandSaber', 'cloudCutter', 'rulerStaff', 'monarchScepter', 'tripleKatana', 'bigento', 'ballAndChain', 'keeperBaton', 'chiefMace', 'flamingoBlade', 'gladius', 'gladiatorAxe', 'championSpear', 'magmaDagger', 'spyKnife', 'magmaSword', 'deathCane', 'darkDaggers', 'rubberFist', 'magmaSaber', 'maestroBaton', 'thunderboltBlade', 'heavenSpear', 'stormBlade', 'royalGreatsword', 'thunderHammer'];   // every weapon that has a 3D model in your hand
 function buildPlayer() {
   const g = new THREE.Group(), skin = flatMat(0xf1c27d), shirt = flatMat(0x2979ff), dark = flatMat(0x37474f), hair = flatMat(0x6d4c41);
   g.userData.legL = addTo(g, new THREE.CapsuleGeometry(3, 6, 2, 6), dark, -4, 6, 0);
@@ -2295,6 +2305,14 @@ function buildPlayer() {
   addTo(msb, new THREE.BoxGeometry(6, 5, 52), new THREE.MeshBasicMaterial({ color: 0xff3d00, transparent: true, opacity: 0.35, depthWrite: false }), 0, 0, 34);
   for (const z of [20, 33, 46]) addTo(msb, new THREE.SphereGeometry(1.4, 6, 5), new THREE.MeshBasicMaterial({ color: 0xffab00 }), 0, -2.2, z);   // lava drips
   g.userData.armR.add(msb); g.userData.magmaSaber = msb;
+  const tbb = new THREE.Group(); tbb.position.set(0, -15, 0);              // Thunderbolt Blade: a zig-zag blade of glowing lightning on a dark handle
+  addTo(tbb, new THREE.CylinderGeometry(1.8, 1.8, 10, 6).rotateX(Math.PI / 2), flatMat(0x263238), 0, 0, 3);
+  addTo(tbb, new THREE.BoxGeometry(12, 3, 3), flatMat(0x40c4ff), 0, 0, 9);
+  { const ym = new THREE.MeshBasicMaterial({ color: 0xffeb3b }); let z = 10, x = 0;
+    for (let i = 0; i < 4; i++) { const nx = i % 2 ? -4 : 4, nz = z + 11; const seg = addTo(tbb, new THREE.BoxGeometry(3, 2.4, 12.5), ym, (x + nx) / 2, 0, (z + nz) / 2); seg.rotation.y = Math.atan2(nx - x, 11); x = nx; z = nz; }
+    addTo(tbb, new THREE.ConeGeometry(2.2, 8, 4).rotateX(Math.PI / 2), ym, x, 0, z + 3); }
+  addTo(tbb, new THREE.BoxGeometry(12, 5, 50), new THREE.MeshBasicMaterial({ color: 0x40c4ff, transparent: true, opacity: 0.3, depthWrite: false }), 0, 0, 32);
+  g.userData.armR.add(tbb); g.userData.thunderboltBlade = tbb;
   const mbt = new THREE.Group(); mbt.position.set(0, -15, 0);              // Maestro Baton: a white conductor's stick with a gold handle and a glowing tip
   addTo(mbt, new THREE.CylinderGeometry(2.2, 1.8, 10, 8).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xffc107, metalness: 0.75, roughness: 0.25 }), 0, 0, 3);
   addTo(mbt, new THREE.CylinderGeometry(0.6, 1.1, 34, 6).rotateX(Math.PI / 2), flatMat(0xfafafa), 0, 0, 24);
@@ -3463,6 +3481,7 @@ const ITEMS = {
   gorillaHammer:{ name: 'Gorilla Hammer', icon: '🔨', type: 'weapon', dmg: 2.5, reach: 12, cd: 0.75, slam: true, desc: 'A huge stone hammer. Slow, but it hits really hard and makes a shockwave! Dropped by the Gorilla King (50% chance).' },
   waxSword:    { name: 'Wax Sword',       icon: '🕯️', type: 'weapon', dmg: 1.8, reach: 18, cd: 0.4, desc: 'A white sword made of candle wax, with a little flame on the tip! Comes with the Wax Scroll power.' },
   iceTrident:  { name: 'Ice Trident',     icon: '🔱', type: 'weapon', dmg: 3.0, reach: 34, cd: 0.42, freeze: true, desc: 'A three-pointed trident of frozen ice! Every hit freezes enemies for a moment. Comes with the Ice Scroll power.' },
+  thunderboltBlade:{ name: 'Thunderbolt Blade', icon: '⚡', type: 'weapon', dmg: 10.8, reach: 42, cd: 0.27, bolt: true, desc: 'A zig-zag sword made of pure LIGHTNING! The strongest scroll weapon. Every hit jumps to 2 more enemies nearby. Comes with the Thunder scroll.' },
   maestroBaton:{ name: 'Maestro Baton', icon: '🪄', type: 'weapon', dmg: 10.2, reach: 40, cd: 0.28, music: true, desc: 'A golden conductor\'s baton! The strongest scroll weapon. Every swing also shoots a music note that flies at enemies. Comes with the Music scroll.' },
   magmaSaber:  { name: 'Magma Saber', icon: '🔥', type: 'weapon', dmg: 9.5, reach: 40, cd: 0.3, magma: true, desc: 'A sword made of LAVA! The strongest scroll weapon. Every hit sets enemies on fire. Comes with the Legendary Magma Scroll power.' },
   rubberFist:  { name: 'Stretchy Rubber Fist', icon: '🥊', type: 'weapon', dmg: 3.2, reach: 50, cd: 0.32, rubber: true, desc: 'Your arm is made of rubber! It STRETCHES out super far and punches. Comes with the Rubber Scroll power.' },
@@ -3558,7 +3577,7 @@ const DROPS = {
 const styleId = () => save.inv[save.style] ? save.style : save.inv.oceanKungFu ? 'oceanKungFu' : save.inv.voidStep ? 'voidStep' : 'combat';   // the style you picked (Equip it in the inventory)
 // only ONE of each in the hotbar: 1 fighting style, 2 power, 3 sword, 4 gun (pick which sword/gun with Equip in the inventory)
 // a scroll's own weapon (Wax Sword, Spear of Light, Ice Trident) does NOT go in the sword slot: you use it while holding your power (slot 2)
-const POWER_WEAPON = { wax: 'waxSword', light: 'lightSpear', ice: 'iceTrident', dark: 'darkDaggers', rubber: 'rubberFist', magma: 'magmaSaber', music: 'maestroBaton' };   // the weapon that comes with each scroll
+const POWER_WEAPON = { wax: 'waxSword', light: 'lightSpear', ice: 'iceTrident', dark: 'darkDaggers', rubber: 'rubberFist', magma: 'magmaSaber', music: 'maestroBaton', thunder: 'thunderboltBlade' };   // the weapon that comes with each scroll
 const isScrollWpn = id => Object.values(POWER_WEAPON).includes(id);
 const scrollWeapon = () => save.power && POWER_WEAPON[save.power] && save.inv[POWER_WEAPON[save.power]] ? POWER_WEAPON[save.power] : null;
 const heldWeaponId = () => save.equipped === 'power' ? scrollWeapon() : save.equipped;   // the weapon you can see in your hand
@@ -3768,6 +3787,13 @@ const POWERS = {
     v: { name: 'Steel Transformation',  icon: '🛡️', cd: 20 },
     y: { name: 'Iron Golems',           icon: '🗿', cd: 40 },
   } },
+  thunder: { name: 'Thunder', icon: '⚡', moves: {   // the 3rd LEGENDARY scroll (the designer's design): the strongest scroll so far! Comes with the Thunderbolt Blade (M1)
+    z: { name: 'Thunderstuck',               icon: '😵', cd: 5 },
+    x: { name: 'Land and Sky Judgement',     icon: '⚖️', cd: 10 },
+    c: { name: 'Lightning Orbs',             icon: '🔮', cd: 1 },
+    v: { name: 'Static Flash',               icon: '💫', cd: 14 },
+    y: { name: 'Boom Storm',                 icon: '⛈️', cd: 40 },
+  } },
   music: { name: 'Music', icon: '🎵', moves: {   // the 2nd LEGENDARY scroll (the designer's design): the strongest scroll so far! Comes with the Maestro Baton (M1)
     z: { name: 'Rhapsody Notes',      icon: '🎶', cd: 5 },
     x: { name: 'Encore',              icon: '🔊', cd: 10 },
@@ -3811,7 +3837,7 @@ const POWERS = {
     y: { name: 'In the Freezer',     icon: '❄️', cd: 40 },
   } },
 };
-const SCROLL_POWERS = { Common: ['glass', 'slime', 'wax', 'coal', 'karate', 'rocket'], Rare: ['flame', 'light', 'ice', 'gem', 'iron', 'dark', 'rubber'], Legendary: ['magma', 'music'], Mythical: [], Admin: ['portal'] };   // which powers each kind of scroll can give
+const SCROLL_POWERS = { Common: ['glass', 'slime', 'wax', 'coal', 'karate', 'rocket'], Rare: ['flame', 'light', 'ice', 'gem', 'iron', 'dark', 'rubber'], Legendary: ['magma', 'music', 'thunder'], Mythical: [], Admin: ['portal'] };   // which powers each kind of scroll can give
 const MOVE_KEYS = ['z', 'x', 'c', 'v', 'y'];
 const moveCd = {};                 // seconds left before each move can be used again
 let glassFx = [], shards = [], glassGround = null;
@@ -3829,7 +3855,7 @@ function readScroll(id) {
 // ---- the scroll-reading animation ----
 // 1) a big scroll floats out in front of you and unrolls, 2) you touch it with your finger and it starts to glow,
 // 3) BLAST! a column of light in your new power's color, a flash, and the power's name in giant letters.
-const POWER_COLOR = { glass: '#80deea', slime: '#76ff03', wax: '#ffe0b2', coal: '#ff6d00', karate: '#ffd54f', rocket: '#ff9100', portal: '#00e5ff', flame: '#ff6d00', light: '#fff59d', ice: '#80d8ff', gem: '#e040fb', iron: '#b0bec5', dark: '#7c4dff', rubber: '#ff7043', magma: '#ff3d00', music: '#e040fb' };
+const POWER_COLOR = { glass: '#80deea', slime: '#76ff03', wax: '#ffe0b2', coal: '#ff6d00', karate: '#ffd54f', rocket: '#ff9100', portal: '#00e5ff', flame: '#ff6d00', light: '#fff59d', ice: '#80d8ff', gem: '#e040fb', iron: '#b0bec5', dark: '#7c4dff', rubber: '#ff7043', magma: '#ff3d00', music: '#e040fb', thunder: '#ffeb3b' };
 let scrollAnim = null;
 function startScrollAnim(pw, paperGlow) {
   if (scrollAnim) { scene.remove(scrollAnim.mesh); scene.remove(scrollAnim.beam); }
@@ -3890,13 +3916,13 @@ function setPower(pw) {            // switch to a power (from a scroll, or a per
   save.equipped = 'power';                                                          // hold your new power (slot 2)
   persist(); renderHotbar();
   toast(`✨ You learned the ${POWERS[pw].icon} ${POWERS[pw].name} power! Use Z X C V Y`, '#80deea', 4.5);
-  const cols = pw === 'slime' ? SLIME_COLORS : pw === 'wax' ? WAX_COLORS : pw === 'coal' ? COAL_COLORS : pw === 'karate' ? KARATE_COLORS : pw === 'rocket' ? ROCKET_COLORS : pw === 'portal' ? PORTAL_COLORS : pw === 'flame' ? FLAME_COLORS : pw === 'light' ? LIGHT_COLORS : pw === 'ice' ? ICE_COLORS : pw === 'gem' ? GEM_COLORS : pw === 'iron' ? IRON_COLORS : pw === 'dark' ? DARK_COLORS : pw === 'magma' ? MAGMA_COLORS : pw === 'music' ? MUSIC_COLORS : pw === 'rubber' ? RUBBER_COLORS : GLASS_COLORS;
+  const cols = pw === 'slime' ? SLIME_COLORS : pw === 'wax' ? WAX_COLORS : pw === 'coal' ? COAL_COLORS : pw === 'karate' ? KARATE_COLORS : pw === 'rocket' ? ROCKET_COLORS : pw === 'portal' ? PORTAL_COLORS : pw === 'flame' ? FLAME_COLORS : pw === 'light' ? LIGHT_COLORS : pw === 'ice' ? ICE_COLORS : pw === 'gem' ? GEM_COLORS : pw === 'iron' ? IRON_COLORS : pw === 'dark' ? DARK_COLORS : pw === 'magma' ? MAGMA_COLORS : pw === 'music' ? MUSIC_COLORS : pw === 'thunder' ? THUNDER_COLORS : pw === 'rubber' ? RUBBER_COLORS : GLASS_COLORS;
   burst(player.x, player.y, cols, 40, 180, 40); ring(player.x, player.y, 70, cols[1], 0.7);
 }
 // ================= Perm Shop =================
 // Perm (permanent) scrolls are yours forever: switch between your perm powers any time, for free.
 // Listed from worst to best. Each costs 30 materials (any mix: Crab Claws, Gorilla Fur...).
-const PERM_SHOP = ['glass', 'slime', 'wax', 'coal', 'karate', 'rocket', 'flame', 'light', 'ice', 'gem', 'iron', 'dark', 'rubber', 'magma', 'music'];
+const PERM_SHOP = ['glass', 'slime', 'wax', 'coal', 'karate', 'rocket', 'flame', 'light', 'ice', 'gem', 'iron', 'dark', 'rubber', 'magma', 'music', 'thunder'];
 const rarityOf = pw => Object.keys(SCROLL_POWERS).find(r => SCROLL_POWERS[r].includes(pw));
 const PERM_PRICE = { Common: 30, Rare: 60, Legendary: 120 };   // Rare perms cost double, Legendary cost 4 times as much
 const permPrice = pw => save.admin ? 0 : PERM_PRICE[rarityOf(pw)] || 30;   // Admin mode: every perm scroll is free!
@@ -3999,6 +4025,7 @@ function usePower(k) {
   if (save.power === 'rubber') { rubberMove(k, p, fx, fy); return; }
   if (save.power === 'magma') { magmaMove(k, p, fx, fy); return; }
   if (save.power === 'music') { musicMove(k, p, fx, fy); return; }
+  if (save.power === 'thunder') { thunderMove(k, p, fx, fy); return; }
   if (k === 'z') {                 // Glass Shatter: glass bursts out all around you
     for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2; addShard(p.x, p.y, p.h + 30, Math.sin(a) * 420, Math.cos(a) * 420, 0.35, false); }
     ring(p.x, p.y, 130, '#80deea', 0.5); ring(p.x, p.y, 90, '#ffffff', 0.4); burst(p.x, p.y, GLASS_COLORS, 30, 260, p.h + 30); shake = Math.max(shake, 6);
@@ -4169,6 +4196,8 @@ function slimeTick(dt) {
       magmaTick(o, dt);
     } else if (['unote', 'uencore', 'uclef', 'ubass', 'uperc', 'udrum'].includes(o.kind)) {
       musicTick(o, dt);
+    } else if (['thb', 'tjudge', 'torbs', 'tstatic', 'tstorm', 'tflash'].includes(o.kind)) {
+      thunderTick(o, dt);
     } else if (['rpistol', 'rwrap', 'rsling', 'rbullet', 'rgiant'].includes(o.kind)) {
       rubberTick(o, dt);
     } else if (['dvilla', 'ddeep', 'dlev', 'dblade', 'shade'].includes(o.kind)) {
@@ -5082,6 +5111,128 @@ function magmaTick(o, dt) {
       o.life = 0;
       for (const e of enemies) if (!e.dead && Math.hypot(e.x - o.x, e.y - o.y) < 75 + e.r) { attack(e, 3.5); magmaBurn(e, 3); }
       burst(o.x, o.y, MAGMA_COLORS, 16, 220, o.gh + 6); ring(o.x, o.y, 75, '#ff6d00', 0.45); shake = Math.max(shake, 5);
+    }
+  }
+}
+// ---------------- the Thunder power (3rd Legendary scroll, the designer's design) ----------------
+const THUNDER_COLORS = ['#ffeb3b', '#fff59d', '#40c4ff', '#ffffff'];
+function thunderBolt(x, y, h = 600, w = 4, gh = null) {   // a zig-zag lightning bolt from the sky down to (x, y)
+  const g = new THREE.Group(), core = new THREE.MeshBasicMaterial({ color: 0xffff00, transparent: true, depthWrite: false }), glow = new THREE.MeshBasicMaterial({ color: 0x00b0ff, transparent: true, opacity: 0.55, depthWrite: false });
+  const up = new THREE.Vector3(0, 1, 0); let a = new THREE.Vector3(rand(-20, 20), h, rand(-20, 20));
+  for (let i = 1; i <= 8; i++) {
+    const b = i === 8 ? new THREE.Vector3(0, 0, 0) : new THREE.Vector3(rand(-h / 22, h / 22), h * (1 - i / 8), rand(-h / 22, h / 22));
+    const d = b.clone().sub(a), L = d.length(), q = new THREE.Quaternion().setFromUnitVectors(up, d.normalize()), mid = a.clone().add(b).multiplyScalar(0.5);
+    for (const [m, r] of [[core, w * 1.4], [glow, w * 3.5]]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, L, 6), m); c.position.copy(mid); c.quaternion.copy(q); g.add(c); }
+    a = b;
+  }
+  g.position.set(x, (gh ?? groundAt(x, y)) + 2, y); scene.add(g);
+  slimeFx.push({ kind: 'thb', mesh: g, mats: [core, glow], t: 0, life: 0.5 });
+  return g;
+}
+function boomSound(big) { musicSound((ac, out, t) => { hiss(ac, out, t, big ? 0.9 : 0.35, big ? 0.3 : 0.16, 'lowpass', big ? 700 : 1600); INSTR.kick(ac, out, t); }); }
+function thunderStatic(e, secs) {  // STATIC: little zaps again and again
+  if (e.dead) return;
+  const f = slimeFx.find(o => o.kind === 'tstatic' && o.e === e);
+  if (f) f.life = Math.max(f.life, secs); else slimeFx.push({ kind: 'tstatic', mesh: new THREE.Group(), e, t: 0, life: secs, tick: 0.4 });
+}
+function thunderMove(k, p, fx, fy) {
+  if (k === 'z') {                 // Thunderstuck: lightning strikes every enemy in front of you and they get STUCK, frozen in shock
+    const near = enemies.filter(e => !e.dead && dist(e, p) < 420).sort((a, b) => dist(a, p) - dist(b, p)).slice(0, 8);
+    for (const e of near) {
+      thunderBolt(e.x, e.y, 600, 5); attack(e, 5.5); burst(e.x, e.y, THUNDER_COLORS, 14, 200, 20); ring(e.x, e.y, 50, '#ffeb3b', 0.4);
+      if (!e.dead) { e.stuck = Math.max(e.stuck || 0, e.def.boss ? 0.4 : 1.6); floatText('STUCK!', e.x, e.y, '#fff59d', e.r * 2 + 40); }
+    }
+    if (!near.length) thunderBolt(p.x + fx * 150, p.y + fy * 150, 600, 5);
+    shake = Math.max(shake, 8); boomSound(false);
+    floatText('THUNDERSTUCK!', p.x, p.y, '#ffeb3b', 110); toast('😵 THUNDERSTUCK! Everyone is stuck!', '#ffeb3b', 1.4);
+  } else if (k === 'x') {          // Land and Sky Judgement: lightning races across the LAND all around you, then giant bolts fall from the SKY on every enemy
+    slimeFx.push({ kind: 'tjudge', mesh: new THREE.Group(), x: p.x, y: p.y, h: p.h, t: 0, sky: false, life: 1.4 });
+    hitAll(p.x, p.y, 300, 6);
+    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; for (let d = 60; d <= 300; d += 60) burst(p.x + Math.sin(a) * d, p.y + Math.cos(a) * d, THUNDER_COLORS, 2, 80, p.h + 4); }
+    ring(p.x, p.y, 300, '#ffeb3b', 0.6); ring(p.x, p.y, 200, '#40c4ff', 0.5); ring(p.x, p.y, 100, '#ffffff', 0.4); shake = Math.max(shake, 8); boomSound(false);
+    floatText('LAND JUDGEMENT!', p.x, p.y, '#ffeb3b', 110); toast('⚖️ LAND AND SKY JUDGEMENT!', '#ffeb3b', 1.8);
+  } else if (k === 'c') {          // Lightning Orbs: stand on a big lightning orb and FLY, with 3 little orbs spinning around you that zap enemies (C again = land)
+    if (!p.flying) {
+      p.flying = true; p.vh = 0; p.surf = null; p.h = Math.max(p.h, groundAt(p.x, p.y, p.r, p.h)) + 30;
+      const g = new THREE.Group(), orbMat = () => new THREE.MeshBasicMaterial({ color: 0xfff59d }), glowMat = () => new THREE.MeshBasicMaterial({ color: 0x40c4ff, transparent: true, opacity: 0.35, depthWrite: false });
+      const big = new THREE.Group(); big.add(new THREE.Mesh(new THREE.SphereGeometry(14, 14, 10), orbMat())); big.add(new THREE.Mesh(new THREE.SphereGeometry(24, 14, 10), glowMat())); big.position.y = -16; g.add(big);
+      const orbs = [];
+      for (let i = 0; i < 3; i++) { const o = new THREE.Group(); o.add(new THREE.Mesh(new THREE.SphereGeometry(7, 10, 8), orbMat())); o.add(new THREE.Mesh(new THREE.SphereGeometry(13, 10, 8), glowMat())); g.add(o); orbs.push(o); }
+      scene.add(g); slimeFx.push({ kind: 'torbs', mesh: g, big, orbs, t: 0, zap: 0, life: 1e9 });
+      toast('🔮 Lightning Orbs! Space = up, Shift = down, C = land', '#ffeb3b', 3); burst(p.x, p.y, THUNDER_COLORS, 24, 160, p.h); boomSound(false);
+    } else { p.flying = false; toast('⚡ You hopped off your Lightning Orb', '#ffeb3b', 1.5); burst(p.x, p.y, THUNDER_COLORS, 24, 160, p.h); }
+  } else if (k === 'v') {          // Static Flash: FLASH! you zip forward as fast as lightning, zapping everything you pass, then a static BLAST where you land
+    const sx = p.x, sy = p.y; let ex = p.x, ey = p.y;
+    for (let d = 10; d <= 320; d += 10) { const nx = sx + fx * d, ny = sy + fy * d; if (!insideIsland(nx, ny, 0.97)) break; ex = nx; ey = ny; }
+    const hitLine = new Set();
+    for (const e of enemies) { if (e.dead) continue; const dx = e.x - sx, dy = e.y - sy, along = dx * fx + dy * fy, side = Math.abs(dx * fy - dy * fx); if (along > -10 && along < Math.hypot(ex - sx, ey - sy) + 20 && side < 50 + e.r) hitLine.add(e); }
+    for (const e of hitLine) { attack(e, 8); thunderStatic(e, 4); }
+    p.x = ex; p.y = ey; p.lx = ex; p.ly = ey;
+    const m = new THREE.Mesh(new THREE.BoxGeometry(14, 30, Math.hypot(ex - sx, ey - sy) || 1), new THREE.MeshBasicMaterial({ color: 0xfff59d, transparent: true, opacity: 0.85, depthWrite: false }));
+    m.position.set((sx + ex) / 2, 2 + p.h + 25, (sy + ey) / 2); m.rotation.y = p.dir; scene.add(m);
+    slimeFx.push({ kind: 'tflash', mesh: m, t: 0, life: 0.4 });
+    for (const e of enemies) if (!e.dead && dist(e, p) < 260 + e.r) { attack(e, 13); thunderStatic(e, 4); }
+    thunderBolt(ex, ey, 600, 8); ring(ex, ey, 260, '#ffeb3b', 0.6); ring(ex, ey, 170, '#40c4ff', 0.5); burst(ex, ey, THUNDER_COLORS, 50, 300, 20); shake = Math.max(shake, 12); boomSound(true);
+    const fl = $('scrollFlash'); fl.style.transition = 'none'; fl.style.background = 'rgba(255,255,255,.85)'; fl.style.opacity = 1;
+    requestAnimationFrame(() => { fl.style.transition = 'opacity .45s'; fl.style.opacity = 0; });
+    floatText('STATIC FLASH!', ex, ey, '#fff59d', 120); toast('💫 STATIC FLASH!', '#fff59d', 1.6);
+  } else if (k === 'y') {          // Boom Storm: a giant black thunder cloud grows over you and lightning goes BOOM BOOM BOOM everywhere
+    const g = new THREE.Group();
+    for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2, r = i % 2 ? 260 : 150; addTo(g, new THREE.SphereGeometry(rand(90, 140), 12, 10), flatMat(i % 3 ? 0x37474f : 0x263238), Math.sin(a) * r, rand(-15, 15), Math.cos(a) * r).scale.y = 0.45; }
+    addTo(g, new THREE.SphereGeometry(160, 14, 10), flatMat(0x263238), 0, 0, 0).scale.y = 0.45;
+    g.position.set(p.x, groundAt(p.x, p.y) + 330, p.y); g.scale.setScalar(0.01); scene.add(g);
+    slimeFx.push({ kind: 'tstorm', mesh: g, t: 0, spawn: 0.3, life: 4.2 });
+    const fl = $('scrollFlash'); fl.style.transition = 'none'; fl.style.background = 'radial-gradient(circle, transparent 25%, rgba(20,20,40,.7) 100%)'; fl.style.opacity = 1;
+    requestAnimationFrame(() => { fl.style.transition = 'opacity 4.2s'; fl.style.opacity = 0; });
+    floatText('BOOM STORM!', p.x, p.y, '#ffeb3b', 130); toast('⛈️ BOOM STORM!', '#ffeb3b', 2.2);
+  }
+}
+function thunderTick(o, dt) {
+  const p = player;
+  o.t += dt;
+  if (o.kind === 'thb') {          // a bolt flickers and fades
+    const k = Math.min(1, o.life / 0.25); o.mats[0].opacity = k * (0.75 + Math.random() * 0.25); o.mats[1].opacity = k * 0.55;
+  } else if (o.kind === 'tflash') {
+    o.mesh.material.opacity = Math.max(0, o.life / 0.4) * 0.85; o.mesh.scale.x = o.mesh.scale.y = Math.max(0.05, o.life / 0.4);
+  } else if (o.kind === 'tstatic') {
+    const e = o.e; if (e.dead) { o.life = 0; return; }
+    if (Math.random() < 0.4) burst(e.x, e.y, THUNDER_COLORS, 1, 70, e.r * 1.6);
+    o.tick -= dt; if (o.tick <= 0) { o.tick = 0.4; attack(e, 0.7); }
+  } else if (o.kind === 'tjudge') {
+    if (!o.sky && o.t > 0.75) {    // ...and now the SKY judges!
+      o.sky = true;
+      const near = enemies.filter(e => !e.dead && Math.hypot(e.x - o.x, e.y - o.y) < 340 + e.r);
+      for (const e of near) { thunderBolt(e.x, e.y, 700, 9); attack(e, 7); burst(e.x, e.y, THUNDER_COLORS, 16, 220, 20); ring(e.x, e.y, 60, '#ffeb3b', 0.4); }
+      for (let i = 0; i < Math.max(0, 5 - near.length); i++) { const a = rand(0, Math.PI * 2), r = rand(80, 300); thunderBolt(o.x + Math.sin(a) * r, o.y + Math.cos(a) * r, 700, 9); }
+      shake = Math.max(shake, 14); boomSound(true); floatText('SKY JUDGEMENT!', o.x, o.y, '#fff59d', 130);
+    }
+  } else if (o.kind === 'torbs') {  // the orbs spin around you and zap enemies close by
+    if (!p.flying || save.power !== 'thunder') { o.life = 0; return; }
+    o.mesh.position.set(p.x, 2 + p.h, p.y);
+    o.big.scale.setScalar(1 + Math.sin(o.t * 18) * 0.08);
+    o.orbs.forEach((b, i) => { const a = o.t * 3 + i / 3 * Math.PI * 2; b.position.set(Math.sin(a) * 45, 20 + Math.sin(o.t * 5 + i) * 8, Math.cos(a) * 45); });
+    if (Math.random() < 0.3) burst(p.x, p.y, THUNDER_COLORS, 1, 60, p.h - 16);
+    o.zap -= dt;
+    if (o.zap <= 0) {
+      o.zap = 0.6;
+      const near = enemies.filter(e => !e.dead && dist(e, p) < 150 + e.r && p.h - e.r * 2 < 160).slice(0, 3);
+      for (const e of near) { attack(e, 1.5); thunderBolt(e.x, e.y, Math.max(60, p.h - groundAt(e.x, e.y) + 20), 2); burst(e.x, e.y, THUNDER_COLORS, 6, 120, 20); }
+      if (near.length) musicSound((ac, out, t) => hiss(ac, out, t, 0.15, 0.1, 'highpass', 3000));
+    }
+  } else if (o.kind === 'tstorm') {
+    o.mesh.scale.setScalar(Math.min(1, o.t * 3) * Math.min(1, o.life / 0.4 + 0.01));
+    o.mesh.position.x += (p.x - o.mesh.position.x) * Math.min(1, dt * 2); o.mesh.position.z += (p.y - o.mesh.position.z) * Math.min(1, dt * 2); o.mesh.rotation.y += dt * 0.4;
+    o.spawn -= dt;
+    if (o.spawn <= 0 && o.life > 0.4) {
+      o.spawn = 0.07;
+      const near = enemies.filter(e => !e.dead && dist(e, p) < 480);
+      let x, y;
+      if (near.length && Math.random() < 0.65) { const e = near[Math.floor(Math.random() * near.length)]; x = e.x + rand(-20, 20); y = e.y + rand(-20, 20); }
+      else { const a = rand(0, Math.PI * 2), r = rand(60, 420); x = p.x + Math.sin(a) * r; y = p.y + Math.cos(a) * r; }
+      thunderBolt(x, y, 330, 5);
+      for (const e of enemies) if (!e.dead && Math.hypot(e.x - x, e.y - y) < 85 + e.r) attack(e, 5);
+      burst(x, y, THUNDER_COLORS, 10, 200, 8); ring(x, y, 85, '#ffeb3b', 0.35); shake = Math.max(shake, 4);
+      if (Math.random() < 0.35) { floatText('BOOM!', x, y, '#fff59d', 60); boomSound(Math.random() < 0.3); }
     }
   }
 }
