@@ -2863,7 +2863,30 @@ function sync3D() {
     if (on) { voidEquipT = Math.max(0, voidEquipT - 0.016);
       v.children.forEach((c, i) => { if (i) { c.rotation.z = clock * (4 + i * 2) * (i % 2 ? 1 : -1); c.position.y = -4 + ((i - 1) * 4 + clock * 6) % 12; } });
       const pop = 1 + voidEquipT * 2.5; v.scale.setScalar(pop); v.children[0].material.opacity = 0.35 + Math.sin(clock * 6) * 0.12 + voidEquipT * 0.4; } }
-  for (const w of [u.okfL, u.okfR]) { w.visible = save.equipped === 'oceanKungFu'; w.rotation.y = clock * 7; }
+  for (const w of [u.okfL, u.okfR]) { w.visible = save.equipped === 'oceanKungFu'; w.rotation.y = clock * 7; w.scale.setScalar(okfAnim ? 1.6 : 1); }
+  if (okfAnim && save.equipped === 'oceanKungFu') {   // Ocean Kung Fu: your whole body does the kung fu move!
+    const a = okfAnim, k = Math.min(1, a.t / a.dur), s = Math.sin(k * Math.PI);
+    if (a.k === 'z') {             // Tidal Palm: pull both hands back... then SHOVE them forward in a low lunge
+      const f = clamp((k - 0.25) / 0.12, 0, 1), back = k < 0.25 ? k / 0.25 : 1 - f;
+      u.armL.rotation.set(0.7 * back - 1.55 * f, 0, -0.35 * back + 0.12 * f); u.armR.rotation.set(0.7 * back - 1.55 * f, 0, 0.35 * back - 0.12 * f);
+      u.legL.rotation.x = -0.7 * s; u.legR.rotation.x = 0.6 * s; pm.rotation.x = 0.3 * f * s; pm.position.y -= 5 * s;
+    } else if (a.k === 'x') {      // Whirlpool Kick: a hop and TWO full spins with your leg kicked out sideways
+      const e = 1 - (1 - k) * (1 - k);
+      pm.rotation.y = p.dir + e * Math.PI * 4; pm.position.y += 16 * s;
+      u.legR.rotation.set(-0.3 * s, 0, 1.5 * s); u.legL.rotation.x = 0.3 * s;
+      u.armL.rotation.set(-0.3, 0, -1.4 * s); u.armR.rotation.set(-0.3, 0, 1.4 * s);
+    } else if (a.k === 'c') {      // Shark Dash: dive forward flat like a shark, hands together like a shark nose
+      const d = Math.min(1, k * 6, (1 - k) * 6);
+      pm.rotation.x = 1.25 * d; pm.position.y += 12 * d;
+      u.armL.rotation.set(-3.0 * d, 0, 0.18 * d); u.armR.rotation.set(-3.0 * d, 0, -0.18 * d);
+      u.legL.rotation.x = Math.sin(clock * 30) * 0.35 * d; u.legR.rotation.x = -Math.sin(clock * 30) * 0.35 * d;
+    } else if (a.k === 'v') {      // Tsunami Fist: jump HIGH with your fist up... then SLAM it into the ground
+      const up = k < 0.45 ? Math.sin(k / 0.45 * Math.PI / 2) : k < 0.55 ? 1 - (k - 0.45) / 0.1 : 0, slam = k >= 0.55 ? Math.min(1, (1 - k) / 0.2) : 0;
+      pm.position.y += 55 * up - 6 * slam; pm.rotation.x = 0.5 * slam;
+      u.armR.rotation.set(k < 0.45 ? -3.0 * up : -0.6 - 2.4 * up, 0, 0.1); u.armL.rotation.set(-0.5, 0, -1.0 * up - 0.4 * slam);
+      u.legL.rotation.x = -0.6 * slam + 0.5 * up; u.legR.rotation.x = 0.7 * slam - 0.8 * up;
+    }
+  }
 
   for (const e of enemies) {
     if (!e.mesh) e.mesh = buildEnemy(e.type);
@@ -3701,6 +3724,7 @@ function addShard(x, y, h, vx, vy, life, hits) {
 }
 function powerTick(dt) {
   for (const k of MOVE_KEYS) { if (moveCd[k] > 0) moveCd[k] = Math.max(0, moveCd[k] - dt); if (voidCd[k] > 0) voidCd[k] = Math.max(0, voidCd[k] - dt); if (okfCd[k] > 0) okfCd[k] = Math.max(0, okfCd[k] - dt); }
+  if (okfAnim && (okfAnim.t += dt) > okfAnim.dur) okfAnim = null;
   if (player.invis > 0) player.invis -= dt;
   slimeTick(dt); scrollAnimTick(dt); iceWalkTick(dt);
   for (const s of shards) {        // flying glass pieces
@@ -3843,7 +3867,7 @@ function slimeTick(dt) {
       karateTick(o, dt);
     } else if (o.kind === 'shot') {
       shotTick(o, dt);
-    } else if (['otide', 'owhirl', 'oshark', 'otsunami'].includes(o.kind)) {
+    } else if (['otide', 'owhirl', 'oshark', 'otsunami', 'ogeyser'].includes(o.kind)) {
       okfTick(o, dt);
     } else if (['vspin', 'vother', 'vhole', 'vsing'].includes(o.kind)) {
       voidTick(o, dt);
@@ -5677,68 +5701,140 @@ const STYLE_MOVES = { voidStep: VOID_STEP, oceanKungFu: OCEAN_KF };
 const okfCd = {};
 const OCEAN_COLORS = ['#4fc3f7', '#0288d1', '#e1f5fe', '#ffffff'];
 const waterMat = (c, o) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, side: THREE.DoubleSide });
+let okfAnim = null;                // the kung fu body move you are doing right now: { k, t, dur }
+function waterHand(c) {           // a giant see-through water hand (for Tidal Palm)
+  const h = new THREE.Group(), m = waterMat(c, 0.85);
+  h.add(new THREE.Mesh(new THREE.BoxGeometry(36, 40, 7), m));
+  [-13, -4.5, 4.5, 13].forEach((x, i) => { const f = new THREE.Mesh(new THREE.BoxGeometry(7, i === 0 || i === 3 ? 20 : 26, 7), m); f.position.set(x, 30 + (i === 0 || i === 3 ? -3 : 0), 0); h.add(f); });
+  const th = new THREE.Mesh(new THREE.BoxGeometry(8, 20, 7), m); th.position.set(-24, 4, 0); th.rotation.z = 0.6; h.add(th);
+  return h;
+}
+function waterShark() {           // a ghost shark made of water that wraps around you (for Shark Dash)
+  const g = new THREE.Group(), m = waterMat(0x4fc3f7, 0.5), dark = waterMat(0x0277bd, 0.65);
+  const body = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 10), m); body.scale.set(20, 18, 56); g.add(body);
+  const fin = new THREE.Mesh(new THREE.ConeGeometry(10, 30, 4), dark); fin.scale.z = 0.35; fin.position.set(0, 28, -6); fin.rotation.x = -0.35; g.add(fin);
+  for (const sd of [-1, 1]) {
+    const t = new THREE.Mesh(new THREE.ConeGeometry(7, 28, 4), dark); t.scale.z = 0.3; t.position.set(0, sd * 12, -62); t.rotation.x = -Math.PI / 2 + sd * 0.7; g.add(t);
+    const sf = new THREE.Mesh(new THREE.ConeGeometry(6, 26, 4), dark); sf.scale.z = 0.3; sf.position.set(sd * 22, -8, 6); sf.rotation.z = sd * 2.2; g.add(sf);
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(2.6, 8, 6), new THREE.MeshBasicMaterial({ color: 0x01579b })); eye.position.set(sd * 13, 6, 40); g.add(eye);
+  }
+  const jaw = new THREE.Group(); jaw.position.set(0, -4, 44); g.add(jaw);           // the jaw opens and SNAPS shut
+  const jm = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), m); jm.scale.set(15, 8, 18); jm.rotation.x = Math.PI; jaw.add(jm);
+  const tooth = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  for (let i = -3; i <= 3; i++) { const t = new THREE.Mesh(new THREE.ConeGeometry(1.8, 6, 4), tooth); t.position.set(i * 3.6, 2, 10 - Math.abs(i) * 1.2); jaw.add(t);
+    const t2 = new THREE.Mesh(new THREE.ConeGeometry(1.8, 6, 4), tooth); t2.rotation.x = Math.PI; t2.position.set(i * 3.6, -1, 54 - Math.abs(i) * 1.2); g.add(t2); }
+  g.userData.jaw = jaw; return g;
+}
 function okfMove(k) {
   const mv = OCEAN_KF.moves[k];
   if (!mv || sailing || !$('inv').hidden || !$('shop').hidden || (okfCd[k] || 0) > 0) return;
   okfCd[k] = mv.cd;
+  okfAnim = { k, t: 0, dur: { z: 0.55, x: 0.7, c: 0.45, v: 0.8 }[k] };
   const p = player, fx = Math.sin(p.dir), fy = Math.cos(p.dir);
-  if (k === 'z') {                 // Tidal Palm: a palm strike that pushes a wall of water forward
+  if (k === 'z') {                 // Tidal Palm: shove your palms and a curved wave (with a GIANT water hand) rushes forward
     const g = new THREE.Group();
-    g.add(new THREE.Mesh(new THREE.BoxGeometry(130, 46, 10), waterMat(0x4fc3f7, 0.6)));
-    const crest = new THREE.Mesh(new THREE.BoxGeometry(136, 8, 14), waterMat(0xffffff, 0.8)); crest.position.y = 24; g.add(crest);
-    scene.add(g);
-    slimeFx.push({ kind: 'otide', ocean: 'z', mesh: g, x: p.x + fx * 30, y: p.y + fy * 30, fx, fy, dir: p.dir, h: p.h, life: 0.9, hit: new Set() });
+    const wave = new THREE.Mesh(new THREE.CylinderGeometry(95, 95, 56, 24, 1, true, -0.75, 1.5), waterMat(0x0277bd, 0.75)); wave.position.z = -70; g.add(wave);
+    const crest = new THREE.Mesh(new THREE.CylinderGeometry(104, 95, 12, 24, 1, true, -0.77, 1.54), waterMat(0xffffff, 0.85)); crest.position.set(0, 30, -70); g.add(crest);
+    const hand = waterHand(0x4fc3f7); hand.scale.setScalar(1.5); hand.position.set(0, 0, 36); g.add(hand);
+    g.visible = false; scene.add(g);
+    slimeFx.push({ kind: 'otide', ocean: 'z', mesh: g, hand, x: p.x + fx * 30, y: p.y + fy * 30, fx, fy, dir: p.dir, h: p.h, life: 1.1, delay: 0.17, t: 0, hit: new Set() });
     toast('🖐️ TIDAL PALM!', '#4fc3f7', 1.2);
-  } else if (k === 'x') {          // Whirlpool Kick: a spinning kick makes a whirlpool that pulls enemies in and spins them around
+  } else if (k === 'x') {          // Whirlpool Kick: a spinning kick makes a WATER TORNADO that pulls enemies in and spins them around
     const g = new THREE.Group(), x = p.x + fx * 110, y = p.y + fy * 110;
     for (let i = 0; i < 3; i++) { const r = new THREE.Mesh(new THREE.TorusGeometry(40 + i * 30, 6 - i, 6, 30), waterMat(i % 2 ? 0xe1f5fe : 0x0288d1, 0.7)); r.rotation.x = Math.PI / 2; r.position.y = 6 + i * 10; g.add(r); }
-    g.position.set(x, 2 + p.h, y); scene.add(g);
-    slimeFx.push({ kind: 'owhirl', ocean: 'x', mesh: g, x, y, life: 2.5, tick: 0 });
-    burst(p.x, p.y, OCEAN_COLORS, 20, 180, 20); toast('🌀 WHIRLPOOL KICK!', '#4fc3f7', 1.3);
-  } else if (k === 'c') {          // Shark Dash: zoom forward like a shark (with a shark fin on your back!) and bite every enemy you pass
-    const fin = new THREE.Mesh(new THREE.ConeGeometry(11, 32, 4), flatMat(0x546e7a)); fin.scale.z = 0.3; scene.add(fin);
-    slimeFx.push({ kind: 'oshark', ocean: 'c', mesh: fin, fx, fy, life: 0.45, hit: new Set() });
-    burst(p.x, p.y, OCEAN_COLORS, 16, 160, 10); toast('🦈 SHARK DASH!', '#4fc3f7', 1.2);
-  } else if (k === 'v') {          // Tsunami Fist: punch the ground and a HUGE wave crashes out all around you
-    const g = new THREE.Group(), wall = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 80, 40, 1, true), waterMat(0x0288d1, 0.75)); wall.position.y = 40; g.add(wall);
-    const foamTop = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 10, 40, 1, true), waterMat(0xffffff, 0.8)); foamTop.position.y = 82; g.add(foamTop);
-    g.position.set(p.x, 2 + p.h, p.y); scene.add(g);
-    slimeFx.push({ kind: 'otsunami', ocean: 'v', mesh: g, x: p.x, y: p.y, t: 0, life: 1.3, hit: new Set(), wall, foamTop });
-    shake = Math.max(shake, 8); floatText('TSUNAMI FIST!', p.x, p.y, '#4fc3f7', 100); toast('🌊 TSUNAMI FIST!', '#4fc3f7', 1.8);
+    const funnel = new THREE.Mesh(new THREE.CylinderGeometry(100, 14, 150, 28, 4, true), waterMat(0x4fc3f7, 0.35)); funnel.position.y = 75; g.add(funnel);
+    const spin = new THREE.Group(); g.add(spin);       // water streaks and droplets swirling up the tornado
+    for (let i = 0; i < 14; i++) {
+      const hgt = 10 + i * 10, rr = 18 + hgt * 0.55, a = i * 2.4;
+      const d = new THREE.Mesh(i % 3 ? new THREE.SphereGeometry(4, 6, 5) : new THREE.BoxGeometry(26, 3, 3), waterMat(i % 2 ? 0xffffff : 0x81d4fa, 0.85));
+      d.position.set(Math.sin(a) * rr, hgt, Math.cos(a) * rr); d.rotation.y = a + Math.PI / 2; spin.add(d);
+    }
+    g.position.set(x, 2 + p.h, y); g.scale.setScalar(0.01); scene.add(g);
+    slimeFx.push({ kind: 'owhirl', ocean: 'x', mesh: g, spin, funnel, x, y, life: 2.6, tick: 0, t: 0 });
+    for (let i = 0; i < 2; i++) {    // the kick leaves a water slash going round you
+      const m = new THREE.Mesh(new THREE.TorusGeometry(46 + i * 10, 4, 6, 30, Math.PI * 1.7), waterMat(i ? 0xffffff : 0x29b6f6, 0.85));
+      m.rotation.order = 'YXZ'; m.rotation.set(Math.PI / 2, p.dir + i * 2, 0); scene.add(m);
+      slimeFx.push({ kind: 'karc', mesh: m, x: p.x, y: p.y, h: p.h + 14 + i * 6, life: 0.25 });
+    }
+    burst(p.x, p.y, OCEAN_COLORS, 24, 200, 20); toast('🌀 WHIRLPOOL KICK!', '#4fc3f7', 1.3);
+  } else if (k === 'c') {          // Shark Dash: turn into a water shark and ZOOM forward, chomping everything you pass
+    const sh = waterShark(); scene.add(sh);
+    slimeFx.push({ kind: 'oshark', ocean: 'c', mesh: sh, fx, fy, life: 0.45, t: 0, wake: 0, hit: new Set() });
+    burst(p.x, p.y, OCEAN_COLORS, 22, 180, 10); ring(p.x, p.y, 50, '#e1f5fe', 0.4); toast('🦈 SHARK DASH!', '#4fc3f7', 1.2);
+  } else if (k === 'v') {          // Tsunami Fist: jump up, SLAM the ground, and a HUGE double wave crashes out all around you
+    const g = new THREE.Group(), wall = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 90, 48, 1, true), waterMat(0x0288d1, 0.75)); wall.position.y = 45; g.add(wall);
+    const foamTop = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1, 16, 48, 1, true), waterMat(0xffffff, 0.85)); foamTop.position.y = 96; g.add(foamTop);
+    const wall2 = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 55, 48, 1, true), waterMat(0x4fc3f7, 0.6)); wall2.position.y = 27; g.add(wall2);
+    const foam2 = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.72, 10, 48, 1, true), waterMat(0xe1f5fe, 0.8)); foam2.position.y = 58; g.add(foam2);
+    g.visible = false; scene.add(g);
+    slimeFx.push({ kind: 'otsunami', ocean: 'v', mesh: g, x: p.x, y: p.y, h: p.h, t: -0.44, life: 1.75, hit: new Set(), wall, foamTop, wall2, foam2 });
+    toast('🌊 TSUNAMI FIST!', '#4fc3f7', 1.8);
   }
 }
 function okfTick(o, dt) {
   const p = player;
   if (o.kind === 'otide') {
-    const sp = 520 * dt; o.x += o.fx * sp; o.y += o.fy * sp;
-    o.mesh.position.set(o.x, 2 + o.h + 23, o.y); o.mesh.rotation.y = o.dir; o.mesh.scale.setScalar(Math.min(1, o.life / 0.25));
-    for (const e of enemies) if (!e.dead && !o.hit.has(e) && dist(e, o) < e.r + 65) {
-      o.hit.add(e); attack(e, 2.6); burst(e.x, e.y, OCEAN_COLORS, 10, 150, 20);
-      if (!e.def.boss && insideIsland(e.x + o.fx * 60, e.y + o.fy * 60)) { e.x += o.fx * 60; e.y += o.fy * 60; e.lx = e.x; e.ly = e.y; }   // the wave pushes them back
+    o.t += dt;
+    if (o.t < o.delay) { o.x = p.x + o.fx * 30; o.y = p.y + o.fy * 30; o.h = p.h; o.life += dt; return; }   // wait for the palm shove
+    if (!o.mesh.visible) { o.mesh.visible = true; shake = Math.max(shake, 5); burst(o.x, o.y, OCEAN_COLORS, 26, 220, o.h + 20); ring(o.x, o.y, 70, '#e1f5fe', 0.4); }
+    const sp = 560 * dt; o.x += o.fx * sp; o.y += o.fy * sp;
+    const grow = Math.min(1.25, 0.45 + (o.t - o.delay) * 2.2);
+    o.mesh.position.set(o.x, 2 + o.h + 25, o.y); o.mesh.rotation.y = o.dir; o.mesh.scale.set(grow, grow, grow * Math.min(1, o.life / 0.25));
+    o.hand.position.y = Math.sin(o.t * 18) * 2; o.hand.rotation.z = Math.sin(o.t * 10) * 0.08;
+    for (const e of enemies) if (!e.dead && !o.hit.has(e) && dist(e, o) < e.r + 80 * grow) {
+      o.hit.add(e); attack(e, 2.6); burst(e.x, e.y, OCEAN_COLORS, 14, 180, 20); floatText('SPLOOSH!', e.x, e.y, '#81d4fa', 60);
+      if (!e.def.boss && insideIsland(e.x + o.fx * 80, e.y + o.fy * 80)) { e.x += o.fx * 80; e.y += o.fy * 80; e.lx = e.x; e.ly = e.y; }   // the wave pushes them back
     }
-    if (Math.random() < 0.5) burst(o.x, o.y, OCEAN_COLORS, 2, 80, o.h + 10);
+    for (let i = 0; i < 2; i++) { const side = rand(-1, 1) * 90 * grow; burst(o.x + o.fy * side, o.y - o.fx * side, OCEAN_COLORS, 2, 90, o.h + 45); }
   } else if (o.kind === 'owhirl') {
-    o.mesh.rotation.y += dt * 7;
-    for (const e of enemies) {     // pull enemies into the middle
+    o.t += dt;
+    o.mesh.rotation.y += dt * 7; o.spin.rotation.y -= dt * 4;
+    const grow = Math.min(1, o.t / 0.25);
+    o.funnel.scale.set(1 + Math.sin(o.t * 9) * 0.06, 1, 1 + Math.sin(o.t * 9) * 0.06);
+    for (const e of enemies) {     // pull enemies into the middle, and lift the small ones up and spin them
       if (e.dead || e.def.boss) continue;
       const dx = o.x - e.x, dy = o.y - e.y, d = Math.hypot(dx, dy);
-      if (d < 240 && d > 20) { const pull = Math.min(d - 20, 200 * dt); e.x += dx / d * pull; e.y += dy / d * pull; e.lx = e.x; e.ly = e.y; }
+      if (d < 260 && d > 20) { const pull = Math.min(d - 20, 220 * dt), tw = 1.6 * dt; e.x += dx / d * pull - dy / d * d * tw * 0.5; e.y += dy / d * pull + dx / d * d * tw * 0.5; e.lx = e.x; e.ly = e.y; }
+      if (d < 90) e.dir += dt * 12;
     }
-    o.tick -= dt; if (o.tick <= 0 && o.life > 0.2) { o.tick = 0.3; hitAll(o.x, o.y, 95, 0.6); }
-    if (o.life <= 0) { hitAll(o.x, o.y, 140, 2.5); burst(o.x, o.y, OCEAN_COLORS, 40, 240, 20); ring(o.x, o.y, 140, '#4fc3f7', 0.6); floatText('SPLASH!', o.x, o.y, '#4fc3f7', 80); }
-    else if (o.life < 0.4) o.mesh.scale.setScalar(o.life / 0.4);
+    if (Math.random() < 0.6) burst(o.x + rand(-60, 60), o.y + rand(-60, 60), OCEAN_COLORS, 2, 60, 120);
+    o.tick -= dt; if (o.tick <= 0 && o.life > 0.2) { o.tick = 0.3; hitAll(o.x, o.y, 100, 0.6); ring(o.x, o.y, 120, '#81d4fa', 0.3); }
+    if (o.life <= 0) { hitAll(o.x, o.y, 150, 2.5); burst(o.x, o.y, OCEAN_COLORS, 60, 300, 60); ring(o.x, o.y, 160, '#4fc3f7', 0.6); ring(o.x, o.y, 100, '#ffffff', 0.5); shake = Math.max(shake, 8); floatText('SPLASH!', o.x, o.y, '#4fc3f7', 90); }
+    else o.mesh.scale.setScalar(Math.max(0.01, o.life < 0.4 ? o.life / 0.4 : grow));
   } else if (o.kind === 'oshark') {
+    o.t += dt;
     const sp = 950 * dt, ok = (x, y) => insideIsland(x, y, isl().uw ? 0.97 : SEA_LIMIT) && groundAt(x, y, p.r, Math.max(p.h, 0)) <= Math.max(p.h, 0) + STEP_UP;
     if (ok(p.x + o.fx * sp, p.y)) p.x += o.fx * sp;
     if (ok(p.x, p.y + o.fy * sp)) p.y += o.fy * sp;
-    o.mesh.position.set(p.x - o.fx * 4, 2 + p.h + 38, p.y - o.fy * 4); o.mesh.rotation.y = p.dir;
-    for (const e of enemies) if (!e.dead && !o.hit.has(e) && dist(e, p) < e.r + 34) { o.hit.add(e); attack(e, 2.4); floatText('CHOMP!', e.x, e.y, '#4fc3f7', 60); burst(e.x, e.y, OCEAN_COLORS, 10, 150, 20); }
-    if (Math.random() < 0.7) burst(p.x, p.y, OCEAN_COLORS, 1, 50, p.h + 10);
+    const pop = Math.min(1, o.t / 0.08, o.life / 0.1);
+    o.mesh.position.set(p.x, 2 + p.h + 26, p.y); o.mesh.rotation.y = p.dir; o.mesh.rotation.z = Math.sin(o.t * 30) * 0.08; o.mesh.scale.setScalar(Math.max(0.01, pop));
+    o.mesh.userData.jaw.rotation.x = Math.abs(Math.sin(o.t * 22)) * 0.7;     // CHOMP CHOMP CHOMP
+    for (const e of enemies) if (!e.dead && !o.hit.has(e) && dist(e, p) < e.r + 44) { o.hit.add(e); attack(e, 2.4); floatText('CHOMP!', e.x, e.y, '#4fc3f7', 60); burst(e.x, e.y, OCEAN_COLORS, 14, 170, 20); shake = Math.max(shake, 4); }
+    o.wake -= dt; if (o.wake <= 0) { o.wake = 0.05; ring(p.x - o.fx * 30, p.y - o.fy * 30, 26, '#b3e5fc', 0.45); }
+    burst(p.x - o.fx * 40, p.y - o.fy * 40, OCEAN_COLORS, 2, 70, p.h + 10);
+    if (o.life <= 0) { burst(p.x + o.fx * 40, p.y + o.fy * 40, OCEAN_COLORS, 24, 220, 20); ring(p.x, p.y, 70, '#4fc3f7', 0.4); }
   } else if (o.kind === 'otsunami') {
     o.t += dt;
-    const R = Math.min(330, 30 + o.t * 420);
-    o.mesh.scale.set(R, 1, R); o.wall.material.opacity = 0.75 * Math.min(1, o.life / 0.4); o.foamTop.material.opacity = 0.8 * Math.min(1, o.life / 0.4);
-    for (const e of enemies) if (!e.dead && !o.hit.has(e) && dist(e, o) < R + e.r) { o.hit.add(e); attack(e, 4.2); burst(e.x, e.y, OCEAN_COLORS, 12, 180, 20); }
+    if (o.t < 0) return;                                     // still jumping up...
+    if (!o.mesh.visible) {                                   // ...SLAM!
+      o.mesh.visible = true; o.mesh.position.set(o.x, 2 + o.h, o.y); shake = Math.max(shake, 16);
+      burst(o.x, o.y, OCEAN_COLORS, 70, 340, 20); ring(o.x, o.y, 90, '#ffffff', 0.5); ring(o.x, o.y, 160, '#4fc3f7', 0.7);
+      floatText('TSUNAMI FIST!', o.x, o.y, '#4fc3f7', 110);
+      const gy = new THREE.Group();                          // a water geyser blasts up where your fist hit
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(22, 34, 200, 20, 1, true), waterMat(0x4fc3f7, 0.7)); col.position.y = 100; gy.add(col);
+      const top = new THREE.Mesh(new THREE.SphereGeometry(40, 14, 10), waterMat(0xffffff, 0.8)); top.position.y = 200; top.scale.y = 0.5; gy.add(top);
+      gy.position.set(o.x, 2 + o.h, o.y); gy.scale.set(1, 0.01, 1); scene.add(gy);
+      slimeFx.push({ kind: 'ogeyser', mesh: gy, col, top, t: 0, life: 0.9 });
+    }
+    const R = Math.min(340, 30 + o.t * 420), R2 = Math.max(1, Math.min(340, o.t * 420 - 60) / 0.72), fade = Math.min(1, o.life / 0.4);
+    o.mesh.scale.set(R, 1 + Math.sin(o.t * 14) * 0.08, R); o.wall.material.opacity = 0.75 * fade; o.foamTop.material.opacity = 0.85 * fade;
+    o.wall2.scale.set(R2 / R, 1, R2 / R); o.foam2.scale.set(R2 / R, 1, R2 / R); o.wall2.material.opacity = 0.6 * fade; o.foam2.material.opacity = 0.8 * fade;
+    for (let i = 0; i < 4; i++) { const a = rand(0, Math.PI * 2); burst(o.x + Math.sin(a) * R, o.y + Math.cos(a) * R, OCEAN_COLORS, 1, 90, o.h + 95); }
+    for (const e of enemies) if (!e.dead && !o.hit.has(e) && dist(e, o) < R + e.r) { o.hit.add(e); attack(e, 4.2); burst(e.x, e.y, OCEAN_COLORS, 14, 200, 20); floatText('WHOOSH!', e.x, e.y, '#81d4fa', 70); }
+  } else if (o.kind === 'ogeyser') {
+    o.t += dt;
+    o.mesh.scale.set(1 + o.t * 0.4, Math.max(0.01, Math.min(1, o.t * 6)), 1 + o.t * 0.4);
+    o.col.material.opacity = 0.7 * Math.min(1, o.life / 0.4); o.top.material.opacity = 0.8 * Math.min(1, o.life / 0.4);
   }
 }
 
