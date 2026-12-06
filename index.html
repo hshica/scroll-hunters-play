@@ -1005,7 +1005,7 @@ function swing() {
     const near = enemies.filter(e => !e.dead && sameLevel(e) && dist(p, e) < reach(e) + 10).sort((a, b) => dist(p, a) - dist(p, b))[0];
     if (near) { p.dir = Math.atan2(near.x - p.x, near.y - p.y); hits = [near]; }
   }
-  for (const e of hits) { attack(e, w.dmg); if (w.light) burst(e.x, e.y, LIGHT_COLORS, 8, 120, 24); if (w.freeze && !e.dead) { e.stuck = Math.max(e.stuck || 0, e.def.boss ? 0.4 : 0.9); burst(e.x, e.y, ['#e1f5fe', '#81d4fa', '#ffffff'], 8, 100, 20); } }
+  for (const e of hits) { attack(e, w.dmg); if (w.dark && !e.dead) { attack(e, w.dmg * 0.4); burst(e.x, e.y, DARK_COLORS, 8, 120, 24); } if (w.light) burst(e.x, e.y, LIGHT_COLORS, 8, 120, 24); if (w.freeze && !e.dead) { e.stuck = Math.max(e.stuck || 0, e.def.boss ? 0.4 : 0.9); burst(e.x, e.y, ['#e1f5fe', '#81d4fa', '#ffffff'], 8, 100, 20); } }
   if (w.soul && hits.length) {   // Death Cane: every hit steals a little soul and heals you
     const mh = playerMaxHp(save.level); p.hp = Math.min(mh, p.hp + mh * 0.02 * hits.length);
     for (const e of hits) burst(e.x, e.y, ['#b9f6ca', '#69f0ae', '#e1bee7'], 8, 110, 24);
@@ -2006,7 +2006,7 @@ function buildNpc() {
   addTo(head, new THREE.BoxGeometry(6, 1.5, 6), white, 0, 9.5, 8);                              // anchor badge
   return g;
 }
-const HELD_IDS = ['crabKatana', 'gorillaHammer', 'waxSword', 'cyborgSpear', 'chefCutlass', 'slingshot', 'musket', 'dragonBreath', 'iceDagger', 'frostbiteBlade', 'scimitar', 'crocChomper', 'sandBlaster', 'tidebreaker', 'lightSpear', 'iceTrident', 'bayonet', 'commandSaber', 'cloudCutter', 'rulerStaff', 'monarchScepter', 'tripleKatana', 'bigento', 'ballAndChain', 'keeperBaton', 'chiefMace', 'flamingoBlade', 'gladius', 'gladiatorAxe', 'championSpear', 'magmaDagger', 'spyKnife', 'magmaSword', 'deathCane'];   // every weapon that has a 3D model in your hand
+const HELD_IDS = ['crabKatana', 'gorillaHammer', 'waxSword', 'cyborgSpear', 'chefCutlass', 'slingshot', 'musket', 'dragonBreath', 'iceDagger', 'frostbiteBlade', 'scimitar', 'crocChomper', 'sandBlaster', 'tidebreaker', 'lightSpear', 'iceTrident', 'bayonet', 'commandSaber', 'cloudCutter', 'rulerStaff', 'monarchScepter', 'tripleKatana', 'bigento', 'ballAndChain', 'keeperBaton', 'chiefMace', 'flamingoBlade', 'gladius', 'gladiatorAxe', 'championSpear', 'magmaDagger', 'spyKnife', 'magmaSword', 'deathCane', 'darkDaggers'];   // every weapon that has a 3D model in your hand
 function buildPlayer() {
   const g = new THREE.Group(), skin = flatMat(0xf1c27d), shirt = flatMat(0x2979ff), dark = flatMat(0x37474f), hair = flatMat(0x6d4c41);
   g.userData.legL = addTo(g, new THREE.CapsuleGeometry(3, 6, 2, 6), dark, -4, 6, 0);
@@ -2075,6 +2075,15 @@ function buildPlayer() {
   addTo(ls, new THREE.ConeGeometry(4, 14, 4).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffd54f }), 0, 0, 56);
   addTo(ls, new THREE.SphereGeometry(6, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5, depthWrite: false }), 0, 0, 52);
   g.userData.armR.add(ls); g.userData.lightSpear = ls;
+  const mkDD = () => {                                                       // a Dark Dagger: a purple-black blade with a dark glow around it
+    const d = new THREE.Group(); d.position.set(0, -15, 0);
+    addTo(d, new THREE.CylinderGeometry(1.4, 1.4, 8, 6).rotateX(Math.PI / 2), flatMat(0x111111), 0, 0, 2);
+    addTo(d, new THREE.BoxGeometry(1, 3.5, 20), new THREE.MeshBasicMaterial({ color: 0x4a148c }), 0, 0, 15);
+    addTo(d, new THREE.BoxGeometry(3, 6, 22), new THREE.MeshBasicMaterial({ color: 0xb388ff, transparent: true, opacity: 0.4, depthWrite: false }), 0, 0, 15);
+    return d;
+  };
+  const ddR = mkDD(); g.userData.armR.add(ddR); g.userData.darkDaggers = ddR;     // Double Dark Daggers: one in each hand
+  const ddL = mkDD(); g.userData.armL.add(ddL); g.userData.darkDaggerL = ddL;
   const it3 = new THREE.Group(); it3.position.set(0, -15, 0);              // Ice Trident: an icy shaft with three sharp ice points
   const iceT = new THREE.MeshStandardMaterial({ color: 0xb3e5fc, emissive: 0x4fc3f7, emissiveIntensity: 0.5, transparent: true, opacity: 0.9, roughness: 0.1 });
   addTo(it3, new THREE.CylinderGeometry(1.3, 1.3, 60, 6).rotateX(Math.PI / 2), iceT, 0, 0, 16);
@@ -2676,6 +2685,7 @@ function sync3D() {
   const wpn = equippedItem();
   for (const id of HELD_IDS) u[id].visible = heldWeaponId() === id;
   u.tripleL.visible = u.tripleM.visible = heldWeaponId() === 'tripleKatana';   // Triple Katana: one in each hand AND one in your mouth!
+  u.darkDaggerL.visible = heldWeaponId() === 'darkDaggers';                      // the second Dark Dagger, in your left hand
   if (wpn.gun) {
     u.armR.rotation.set(-1.45 + (p.swing > 0 ? -0.35 * p.swing / 0.25 : 0), 0, 0.05);   // aim forward; kicks back a little when you shoot
     if (wpn.gun !== 'pebble') u.armL.rotation.set(-1.2, 0, -0.5);                         // two hands for big guns
@@ -2710,7 +2720,7 @@ function sync3D() {
     const reach = Math.min(1, Math.max(0, (scrollAnim.t - 0.35) / 0.35));
     u.armR.rotation.set(-0.2 - reach * 1.35, 0, 0.15 - reach * 0.3);
     for (const id of HELD_IDS) u[id].visible = false;
-    u.tripleL.visible = u.tripleM.visible = false;
+    u.tripleL.visible = u.tripleM.visible = false; u.darkDaggerL.visible = false;
   }
   pm.rotation.order = 'YXZ';
   pm.rotation.x = p.swimming ? (p.moving ? 1.0 : 0.2) : 0;
@@ -3014,6 +3024,7 @@ const ITEMS = {
   gorillaHammer:{ name: 'Gorilla Hammer', icon: '🔨', type: 'weapon', dmg: 2.5, reach: 12, cd: 0.75, slam: true, desc: 'A huge stone hammer. Slow, but it hits really hard and makes a shockwave! Dropped by the Gorilla King (50% chance).' },
   waxSword:    { name: 'Wax Sword',       icon: '🕯️', type: 'weapon', dmg: 1.8, reach: 18, cd: 0.4, desc: 'A white sword made of candle wax, with a little flame on the tip! Comes with the Wax Scroll power.' },
   iceTrident:  { name: 'Ice Trident',     icon: '🔱', type: 'weapon', dmg: 3.0, reach: 34, cd: 0.42, freeze: true, desc: 'A three-pointed trident of frozen ice! Every hit freezes enemies for a moment. Comes with the Ice Scroll power.' },
+  darkDaggers: { name: 'Double Dark Daggers', icon: '🗡️', type: 'weapon', dmg: 3.0, reach: 22, cd: 0.22, dark: true, desc: 'Two daggers made of pure darkness, one in each hand! Super fast, and every hit slashes twice. Comes with the Dark Scroll power.' },
   lightSpear:  { name: 'Spear of Light',  icon: '🌟', type: 'weapon', dmg: 3.0, reach: 36, cd: 0.38, light: true, desc: 'A long spear made of pure light! It hits from far away and sparkles on every hit. Comes with the Light Scroll power.' },
   cyborgSpear: { name: 'Cyborg Spear',    icon: '🔱', type: 'weapon', dmg: 2.2, reach: 34, cd: 0.5, desc: 'A long metal spear from a Cyborg. It hits from far away! (Cyborgs drop it 8% of the time.)' },
   slingshot:   { name: 'Slingshot',       icon: '🪃', type: 'weapon', gun: 'pebble', dmg: 1.3, reach: 0, range: 420, cd: 0.35, desc: "Shoots fast little pebbles. Bought from Tsuchiro's Gun Shop in Big Town." },
@@ -3090,7 +3101,7 @@ const DROPS = {
 const styleId = () => save.inv.voidStep ? 'voidStep' : 'combat';
 // only ONE of each in the hotbar: 1 fighting style, 2 power, 3 sword, 4 gun (pick which sword/gun with Equip in the inventory)
 // a scroll's own weapon (Wax Sword, Spear of Light, Ice Trident) does NOT go in the sword slot: you use it while holding your power (slot 2)
-const POWER_WEAPON = { wax: 'waxSword', light: 'lightSpear', ice: 'iceTrident' };   // the weapon that comes with each scroll
+const POWER_WEAPON = { wax: 'waxSword', light: 'lightSpear', ice: 'iceTrident', dark: 'darkDaggers' };   // the weapon that comes with each scroll
 const isScrollWpn = id => Object.values(POWER_WEAPON).includes(id);
 const scrollWeapon = () => save.power && POWER_WEAPON[save.power] && save.inv[POWER_WEAPON[save.power]] ? POWER_WEAPON[save.power] : null;
 const heldWeaponId = () => save.equipped === 'power' ? scrollWeapon() : save.equipped;   // the weapon you can see in your hand
@@ -3299,6 +3310,13 @@ const POWERS = {
     v: { name: 'Steel Transformation',  icon: '🛡️', cd: 20 },
     y: { name: 'Iron Golems',           icon: '🗿', cd: 40 },
   } },
+  dark: { name: 'Dark', icon: '🌑', moves: {   // the sixth RARE scroll (the designer's design). Comes with the Double Dark Daggers (M1)
+    z: { name: 'Dark Villa',            icon: '🏚️', cd: 12 },
+    x: { name: 'The Deep and the Dark', icon: '🕳️', cd: 10 },
+    c: { name: 'Black Levitation',      icon: '🖤', cd: 1 },
+    v: { name: 'Blade of the Dead',     icon: '🗡️', cd: 9 },
+    y: { name: 'Summon',                icon: '👻', cd: 40 },
+  } },
   gem: { name: 'Gem', icon: '💎', moves: {   // the fourth RARE scroll (the designer's design): every move is a different gem
     z: { name: 'Diamond Storm',  icon: '💎', cd: 8 },
     x: { name: 'Ruby Storm',     icon: '♦️', cd: 10 },
@@ -3314,7 +3332,7 @@ const POWERS = {
     y: { name: 'In the Freezer',     icon: '❄️', cd: 40 },
   } },
 };
-const SCROLL_POWERS = { Common: ['glass', 'slime', 'wax', 'coal', 'karate', 'rocket'], Rare: ['flame', 'light', 'ice', 'gem', 'iron'], Legendary: [], Mythical: [], Admin: ['portal'] };   // which powers each kind of scroll can give
+const SCROLL_POWERS = { Common: ['glass', 'slime', 'wax', 'coal', 'karate', 'rocket'], Rare: ['flame', 'light', 'ice', 'gem', 'iron', 'dark'], Legendary: [], Mythical: [], Admin: ['portal'] };   // which powers each kind of scroll can give
 const MOVE_KEYS = ['z', 'x', 'c', 'v', 'y'];
 const moveCd = {};                 // seconds left before each move can be used again
 let glassFx = [], shards = [], glassGround = null;
@@ -3332,7 +3350,7 @@ function readScroll(id) {
 // ---- the scroll-reading animation ----
 // 1) a big scroll floats out in front of you and unrolls, 2) you touch it with your finger and it starts to glow,
 // 3) BLAST! a column of light in your new power's color, a flash, and the power's name in giant letters.
-const POWER_COLOR = { glass: '#80deea', slime: '#76ff03', wax: '#ffe0b2', coal: '#ff6d00', karate: '#ffd54f', rocket: '#ff9100', portal: '#00e5ff', flame: '#ff6d00', light: '#fff59d', ice: '#80d8ff', gem: '#e040fb', iron: '#b0bec5' };
+const POWER_COLOR = { glass: '#80deea', slime: '#76ff03', wax: '#ffe0b2', coal: '#ff6d00', karate: '#ffd54f', rocket: '#ff9100', portal: '#00e5ff', flame: '#ff6d00', light: '#fff59d', ice: '#80d8ff', gem: '#e040fb', iron: '#b0bec5', dark: '#7c4dff' };
 let scrollAnim = null;
 function startScrollAnim(pw, paperGlow) {
   if (scrollAnim) { scene.remove(scrollAnim.mesh); scene.remove(scrollAnim.beam); }
@@ -3393,13 +3411,13 @@ function setPower(pw) {            // switch to a power (from a scroll, or a per
   save.equipped = 'power';                                                          // hold your new power (slot 2)
   persist(); renderHotbar();
   toast(`✨ You learned the ${POWERS[pw].icon} ${POWERS[pw].name} power! Use Z X C V Y`, '#80deea', 4.5);
-  const cols = pw === 'slime' ? SLIME_COLORS : pw === 'wax' ? WAX_COLORS : pw === 'coal' ? COAL_COLORS : pw === 'karate' ? KARATE_COLORS : pw === 'rocket' ? ROCKET_COLORS : pw === 'portal' ? PORTAL_COLORS : pw === 'flame' ? FLAME_COLORS : pw === 'light' ? LIGHT_COLORS : pw === 'ice' ? ICE_COLORS : pw === 'gem' ? GEM_COLORS : pw === 'iron' ? IRON_COLORS : GLASS_COLORS;
+  const cols = pw === 'slime' ? SLIME_COLORS : pw === 'wax' ? WAX_COLORS : pw === 'coal' ? COAL_COLORS : pw === 'karate' ? KARATE_COLORS : pw === 'rocket' ? ROCKET_COLORS : pw === 'portal' ? PORTAL_COLORS : pw === 'flame' ? FLAME_COLORS : pw === 'light' ? LIGHT_COLORS : pw === 'ice' ? ICE_COLORS : pw === 'gem' ? GEM_COLORS : pw === 'iron' ? IRON_COLORS : pw === 'dark' ? DARK_COLORS : GLASS_COLORS;
   burst(player.x, player.y, cols, 40, 180, 40); ring(player.x, player.y, 70, cols[1], 0.7);
 }
 // ================= Perm Shop =================
 // Perm (permanent) scrolls are yours forever: switch between your perm powers any time, for free.
 // Listed from worst to best. Each costs 30 materials (any mix: Crab Claws, Gorilla Fur...).
-const PERM_SHOP = ['glass', 'slime', 'wax', 'coal', 'karate', 'rocket', 'flame', 'light', 'ice', 'gem', 'iron'];
+const PERM_SHOP = ['glass', 'slime', 'wax', 'coal', 'karate', 'rocket', 'flame', 'light', 'ice', 'gem', 'iron', 'dark'];
 const rarityOf = pw => Object.keys(SCROLL_POWERS).find(r => SCROLL_POWERS[r].includes(pw));
 const PERM_PRICE = { Common: 30, Rare: 60 };   // Rare perms cost double
 const permPrice = pw => save.admin ? 0 : PERM_PRICE[rarityOf(pw)] || 30;   // Admin mode: every perm scroll is free!
@@ -3498,6 +3516,7 @@ function usePower(k) {
   if (save.power === 'ice') { iceMove(k, p, fx, fy); return; }
   if (save.power === 'gem') { gemMove(k, p, fx, fy); return; }
   if (save.power === 'iron') { ironMove(k, p, fx, fy); return; }
+  if (save.power === 'dark') { darkMove(k, p, fx, fy); return; }
   if (k === 'z') {                 // Glass Shatter: glass bursts out all around you
     for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2; addShard(p.x, p.y, p.h + 30, Math.sin(a) * 420, Math.cos(a) * 420, 0.35, false); }
     ring(p.x, p.y, 130, '#80deea', 0.5); ring(p.x, p.y, 90, '#ffffff', 0.4); burst(p.x, p.y, GLASS_COLORS, 30, 260, p.h + 30); shake = Math.max(shake, 6);
@@ -3662,6 +3681,8 @@ function slimeTick(dt) {
       lightTick(o, dt);
     } else if (['iwall', 'ifist', 'icart', 'isteel', 'golem'].includes(o.kind)) {
       ironTick(o, dt);
+    } else if (['dvilla', 'ddeep', 'dlev', 'dblade', 'shade'].includes(o.kind)) {
+      darkTick(o, dt);
     } else if (['gstorm', 'gdrop', 'gplane', 'gshard', 'opal'].includes(o.kind)) {
       gemTick(o, dt);
     } else if (['fbullet', 'fhaven', 'fbomb', 'wfire', 'heavy'].includes(o.kind)) {
@@ -4352,6 +4373,112 @@ function ironTick(o, dt) {
     o.mesh.position.set(o.x, groundAt(o.x, o.y) + Math.abs(Math.sin(o.walk)) * 3, o.y); o.mesh.rotation.y = o.dir;
     o.mesh.scale.setScalar(Math.min(1, (15 - o.life) * 4, o.life * 2 + 0.01));
     if (o.life <= 0) burst(o.x, o.y, IRON_COLORS, 20, 160, 40);
+  }
+}
+// ---------------- the Dark power (Rare scroll, the designer's design) ----------------
+const DARK_COLORS = ['#311b92', '#7c4dff', '#b388ff', '#000000'];
+const darkMat = (op = 1) => new THREE.MeshStandardMaterial({ color: 0x1a0033, roughness: 0.6, emissive: 0x311b92, emissiveIntensity: 0.5, transparent: op < 1, opacity: op });
+const darkGlow = () => new THREE.MeshBasicMaterial({ color: 0xb388ff });
+function darkMove(k, p, fx, fy) {
+  if (k === 'z') {                 // Dark Villa: a spooky black mansion rises up in front of you. It sucks enemies in and hurts them, then falls down in a BIG dark blast
+    const cx = p.x + fx * 170, cy = p.y + fy * 170, g = new THREE.Group(), m = darkMat();
+    addTo(g, new THREE.BoxGeometry(120, 80, 90), m, 0, 40, 0);                                          // the house
+    addTo(g, new THREE.ConeGeometry(95, 60, 4), m, 0, 110, 0).rotation.y = Math.PI / 4;                 // pointy roof
+    for (const sx of [-1, 1]) { addTo(g, new THREE.CylinderGeometry(16, 16, 130, 8), m, sx * 66, 65, -30); addTo(g, new THREE.ConeGeometry(20, 45, 8), m, sx * 66, 152, -30); }   // two spooky towers
+    for (const [x, y] of [[-35, 58], [35, 58], [-35, 26], [35, 26]]) addTo(g, new THREE.BoxGeometry(18, 16, 2), darkGlow(), x, y, 46);   // glowing purple windows
+    addTo(g, new THREE.BoxGeometry(24, 36, 2), flatMat(0x000000), 0, 18, 46);                          // the door
+    g.position.set(cx, groundAt(cx, cy), cy); g.rotation.y = p.dir; g.scale.y = 0.01; scene.add(g);
+    slimeFx.push({ kind: 'dvilla', mesh: g, x: cx, y: cy, life: 6, t: 0, tick: 0 });
+    burst(cx, cy, DARK_COLORS, 30, 220, 10); shake = Math.max(shake, 6); toast('🏚️ DARK VILLA!', '#b388ff', 1.5);
+  } else if (k === 'x') {          // The Deep and the Dark: a black pool spreads out around you. Enemies sink in, get stuck, and dark hands grab them
+    const g = new THREE.Group();
+    const pool = new THREE.Mesh(new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x0d0014, transparent: true, opacity: 0.85, depthWrite: false })); g.add(pool);
+    const edge = new THREE.Mesh(new THREE.RingGeometry(0.93, 1, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x7c4dff, transparent: true, opacity: 0.9, depthWrite: false })); g.add(edge);
+    const arms = [];
+    for (let i = 0; i < 9; i++) { const t = new THREE.Mesh(new THREE.ConeGeometry(7, 60, 6), darkMat()); t.userData.a = i / 9 * Math.PI * 2; t.userData.k = 0.35 + (i % 3) * 0.22; g.add(t); arms.push(t); }   // dark hands reaching out of the deep
+    g.position.set(p.x, groundAt(p.x, p.y) + 3, p.y); scene.add(g);
+    slimeFx.push({ kind: 'ddeep', mesh: g, pool, edge, arms, x: p.x, y: p.y, R: 1, life: 5, tick: 0 });
+    toast('🕳️ THE DEEP AND THE DARK!', '#b388ff', 1.8); floatText('SINK!', p.x, p.y, '#b388ff', 80);
+  } else if (k === 'c') {          // Black Levitation: float on a swirling cloud of darkness, as long as you want
+    if (!p.flying) {
+      p.flying = true; p.vh = 0; p.surf = null; p.h = Math.max(p.h, groundAt(p.x, p.y, p.r, p.h)) + 30;
+      const g = new THREE.Group();
+      for (let i = 0; i < 7; i++) addTo(g, new THREE.SphereGeometry(13 + (i % 3) * 4, 10, 8), new THREE.MeshBasicMaterial({ color: i % 2 ? 0x1a0033 : 0x4a148c, transparent: true, opacity: 0.8, depthWrite: false }), Math.cos(i / 7 * Math.PI * 2) * 20, 0, Math.sin(i / 7 * Math.PI * 2) * 20);
+      addTo(g, new THREE.TorusGeometry(30, 2, 6, 24), darkGlow(), 0, 2, 0).rotation.x = Math.PI / 2;
+      scene.add(g); slimeFx.push({ kind: 'dlev', mesh: g, life: 1e9 });
+      toast('🖤 Black Levitation! Space = up, Shift = down, C = land', '#b388ff', 3); burst(p.x, p.y, DARK_COLORS, 24, 160, p.h);
+    } else { p.flying = false; toast('🌑 You floated back down', '#b388ff', 1.5); burst(p.x, p.y, DARK_COLORS, 24, 160, p.h); }
+  } else if (k === 'v') {          // Blade of the Dead: a GIANT dark sword with a skull falls from the sky and slices the ground in a long line in front of you
+    const x = p.x + fx * 20, y = p.y + fy * 20, gh = groundAt(p.x, p.y), g = new THREE.Group();
+    addTo(g, new THREE.BoxGeometry(6, 70, 320), darkMat(0.9), 0, 35, 160);                            // the huge blade (edge down)
+    addTo(g, new THREE.BoxGeometry(9, 8, 320), darkGlow(), 0, 3, 160);                                // its glowing edge
+    addTo(g, new THREE.BoxGeometry(14, 110, 14), darkMat(), 0, 50, -6);                                // crossguard
+    addTo(g, new THREE.SphereGeometry(18, 10, 8), flatMat(0xeceff1), 0, 50, -28);                      // a skull on the end
+    for (const sx of [-6, 6]) addTo(g, new THREE.SphereGeometry(4, 6, 6), flatMat(0x111111), sx, 54, -12);
+    g.position.set(x, gh + 300, y); g.rotation.y = p.dir; scene.add(g);
+    slimeFx.push({ kind: 'dblade', mesh: g, x, y, fx, fy, gh, t: 0, life: 1.4, hit: false });
+    toast('🗡️ BLADE OF THE DEAD!', '#b388ff', 1.5);
+  } else if (k === 'y') {          // Summon: 4 shadow warriors rise up from the ground and fight for you for 15 s
+    for (let i = 0; i < 4; i++) {
+      const a = p.dir + (i - 1.5) * 0.9, x = p.x + Math.sin(a) * 80, y = p.y + Math.cos(a) * 80, g = new THREE.Group(), m = darkMat(0.85);
+      addTo(g, new THREE.ConeGeometry(18, 60, 10).rotateX(Math.PI), m, 0, 30, 0);                       // a ghosty body with a wispy tail
+      addTo(g, new THREE.SphereGeometry(14, 10, 8), m, 0, 66, 0);                                        // head
+      for (const sx of [-5, 5]) addTo(g, new THREE.SphereGeometry(3, 6, 6), darkGlow(), sx, 68, 12);    // glowing eyes
+      const ar = new THREE.Group(); ar.position.set(20, 50, 0); g.add(ar);
+      addTo(ar, new THREE.BoxGeometry(6, 26, 6), m, 0, -12, 0); addTo(ar, new THREE.BoxGeometry(3, 4, 40), darkGlow(), 0, -24, 18);   // an arm holding a dark blade
+      g.position.set(x, groundAt(x, y), y); scene.add(g);
+      slimeFx.push({ kind: 'shade', mesh: g, arms: [ar], x, y, dir: p.dir, life: 15, cd: 0.4 + i * 0.15, smash: 0, walk: 0 });
+      burst(x, y, DARK_COLORS, 20, 180, 30);
+    }
+    shake = Math.max(shake, 6); floatText('SUMMON!', p.x, p.y, '#b388ff', 120); toast('👻 SUMMON! Shadow warriors fight for you (15 seconds)', '#b388ff', 2.5);
+  }
+}
+function darkTick(o, dt) {
+  const p = player;
+  if (o.kind === 'dvilla') {
+    o.t += dt; o.mesh.scale.y = Math.min(1, o.t * 4) * Math.min(1, o.life / 0.3 + 0.01);
+    o.tick -= dt;
+    if (o.tick <= 0) { o.tick = 0.4;   // suck enemies in and hurt them
+      for (const e of enemies) { if (e.dead) continue; const d = Math.hypot(e.x - o.x, e.y - o.y);
+        if (d < 280 && d > 40 && !e.def.boss) { e.x += (o.x - e.x) / d * 25; e.y += (o.y - e.y) / d * 25; } }
+      hitAll(o.x, o.y, 120, 0.7); burst(o.x, o.y, DARK_COLORS, 8, 160, 40);
+    }
+    if (o.life <= 0) { hitAll(o.x, o.y, 210, 3.5); burst(o.x, o.y, DARK_COLORS, 50, 280, 30); ring(o.x, o.y, 210, '#7c4dff', 0.6); shake = Math.max(shake, 10); floatText('BOOM!', o.x, o.y, '#b388ff', 100); }
+  } else if (o.kind === 'ddeep') {
+    o.R = Math.min(210, o.R + dt * 420);
+    o.pool.scale.set(o.R, 1, o.R); o.edge.scale.set(o.R, 1, o.R);
+    for (const t of o.arms) { const a = t.userData.a + clock * 0.6, r = o.R * t.userData.k; t.position.set(Math.cos(a) * r, 20 + Math.sin(clock * 5 + t.userData.a * 3) * 14, Math.sin(a) * r); t.rotation.z = Math.sin(clock * 3 + t.userData.a) * 0.4; }
+    if (o.life < 0.5) { o.pool.material.opacity = o.life * 1.7; o.mesh.scale.y = o.life * 2; }
+    o.tick -= dt;
+    if (o.tick <= 0) { o.tick = 0.4;
+      for (const e of enemies) if (!e.dead && Math.hypot(e.x - o.x, e.y - o.y) < o.R + e.r) { if (!e.def.boss) e.stuck = Math.max(e.stuck || 0, 0.5); attack(e, 0.8); burst(e.x, e.y, DARK_COLORS, 4, 80, 6); }
+    }
+  } else if (o.kind === 'dlev') {
+    if (!p.flying || save.power !== 'dark') { o.life = 0; return; }
+    o.mesh.position.set(p.x, 2 + p.h - 8, p.y); o.mesh.rotation.y += dt * 2;
+    if (Math.random() < 0.4) burst(p.x, p.y, DARK_COLORS, 1, 40, p.h - 15);
+  } else if (o.kind === 'dblade') {
+    o.t += dt; const k = Math.min(1, o.t / 0.3);
+    o.mesh.position.y = o.gh + 2 + 300 * (1 - k) * (1 - k) - (o.life < 0.4 ? (0.4 - o.life) * 150 : 0);   // falls fast, then sinks into the ground
+    if (k >= 1 && !o.hit) {   // SLICE!
+      o.hit = true; shake = Math.max(shake, 9); floatText('SLICE!', o.x + o.fx * 160, o.y + o.fy * 160, '#b388ff', 80);
+      for (const e of enemies) { if (e.dead) continue; const along = (e.x - o.x) * o.fx + (e.y - o.y) * o.fy, side = Math.abs((e.x - o.x) * o.fy - (e.y - o.y) * o.fx);
+        if (along > -20 && along < 340 && side < 40 + e.r) attack(e, 3.5); }
+      for (let i = 0; i <= 5; i++) burst(o.x + o.fx * i * 64, o.y + o.fy * i * 64, DARK_COLORS, 8, 160, 6);
+    }
+  } else if (o.kind === 'shade') {   // a shadow warrior: floats to the closest enemy and slashes it
+    const tgt = enemies.filter(e => !e.dead && dist(e, p) < 600).sort((a, b) => Math.hypot(a.x - o.x, a.y - o.y) - Math.hypot(b.x - o.x, b.y - o.y))[0];
+    const gx = tgt ? tgt.x : p.x + Math.sin(o.dir) * 60, gy = tgt ? tgt.y : p.y + Math.cos(o.dir) * 60, d = Math.hypot(gx - o.x, gy - o.y);
+    const stop = tgt ? tgt.r + 25 : 70;
+    if (d > stop) { const sp = Math.min(d - stop, 230 * dt); o.x += (gx - o.x) / d * sp; o.y += (gy - o.y) / d * sp; o.walk += dt * 8; }
+    if (d > 1) o.dir = Math.atan2(gx - o.x, gy - o.y);
+    o.cd -= dt;
+    if (tgt && d < stop + 20 && o.cd <= 0) { o.cd = 0.6; o.smash = 0.25; hitAll(tgt.x, tgt.y, 45, 1.6); burst(tgt.x, tgt.y, DARK_COLORS, 10, 150, 20); }
+    o.smash = Math.max(0, o.smash - dt);
+    o.arms[0].rotation.x = o.smash > 0 ? -2.2 * (o.smash / 0.25) : Math.sin(o.walk) * 0.4;
+    o.mesh.position.set(o.x, groundAt(o.x, o.y) + 6 + Math.sin(clock * 3 + o.x) * 4, o.y); o.mesh.rotation.y = o.dir;
+    o.mesh.scale.setScalar(Math.min(1, (15 - o.life) * 4, o.life * 2 + 0.01));
+    if (o.life <= 0) burst(o.x, o.y, DARK_COLORS, 20, 160, 40);
   }
 }
 // ---------------- the Gem power (Rare scroll, the designer's design) ----------------
