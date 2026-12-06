@@ -111,7 +111,7 @@
       <div class="inv admin" id="admin" hidden><button class="close" id="adminClose">✕</button>
         <h2>👑 Admin Panel</h2>
         <div class="sub">Special powers for the game's boss. Press P to open or close.</div>
-        <div class="abtns"><button id="btnLv">⬆️ +5 levels</button><button id="btnScroll">📜 +1 Common Scroll</button><button id="btnRare" style="background:#0d47a1;border-color:#42a5f5">📜 +1 Rare Scroll</button><button id="btnLegend" style="background:#8d6e00;border-color:#ffd54f">📜 +1 Legendary Scroll</button><button id="btnAdminScroll" style="background:#006064;border-color:#00e5ff">👑 +1 Admin Scroll</button><button id="btnMats">🦀 +30 Crab Claws</button><button id="btnAdmin">👑 Free perms: OFF</button><button id="btnInf">∞ Infinite acorns: OFF</button><button id="btnReset">🗑️ Reset progress</button><div style="grid-column:1/-1;display:flex;gap:8px"><input id="lvInput" type="number" min="0" step="1" placeholder="Type a level, like 699" style="flex:1;font-size:15px;padding:10px;border-radius:10px;border:2px solid #ffd54f;background:#1c2b3a;color:#fff"><button id="btnSetLv" style="background:#8d6e00;border-color:#ffd54f">🎯 Set level</button></div></div>
+        <div class="abtns"><button id="btnLv">⬆️ +5 levels</button><button id="btnScroll">📜 +1 Common Scroll</button><button id="btnRare" style="background:#0d47a1;border-color:#42a5f5">📜 +1 Rare Scroll</button><button id="btnLegend" style="background:#8d6e00;border-color:#ffd54f">📜 +1 Legendary Scroll</button><button id="btnAdminScroll" style="background:#006064;border-color:#00e5ff">👑 +1 Admin Scroll</button><button id="btnSerenity" style="background:#0277bd;border-color:#ffd54f">🛥️ Get Serenity</button><button id="btnMats">🦀 +30 Crab Claws</button><button id="btnAdmin">👑 Free perms: OFF</button><button id="btnInf">∞ Infinite acorns: OFF</button><button id="btnReset">🗑️ Reset progress</button><div style="grid-column:1/-1;display:flex;gap:8px"><input id="lvInput" type="number" min="0" step="1" placeholder="Type a level, like 699" style="flex:1;font-size:15px;padding:10px;border-radius:10px;border:2px solid #ffd54f;background:#1c2b3a;color:#fff"><button id="btnSetLv" style="background:#8d6e00;border-color:#ffd54f">🎯 Set level</button></div></div>
       </div>
       <div class="hotbar" id="hotbar"></div>
       <div class="moves" id="moves"></div>
@@ -3465,7 +3465,7 @@ function sync3D() {
   for (const w of whirls) w.rotation.y += 0.025;   // the whirlpool and the Bubble Lift spin
   if (gunShopMesh) { const t = gunShopMesh.userData.tsuchiro; t.position.y = t.userData.ghost ? 8 + Math.sin(clock * 1.5) * 4 : Math.abs(Math.sin(clock * 2)) * 1.5; }   // the ghost floats up and down
   if (ship) {
-    const S = SHIPS[ship.type], m = ship.mesh, rock = ship.speed / S.speed;
+    const S = SHIPS[ship.type], m = ship.mesh, rock = ship.speed / (S.realTop || S.speed);
     m.position.set(ship.x, Math.sin(clock * 1.8) * 1.5, ship.y); m.rotation.set(Math.sin(clock * 1.3) * 0.02, ship.dir, Math.sin(clock * 1.6) * 0.03);
     if (m.userData.flag) m.userData.flag.rotation.y = Math.PI / 2 + Math.sin(clock * 6) * 0.25;
     if (m.userData['oar1']) for (const sx of [-1, 1]) m.userData['oar' + sx].rotation.x = Math.sin(clock * 6) * 0.6 * rock;
@@ -3706,6 +3706,12 @@ $('panel').addEventListener('click', e => {
 });
 $('btnScroll').addEventListener('click', () => giveItem('commonScroll', 1));
 $('btnRare').addEventListener('click', () => giveItem('rareScroll', 1));
+$('btnSerenity').addEventListener('click', () => {   // the admin boat
+  if (isl().uw || isl().mid) { toast('🛥️ No sea here! Go to an island with a dock first.', '#ff8a80', 2.5); return; }
+  save.ships = save.ships || []; if (!save.ships.includes('serenity')) save.ships.push('serenity');
+  persist(); spawnShip('serenity'); $('admin').hidden = true;
+  toast('👑 Serenity, the admin boat, is waiting at the end of the dock! Press E to get on. Speed 27,343,252,389!', '#ffd54f', 4);
+});
 $('btnLegend').addEventListener('click', () => giveItem('legendaryScroll', 1));
 $('btnAdminScroll').addEventListener('click', () => giveItem('adminScroll', 1));
 function setLevel() {               // admin: jump straight to any level (up OR down)
@@ -6150,6 +6156,7 @@ function karateTick(o, dt) {
 const SHIPS = {
   dinghy:   { name: 'Dinghy',   icon: '🛶', price: 0,      speed: 260, turn: 2.2, len: 46,  wid: 22,  deck: 4,  helm: { z: -12, h: 4 },   cam: 210, desc: 'A little rowing boat. Slow, but it is FREE!' },
   sloop:    { name: 'Sloop',    icon: '⛵', price: 300,    speed: 430, turn: 1.6, len: 120, wid: 44,  deck: 10, helm: { z: -44, h: 10 },  cam: 300, desc: 'A fast sailboat with one big sail.' },
+  serenity: { name: 'Serenity', icon: '🛥️', price: 0, admin: true, speed: 27343252389, realTop: 6000, turn: 2.8, len: 170, wid: 52, deck: 12, helm: { z: -52, h: 12 }, cam: 360, desc: '👑 The ADMIN boat! A shiny white and gold yacht with a glowing trail. Speed 27,343,252,389!' },   // the designer's admin boat. realTop: how fast it REALLY moves, so it doesn't zoom off the edge of the world in one frame
   sentinel: { name: 'Sentinel', icon: '🚢', price: 200000, speed: 600, turn: 0.9, len: 330, wid: 100, deck: 30, helm: { z: -120, h: 70 }, cam: 600, desc: 'A HUGE warship with three masts and 12 cannons. The biggest and fastest ship on the ocean!' },
 };
 let ship = null;                   // your ship in the water: { type, x, y, dir, speed, mesh }
@@ -6163,7 +6170,7 @@ function hullGeo(w, L, h) {        // a boat shape seen from above (pointy at th
 function sailGeo(w, h) { return new THREE.PlaneGeometry(w, h); }
 function shipMesh(type) {
   const S = SHIPS[type], g = new THREE.Group(), wood = flatMat(0x8d6e63), dark = flatMat(0x5d4037), white = mat(0xfafafa, { side: THREE.DoubleSide, emissive: 0x808080 });
-  const hull = new THREE.Mesh(hullGeo(S.wid, S.len, S.deck + 10), type === 'sentinel' ? flatMat(0x4e342e) : wood); hull.position.y = -10; g.add(hull);
+  const hull = new THREE.Mesh(hullGeo(S.wid, S.len, S.deck + 10), type === 'sentinel' ? flatMat(0x4e342e) : type === 'serenity' ? flatMat(0xfafafa) : wood); hull.position.y = -10; g.add(hull);
   const deck = new THREE.Mesh(hullGeo(S.wid - 6, S.len - 8, 1), flatMat(0xd7b98e)); deck.position.y = S.deck - 0.5; g.add(deck);
   if (type === 'dinghy') {
     addTo(g, new THREE.BoxGeometry(S.wid - 4, 2, 6), dark, 0, S.deck + 3, 6);                     // seat
@@ -6176,6 +6183,20 @@ function shipMesh(type) {
     const st = new THREE.Mesh(new THREE.ShapeGeometry(stripe).rotateY(Math.PI / 2), mat(0x1e88e5, { side: THREE.DoubleSide })); st.position.set(1.5, S.deck + 14, 10); g.add(st);
     addTo(g, new THREE.BoxGeometry(26, 16, 28), flatMat(0xffffff), 0, S.deck + 8, -12);           // little cabin
     addTo(g, new THREE.BoxGeometry(30, 3, 32), flatMat(0x1e88e5), 0, S.deck + 17, -12);
+  } else if (type === 'serenity') { // Serenity, the admin yacht: white hull, a gold stripe, glowing blue lights, a glass cabin, a tall white sail with a gold crown, and a gold flag
+    const gold = new THREE.MeshStandardMaterial({ color: 0xffc107, metalness: 0.75, roughness: 0.25 }), glow = new THREE.MeshBasicMaterial({ color: 0x40c4ff });
+    for (const sx of [-1, 1]) { addTo(g, new THREE.BoxGeometry(2, 4, S.len * 0.7), gold, sx * (S.wid / 2 - 1), S.deck - 4, -8); addTo(g, new THREE.BoxGeometry(2, 2, S.len * 0.7), glow, sx * (S.wid / 2 - 1), S.deck - 9, -8); }
+    addTo(g, new THREE.BoxGeometry(S.wid - 14, 22, 60), flatMat(0xfafafa), 0, S.deck + 11, -30);                            // cabin
+    addTo(g, new THREE.BoxGeometry(S.wid - 13, 9, 61), new THREE.MeshBasicMaterial({ color: 0x80d8ff, transparent: true, opacity: 0.8 }), 0, S.deck + 14, -30);   // glass windows
+    addTo(g, new THREE.BoxGeometry(S.wid - 10, 3, 66), gold, 0, S.deck + 23, -30);
+    addTo(g, new THREE.CylinderGeometry(2.5, 3, 190, 8), gold, 0, S.deck + 95, 22);                                          // gold mast
+    const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(0, 170); sh.lineTo(80, 10); sh.closePath();
+    const sail = new THREE.Mesh(new THREE.ShapeGeometry(sh).rotateY(Math.PI / 2), white); sail.position.set(1, S.deck + 20, 20); g.add(sail); g.userData.sail = sail;
+    const crown = new THREE.Group(); crown.position.set(2, S.deck + 70, 0); g.add(crown);                                  // a gold crown on the sail
+    addTo(crown, new THREE.BoxGeometry(1, 8, 26), gold, 0, 0, 0);
+    for (let i = 0; i < 3; i++) addTo(crown, new THREE.ConeGeometry(3, 9, 4), gold, 0, 8, -10 + i * 10);
+    const flag = new THREE.Mesh(new THREE.PlaneGeometry(30, 18), mat(0xffc107, { side: THREE.DoubleSide })); flag.position.set(15, S.deck + 196, 22); flag.rotation.y = Math.PI / 2; g.add(flag);
+    for (const sx of [-1, 1]) addTo(g, new THREE.SphereGeometry(3, 8, 6), glow, sx * 10, S.deck + 2, S.len / 2 - 14);   // headlights
   } else {                         // the Sentinel: a giant warship
     for (const sx of [-1, 1]) addTo(g, new THREE.BoxGeometry(2, 6, S.len * 0.72), flatMat(0xffc107), sx * (S.wid / 2 - 2), S.deck - 6, -10);   // gold stripe
     for (const sx of [-1, 1]) for (let i = 0; i < 6; i++) {                                         // 12 cannons
@@ -6196,7 +6217,7 @@ function spawnShip(type) {
   if (ship) { scene.remove(ship.mesh); if (player.boat) leaveShip(true); }
   const S = SHIPS[type], d = dockEdge();
   ship = { type, x: CX, y: d + 180 + S.len / 2, dir: 0, speed: 0, mesh: shipMesh(type) };
-  toast(`${S.icon} Your ${S.name} is waiting at the end of the dock! Walk to it and press E to get on.`, '#80d8ff', 4);
+  if (!S.admin) toast(`${S.icon} Your ${S.name} is waiting at the end of the dock! Walk to it and press E to get on.`, '#80d8ff', 4);
 }
 function nearShip() {               // are you standing close enough to your ship to climb on?
   if (!ship || player.boat) return false;
@@ -6243,11 +6264,12 @@ function steerShip(dt, mx, my) {
   const S = SHIPS[ship.type], p = player;
   if (mx || my) {
     ship.dir += clamp(angleDiff(Math.atan2(mx, my), ship.dir), -S.turn * dt, S.turn * dt);
-    ship.speed = Math.min(S.speed, ship.speed + S.speed * 0.7 * dt);
-  } else ship.speed = Math.max(0, ship.speed - S.speed * 0.9 * dt);
+    ship.speed = Math.min(S.realTop || S.speed, ship.speed + (S.realTop || S.speed) * 0.7 * dt);
+  } else ship.speed = Math.max(0, ship.speed - (S.realTop || S.speed) * 0.9 * dt);
   if (ship.speed > 0) {
     const nx = ship.x + Math.sin(ship.dir) * ship.speed * dt, ny = ship.y + Math.cos(ship.dir) * ship.speed * dt, why = shipSpotOk(nx, ny, ship.dir);
-    if (!why) { ship.x = nx; ship.y = ny; if (Math.random() < dt * 8 * ship.speed / S.speed) burst(ship.x - Math.sin(ship.dir) * S.len / 2, ship.y - Math.cos(ship.dir) * S.len / 2, ['#ffffff', '#b3e5fc'], 2, 60, 0); }
+    if (!why) { ship.x = nx; ship.y = ny; if (S.admin && Math.random() < 0.8) burst(ship.x - Math.sin(ship.dir) * S.len / 2, ship.y - Math.cos(ship.dir) * S.len / 2, ['#ffd54f', '#80d8ff', '#ffffff'], 4, 120, 6);   // Serenity's glowing trail
+      if (Math.random() < dt * 8 * ship.speed / (S.realTop || S.speed)) burst(ship.x - Math.sin(ship.dir) * S.len / 2, ship.y - Math.cos(ship.dir) * S.len / 2, ['#ffffff', '#b3e5fc'], 2, 60, 0); }
     else { ship.speed = 0; if (clock - (p.bonkT || -9) > 2.5) { p.bonkT = clock; toast(why, '#ffcc80', 2.5); } }
   }
   // sailed closer to another island than to this one? Then that island is "here" now!
@@ -6579,11 +6601,11 @@ function renderShipShop() {
   const money = save.infAcorns ? '∞' : (save.acorns || 0).toLocaleString(), owned = save.ships || [];
   $('shopBody').innerHTML = `<h2>⚓ Ship Seller</h2>
     <div class="mats">"Ahoy! Need a ship to sail to the other islands? Buy one, and I'll put it at the end of the dock." Your acorns: 🪙 <b>${money}</b></div>` +
-    Object.entries(SHIPS).map(([id, S]) => {
+    Object.entries(SHIPS).filter(([id, S]) => !S.admin || owned.includes(id)).map(([id, S]) => {
       const have = owned.includes(id), can = save.infAcorns || (save.acorns || 0) >= S.price;
       const btn = have ? (ship && ship.type === id ? '<button disabled>✔ In the water</button>' : `<button data-ship-spawn="${id}">Put in water</button>`)
         : can ? `<button data-ship-buy="${id}">${S.price ? 'Buy 🪙' + S.price.toLocaleString() : 'Get FREE'}</button>` : `<button disabled>Need 🪙${(S.price - (save.acorns || 0)).toLocaleString()} more</button>`;
-      return `<div class="item"><div class="ic">${S.icon}</div><div class="info"><b>${S.name}</b> <span style="color:#80d8ff;font-size:12px">· speed ${S.speed}</span><div class="mvs">${S.desc}</div></div>${btn}</div>`;
+      return `<div class="item"><div class="ic">${S.icon}</div><div class="info"><b>${S.name}</b> <span style="color:#80d8ff;font-size:12px">· speed ${S.speed.toLocaleString()}</span><div class="mvs">${S.desc}</div></div>${btn}</div>`;
     }).join('');
 }
 function buyShip(id) {
