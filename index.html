@@ -3492,7 +3492,7 @@ const POWERS = {
   magma: { name: 'Magma', icon: '🌋', moves: {   // the FIRST LEGENDARY scroll (the designer's design): the strongest scroll so far! Comes with the Magma Saber (M1)
     z: { name: 'Magma Chop',       icon: '🪓', cd: 5 },
     x: { name: 'Magma Bulldozer',  icon: '🚜', cd: 9 },
-    c: { name: 'Burning Boulder',  icon: '🪨', cd: 5 },
+    c: { name: 'Burning Boulder',  icon: '🪨', cd: 1 },
     v: { name: 'Magma Corruption', icon: '🌋', cd: 14 },
     y: { name: 'Magma Shower',     icon: '☄️', cd: 40 },
   } },
@@ -4675,14 +4675,15 @@ function magmaMove(k, p, fx, fy) {
     g.rotation.y = p.dir; scene.add(g);
     slimeFx.push({ kind: 'mdoze', mesh: g, x: p.x + fx * 40, y: p.y + fy * 40, h: p.h, fx, fy, t: 0, tick: 0, life: 1.2, carry: new Set() });
     shake = Math.max(shake, 6); toast('🚜 MAGMA BULLDOZER!', '#ff6d00', 1.3);
-  } else if (k === 'c') {          // Burning Boulder: turn into a flaming rock ball and ROLL over enemies (steer while you roll!)
-    if (sailing || p.boat) return;
-    const g = new THREE.Group(), ball = new THREE.Mesh(new THREE.IcosahedronGeometry(36, 1), magmaRock()); g.add(ball);
-    for (let i = 0; i < 10; i++) { const c = new THREE.Mesh(new THREE.BoxGeometry(3, 3, 30), coreMat()); c.position.set(rand(-1, 1), rand(-1, 1), rand(-1, 1)).setLength(34); c.lookAt(0, 0, 0); ball.add(c); }
-    const fire = new THREE.Mesh(new THREE.SphereGeometry(46, 12, 10), lavaMat(0.3)); g.add(fire);
-    scene.add(g);
-    slimeFx.push({ kind: 'mboulder', mesh: g, ball, fire, t: 0, life: 0.9, hit: new Set() });
-    burst(p.x, p.y, MAGMA_COLORS, 24, 180, 20); toast('🪨 BURNING BOULDER!', '#ff6d00', 1.2);
+  } else if (k === 'c') {          // Burning Boulder: ride a flaming rock ball and FLY around on it, as long as you want (C again = land)
+    if (!p.flying) {
+      p.flying = true; p.vh = 0; p.surf = null; p.h = Math.max(p.h, groundAt(p.x, p.y, p.r, p.h)) + 30;
+      const g = new THREE.Group(), ball = new THREE.Mesh(new THREE.IcosahedronGeometry(22, 1), magmaRock()); g.add(ball);
+      for (let i = 0; i < 8; i++) { const c = new THREE.Mesh(new THREE.BoxGeometry(2.5, 2.5, 20), coreMat()); c.position.set(rand(-1, 1), rand(-1, 1), rand(-1, 1)).setLength(21); c.lookAt(0, 0, 0); ball.add(c); }
+      const fire = new THREE.Mesh(new THREE.SphereGeometry(28, 12, 10), lavaMat(0.3)); g.add(fire);
+      scene.add(g); slimeFx.push({ kind: 'mboulder', mesh: g, ball, fire, t: 0, life: 1e9, cool: new Map() });
+      toast('🪨 Burning Boulder! Space = up, Shift = down, C = land', '#ff6d00', 3); burst(p.x, p.y, MAGMA_COLORS, 24, 160, p.h);
+    } else { p.flying = false; toast('🌋 You jumped off your Burning Boulder', '#ff6d00', 1.5); burst(p.x, p.y, MAGMA_COLORS, 24, 160, p.h); }
   } else if (k === 'v') {          // Magma Corruption: the ground all around you cracks open into a lake of lava. Enemies in it burn and get stuck
     const g = new THREE.Group();
     const lake = new THREE.Mesh(new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2), lavaMat(0.85)); g.add(lake);
@@ -4757,16 +4758,16 @@ function magmaTick(o, dt) {
       for (const e of o.carry) if (!e.dead) { attack(e, 3); magmaBurn(e, 3); }
       burst(o.x, o.y, MAGMA_COLORS, 40, 260, 30); ring(o.x, o.y, 140, '#ff6d00', 0.6); shake = Math.max(shake, 10); floatText('SMASH!', o.x, o.y, '#ffab00', 90);
     }
-  } else if (o.kind === 'mboulder') {
-    const fx = Math.sin(p.dir), fy = Math.cos(p.dir), sp = 560 * dt, ok = (x, y) => insideIsland(x, y, isl().uw ? 0.97 : SEA_LIMIT) && groundAt(x, y, p.r, Math.max(p.h, 0)) <= Math.max(p.h, 0) + STEP_UP;
-    if (ok(p.x + fx * sp, p.y)) p.x += fx * sp;                // it rolls the way you are facing, so you can steer
-    if (ok(p.x, p.y + fy * sp)) p.y += fy * sp;
-    const pop = Math.max(0.01, Math.min(1, o.t / 0.12, o.life / 0.12));
-    o.mesh.position.set(p.x, 2 + p.h + 30, p.y); o.mesh.rotation.y = p.dir; o.ball.rotation.x += dt * 14; o.mesh.scale.setScalar(pop);
-    o.fire.scale.setScalar(1 + Math.sin(o.t * 30) * 0.08);
-    for (const e of enemies) if (!e.dead && !o.hit.has(e) && dist(e, p) < e.r + 44) { o.hit.add(e); attack(e, 3); magmaBurn(e, 3); floatText('CRUSH!', e.x, e.y, '#ff6d00', 60); burst(e.x, e.y, MAGMA_COLORS, 12, 180, 20); shake = Math.max(shake, 4); }
-    burst(p.x - fx * 30, p.y - fy * 30, MAGMA_COLORS, 3, 90, 10);
-    if (o.life <= 0) { hitAll(p.x, p.y, 120, 2.5); burst(p.x, p.y, MAGMA_COLORS, 40, 260, 20); ring(p.x, p.y, 120, '#ff3d00', 0.6); shake = Math.max(shake, 8); floatText('KABOOM!', p.x, p.y, '#ffab00', 80); }
+  } else if (o.kind === 'mboulder') {                        // you ride on top of the flaming boulder
+    if (!p.flying || save.power !== 'magma') { o.life = 0; return; }
+    o.mesh.position.set(p.x, 2 + p.h - 22, p.y); o.mesh.rotation.y = p.dir; o.ball.rotation.x += dt * (p.moving ? 8 : 1.5);
+    o.fire.scale.setScalar(1 + Math.sin(o.t * 20) * 0.08);
+    if (Math.random() < 0.6) burst(p.x, p.y, MAGMA_COLORS, 1, 50, p.h - 30);
+    for (const e of enemies) {                               // fly close over enemies to burn them!
+      if (e.dead || dist(e, p) > e.r + 40 || p.h - e.r * 2 > 70) continue;
+      const last = o.cool.get(e) || -9;
+      if (o.t - last > 0.8) { o.cool.set(e, o.t); attack(e, 1); magmaBurn(e, 2); burst(e.x, e.y, MAGMA_COLORS, 8, 140, 20); }
+    }
   } else if (o.kind === 'mcorrupt') {
     const R = Math.min(240, 20 + o.t * 900), fade = Math.min(1, o.life / 0.6);
     o.mesh.scale.set(R, 1, R); o.mesh.children[0].material.opacity = 0.85 * fade; o.glow.material.transparent = true; o.glow.material.opacity = (0.55 + Math.sin(o.t * 5) * 0.25) * fade;
