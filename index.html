@@ -111,7 +111,7 @@
       <div class="inv admin" id="admin" hidden><button class="close" id="adminClose">✕</button>
         <h2>👑 Admin Panel</h2>
         <div class="sub">Special powers for the game's boss. Press P to open or close.</div>
-        <div class="abtns"><button id="btnLv">⬆️ +5 levels</button><button id="btnScroll">📜 +1 Common Scroll</button><button id="btnRare" style="background:#0d47a1;border-color:#42a5f5">📜 +1 Rare Scroll</button><button id="btnLegend" style="background:#8d6e00;border-color:#ffd54f">📜 +1 Legendary Scroll</button><button id="btnAdminScroll" style="background:#006064;border-color:#00e5ff">👑 +1 Admin Scroll</button><button id="btnMats">🦀 +30 Crab Claws</button><button id="btnAdmin">👑 Free perms: OFF</button><button id="btnInf">∞ Infinite acorns: OFF</button><button id="btnReset">🗑️ Reset progress</button></div>
+        <div class="abtns"><button id="btnLv">⬆️ +5 levels</button><button id="btnScroll">📜 +1 Common Scroll</button><button id="btnRare" style="background:#0d47a1;border-color:#42a5f5">📜 +1 Rare Scroll</button><button id="btnLegend" style="background:#8d6e00;border-color:#ffd54f">📜 +1 Legendary Scroll</button><button id="btnAdminScroll" style="background:#006064;border-color:#00e5ff">👑 +1 Admin Scroll</button><button id="btnMats">🦀 +30 Crab Claws</button><button id="btnAdmin">👑 Free perms: OFF</button><button id="btnInf">∞ Infinite acorns: OFF</button><button id="btnReset">🗑️ Reset progress</button><div style="grid-column:1/-1;display:flex;gap:8px"><input id="lvInput" type="number" min="0" step="1" placeholder="Type a level, like 699" style="flex:1;font-size:15px;padding:10px;border-radius:10px;border:2px solid #ffd54f;background:#1c2b3a;color:#fff"><button id="btnSetLv" style="background:#8d6e00;border-color:#ffd54f">🎯 Set level</button></div></div>
       </div>
       <div class="hotbar" id="hotbar"></div>
       <div class="moves" id="moves"></div>
@@ -3626,6 +3626,16 @@ $('btnScroll').addEventListener('click', () => giveItem('commonScroll', 1));
 $('btnRare').addEventListener('click', () => giveItem('rareScroll', 1));
 $('btnLegend').addEventListener('click', () => giveItem('legendaryScroll', 1));
 $('btnAdminScroll').addEventListener('click', () => giveItem('adminScroll', 1));
+function setLevel() {               // admin: jump straight to any level (up OR down)
+  const n = Math.floor(+$('lvInput').value);
+  if (!(n >= 0) || $('lvInput').value === '') { toast('Type a level number first!', '#ff8a80', 2); return; }
+  save.level = n; save.xp = 0; persist();
+  player.hp = playerMaxHp(save.level); bossCheck();
+  toast(`🎯 You are now level ${n}!`, '#ffe082', 2.5); ring(player.x, player.y, 60, '#ffd54f', 0.7);
+}
+$('btnSetLv').addEventListener('click', setLevel);
+$('lvInput').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') setLevel(); });   // typing here doesn't move you
+$('lvInput').addEventListener('keyup', e => e.stopPropagation());
 $('btnLv').addEventListener('click', () => { for (let i = 0; i < 5 && save.level < MAX_LEVEL; i++) gainXp(xpToNext(save.level) - save.xp); persist(); });
 let resetArmed = 0;
 $('btnReset').addEventListener('click', () => {
