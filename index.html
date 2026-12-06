@@ -126,7 +126,7 @@
       <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> walk ·
       <b>Left click</b> or <kbd>F</kbd> punch / swing / shoot ·
       <b>Hold right mouse + drag</b> (or <kbd>←</kbd> <kbd>→</kbd>) turn the camera · <kbd>E</kbd> talk · <kbd>I</kbd> inventory · <kbd>M</kbd> music · <kbd>P</kbd> admin · <kbd>1</kbd>–<kbd>4</kbd> hotbar (1 = fighting style, 2 = power, 3 = sword, 4 = gun) ·
-      <kbd>Space</kbd> jump · <b>Mouse wheel</b> zoom.<br>
+      <kbd>Space</kbd> jump · <b>Mouse wheel</b> zoom. Abilities (from the 🏛️ Ability Teacher on Colosseum Island): <kbd>Space</kbd> in the air = Air Jump · <kbd>Q</kbd> Dash · <kbd>T</kbd> Aura on/off.<br>
       Read a scroll in your inventory to get a power, then use its moves with <kbd>Z</kbd> <kbd>X</kbd> <kbd>C</kbd> <kbd>V</kbd> <kbd>Y</kbd>. Flying: <kbd>Space</kbd> up, <kbd>Shift</kbd> down.<br>
       Talk to the <b>Quest Giver</b> (O'll Jim Bob) at the dock to get quests. Finish them and reach the boss level, and the boss will appear! To go to another island, get a ship from the <b>⚓ Ship Seller</b> by the dock and sail there.
     </div>
@@ -147,6 +147,7 @@
       <div>👑 Bosses beaten <b id="sBoss"></b></div>
       <div style="grid-column: span 2">⚔️ Equipped <b id="sEquip">🥊 Combat</b></div>
       <div style="grid-column: span 2">✨ Power <b id="sPower">None</b></div>
+      <div style="grid-column: span 2">🏛️ Abilities <b id="sAbil">None</b></div>
     </div>
     <h3>Quests</h3><div id="quests"></div>
     <h3>Island Boss</h3><div id="boss"></div>
@@ -157,7 +158,7 @@
 <script type="module">
 import * as THREE from 'three';
 
-// ================= Game data (the designer's design) =================
+// ================= Game data (the designer's idea) =================
 const MAX_LEVEL = 2000;
 const xpToNext = L => 30 + L * 10;         // XP needed to go from level L to L+1
 const playerDmg = L => 8 + L * 3;
@@ -328,7 +329,7 @@ const ISLANDS = [
     bossTalk: "On the very highest cloud sits the Sky Monarch, the king of the whole sky. He calls down THUNDER! Reach level 180, climb all the ladders and beat him!",
   },
   {
-    name: 'Prison Island', levelToGo: 190, seed: 131, prison: true,   // the designer's design: a big prison with THREE bosses
+    name: 'Prison Island', levelToGo: 190, seed: 131, prison: true,   // the designer's idea: a big prison with THREE bosses
     theme: { sand: 0xbdbdbd, grass: 0x7c8a6e },
     minions: [{ type: 'criminal', count: 18 }, { type: 'dangerCriminal', count: 12 }, { type: 'keeper', count: 1 }, { type: 'chiefKeeper', count: 1 }], villages: 0, size: 2.4, trees: 0.3,
     areas: [
@@ -352,7 +353,7 @@ const ISLANDS = [
     bossTalk: "And the one behind it ALL is Flamingo, the 3rd boss! He lives in the Pink Palace in the east and makes pink FEATHERS rain from the sky. Reach level 240 and beat him!",
   },
   {
-    name: 'Colosseum Island', levelToGo: 250, seed: 149, colosseum: true,   // the designer's design: a giant Roman arena
+    name: 'Colosseum Island', levelToGo: 250, seed: 149, colosseum: true,   // the designer's idea: a giant Roman arena
     theme: { sand: 0xe8d5a3, grass: 0xb5a46a },
     minions: [{ type: 'romanWarrior', count: 18 }, { type: 'gladiator', count: 14 }], villages: 0, size: 2.4, trees: 0.3,
     areas: [
@@ -922,7 +923,7 @@ function moveToward(o, x, y, speed, dt) {
   return d <= step;
 }
 function attack(e, mult = 1) {
-  const dmg = Math.round(playerDmg(save.level) * mult * rand(0.9, 1.1) * (player.god > 0 ? 3 : 1));
+  const dmg = Math.round(playerDmg(save.level) * mult * rand(0.9, 1.1) * (player.god > 0 ? 3 : 1) * (player.aura ? AURA_DMG : 1));
   e.hp -= dmg; e.aggro = true; e.flash = 0.16;
   floatText(`-${dmg}`, e.x + rand(-8, 8), e.y, '#ffffff', e.r * 2 + 16);
   const d = dist(player, e) || 1, kb = e.def.boss ? 3 : 12;
@@ -1091,14 +1092,16 @@ function update(dt) {
     p.vh = 0;
     if (keys[' ']) p.h += 220 * dt;
     if (keys.shiftleft || keys.shiftright) p.h -= 220 * dt;
-    p.h = Math.max(p.h, floor);      // no sky barrier: fly as high as you want (the designer)
+    p.h = Math.max(p.h, floor);      // no sky barrier: fly as high as you want
   } else { p.vh -= 900 * dt; p.h += p.vh * dt; }
   if (p.h <= floor) { p.h = floor; p.vh = 0; }
   p.onGround = p.h <= floor + 0.5;
+  if (p.onGround) p.airJumps = 0;
+  abilityTick(dt, floor);
   const here = areaAt(p.x, p.y);   // tell the player when they walk into a special area
   if (here !== p.area) { p.area = here; if (here) toast((here.icon || (here.boss ? '👑' : '🦀')) + ' ' + here.name, here.boss ? '#ffd54f' : '#ffccbc', 2); }
   if (!$('talk').hidden && dist(p, npcPos()) > 140) closeTalk();
-  if (!$('shop').hidden && dist(p, shopMode === 'style' ? styleShopPos() : shopMode === 'gun' ? gunShopPos() : shopMode === 'ship' ? shipSellerPos() : shopMode === 'tp' ? p : shopPos()) > 160) $('shop').hidden = true;
+  if (!$('shop').hidden && dist(p, shopMode === 'abil' ? teacherPos() : shopMode === 'style' ? styleShopPos() : shopMode === 'gun' ? gunShopPos() : shopMode === 'ship' ? shipSellerPos() : shopMode === 'tp' ? p : shopPos()) > 160) $('shop').hidden = true;
   const inFight = enemies.some(e => e.aggro && !e.dead);
   if (!inFight && !(p.swimming && save.power)) p.hp = Math.min(maxHp, p.hp + maxHp * 0.06 * dt);
 
@@ -1149,7 +1152,7 @@ function update(dt) {
         e.cd -= dt;
         if (e.cd <= 0 && sameLevel(e) && !(p.invis > 0) && !(p.god > 0) && !e.hidden) {
           e.cd = 1; e.lunge = 0.2;
-          const dmg = Math.round(e.def.dmg * rand(0.85, 1.15) * (p.steel > 0 ? 0.2 : 1));   // steel body: only 20% damage
+          const dmg = Math.round(e.def.dmg * rand(0.85, 1.15) * (p.steel > 0 ? 0.2 : 1) * (p.aura ? AURA_ARMOR : 1));   // steel body: only 20% damage; Aura: less damage
           p.hp -= dmg; floatText(`-${dmg}`, p.x + rand(-6, 6), p.y, '#ff8a80', 50);
           p.hurt = 0.2; shake = Math.max(shake, e.def.boss ? 7 : 3);
           if (p.hp <= 0) { knockedOut(); break; }
@@ -1234,7 +1237,7 @@ for (let i = 0; i < 14; i++) {
   clouds.add(c);
 }
 
-let npcMesh = null, chestMesh = null, styleKiosk = null, gunShopMesh = null;
+let npcMesh = null, chestMesh = null, styleKiosk = null, gunShopMesh = null, teacherMesh = null;
 let islandGroup = null, foam = null, arenaRing = null, boat = null, bridgePlanks = [], shipSeller = null;
 function disposeGroup(g) {
   g.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach(m => m.dispose()); });
@@ -1395,7 +1398,8 @@ function buildIsland3D() {
   chestMesh = buildChest(); g.add(chestMesh);
   npcMesh = buildNpc(); const np = npcPos(); npcMesh.position.set(np.x, 2 + np.h, np.y); g.add(npcMesh);
   const stall = shopStall3D(), sp = shopPos(); stall.position.set(sp.x, 2, sp.y); stall.rotation.y = Math.PI; g.add(stall);
-  styleKiosk = null; gunShopMesh = null;
+  styleKiosk = null; gunShopMesh = null; teacherMesh = null;
+  if (teacherPos()) { const tp = teacherPos(); teacherMesh = teacher3D(); teacherMesh.position.set(tp.x, 2 + groundAt(tp.x, tp.y), tp.y); g.add(teacherMesh); }
   if (gunShopPos()) { const gp = gunShopPos(); gunShopMesh = gunShop3D(isJr()); gunShopMesh.position.set(gp.x, 2 + gp.h, gp.y); g.add(gunShopMesh); }
   if (styleShopPos()) { const ss = styleShopPos(); styleKiosk = styleKiosk3D(); styleKiosk.position.set(ss.x, 2 + ss.h, ss.y - 4); g.add(styleKiosk); }
 }
@@ -1908,6 +1912,12 @@ function buildPlayer() {
     addTo(arm, new THREE.SphereGeometry(3.6, 8, 6), skin, 0, -15, 0);
     if (side > 0) { const f = addTo(arm, new THREE.CapsuleGeometry(1, 4.5, 2, 6), skin, 0, -20.5, 0); f.visible = false; g.userData.finger = f; }   // pointing finger
     g.add(arm); g.userData[side < 0 ? 'armL' : 'armR'] = arm;
+    // Aura: the arm turns dark and glows (hidden until you press T)
+    const au = new THREE.Group(); au.visible = false; arm.add(au); g.userData[side < 0 ? 'auraL' : 'auraR'] = au;
+    addTo(au, new THREE.CapsuleGeometry(3.1, 9, 2, 6), flatMat(0x14101f), 0, -7, 0);
+    addTo(au, new THREE.SphereGeometry(3.9, 8, 6), flatMat(0x14101f), 0, -15, 0);
+    const glow = new THREE.Mesh(new THREE.CapsuleGeometry(4.6, 13, 2, 8), new THREE.MeshBasicMaterial({ color: 0xff6d00, transparent: true, opacity: 0.3, depthWrite: false }));
+    glow.position.y = -10; au.add(glow); au.userData.glow = glow;
   }
   // weapons held in the right hand (only the equipped one is shown)
   const katana = new THREE.Group(); katana.position.set(0, -15, 0);
@@ -2470,6 +2480,8 @@ function sync3D() {
   u.legL.rotation.set(step, 0, 0); u.legR.rotation.set(-step, 0, 0);
   if (p.surf && p.surf.kick) { u.legR.rotation.x = -1.5; u.legL.rotation.x = 0.5; }   // flying kick pose
   u.body.material.color.setHex(p.hurt > 0 ? 0xff5252 : 0x2979ff);
+  for (const au of [u.auraL, u.auraR]) { au.visible = !!p.aura; if (p.aura) au.userData.glow.material.opacity = 0.22 + Math.sin(clock * 9) * 0.1; }
+  if (teacherMesh) { const tm = teacherMesh.userData.teacher, tp = teacherPos(); tm.rotation.y = Math.atan2(p.x - tp.x, p.y - tp.y) - teacherMesh.rotation.y; tm.position.y = Math.abs(Math.sin(clock * 1.5)) * 1.2; }
   // arms swing while walking; the punching arm shoots straight forward
   const armSwing = p.moving ? Math.sin(p.walk) * 0.6 : Math.sin(clock * 2.5) * 0.05;
   u.armL.rotation.set(-armSwing, 0, -0.15); u.armR.rotation.set(armSwing, 0, 0.15);
@@ -2664,6 +2676,10 @@ function drawHUD() {
   { const gp = gunShopPos();
     if (gp) { const d = dist(player, gp), q = d < 1500 && proj(gp.x, gp.y, 110 + gp.h);
       if (q) { label(isJr() ? "⚔️ Tsuchiro Jr.'s Sword Shop" : "🔫 Tsuchiro's Gun Shop", q.x, q.y, 15, '#ffcc80', 900, 4); if (d < 90 && Math.abs(player.h - gp.h) <= 30 && $('shop').hidden) label('Press E to shop', q.x, q.y + 18, 14, '#ffffff', 800, 4); } } }
+  { const tp = teacherPos();
+    if (tp) { const d = dist(player, tp), q = d < 1500 && proj(tp.x, tp.y, 95);
+      if (q) { const nxt = nextAbility(); if (nxt && save.level >= 0) label('!', q.x, q.y - 22 - Math.abs(Math.sin(clock * 4)) * 5, 28, '#ffab40', 900, 5);
+        label('🏛️ Ability Teacher', q.x, q.y, 15, '#ffab40', 900, 4); if (d < 90 && $('shop').hidden) label('Press E to learn abilities', q.x, q.y + 18, 14, '#ffffff', 800, 4); } } }
   { const ss = styleShopPos();
     if (ss) { const d = dist(player, ss), q = d < 1500 && proj(ss.x, ss.y, ss.h + 80);
       if (q) { label('🥋 Fighting Style Shop', q.x, q.y, 15, '#d1c4e9', 900, 4); if (d < 70 && Math.abs(player.h - ss.h) < 30 && $('shop').hidden) label('Press E to shop', q.x, q.y + 18, 14, '#ffffff', 800, 4); } } }
@@ -2755,12 +2771,14 @@ window.addEventListener('keydown', e => {
   // Ctrl / Alt / Cmd shortcuts belong to the browser; if we counted them, the key could get stuck.
   if (e.ctrlKey || e.altKey || e.metaKey) { releaseAllKeys(); return; }
   keys[k] = true;
-  if (k === ' ') { e.preventDefault(); if (player.onGround && !player.swimming) player.vh = 320; }
+  if (k === ' ') { e.preventDefault(); if (player.onGround && !player.swimming) player.vh = 320; else if (!e.repeat) airJump(); }
+  if (k === 'q' && !e.repeat) dash();
+  if (k === 't' && !e.repeat) toggleAura();
   if (k === 'f') swing();
   if (k === 'e') {
     if (player.boat) leaveShip();
     else if (nearShip()) boardShip();
-    else if (!openChest() && !openShop() && !openStyleShop() && !openGunShop() && !openShipShop()) talk();
+    else if (!openChest() && !openShop() && !openStyleShop() && !openGunShop() && !openShipShop() && !openTeacher()) talk();
   }
   if (['z', 'x', 'c', 'v', 'y'].includes(k) && !e.repeat) {
     if (save.equipped === 'power') usePower(k);
@@ -3056,7 +3074,7 @@ const POWERS = {
     x: { name: 'Otherworld Dimension', icon: '🌌', cd: 14 },
     c: { name: 'Teleport',             icon: '🗺️', cd: 3 },
     v: { name: 'Portal Blade',         icon: '🗡️', cd: 6 },
-    y: { name: 'God of the World',     icon: '👑', cd: 1 },   // forever! Y = on, Y again = off (the designer: "since I'm admin")
+    y: { name: 'God of the World',     icon: '👑', cd: 1 },   // forever! Y = on, Y again = off
   } },
   rocket: { name: 'Rocket', icon: '🚀', moves: {
     z: { name: 'Final Landing',     icon: '🛬', cd: 8 },
@@ -3065,35 +3083,35 @@ const POWERS = {
     v: { name: 'Nuclear Rocket',    icon: '☢️', cd: 15 },
     y: { name: 'Rocket Combo',      icon: '🎆', cd: 60 },
   } },
-  flame: { name: 'Flame', icon: '🔥', moves: {   // the first RARE scroll (the designer's design)
+  flame: { name: 'Flame', icon: '🔥', moves: {   // the first RARE scroll (the designer's idea)
     z: { name: 'Burning Bullets',   icon: '☄️', cd: 5 },
     x: { name: 'Fire Haven',        icon: '🏕️', cd: 14 },
     c: { name: 'Fire Bullet',       icon: '🔥', cd: 1 },
     v: { name: 'Wildfire Bomb',     icon: '💣', cd: 12 },
     y: { name: 'Heavy Burning',     icon: '🌋', cd: 40 },
   } },
-  light: { name: 'Light', icon: '✨', moves: {   // the second RARE scroll (the designer's design)
+  light: { name: 'Light', icon: '✨', moves: {   // the second RARE scroll (the designer's idea)
     z: { name: 'Blinding Beam',       icon: '🔦', cd: 7 },
     x: { name: 'X Mark',              icon: '❌', cd: 9 },
     c: { name: 'Shooting Star',       icon: '🌠', cd: 1 },
     v: { name: 'Light Orchestra',     icon: '🎼', cd: 12 },
     y: { name: 'Bullets from Heaven', icon: '☀️', cd: 40 },
   } },
-  iron: { name: 'Iron', icon: '🔩', moves: {   // the fifth RARE scroll (the designer's design)
+  iron: { name: 'Iron', icon: '🔩', moves: {   // the fifth RARE scroll (the designer's idea)
     z: { name: 'Iron Wall',             icon: '🧱', cd: 9 },
     x: { name: 'Iron Combat',           icon: '👊', cd: 6 },
     c: { name: 'Iron Transportation',   icon: '🛸', cd: 1 },
     v: { name: 'Steel Transformation',  icon: '🛡️', cd: 20 },
     y: { name: 'Iron Golems',           icon: '🗿', cd: 40 },
   } },
-  gem: { name: 'Gem', icon: '💎', moves: {   // the fourth RARE scroll (the designer's design): every move is a different gem
+  gem: { name: 'Gem', icon: '💎', moves: {   // the fourth RARE scroll (the designer's idea): every move is a different gem
     z: { name: 'Diamond Storm',  icon: '💎', cd: 8 },
     x: { name: 'Ruby Storm',     icon: '♦️', cd: 10 },
     c: { name: 'Treasure Plane', icon: '✈️', cd: 1 },
     v: { name: 'Topaz Storm',    icon: '🔶', cd: 7 },
     y: { name: 'Opal Storm',     icon: '🌈', cd: 40 },
   } },
-  ice: { name: 'Ice', icon: '🧊', moves: {   // the third RARE scroll (the designer's design). Comes with the Ice Trident, and you can walk on the sea!
+  ice: { name: 'Ice', icon: '🧊', moves: {   // the third RARE scroll (the designer's idea). Comes with the Ice Trident, and you can walk on the sea!
     z: { name: 'Icicle Launch',      icon: '🔷', cd: 5 },
     x: { name: 'Frozen Landscape',   icon: '🏔️', cd: 14 },
     c: { name: 'Flying Glacier',     icon: '🧊', cd: 1 },
@@ -3228,6 +3246,7 @@ function buyPerm(pw) {
   renderShop(); renderHotbar();
 }
 $('shop').addEventListener('click', e => {
+  const ab = e.target.closest('[data-abil-buy]'); if (ab) { learnAbility(ab.dataset.abilBuy); return; }
   const sb = e.target.closest('[data-style-buy]'); if (sb) { buyStyle(sb.dataset.styleBuy); return; }
   const gb = e.target.closest('[data-gun-buy]'); if (gb) { buyGun(gb.dataset.gunBuy); return; }
   const shb = e.target.closest('[data-ship-buy]'); if (shb) { buyShip(shb.dataset.shipBuy); return; }
@@ -4045,7 +4064,7 @@ function flameTick(o, dt) {
     o.tick -= dt; if (o.tick <= 0) { o.tick = 0.35; hitAll(p.x, p.y, 150, 1.1); ring(p.x, p.y, 150, '#ff6d00', 0.25); }
   }
 }
-// ---------------- the Iron power (Rare scroll, the designer's design) ----------------
+// ---------------- the Iron power (Rare scroll, the designer's idea) ----------------
 const IRON_COLORS = ['#eceff1', '#b0bec5', '#78909c', '#ffffff'];
 const ironMat = () => new THREE.MeshStandardMaterial({ color: 0xb0bec5, metalness: 0.45, roughness: 0.35, emissive: 0x546e7a, emissiveIntensity: 0.6 });   // (not too metal-y, or it looks black)
 function ironMove(k, p, fx, fy) {
@@ -4134,7 +4153,7 @@ function ironTick(o, dt) {
     if (o.life <= 0) burst(o.x, o.y, IRON_COLORS, 20, 160, 40);
   }
 }
-// ---------------- the Gem power (Rare scroll, the designer's design) ----------------
+// ---------------- the Gem power (Rare scroll, the designer's idea) ----------------
 const GEM_COLORS = ['#ffffff', '#ff1744', '#ffc400', '#e040fb', '#40c4ff'];
 function gemMesh(color, r) {       // a shiny cut gem: a stretched diamond shape that sparkles
   const m = new THREE.Mesh(new THREE.OctahedronGeometry(r), new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.35, metalness: 0.6, roughness: 0.1, transparent: true, opacity: 0.9 }));
@@ -4738,6 +4757,96 @@ function gunShop3D(jr) {           // a wooden counter with guns (or swords) on 
   g.userData.tsuchiro = t; return g;
 }
 
+// ================= Ability Teacher (Colosseum Island) =================
+// the designer's idea: you learn the abilities in order. First Air Jump, then Dash, then Aura.
+const ABILITIES = [
+  { id: 'airJump', name: 'Air Jump', icon: '💨', price: 100000, key: 'Space (in the air)', desc: 'Jump again in the middle of the air, up to 2 extra times! Reach high places.' },
+  { id: 'dash',    name: 'Dash',     icon: '⚡', price: 5000,   key: 'Q', desc: 'Zoom forward super fast, the way you are facing. Great for getting away or getting close.' },
+  { id: 'aura',    name: 'Aura',     icon: '🔥', price: 700000, key: 'T (on/off)', desc: 'Your arms turn dark and glow with power: you hit 50% harder and take 30% less damage!' },
+];
+const AURA_DMG = 1.5, AURA_ARMOR = 0.7, AIR_JUMPS = 2, DASH_CD = 1.2;
+const hasAbil = id => !!(save.abil && save.abil[id]);
+const nextAbility = () => ABILITIES.find(a => !hasAbil(a.id));
+function teacherPos() {
+  const I = isl(); if (!I.colosseum) return null;
+  const d = dockPoint(); return { x: d.x - 250, y: d.y - 110 };
+}
+function openTeacher() {
+  const tp = teacherPos();
+  if (!tp || sailing || dist(player, tp) > 90) return false;
+  shopMode = 'abil'; closeTalk(); $('inv').hidden = true; $('shop').hidden = false; renderTeacher(); return true;
+}
+function renderTeacher() {
+  const money = save.infAcorns ? '∞' : (save.acorns || 0).toLocaleString(), nxt = nextAbility();
+  $('shopBody').innerHTML = `<h2>🏛️ Ability Teacher</h2>
+    <div class="mats">"Welcome, young fighter! I trained in this Colosseum for 50 years. I will teach you my abilities, <b>one at a time</b>." Your acorns: 🪙 <b>${money}</b></div>` +
+    ABILITIES.map((a, i) => {
+      const owned = hasAbil(a.id), turn = nxt && nxt.id === a.id, can = save.infAcorns || (save.acorns || 0) >= a.price;
+      const btn = owned ? '<button disabled>✔ Learned</button>' : !turn ? `<button disabled>🔒 Learn ${ABILITIES[i - 1].name} first</button>`
+        : can ? `<button data-abil-buy="${a.id}">Learn 🪙${a.price.toLocaleString()}</button>` : `<button disabled>Need 🪙${(a.price - (save.acorns || 0)).toLocaleString()} more</button>`;
+      return `<div class="item"><div class="ic">${a.icon}</div><div class="info"><b>${i + 1}. ${a.name}</b> <span style="color:#ffab40;font-size:12px">· key: ${a.key}</span>
+        <div class="mvs">${a.desc}</div></div>${btn}</div>`;
+    }).join('');
+}
+function learnAbility(id) {
+  const a = ABILITIES.find(x => x.id === id), nxt = nextAbility();
+  if (!a || !nxt || nxt.id !== id || !(save.infAcorns || (save.acorns || 0) >= a.price)) return;
+  if (!save.infAcorns) save.acorns -= a.price;
+  save.abil = Object.assign({}, save.abil, { [id]: true }); persist(); renderTeacher(); renderPanel();
+  burst(player.x, player.y, ['#ffab40', '#ffffff', '#ffd54f'], 30, 200, 30); ring(player.x, player.y, 80, '#ffab40', 0.6);
+  toast(`${a.icon} You learned ${a.name}! Press ${a.key} to use it.`, '#ffab40', 4);
+}
+function airJump() {
+  const p = player;
+  if (!hasAbil('airJump') || p.flying || p.swimming || p.boat || sailing || (p.airJumps || 0) >= AIR_JUMPS) return;
+  p.airJumps = (p.airJumps || 0) + 1; p.vh = 330;
+  ring(p.x, p.y, 34, '#ffffff', 0.35); burst(p.x, p.y, ['#ffffff', '#e1f5fe'], 10, 90, p.h);   // a little puff of air under your feet
+}
+function dash() {
+  const p = player;
+  if (!hasAbil('dash') || p.boat || sailing || (p.dashCd || 0) > 0) return;
+  p.dashCd = DASH_CD; p.dashT = 0.16;
+  burst(p.x, p.y, ['#fff59d', '#ffffff', '#80d8ff'], 14, 160, p.h + 15);
+}
+function toggleAura() {
+  if (!hasAbil('aura')) return;
+  player.aura = !player.aura;
+  if (player.aura) { ring(player.x, player.y, 70, '#ff6d00', 0.5); burst(player.x, player.y, ['#ff6d00', '#212121', '#ffab40'], 20, 160, 25); }
+  toast(player.aura ? '🔥 Aura ON: hit harder, take less damage!' : 'Aura off', player.aura ? '#ffab40' : '#cfd8dc', 1.6);
+}
+function abilityTick(dt, floor) {
+  const p = player;
+  p.dashCd = Math.max(0, (p.dashCd || 0) - dt);
+  if ((p.dashT || 0) > 0) {                  // dashing: zoom forward, but not through walls or out into the rough sea
+    p.dashT -= dt;
+    const sp = 1300 * dt, fx = Math.sin(p.dir), fy = Math.cos(p.dir);
+    const ok = (x, y) => (p.flying || insideIsland(x, y, SEA_LIMIT)) && groundAt(x, y, p.r, Math.max(p.h, 0)) <= Math.max(p.h, 0) + STEP_UP;
+    if (ok(p.x + fx * sp, p.y)) p.x += fx * sp;
+    if (ok(p.x, p.y + fy * sp)) p.y += fy * sp;
+    if (Math.random() < 0.8) burst(p.x, p.y, ['#ffffff', '#fff59d'], 2, 40, p.h + 15);
+  }
+}
+function teacher3D() {             // an old gladiator teacher on a stone platform, with a red banner
+  const g = new THREE.Group(), stone = flatMat(0xd7ccc8);
+  addTo(g, new THREE.CylinderGeometry(34, 38, 6, 16), stone, 0, 3, 0);
+  for (const x of [-26, 26]) { addTo(g, new THREE.CylinderGeometry(3.5, 3.5, 70, 10), stone, x, 41, -22); addTo(g, new THREE.BoxGeometry(10, 4, 10), stone, x, 77, -22); }
+  addTo(g, new THREE.BoxGeometry(60, 5, 8), stone, 0, 80, -22);
+  addTo(g, new THREE.BoxGeometry(30, 40, 1.5), flatMat(0xc62828), 0, 56, -21);                               // red banner
+  addTo(g, new THREE.CircleGeometry(7, 16), flatMat(0xffd54f), 0, 58, -20.1);                                 // gold circle on it
+  const t = new THREE.Group(); t.position.y = 6; g.add(t);
+  const skin = flatMat(0xd7a77a), bronze = flatMat(0xc49a3a), red = flatMat(0xb71c1c), gray = flatMat(0xbdbdbd);
+  for (const sx of [-4, 4]) addTo(t, new THREE.CapsuleGeometry(3.2, 6, 2, 6), flatMat(0x5d4037), sx, 6, 0);
+  addTo(t, new THREE.CapsuleGeometry(9.5, 10, 3, 8), bronze, 0, 20, 0);                                      // bronze armor
+  addTo(t, new THREE.BoxGeometry(20, 3, 20), flatMat(0x4e342e), 0, 15, 0);                                    // belt
+  addTo(t, new THREE.BoxGeometry(22, 26, 1.5), red, 0, 20, -9.5);                                             // red cape
+  for (const sx of [-1, 1]) addTo(t, new THREE.CapsuleGeometry(3.2, 9, 2, 6), skin, sx * 12, 21, 0).rotation.z = sx * 0.2;
+  addTo(t, new THREE.SphereGeometry(8, 12, 10), skin, 0, 36, 0);
+  addTo(t, new THREE.SphereGeometry(8.8, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), bronze, 0, 37, 0);           // helmet
+  addTo(t, new THREE.BoxGeometry(2.5, 8, 16), red, 0, 47, 0);                                                 // red crest on top
+  addTo(t, new THREE.ConeGeometry(6, 10, 8), gray, 0, 29, 5).rotation.x = Math.PI;                             // gray beard
+  for (const sx of [-3, 3]) addTo(t, new THREE.SphereGeometry(1.3, 6, 6), flatMat(0x222222), sx, 37, 7.3);
+  g.userData.teacher = t; return g;
+}
 // ================= Fighting Style Shop (top of the Big Town Tower) =================
 const STYLE_SHOP = [{ id: 'voidStep', price: 40000 }];
 function styleShopPos() { const T = isl().tower; return T ? { x: T.x, y: T.y - 18, h: T.top } : null; }
@@ -4885,7 +4994,7 @@ function renderMoves() {           // the move buttons in the bottom-left corner
 }
 
 // ================= Talking to the Quest Giver =================
-// the designer named the Quest Givers: O'll Jim Bob on Starter Island, then O'll Jim Bob 1, O'll Jim Bob 2... on the next islands
+// The designer named the Quest Givers: O'll Jim Bob on Starter Island, then O'll Jim Bob 1, O'll Jim Bob 2... on the next islands
 const npcName = (j = save.island) => j === 0 ? "O'll Jim Bob" : `O'll Jim Bob ${j}`;
 function npcState() {        // 'new' = has a quest for you, 'busy' = you are doing his quest, '' = nothing right now
   const il = isl(), states = il.quests.map((q, i) => questState(il, i));
@@ -4944,6 +5053,7 @@ function renderPanel() {
   $('sBoss').textContent = Object.keys(save.bosses).length;
   $('sEquip').textContent = save.equipped === 'power' && save.power ? `${POWERS[save.power].icon} ${POWERS[save.power].name} power${scrollWeapon() ? ' + ' + ITEMS[scrollWeapon()].icon + ' ' + ITEMS[scrollWeapon()].name : ''}` : equippedItem().icon + ' ' + equippedItem().name;
   $('sAcorns').textContent = save.infAcorns ? '∞' : (save.acorns || 0).toLocaleString();
+  $('sAbil').textContent = ABILITIES.filter(a => (save.abil || {})[a.id]).map(a => a.icon + ' ' + a.name).join(' · ') || 'None';
   $('sPower').textContent = save.power ? `${POWERS[save.power].icon} ${POWERS[save.power].name}${(save.perms || []).includes(save.power) ? ' ⭐ Perm' : ''}` : 'None (read a scroll!)';
   renderMoves();
   const island = isl();
@@ -4994,7 +5104,7 @@ requestAnimationFrame(frame);
 window.__game = {
   step(n = 1, dt = 1 / 60) { for (let i = 0; i < n; i++) update(dt); render(); renderPanel(); },
   state: () => ({ level: save.level, kills: save.kills, island: save.island, enemies: enemies.length, x: Math.round(player.x), y: Math.round(player.y) }),
-  load(s) { save = Object.assign(newSave(), s); persist(); setupIsland(); toasts = []; renderHotbar(); }, toggleInv, giveItem,
+  load(s) { save = Object.assign(newSave(), s); persist(); setupIsland(); toasts = []; renderHotbar(); }, toggleInv, giveItem, teacherPos, openTeacher, learnAbility, airJump, dash, toggleAura, get player() { return player; },
   keys, swing, camState, talk, npcPos, onKill, npcState, groundAt, update, usePower, openShipShop, spawnShip, boardShip, leaveShip, getShip: () => ship, islandNd, shipSellerPos, dockEdge, openGunShop, gunShopPos, openStyleShop, styleShopPos, voidMove, voidCd, equip, selectHotbar, get summit() { return summit; }, openShop, buyPerm, shopPos, renderShop, get slimeFx() { return slimeFx; }, Music, TRACKS, playStep, usePower, readScroll, moveCd, openChest, chestSpots, chestSpot, chestReady, get island() { return isl(); }, acceptFirst() { const b = document.querySelector('#talkBtns button'); if (b) b.click(); }, get player() { return player; }, get enemies() { return enemies; },
 };
 </script>
