@@ -803,9 +803,16 @@ const TRACKS = [
              'A5','-','A#5','-','A5','-','G5','-',  'F5','-','E5','-','D5','-',0,0,  'C#5','-','E5','-','A5','-','G#5','-',  'A5','-','-','-',0,0,0,0],
     drums: { kick: 'x.......', tomLow: '....x..x' } },
 ];
+// the song that plays when you are out on the open sea on your ship (the designer asked for an ADVENTUROUS one!)
+const SEA_SONG = { name: 'High Seas Adventure', bpm: 140,   // a brave pirate-y gallop with a trumpet synth and big drums
+  chords: ['Dm', 'A#', 'C', 'F', 'Dm', 'A#', 'C', 'A'],
+  lead: 'synth', stab: true, bassSteps: [0, 3, 4, 6],
+  melody: ['D5',0,'A4','D5','F5','-','E5','D5',  'D5','-','F5','-','A#5','-','A5','G5',  'G5','-','E5','-','C5','E5','G5','-',  'F5','-','-','-',0,'C5','D5','E5',
+           'F5','-','D5','F5','A5','-','D6','-',  'D6','C6','A#5','-','A5','-','F5','-',  'G5','-','A5','-','A#5','-','G5','E5',  'A5','-','-','-','E5','C#5','A4',0],
+  drums: { kick: 'x..x.x..', clap: '..x...x.', tomLow: 'x.......', shaker: 'xxxxxxxx' } };
 const NOTE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 const freq = n => { const m = 12 * (+n.slice(-1) + 1) + NOTE[n[0]] + (n[1] === '#' ? 1 : 0); return 440 * Math.pow(2, (m - 69) / 12); };
-const chordNotes = c => { const root = 12 * 4 + NOTE[c[0]], minor = c.includes('m'); return [0, minor ? 3 : 4, 7].map(i => 440 * Math.pow(2, (root + i - 69) / 12)); };
+const chordNotes = c => { const root = 12 * 4 + NOTE[c[0]] + (c[1] === '#' ? 1 : 0), minor = c.includes('m'); return [0, minor ? 3 : 4, 7].map(i => 440 * Math.pow(2, (root + i - 69) / 12)); };
 const noiseBufs = new WeakMap();
 function noiseBuf(ac) {           // a sound of random hiss, used for shakers and claps
   if (!noiseBufs.has(ac)) { const b = ac.createBuffer(1, ac.sampleRate * 0.5, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; noiseBufs.set(ac, b); }
@@ -859,7 +866,7 @@ const Music = (() => {
   let ac = null, master = null, timer = null, track = 0, step = 0, nextT = 0;
   const VOL = 0.35;
   function tick() {                // plan the next notes a little bit ahead, so the music never stutters
-    const tr = TRACKS[track], sd = 60 / tr.bpm / 2;
+    const tr = track === 'sea' ? SEA_SONG : TRACKS[track], sd = 60 / tr.bpm / 2;
     while (nextT < ac.currentTime + 0.2) { playStep(ac, master, tr, step, nextT, sd); step = (step + 1) % tr.melody.length; nextT += sd; }
   }
   return {
@@ -868,8 +875,8 @@ const Music = (() => {
       if (ac.state === 'suspended') ac.resume();
       if (!timer) { step = 0; nextT = ac.currentTime + 0.1; timer = setInterval(tick, 40); }
     },
-    play(i) {                      // switch to an island's song
-      const t = Math.min(i, TRACKS.length - 1);
+    play(i) {                      // switch to an island's song (or 'sea' for the sailing song)
+      const t = i === 'sea' ? 'sea' : Math.min(i, TRACKS.length - 1);
       if (t === track && timer) return;
       track = t; step = 0;
       if (ac) {                    // quickly fade the old song out, then start the new one with a fresh volume knob
@@ -877,7 +884,7 @@ const Music = (() => {
         master = ac.createGain(); master.gain.value = save.musicOff ? 0 : VOL; master.connect(ac.destination);
         nextT = ac.currentTime + 0.3;
       }
-      if (timer && !save.musicOff) toast(`🎵 Now playing: ${TRACKS[t].name}`, '#b388ff', 2);
+      if (timer && !save.musicOff) toast(`🎵 Now playing: ${(t === 'sea' ? SEA_SONG : TRACKS[t]).name}`, '#b388ff', 2);
     },
     toggle() {
       save.musicOff = !save.musicOff; persist();
@@ -1158,6 +1165,8 @@ function update(dt) {
     if (keys.a) { mx -= rx; my -= ry; }
   }
   const ml = Math.hypot(mx, my);
+  { const nd = islandNd(save.island, p.x, p.y), sea = Music.track === 'sea';   // out on the open sea on your ship? play the adventure song!
+    if (p.boat && !isl().uw ? (sea ? nd > 1.15 : nd > 1.3) : false) { if (!sea) Music.play('sea'); } else if (sea) Music.play(save.island); }
   if (p.boat) { if (steerShip(dt, ml ? mx / ml : 0, ml ? my / ml : 0)) return; }   // true = we just arrived at a new island
   else if (ml > 0) {
     mx /= ml; my /= ml;
@@ -6124,7 +6133,7 @@ window.__game = {
   step(n = 1, dt = 1 / 60) { for (let i = 0; i < n; i++) update(dt); render(); renderPanel(); },
   state: () => ({ level: save.level, kills: save.kills, island: save.island, enemies: enemies.length, x: Math.round(player.x), y: Math.round(player.y) }),
   load(s) { save = Object.assign(newSave(), s); persist(); setupIsland(); toasts = []; renderHotbar(); }, toggleInv, giveItem, teacherPos, openTeacher, learnAbility, airJump, dash, toggleAura, get player() { return player; },
-  keys, swing, camState, talk, npcPos, onKill, npcState, groundAt, update, usePower, openShipShop, spawnShip, boardShip, leaveShip, getShip: () => ship, islandNd, shipSellerPos, dockEdge, openGunShop, gunShopPos, openStyleShop, styleShopPos, voidMove, voidCd, okfMove, okfCd, riseUp, liftPos, islandCenter, get save() { return save; }, equip, selectHotbar, get summit() { return summit; }, openShop, buyPerm, shopPos, renderShop, get slimeFx() { return slimeFx; }, Music, TRACKS, playStep, usePower, readScroll, moveCd, openChest, chestSpots, chestSpot, chestReady, get island() { return isl(); }, acceptFirst() { const b = document.querySelector('#talkBtns button'); if (b) b.click(); }, get player() { return player; }, get enemies() { return enemies; },
+  Music, SEA_SONG, keys, swing, camState, talk, npcPos, onKill, npcState, groundAt, update, usePower, openShipShop, spawnShip, boardShip, leaveShip, getShip: () => ship, islandNd, shipSellerPos, dockEdge, openGunShop, gunShopPos, openStyleShop, styleShopPos, voidMove, voidCd, okfMove, okfCd, riseUp, liftPos, islandCenter, get save() { return save; }, equip, selectHotbar, get summit() { return summit; }, openShop, buyPerm, shopPos, renderShop, get slimeFx() { return slimeFx; }, Music, TRACKS, playStep, usePower, readScroll, moveCd, openChest, chestSpots, chestSpot, chestReady, get island() { return isl(); }, acceptFirst() { const b = document.querySelector('#talkBtns button'); if (b) b.click(); }, get player() { return player; }, get enemies() { return enemies; },
 };
 </script>
 </body>
