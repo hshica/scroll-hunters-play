@@ -2076,7 +2076,7 @@ function buildPlayer() {
   addTo(ls, new THREE.SphereGeometry(6, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5, depthWrite: false }), 0, 0, 52);
   g.userData.armR.add(ls); g.userData.lightSpear = ls;
   const mkDD = () => {                                                       // a Dark Dagger: a purple-black blade with a dark glow around it
-    const d = new THREE.Group(); d.position.set(0, -15, 0);
+    const d = new THREE.Group(); d.position.set(0, -15, 0); d.rotation.y = Math.PI;   // held the dagger way: the blade points back along your arm
     addTo(d, new THREE.CylinderGeometry(1.4, 1.4, 8, 6).rotateX(Math.PI / 2), flatMat(0x111111), 0, 0, 2);
     addTo(d, new THREE.BoxGeometry(1, 3.5, 20), new THREE.MeshBasicMaterial({ color: 0x4a148c }), 0, 0, 15);
     addTo(d, new THREE.BoxGeometry(3, 6, 22), new THREE.MeshBasicMaterial({ color: 0xb388ff, transparent: true, opacity: 0.4, depthWrite: false }), 0, 0, 15);
@@ -2694,6 +2694,13 @@ function sync3D() {
     if (p.swing > 0) {                                          // big slash from over your head down to the front
       const k = 1 - p.swing / p.swingMax, e = k < 0.35 ? k / 0.35 : 1;
       u.armR.rotation.set(-2.7 + e * 2.4 + (k > 0.35 ? (k - 0.35) * 0.4 : 0), 0, 0.15);
+    }
+    if (wpn.dark) {                                             // Double Dark Daggers: BOTH daggers move! Right slash, then left slash
+      u.armL.rotation.set(-0.35, 0, -0.15);
+      if (p.swing > 0) {
+        const k = 1 - p.swing / p.swingMax, kl = clamp((k - 0.25) / 0.75, 0, 1), e = kl < 0.35 ? kl / 0.35 : 1;
+        u.armL.rotation.set(-2.7 + e * 2.4, 0, -0.15 - 0.3 * Math.sin(kl * Math.PI));
+      }
     }
     if (wpn.triple) {                                           // Triple Katana: ALL 3 swords move!
       u.armL.rotation.set(-0.35, 0, -0.15);                     // left sword held out too
