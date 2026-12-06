@@ -2006,7 +2006,7 @@ function buildNpc() {
   addTo(head, new THREE.BoxGeometry(6, 1.5, 6), white, 0, 9.5, 8);                              // anchor badge
   return g;
 }
-const HELD_IDS = ['crabKatana', 'gorillaHammer', 'waxSword', 'cyborgSpear', 'chefCutlass', 'slingshot', 'musket', 'dragonBreath', 'iceDagger', 'frostbiteBlade', 'scimitar', 'crocChomper', 'sandBlaster', 'tidebreaker', 'lightSpear', 'iceTrident', 'bayonet', 'commandSaber', 'cloudCutter', 'rulerStaff', 'monarchScepter', 'tripleKatana', 'bigento', 'ballAndChain', 'keeperBaton', 'chiefMace', 'flamingoBlade', 'gladius', 'gladiatorAxe', 'championSpear', 'magmaDagger', 'spyKnife', 'magmaSword', 'deathCane', 'darkDaggers'];   // every weapon that has a 3D model in your hand
+const HELD_IDS = ['crabKatana', 'gorillaHammer', 'waxSword', 'cyborgSpear', 'chefCutlass', 'slingshot', 'musket', 'dragonBreath', 'iceDagger', 'frostbiteBlade', 'scimitar', 'crocChomper', 'sandBlaster', 'tidebreaker', 'lightSpear', 'iceTrident', 'bayonet', 'commandSaber', 'cloudCutter', 'rulerStaff', 'monarchScepter', 'tripleKatana', 'bigento', 'ballAndChain', 'keeperBaton', 'chiefMace', 'flamingoBlade', 'gladius', 'gladiatorAxe', 'championSpear', 'magmaDagger', 'spyKnife', 'magmaSword', 'deathCane', 'darkDaggers', 'rubberFist'];   // every weapon that has a 3D model in your hand
 function buildPlayer() {
   const g = new THREE.Group(), skin = flatMat(0xf1c27d), shirt = flatMat(0x2979ff), dark = flatMat(0x37474f), hair = flatMat(0x6d4c41);
   g.userData.legL = addTo(g, new THREE.CapsuleGeometry(3, 6, 2, 6), dark, -4, 6, 0);
@@ -2082,6 +2082,10 @@ function buildPlayer() {
     addTo(d, new THREE.BoxGeometry(3, 6, 22), new THREE.MeshBasicMaterial({ color: 0xb388ff, transparent: true, opacity: 0.4, depthWrite: false }), 0, 0, 15);
     return d;
   };
+  const rub = new THREE.Group(); rub.position.set(0, -15, 0);              // Stretchy Rubber Fist: a rubber arm that stretches, with a fist on the end
+  rub.userData.arm = addTo(rub, new THREE.CylinderGeometry(2.8, 2.8, 1, 8).translate(0, -0.5, 0), skin, 0, 0, 0);
+  rub.userData.fist = addTo(rub, new THREE.SphereGeometry(5.5, 10, 8), skin, 0, -3, 0);
+  g.userData.armR.add(rub); g.userData.rubberFist = rub;
   const ddR = mkDD(); g.userData.armR.add(ddR); g.userData.darkDaggers = ddR;     // Double Dark Daggers: one in each hand
   const ddL = mkDD(); g.userData.armL.add(ddL); g.userData.darkDaggerL = ddL;
   const it3 = new THREE.Group(); it3.position.set(0, -15, 0);              // Ice Trident: an icy shaft with three sharp ice points
@@ -2695,6 +2699,11 @@ function sync3D() {
       const k = 1 - p.swing / p.swingMax, e = k < 0.35 ? k / 0.35 : 1;
       u.armR.rotation.set(-2.7 + e * 2.4 + (k > 0.35 ? (k - 0.35) * 0.4 : 0), 0, 0.15);
     }
+    if (wpn.rubber) {                                           // Stretchy Rubber Fist: a straight punch, and the arm STRETCHES out
+      const L = p.swing > 0 ? 75 * Math.sin((1 - p.swing / p.swingMax) * Math.PI) : 0;
+      u.armR.rotation.set(p.swing > 0 ? -Math.PI / 2 : -0.35, 0, 0.1);
+      u.rubberFist.userData.arm.scale.y = Math.max(0.01, L); u.rubberFist.userData.fist.position.y = -L - 3;
+    }
     if (wpn.dark) {                                             // Double Dark Daggers: BOTH daggers move! Right slash, then left slash
       u.armL.rotation.set(-0.35, 0, -0.15);
       if (p.swing > 0) {
@@ -3031,6 +3040,7 @@ const ITEMS = {
   gorillaHammer:{ name: 'Gorilla Hammer', icon: '🔨', type: 'weapon', dmg: 2.5, reach: 12, cd: 0.75, slam: true, desc: 'A huge stone hammer. Slow, but it hits really hard and makes a shockwave! Dropped by the Gorilla King (50% chance).' },
   waxSword:    { name: 'Wax Sword',       icon: '🕯️', type: 'weapon', dmg: 1.8, reach: 18, cd: 0.4, desc: 'A white sword made of candle wax, with a little flame on the tip! Comes with the Wax Scroll power.' },
   iceTrident:  { name: 'Ice Trident',     icon: '🔱', type: 'weapon', dmg: 3.0, reach: 34, cd: 0.42, freeze: true, desc: 'A three-pointed trident of frozen ice! Every hit freezes enemies for a moment. Comes with the Ice Scroll power.' },
+  rubberFist:  { name: 'Stretchy Rubber Fist', icon: '🥊', type: 'weapon', dmg: 3.2, reach: 50, cd: 0.32, rubber: true, desc: 'Your arm is made of rubber! It STRETCHES out super far and punches. Comes with the Rubber Scroll power.' },
   darkDaggers: { name: 'Double Dark Daggers', icon: '🗡️', type: 'weapon', dmg: 3.0, reach: 22, cd: 0.22, dark: true, desc: 'Two daggers made of pure darkness, one in each hand! Super fast, and every hit slashes twice. Comes with the Dark Scroll power.' },
   lightSpear:  { name: 'Spear of Light',  icon: '🌟', type: 'weapon', dmg: 3.0, reach: 36, cd: 0.38, light: true, desc: 'A long spear made of pure light! It hits from far away and sparkles on every hit. Comes with the Light Scroll power.' },
   cyborgSpear: { name: 'Cyborg Spear',    icon: '🔱', type: 'weapon', dmg: 2.2, reach: 34, cd: 0.5, desc: 'A long metal spear from a Cyborg. It hits from far away! (Cyborgs drop it 8% of the time.)' },
@@ -3108,7 +3118,7 @@ const DROPS = {
 const styleId = () => save.inv.voidStep ? 'voidStep' : 'combat';
 // only ONE of each in the hotbar: 1 fighting style, 2 power, 3 sword, 4 gun (pick which sword/gun with Equip in the inventory)
 // a scroll's own weapon (Wax Sword, Spear of Light, Ice Trident) does NOT go in the sword slot: you use it while holding your power (slot 2)
-const POWER_WEAPON = { wax: 'waxSword', light: 'lightSpear', ice: 'iceTrident', dark: 'darkDaggers' };   // the weapon that comes with each scroll
+const POWER_WEAPON = { wax: 'waxSword', light: 'lightSpear', ice: 'iceTrident', dark: 'darkDaggers', rubber: 'rubberFist' };   // the weapon that comes with each scroll
 const isScrollWpn = id => Object.values(POWER_WEAPON).includes(id);
 const scrollWeapon = () => save.power && POWER_WEAPON[save.power] && save.inv[POWER_WEAPON[save.power]] ? POWER_WEAPON[save.power] : null;
 const heldWeaponId = () => save.equipped === 'power' ? scrollWeapon() : save.equipped;   // the weapon you can see in your hand
@@ -3317,6 +3327,13 @@ const POWERS = {
     v: { name: 'Steel Transformation',  icon: '🛡️', cd: 20 },
     y: { name: 'Iron Golems',           icon: '🗿', cd: 40 },
   } },
+  rubber: { name: 'Rubber', icon: '🥊', moves: {   // the LAST RARE scroll (the designer's design, our own names). Comes with the Stretchy Rubber Fist (M1)
+    z: { name: 'Rubber Pistol',      icon: '👊', cd: 4 },
+    x: { name: 'Rubber Wraparound',  icon: '🌀', cd: 9 },
+    c: { name: 'Slingshot',          icon: '🏹', cd: 1 },
+    v: { name: 'Rubber Shotgun',     icon: '💥', cd: 8 },
+    y: { name: 'Giant Rubber Fist',  icon: '✊', cd: 40 },
+  } },
   dark: { name: 'Dark', icon: '🌑', moves: {   // the sixth RARE scroll (the designer's design). Comes with the Double Dark Daggers (M1)
     z: { name: 'Dark Villa',            icon: '🏚️', cd: 12 },
     x: { name: 'The Deep and the Dark', icon: '🕳️', cd: 10 },
@@ -3339,7 +3356,7 @@ const POWERS = {
     y: { name: 'In the Freezer',     icon: '❄️', cd: 40 },
   } },
 };
-const SCROLL_POWERS = { Common: ['glass', 'slime', 'wax', 'coal', 'karate', 'rocket'], Rare: ['flame', 'light', 'ice', 'gem', 'iron', 'dark'], Legendary: [], Mythical: [], Admin: ['portal'] };   // which powers each kind of scroll can give
+const SCROLL_POWERS = { Common: ['glass', 'slime', 'wax', 'coal', 'karate', 'rocket'], Rare: ['flame', 'light', 'ice', 'gem', 'iron', 'dark', 'rubber'], Legendary: [], Mythical: [], Admin: ['portal'] };   // which powers each kind of scroll can give
 const MOVE_KEYS = ['z', 'x', 'c', 'v', 'y'];
 const moveCd = {};                 // seconds left before each move can be used again
 let glassFx = [], shards = [], glassGround = null;
@@ -3357,7 +3374,7 @@ function readScroll(id) {
 // ---- the scroll-reading animation ----
 // 1) a big scroll floats out in front of you and unrolls, 2) you touch it with your finger and it starts to glow,
 // 3) BLAST! a column of light in your new power's color, a flash, and the power's name in giant letters.
-const POWER_COLOR = { glass: '#80deea', slime: '#76ff03', wax: '#ffe0b2', coal: '#ff6d00', karate: '#ffd54f', rocket: '#ff9100', portal: '#00e5ff', flame: '#ff6d00', light: '#fff59d', ice: '#80d8ff', gem: '#e040fb', iron: '#b0bec5', dark: '#7c4dff' };
+const POWER_COLOR = { glass: '#80deea', slime: '#76ff03', wax: '#ffe0b2', coal: '#ff6d00', karate: '#ffd54f', rocket: '#ff9100', portal: '#00e5ff', flame: '#ff6d00', light: '#fff59d', ice: '#80d8ff', gem: '#e040fb', iron: '#b0bec5', dark: '#7c4dff', rubber: '#ff7043' };
 let scrollAnim = null;
 function startScrollAnim(pw, paperGlow) {
   if (scrollAnim) { scene.remove(scrollAnim.mesh); scene.remove(scrollAnim.beam); }
@@ -3418,13 +3435,13 @@ function setPower(pw) {            // switch to a power (from a scroll, or a per
   save.equipped = 'power';                                                          // hold your new power (slot 2)
   persist(); renderHotbar();
   toast(`✨ You learned the ${POWERS[pw].icon} ${POWERS[pw].name} power! Use Z X C V Y`, '#80deea', 4.5);
-  const cols = pw === 'slime' ? SLIME_COLORS : pw === 'wax' ? WAX_COLORS : pw === 'coal' ? COAL_COLORS : pw === 'karate' ? KARATE_COLORS : pw === 'rocket' ? ROCKET_COLORS : pw === 'portal' ? PORTAL_COLORS : pw === 'flame' ? FLAME_COLORS : pw === 'light' ? LIGHT_COLORS : pw === 'ice' ? ICE_COLORS : pw === 'gem' ? GEM_COLORS : pw === 'iron' ? IRON_COLORS : pw === 'dark' ? DARK_COLORS : GLASS_COLORS;
+  const cols = pw === 'slime' ? SLIME_COLORS : pw === 'wax' ? WAX_COLORS : pw === 'coal' ? COAL_COLORS : pw === 'karate' ? KARATE_COLORS : pw === 'rocket' ? ROCKET_COLORS : pw === 'portal' ? PORTAL_COLORS : pw === 'flame' ? FLAME_COLORS : pw === 'light' ? LIGHT_COLORS : pw === 'ice' ? ICE_COLORS : pw === 'gem' ? GEM_COLORS : pw === 'iron' ? IRON_COLORS : pw === 'dark' ? DARK_COLORS : pw === 'rubber' ? RUBBER_COLORS : GLASS_COLORS;
   burst(player.x, player.y, cols, 40, 180, 40); ring(player.x, player.y, 70, cols[1], 0.7);
 }
 // ================= Perm Shop =================
 // Perm (permanent) scrolls are yours forever: switch between your perm powers any time, for free.
 // Listed from worst to best. Each costs 30 materials (any mix: Crab Claws, Gorilla Fur...).
-const PERM_SHOP = ['glass', 'slime', 'wax', 'coal', 'karate', 'rocket', 'flame', 'light', 'ice', 'gem', 'iron', 'dark'];
+const PERM_SHOP = ['glass', 'slime', 'wax', 'coal', 'karate', 'rocket', 'flame', 'light', 'ice', 'gem', 'iron', 'dark', 'rubber'];
 const rarityOf = pw => Object.keys(SCROLL_POWERS).find(r => SCROLL_POWERS[r].includes(pw));
 const PERM_PRICE = { Common: 30, Rare: 60 };   // Rare perms cost double
 const permPrice = pw => save.admin ? 0 : PERM_PRICE[rarityOf(pw)] || 30;   // Admin mode: every perm scroll is free!
@@ -3524,6 +3541,7 @@ function usePower(k) {
   if (save.power === 'gem') { gemMove(k, p, fx, fy); return; }
   if (save.power === 'iron') { ironMove(k, p, fx, fy); return; }
   if (save.power === 'dark') { darkMove(k, p, fx, fy); return; }
+  if (save.power === 'rubber') { rubberMove(k, p, fx, fy); return; }
   if (k === 'z') {                 // Glass Shatter: glass bursts out all around you
     for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2; addShard(p.x, p.y, p.h + 30, Math.sin(a) * 420, Math.cos(a) * 420, 0.35, false); }
     ring(p.x, p.y, 130, '#80deea', 0.5); ring(p.x, p.y, 90, '#ffffff', 0.4); burst(p.x, p.y, GLASS_COLORS, 30, 260, p.h + 30); shake = Math.max(shake, 6);
@@ -3688,6 +3706,8 @@ function slimeTick(dt) {
       lightTick(o, dt);
     } else if (['iwall', 'ifist', 'icart', 'isteel', 'golem'].includes(o.kind)) {
       ironTick(o, dt);
+    } else if (['rpistol', 'rwrap', 'rsling', 'rbullet', 'rgiant'].includes(o.kind)) {
+      rubberTick(o, dt);
     } else if (['dvilla', 'ddeep', 'dlev', 'dblade', 'shade'].includes(o.kind)) {
       darkTick(o, dt);
     } else if (['gstorm', 'gdrop', 'gplane', 'gshard', 'opal'].includes(o.kind)) {
@@ -4380,6 +4400,74 @@ function ironTick(o, dt) {
     o.mesh.position.set(o.x, groundAt(o.x, o.y) + Math.abs(Math.sin(o.walk)) * 3, o.y); o.mesh.rotation.y = o.dir;
     o.mesh.scale.setScalar(Math.min(1, (15 - o.life) * 4, o.life * 2 + 0.01));
     if (o.life <= 0) burst(o.x, o.y, IRON_COLORS, 20, 160, 40);
+  }
+}
+// ---------------- the Rubber power (the last Rare scroll, the designer's design) ----------------
+const RUBBER_COLORS = ['#ffccbc', '#ff7043', '#ffffff', '#f1c27d'];
+const rubberSkin = () => flatMat(0xf1c27d);
+function rubberArm(r, fistR) {     // a stretchy arm along +z: set arm.scale.z = how long, and the fist moves to the end
+  const g = new THREE.Group(), m = rubberSkin();
+  g.userData.arm = addTo(g, new THREE.CylinderGeometry(r, r, 1, 10).rotateX(Math.PI / 2).translate(0, 0, 0.5), m, 0, 0, 0);
+  g.userData.fist = addTo(g, new THREE.SphereGeometry(fistR, 12, 10), m, 0, 0, 0);
+  for (let i = 0; i < 4; i++) addTo(g.userData.fist, new THREE.SphereGeometry(fistR * 0.32, 8, 6), m, (-0.45 + i * 0.3) * fistR, fistR * 0.45, fistR * 0.75);   // knuckles
+  return g;
+}
+function setArm(g, len) { g.userData.arm.scale.z = Math.max(0.01, len); g.userData.fist.position.z = len; }
+function rubberMove(k, p, fx, fy) {
+  if (k === 'z') {                 // Rubber Pistol: your arm stretches WAY out in a super-fast punch, then snaps back
+    const g = rubberArm(4, 11); scene.add(g);
+    slimeFx.push({ kind: 'rpistol', mesh: g, dir: p.dir, fx, fy, t: 0, life: 0.55, hit: new Set() });
+    toast('👊 RUBBER PISTOL!', '#ff7043', 1.2);
+  } else if (k === 'x') {          // Rubber Wraparound: your arms stretch out in a big ring, wrap around every enemy near you and SQUEEZE
+    const m = new THREE.Mesh(new THREE.TorusGeometry(1, 0.04, 8, 48).rotateX(Math.PI / 2), rubberSkin()); scene.add(m);
+    const grab = enemies.filter(e => !e.dead && dist(e, p) < 200);
+    slimeFx.push({ kind: 'rwrap', mesh: m, grab, t: 0, life: 0.8 });
+    toast('🌀 RUBBER WRAPAROUND!', '#ff7043', 1.5);
+  } else if (k === 'c') {          // Slingshot: stretch back and FLING yourself through the air, then crash down on enemies
+    if (p.flying || p.swimming || p.boat || sailing) return;
+    p.vh = 520; p.onGround = false;
+    slimeFx.push({ kind: 'rsling', mesh: new THREE.Group(), fx, fy, t: 0, life: 1.6, landed: false });
+    burst(p.x, p.y, RUBBER_COLORS, 20, 160, p.h + 10); toast('🏹 SLINGSHOT!', '#ff7043', 1.2);
+  } else if (k === 'v') {          // Rubber Shotgun: a blast of 12 stretchy fists punch out in front of you all at once
+    for (let i = 0; i < 12; i++) {
+      const a = p.dir + (i / 11 - 0.5) * 1.0 + rand(-0.05, 0.05), g = rubberArm(2.5, 8); scene.add(g);
+      slimeFx.push({ kind: 'rbullet', mesh: g, dir: a, fx: Math.sin(a), fy: Math.cos(a), t: -i * 0.02, life: 0.5, hit: new Set() });
+    }
+    shake = Math.max(shake, 4); toast('💥 RUBBER SHOTGUN!', '#ff7043', 1.3);
+  } else if (k === 'y') {          // Giant Rubber Fist: your fist blows up HUGE and smashes everything in a long line
+    const g = rubberArm(14, 55); scene.add(g);
+    slimeFx.push({ kind: 'rgiant', mesh: g, dir: p.dir, fx, fy, t: 0, life: 1.1, hit: new Set() });
+    burst(p.x, p.y, RUBBER_COLORS, 30, 200, 30); floatText('GIANT RUBBER FIST!', p.x, p.y, '#ff7043', 110); toast('✊ GIANT RUBBER FIST!', '#ff7043', 2);
+  }
+}
+function rubberTick(o, dt) {
+  const p = player;
+  o.t += dt;
+  if (o.kind === 'rpistol' || o.kind === 'rbullet' || o.kind === 'rgiant') {
+    if (o.t < 0) { o.mesh.visible = false; return; } o.mesh.visible = true;
+    const T = o.kind === 'rgiant' ? 1.1 : o.kind === 'rbullet' ? 0.5 : 0.55, far = o.kind === 'rgiant' ? 460 : o.kind === 'rbullet' ? 230 : 320;
+    const len = far * Math.sin(Math.min(1, o.t / T) * Math.PI), wide = o.kind === 'rgiant' ? 75 : o.kind === 'rbullet' ? 14 : 22;
+    o.mesh.position.set(p.x + Math.cos(p.dir) * -8, 2 + p.h + 28, p.y - Math.sin(p.dir) * -8); o.mesh.rotation.y = o.dir; setArm(o.mesh, len);
+    const tx = p.x + o.fx * len, ty = p.y + o.fy * len;   // where the fist is now
+    for (const e of enemies) if (!e.dead && !o.hit.has(e) && Math.hypot(e.x - tx, e.y - ty) < e.r + wide) {
+      o.hit.add(e); attack(e, o.kind === 'rgiant' ? 6 : o.kind === 'rbullet' ? 1.0 : 2.5); burst(tx, ty, RUBBER_COLORS, o.kind === 'rgiant' ? 20 : 8, 160, p.h + 28);
+      if (o.kind === 'rgiant') { shake = Math.max(shake, 10); ring(tx, ty, 90, '#ff7043', 0.4); }
+    }
+  } else if (o.kind === 'rwrap') {
+    const R = o.t < 0.25 ? 20 + 180 * (o.t / 0.25) : Math.max(40, 200 - (o.t - 0.25) * 400);   // stretch out, then squeeze in
+    o.mesh.scale.set(R, 1, R); o.mesh.position.set(p.x, 2 + p.h + 26, p.y);
+    if (o.t > 0.25) for (const e of o.grab) if (!e.dead && !e.def.boss) { const d = dist(e, p); if (d > R - 10 && d > 30) { e.x += (p.x - e.x) / d * (d - R + 10); e.y += (p.y - e.y) / d * (d - R + 10); } }   // pull them in
+    if (o.life <= 0) { for (const e of o.grab) if (!e.dead) { attack(e, 2.2); if (!e.def.boss) e.stuck = Math.max(e.stuck || 0, 1.2); burst(e.x, e.y, RUBBER_COLORS, 8, 120, 20); } floatText('SQUEEZE!', p.x, p.y, '#ff7043', 70); }
+  } else if (o.kind === 'rsling') {
+    if (!o.landed && o.t < 1.2) {   // fly forward through the air
+      const sp = 750 * dt, ok = (x, y) => insideIsland(x, y, SEA_LIMIT) && groundAt(x, y, p.r, Math.max(p.h, 0)) <= Math.max(p.h, 0) + STEP_UP;
+      if (ok(p.x + o.fx * sp, p.y)) p.x += o.fx * sp;
+      if (ok(p.x, p.y + o.fy * sp)) p.y += o.fy * sp;
+      if (Math.random() < 0.6) burst(p.x, p.y, RUBBER_COLORS, 1, 40, p.h + 15);
+    }
+    if (!o.landed && o.t > 0.25 && p.onGround) {   // CRASH!
+      o.landed = true; o.life = 0; hitAll(p.x, p.y, 100, 2); ring(p.x, p.y, 100, '#ff7043', 0.5); burst(p.x, p.y, RUBBER_COLORS, 24, 200, 6); shake = Math.max(shake, 6);
+    }
   }
 }
 // ---------------- the Dark power (Rare scroll, the designer's design) ----------------
