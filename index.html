@@ -1165,8 +1165,8 @@ function update(dt) {
     if (keys.a) { mx -= rx; my -= ry; }
   }
   const ml = Math.hypot(mx, my);
-  { const nd = islandNd(save.island, p.x, p.y), sea = Music.track === 'sea';   // out on the open sea on your ship? play the adventure song!
-    if (p.boat && !isl().uw ? (sea ? nd > 1.15 : nd > 1.3) : false) { if (!sea) Music.play('sea'); } else if (sea) Music.play(save.island); }
+  { const nd = islandNd(save.island, p.x, p.y), sea = Music.track === 'sea';   // out on the open sea (ship, swimming, flying, anything)? play the adventure song!
+    if (!isl().uw && (sea ? nd > 1.15 : nd > 1.3)) { if (!sea) Music.play('sea'); } else if (sea) Music.play(save.island); }
   if (p.boat) { if (steerShip(dt, ml ? mx / ml : 0, ml ? my / ml : 0)) return; }   // true = we just arrived at a new island
   else if (ml > 0) {
     mx /= ml; my /= ml;
