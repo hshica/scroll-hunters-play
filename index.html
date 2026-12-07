@@ -4999,8 +4999,8 @@ function portalMove(k, p, fx, fy) {
     toast('🌌 OTHERWORLD DIMENSION!', '#e040fb', 1.5);
   } else if (k === 'c') {          // Teleport: pick any island and zoom there through a portal (normal islands first, then the Special ones)
     tpFrom = { x: p.x, y: p.y }; shopMode = 'tp'; closeTalk(); $('inv').hidden = true; $('shop').hidden = false;
-    $('shopBody').innerHTML = `<h2>🗺️ Teleport</h2><div class="mats">👑 Pick an island. A portal takes you to its dock!</div>` +
-      tpList(false) + `<h3 style="margin:14px 0 6px;color:#e040fb">💀 Special</h3>` + tpList(true) + (save.secondSea ? `<h3 style="margin:14px 0 6px;color:#80d8ff">🌊 Second Sea</h3>` + tpList(false, 2) : '');
+    $('shopBody').innerHTML = `<h2>🗺️ Teleport</h2><div class="mats">👑 Pick an island in the ${seaOf(save.island) === 2 ? 'Second' : 'First'} Sea. A portal takes you to its dock!</div>` +
+      tpList(false, seaOf(save.island)) + (ISLANDS.some((il, j) => il.special && seaOf(j) === seaOf(save.island)) ? `<h3 style="margin:14px 0 6px;color:#e040fb">💀 Special</h3>` + tpList(true, seaOf(save.island)) : '');   // (the designer's rule: only islands in the sea you're in)
   } else if (k === 'v') {          // Portal Blade: a giant glowing blade swings out of a portal
     const g = new THREE.Group(), pm = portalMesh(40); pm.position.set(0, 60, 40); g.add(pm);
     const blade = new THREE.Mesh(new THREE.BoxGeometry(6, 26, 260), new THREE.MeshBasicMaterial({ color: 0x80ffff }));
