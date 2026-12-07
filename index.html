@@ -4366,6 +4366,7 @@ const AWK_PRICE = { Common: 20000, Rare: 50000, Legendary: 120000, Mythical: 250
 let awkMult = 1; const awkV = new THREE.Vector3();                   // while an awakened move (or something it made) is hitting, this is AWK_MULT
 const awakened = (pw, k) => !!((save.awk || {})[pw] || {})[k];
 const moveName = (pw, k) => awakened(pw, k) && AWAKEN[pw] ? AWAKEN[pw][k] : POWERS[pw].moves[k].name;
+const awkTag = pw => { const n = MOVE_KEYS.filter(k => awakened(pw, k)).length; return n ? ` <span style="color:#ffd54f;font-weight:800;font-size:12px;text-shadow:0 0 6px #ffab00">✨ AWAKENED${n < 5 ? ` (${n}/5)` : ''}</span>` : ''; };   // the gold tag in the Perm Shop
 const awkPrice = pw => AWK_PRICE[rarityOf(pw) || 'Common'] || 20000;
 const SCROLL_POWERS = { Common: ['glass', 'slime', 'wax', 'coal', 'karate', 'rocket'], Rare: ['flame', 'light', 'ice', 'gem', 'iron', 'dark', 'rubber'], Legendary: ['magma', 'music', 'thunder'], Mythical: [], Admin: ['portal'] };   // which powers each kind of scroll can give
 const MOVE_KEYS = ['z', 'x', 'c', 'v', 'y'];
@@ -4477,7 +4478,7 @@ function renderShop() {
         : have >= price ? `<button data-perm-buy="${pw}">${price ? `Buy (${price})` : '👑 Get FREE'}</button>` : `<button disabled>Need ${price - have} more</button>`;
       const rank = i === 0 ? 'WORST' : i === PERM_SHOP.length - 1 ? 'BEST' : '#' + (i + 1);
       return `<div class="item"><div class="rank">${rank}</div><div class="ic">${P.icon}</div>
-        <div class="info"><b>${P.name}</b> <span style="color:${ITEMS[rar.toLowerCase() + 'Scroll'].color};font-size:12px">· ${rar}${owned ? ' · ⭐ Perm owned' : ''}</span>
+        <div class="info"><b>${P.name}</b> <span style="color:${ITEMS[rar.toLowerCase() + 'Scroll'].color};font-size:12px">· ${rar}${owned ? ' · ⭐ Perm owned' : ''}</span>${awkTag(pw)}
         <div class="mvs">${MOVE_KEYS.map(k => `${k.toUpperCase()} ${awakened(pw, k) ? '✨' : ''}${moveName(pw, k)}`).join(' · ')}</div></div>${btn}</div>`;
     }).join('');
 }
