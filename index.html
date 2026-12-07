@@ -1145,7 +1145,10 @@ function burst(x, y, colors, n = 14, speed = 140, h = 20) {
 }
 function ring(x, y, r, c, life = 0.5) { floaters.push({ kind: 'ring', x, y, h: 2, r, c, life, max: life }); }
 function floatText(text, x, y, c, h = 40) { floaters.push({ kind: 'text', text, x, y, h, c, life: 0.9 }); }
-function toast(text, c, secs = 2) { toasts.push({ text, c, life: secs, max: secs }); if (toasts.length > 4) toasts.shift(); }
+let awkRename = null;              // while an awakened move goes off, its old name in messages becomes the new one
+function toast(text, c, secs = 2) {
+  if (awkRename) { const i = text.toLowerCase().indexOf(awkRename.from.toLowerCase()); if (i >= 0) { const was = text.substr(i, awkRename.from.length); text = text.slice(0, i) + (was === was.toUpperCase() ? awkRename.to.toUpperCase() : awkRename.to) + text.slice(i + was.length); c = '#ffd54f'; } }
+  toasts.push({ text, c, life: secs, max: secs }); if (toasts.length > 4) toasts.shift(); }
 
 function setupIsland(arriving) {   // arriving = you came across the sea (keep your power effects going)
   applySize(isl());
@@ -4360,7 +4363,7 @@ const AWAKEN = {
 };
 const AWK_MULT = 2.5;              // awakened moves hit 2.5x harder
 const AWK_PRICE = { Common: 20000, Rare: 50000, Legendary: 120000, Mythical: 250000, Admin: 200000 };   // acorns for each move (Tim picked: the designer can change them)
-let awkMult = 1;                   // while an awakened move (or something it made) is hitting, this is AWK_MULT
+let awkMult = 1; const awkV = new THREE.Vector3();                   // while an awakened move (or something it made) is hitting, this is AWK_MULT
 const awakened = (pw, k) => !!((save.awk || {})[pw] || {})[k];
 const moveName = (pw, k) => awakened(pw, k) && AWAKEN[pw] ? AWAKEN[pw][k] : POWERS[pw].moves[k].name;
 const awkPrice = pw => AWK_PRICE[rarityOf(pw) || 'Common'] || 20000;
@@ -4540,15 +4543,43 @@ function usePower(k) {
   if (!mv || (moveCd[k] || 0) > 0) return;
   moveCd[k] = mv.cd;
   const m = awakened(save.power, k) ? AWK_MULT : 1, n1 = slimeFx.length, n2 = shards.length, s0 = player.surf;
-  awkMult = m;
-  try { powerMove(k); } finally { awkMult = 1; }
+  awkMult = m; if (m > 1) awkRename = { from: mv.name, to: '✨ ' + AWAKEN[save.power][k] };
+  try { powerMove(k); } finally { awkMult = 1; awkRename = null; }
   if (m > 1) {                     // an awakened move: everything it made keeps hitting 2.5x harder, and it glows gold
-    for (let i = n1; i < slimeFx.length; i++) slimeFx[i].awk = m;
-    for (let i = n2; i < shards.length; i++) shards[i].awk = m;
+    for (let i = n1; i < slimeFx.length; i++) { slimeFx[i].awk = m; awkGlow(slimeFx[i].mesh); }
+    for (let i = n2; i < shards.length; i++) { shards[i].awk = m; awkGlow(shards[i].mesh); }
     if (player.surf && player.surf !== s0) player.surf.awk = m;
-    floatText(`✨ ${AWAKEN[save.power][k]}!`, player.x, player.y, '#ffd54f', 95); ring(player.x, player.y, 70, '#ffd54f', 0.5);
-    burst(player.x, player.y, ['#ffd54f', '#fff59d', '#ffffff'], 16, 160, player.h + 30);
+    awakenCastFx(player, AWAKEN[save.power][k]);
   }
+}
+const AWK_COLORS = ['#ffd54f', '#ffecb3', '#e040fb', '#ffffff', '#ffab00'];
+const AWK_GOLD = new THREE.Color(0xffc400);
+function awkGlow(mesh) {           // make an awakened move's things glow gold (each gets its own copy of the paint, so the normal moves stay normal)
+  if (!mesh || !mesh.traverse) return;
+  mesh.traverse(o => {
+    if (!o.isMesh || !o.material || o.userData.awk) return;
+    o.userData.awk = true; o.material = o.material.clone();
+    if (o.material.emissive) { o.material.emissive.set(0xffb300); o.material.emissiveIntensity = 0.7; }
+    else if (o.material.color) o.material.color.lerp(AWK_GOLD, 0.3);
+  });
+  mesh.userData.awkSpark = true;
+}
+function awakenCastFx(p, name) {   // the big golden AWAKENED blast when you use an awakened move
+  const pillar = new THREE.Mesh(new THREE.CylinderGeometry(26, 34, 420, 16, 1, true), new THREE.MeshBasicMaterial({ color: 0xffd54f, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false }));
+  pillar.position.set(p.x, p.h + 210, p.y); scene.add(pillar); slimeFx.push({ kind: 'tflash', mesh: pillar, t: 0, life: 0.6 });
+  const core = new THREE.Mesh(new THREE.CylinderGeometry(9, 12, 420, 10), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, depthWrite: false }));
+  core.position.copy(pillar.position); scene.add(core); slimeFx.push({ kind: 'tflash', mesh: core, t: 0, life: 0.3 });
+  for (let i = 0; i < 6; i++) {    // golden lightning sparks crackling out of you
+    const a = i / 6 * Math.PI * 2 + rand(-0.3, 0.3), len = rand(60, 110);
+    const b = new THREE.Mesh(new THREE.BoxGeometry(3, 3, len), new THREE.MeshBasicMaterial({ color: i % 2 ? 0xe040fb : 0xffd54f, transparent: true, opacity: 0.95, depthWrite: false }));
+    b.position.set(p.x + Math.sin(a) * len / 2, p.h + 25 + rand(-10, 20), p.y + Math.cos(a) * len / 2); b.rotation.set(rand(-0.4, 0.4), a, 0); scene.add(b);
+    slimeFx.push({ kind: 'tflash', mesh: b, t: 0, life: 0.3 });
+  }
+  ring(p.x, p.y, 150, '#ffd54f', 0.6); ring(p.x, p.y, 100, '#e040fb', 0.5); ring(p.x, p.y, 55, '#ffffff', 0.4);
+  burst(p.x, p.y, AWK_COLORS, 36, 260, p.h + 30); shake = Math.max(shake, 7);
+  p.awkAura = 1.2;                 // you shine gold for a moment
+  floatText(`✨ ${name}! ✨`, p.x, p.y, '#ffd54f', 110);
+  musicSound((ac, out, t) => { ['E6', 'B6'].forEach((nn, i) => INSTR.bell(ac, out, t + i * 0.06, freq(nn))); hiss(ac, out, t, 0.5, 0.05, 'bandpass', 1800); });
 }
 function powerMove(k) {            // do move k of your power (usePower checks the cooldown first)
   const p = player, fx = Math.sin(p.dir), fy = Math.cos(p.dir);
@@ -4603,6 +4634,10 @@ function addShard(x, y, h, vx, vy, life, hits) {
 }
 function powerTick(dt) {
   awkMult = 1;
+  { const p = player;              // an awakened move just went off (or you're riding one): gold sparkles swirl around you
+    if (p.awkAura > 0) { p.awkAura -= dt; if (Math.random() < dt * 30) { const a = rand(0, 6.28); burst(p.x + Math.cos(a) * 26, p.y + Math.sin(a) * 26, AWK_COLORS, 2, 60, p.h + rand(5, 60)); } }
+    if (p.surf && p.surf.awk && Math.random() < dt * 20) burst(p.x + rand(-20, 20), p.y + rand(-20, 20), AWK_COLORS, 2, 80, p.h + 15);
+  }
   for (const k of MOVE_KEYS) { if (moveCd[k] > 0) moveCd[k] = Math.max(0, moveCd[k] - dt); if (voidCd[k] > 0) voidCd[k] = Math.max(0, voidCd[k] - dt); if (okfCd[k] > 0) okfCd[k] = Math.max(0, okfCd[k] - dt); }
   if (okfAnim && (okfAnim.t += dt) > okfAnim.dur) okfAnim = null;
   if (player.invis > 0) player.invis -= dt;
@@ -4703,6 +4738,7 @@ function slimeTick(dt) {
   }
   for (const o of slimeFx) {
     o.life -= dt; awkMult = o.awk || 1;   // (things an awakened move made hit harder)
+    if (o.awk && o.mesh && o.mesh.visible && o.mesh.parent && Math.random() < dt * 14) { const w = o.mesh.getWorldPosition(awkV); burst(w.x + rand(-15, 15), w.z + rand(-15, 15), AWK_COLORS, 2, 70, w.y); }   // gold sparkles follow awakened things
     if (o.kind === 'drop') {
       if ((o.delay -= dt) > 0) continue;
       o.mesh.visible = true; o.vh -= 900 * dt; o.h += o.vh * dt;
@@ -7481,7 +7517,7 @@ function renderMoves() {           // the move buttons in the bottom-left corner
     const mv = pw.moves[k], left = cds[k] || 0; let on = (k === 'c' && (player.flying || player.surf)) || (k === 'y' && slimeFx.some(o => o.kind === 'god' || o.kind === 'config' || o.kind === 'summit' || o.kind === 'combo' || o.kind === 'rcombo' || o.kind === 'godw')) || (k === 'x' && slimeFx.some(o => o.kind === 'hbeam'));
     if (holdingVoid) on = slimeFx.some(o => (save.equipped === 'voidStep' ? o.void : o.ocean) === k);
     const nm = holdingVoid ? mv.name : moveName(save.power, k), awk = !holdingVoid && awakened(save.power, k);
-    return `<div class="col"><div class="nm"${awk ? ' style="color:#ffd54f"' : ''}>${awk ? '✨' : ''}${nm}</div><div class="mv ${on ? 'on' : ''}" title="${nm}"${awk ? ' style="box-shadow:0 0 10px #ffd54f"' : ''}><span class="k">${k.toUpperCase()}</span>${mv.icon}` +
+    return `<div class="col"><div class="nm" style="${awk ? 'color:#ffd54f;' : ''}${nm.length > 15 ? 'font-size:8px;' : ''}">${awk ? '✨' : ''}${nm}</div><div class="mv ${on ? 'on' : ''}" title="${nm}"${awk ? ' style="box-shadow:0 0 10px #ffd54f"' : ''}><span class="k">${k.toUpperCase()}</span>${mv.icon}` +
       (left > 0 ? `<div class="cd" style="height:${Math.round(left / mv.cd * 100)}%"></div><span class="t">${Math.ceil(left)}</span>` : '') + `</div></div>`;
   }).join('') + '</div>');
 }
