@@ -160,7 +160,7 @@ import * as THREE from 'three';
 
 // ================= Game data (the designer's design) =================
 const MAX_LEVEL = Infinity;   // the designer: no max level for now (he'll pick one later)
-const xpToNext = L => 30 + L * 10;         // XP needed to go from level L to L+1
+const xpToNext = L => Math.round(100 + L * 10 + L * L * 0.4);   // XP needed to go from level L to L+1 (the designer: WAY harder! about 2-4 enemies per level, more the higher you go)
 const playerDmg = L => 8 + L * 3;
 const playerMaxHp = L => 100 + L * 12;
 
