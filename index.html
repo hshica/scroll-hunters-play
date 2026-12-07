@@ -3763,6 +3763,7 @@ function drawHUD() {
     const q = proj(e.x, e.y, top + platH(e.x, e.y) + (e.lift || 0)); if (!q || dist(e, player) > 900) continue;   // up on a cloud or platform: the bar goes up too
     if (e.hp < e.def.hp || e.def.boss || e.def.mini) bar(q.x, q.y - 4, e.def.boss ? 120 : e.def.mini ? 90 : 40, e.hp / e.def.hp, '#ef5350');
     if (e.def.boss || e.def.mini) label(e.def.name, q.x, q.y - 18, 15, e.def.mini ? '#ffab91' : '#ffd54f');
+    else if (e.lv) label(`Lv ${e.lv}`, q.x, q.y - 16, 13, '#e040fb');   // trial enemies show their level
     else if (e.aggro) label('!', q.x, q.y - 16 - Math.abs(Math.sin(clock * 8)) * 3, 18, '#ff5252', 900, 3);
   }
   // area names floating above each special area
@@ -6781,11 +6782,15 @@ function renderNaka() {
 }
 let trial = null, trialShip = null;   // trial = { pw, wave, from, done, next, lv, types }
 const trialIndex = () => ISLANDS.findIndex(il => il.trial);
-function trialPick() {             // enemies 2 levels under you (the designer changed it from 100): the minions of the highest island at (or under) that level
+function trialPick() {             // enemies 2 levels under you (the designer changed it from 100): they LOOK like the minions of the highest island at (or under) that level
   const lv = Math.max(1, save.level - 2); let best = 0;
   ISLANDS.forEach((il, j) => { if (!il.trial && il.minions.length && il.levelToGo <= lv && il.levelToGo >= ISLANDS[best].levelToGo) best = j; });
   const types = ISLANDS[best].minions.map(m => m.type).filter(t => !ENEMY[t].mini && !ENEMY[t].boss);
   return { lv, types: types.length ? types : ['crab'] };
+}
+function trialLevelUp(e, lv) {     // the designer's rule: trial enemies are EXACTLY 2 levels under you, so their health, damage and XP are made for that level
+  const hp = Math.max(40, Math.round(0.25 * lv * lv)), dmg = Math.max(3, Math.round(1.6 * lv * Math.min(1, (lv + 20) / 170))), xp = Math.round(0.1 * lv * lv) + 50;
+  e.def = Object.assign({}, ENEMY[e.type], { hp, dmg, xp }); e.hp = hp; e.lv = lv;
 }
 const platePos = () => { const a = isl().areas.find(a => a.style === 'plate'); return areaPos(a); };
 function startTrial(pw) {
@@ -6811,7 +6816,7 @@ function trialTick(dt) {           // send the waves, one after another
   const n = [6, 8, 10][trial.wave - 1], c = platePos();
   for (let i = 0; i < n; i++) {
     const a = i / n * Math.PI * 2, e = makeEnemy(trial.types[i % trial.types.length], { x: c.x + Math.cos(a) * 280, y: c.y + Math.sin(a) * 280 });
-    e.trial = true; e.aggro = true; enemies.push(e);
+    e.trial = true; e.aggro = true; trialLevelUp(e, trial.lv); enemies.push(e);
   }
   burst(c.x, c.y, ['#e040fb', '#b388ff', '#ffffff'], 40, 300, 20); ring(c.x, c.y, 280, '#e040fb', 0.8); shake = Math.max(shake, 6);
   toast(`🌊 WAVE ${trial.wave} / 3! ${n} enemies!`, '#e040fb', 2.5);
