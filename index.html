@@ -1488,7 +1488,7 @@ function update(dt) {
       continue;
     }
     if (e.stuck > 0) { e.stuck -= dt; continue; }   // stuck in wax: can't move or attack
-    if (e.def.boss && !e.aggro && dist(e, p) < 170) e.aggro = true;
+    if (!e.aggro && !e.hidden && !p.boat && !(p.invis > 0) && sameLevel(e) && dist(e, p) < (e.def.boss ? 170 : 120 + e.r)) e.aggro = true;   // the designer's rule: get close to an enemy and it comes after you!
     if (e.aggro) {
       if (dist(e, p) > 420) { e.aggro = false; e.hp = e.def.hp; continue; }
       e.dir = Math.atan2(p.x - e.x, p.y - e.y);
