@@ -571,6 +571,19 @@ const ISLANDS = [
     boss: { type: 'jimothy', level: 825, rewardXp: 350000 },
     bossTalk: "The boss of the whole thing is JIMOTHY, a mad scientist! He uses the stolen gems to power his inventions in his Mega Lab up north. He throws exploding potions everywhere! Reach level 825 and beat him!",
   },
+  // ===== ✨ the Awakening Trial (the designer's design): Nakashima sends you here to awaken your scroll. It isn't in any sea: you can only get here through Nakashima =====
+  {
+    name: 'Awakening Trial', levelToGo: 0, seed: 307, trial: true, sea: 'trial',
+    theme: { sand: 0x616161, grass: 0x757575 },
+    minions: [], villages: 0, size: 1.2, trees: 0,
+    areas: [
+      { name: 'The Baseplate',  x: 0, y: 0.2,   r: 400, types: [], look: 'trial', style: 'plate', icon: '⚔️' },
+      { name: 'The Throne Room', x: 0, y: -0.55, r: 210, types: [], look: 'trial', style: 'throne', icon: '👁️' },
+    ],
+    quests: [],
+    boss: null,
+    bossTalk: '',
+  },
 ];
 
 // ================= World size & helpers =================
@@ -706,7 +719,7 @@ ISLANDS.forEach(isl => {
 });
 const isl = () => ISLANDS[save.island];
 // Where every island is in the big ocean (the middle of each island). You sail between them with a ship!
-const WORLD_POS = [{ x: 0, y: 0 }, { x: 7600, y: -1200 }, { x: 15200, y: 600 }, { x: 23700, y: -900 }, { x: 32100, y: 800 }, { x: 34600, y: -6900 }, { x: 42300, y: -8600 }, { x: 51200, y: -3600 }, { x: 59600, y: 2600 }, { x: 67400, y: -2200 }, { x: 75800, y: 600 }, { x: 42300, y: -8600 }, { x: 42300, y: -8600 }, { x: 84400, y: -1800 }, { x: 92600, y: 900 }, { x: 40400, y: -600 }, { x: 0, y: 400000 }];   // (the Second Sea is very far away from the First Sea)
+const WORLD_POS = [{ x: 0, y: 0 }, { x: 7600, y: -1200 }, { x: 15200, y: 600 }, { x: 23700, y: -900 }, { x: 32100, y: 800 }, { x: 34600, y: -6900 }, { x: 42300, y: -8600 }, { x: 51200, y: -3600 }, { x: 59600, y: 2600 }, { x: 67400, y: -2200 }, { x: 75800, y: 600 }, { x: 42300, y: -8600 }, { x: 42300, y: -8600 }, { x: 84400, y: -1800 }, { x: 92600, y: 900 }, { x: 40400, y: -600 }, { x: 0, y: 400000 }, { x: -400000, y: 0 }];   // (the Second Sea is very far away from the First Sea)
 // the middle of island j, measured from the island you're on now
 const seaOf = j => ISLANDS[j].sea || 1;   // 1 = the First Sea, 2 = the Second Sea
 function islandCenter(j) { return { x: CX + WORLD_POS[j].x - WORLD_POS[save.island].x, y: CY + WORLD_POS[j].y - WORLD_POS[save.island].y }; }
@@ -901,6 +914,7 @@ if (!save.v11) {                 // Prophet's Isle came before Death Island, so 
   if (save.bosses[14]) { save.bosses[15] = save.bosses[14]; delete save.bosses[14]; }
   if (save.q.boss14) { save.q.boss15 = save.q.boss14; delete save.q.boss14; }
 }
+if (ISLANDS[save.island] && ISLANDS[save.island].trial) save.island = save.trialFrom ?? 0;   // you closed the game in the middle of a trial: back where you started
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
 
 // ================= Runtime state =================
@@ -1014,6 +1028,12 @@ const TRACKS = [
     melody: ['E5','G5','C6','-','B5','-','G5','-',  'A5','-','E5','-','C5','-','E5','A5',  'F5','-','A5','C6','-','A5','F5','-',  'G5','-','B5','-','D6','-','B5','G5',
              'C6','-','G5','E5','C6','-','E6','-',  'B5','-','G5','-','E5','-','G5','B5',  'A5','-','F5','A5','C6','-','A5','-',  'G5','-','-','-',0,'D5','E5','G5'],
     drums: { kick: 'x..x..x.', clap: '..x...x.', shaker: 'xxxxxxxx', bongo: '.x...x..' } },
+  { name: 'The Awakening', bpm: 132,             // the Awakening Trial: a dark, epic organ battle song with pounding drums
+    chords: ['Em', 'C', 'D', 'Em', 'Em', 'C', 'B', 'B'],
+    lead: 'organ', stab: true, bell: true, bassSteps: [0, 2, 4, 6],
+    melody: ['E5','-','G5','B5','-','E6','-','D6',  'C6','-','B5','-','G5','-','E5','-',  'F#5','-','A5','D6','-','C6','B5','A5',  'B5','-','-','-','E5',0,'E5',0,
+             'G5','-','B5','E6','-','G6','-','F#6',  'E6','-','C6','-','A5','-','G5','-',  'F#5','-','A5','-','B5','-','D#6','-',  'E6','-','-','-',0,0,0,0],
+    drums: { kick: 'x.x.x.x.', clap: '....x...', tomLow: '......xx', shaker: 'x.x.x.x.' } },
 ];
 // the song that plays when you are out on the open sea on your ship (the designer asked for an ADVENTUROUS one!)
 const SEA_SONG = { name: 'High Seas Adventure', bpm: 140,   // a brave pirate-y gallop with a trumpet synth and big drums
@@ -1240,7 +1260,7 @@ function moveToward(o, x, y, speed, dt) {
   return d <= step;
 }
 function attack(e, mult = 1) {
-  const dmg = Math.round(playerDmg(save.level) * mult * rand(0.9, 1.1) * (player.god > 0 ? 3 : 1) * (player.aura ? AURA_DMG : 1));
+  const dmg = Math.round(playerDmg(save.level) * mult * awkMult * rand(0.9, 1.1) * (player.god > 0 ? 3 : 1) * (player.aura ? AURA_DMG : 1));
   e.hp -= dmg; e.aggro = true; e.flash = 0.16;
   floatText(`-${dmg}`, e.x + rand(-8, 8), e.y, '#ffffff', e.r * 2 + 16);
   const d = dist(player, e) || 1, kb = e.def.boss ? 3 : 12;
@@ -1385,6 +1405,7 @@ const SEA_LIMIT = 2.2;   // how far out into the sea you can swim or fly (2.2 ×
 const SWIM_H = -18;      // how low you float when swimming (the water comes up to your belly)   // if you're higher than this, enemies on the ground can't hit you, and you can't hit them
 const angleDiff = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 function knockedOut() {
+  if (isl().trial) { player.hp = playerMaxHp(save.level); toast('💫 You were knocked out! The trial failed... Talk to Nakashima to try again.', '#ff8a80', 4.5); leaveTrial(); return; }
   toast('💫 You were knocked out! Back to the dock.', '#ff8a80', 2.5);
   const d = dockPoint(); player.x = d.x; player.y = d.y; player.hp = playerMaxHp(save.level); player.flying = false; player.surf = null; player.h = 0;
   if (player.boat) { player.boat = null; camState.dist = player.camBefore || 170; }
@@ -1473,7 +1494,7 @@ function update(dt) {
   const here = areaAt(p.x, p.y);   // tell the player when they walk into a special area
   if (here !== p.area) { p.area = here; if (here) toast((here.icon || (here.boss ? '👑' : '🦀')) + ' ' + here.name, here.boss ? '#ffd54f' : '#ffccbc', 2); }
   if (!$('talk').hidden && dist(p, npcPos()) > 140) closeTalk();
-  if (!$('shop').hidden && dist(p, shopMode === 'abil' ? teacherPos() : shopMode === 'style' ? styleShopPos() : shopMode === 'gun' ? gunShopPos() : shopMode === 'ship' ? shipSellerPos() : shopMode === 'tp' ? p : shopPos()) > 160) $('shop').hidden = true;
+  if (!$('shop').hidden && dist(p, shopMode === 'abil' ? teacherPos() : shopMode === 'style' ? styleShopPos() : shopMode === 'gun' ? gunShopPos() : shopMode === 'ship' ? shipSellerPos() : shopMode === 'tp' ? p : shopMode === 'naka' ? (nakaPos() || p) : shopMode === 'being' ? npcPos() : shopPos()) > 160) $('shop').hidden = true;
   const inFight = enemies.some(e => e.aggro && !e.dead);
   if (!inFight && !(p.swimming && save.power)) p.hp = Math.min(maxHp, p.hp + maxHp * 0.06 * dt);
 
@@ -1482,7 +1503,7 @@ function update(dt) {
     e.flash = Math.max(0, e.flash - dt);
     e.spawn = Math.max(0, (e.spawn || 0) - dt); e.lunge = Math.max(0, (e.lunge || 0) - dt);
     if (e.dead) {
-      if (e.def.boss) continue;
+      if (e.def.boss || e.trial) continue;   // (trial enemies don't come back)
       e.respawn -= dt;
       if (e.respawn <= 0) Object.assign(e, makeEnemy(e.type, spawnPoint(e.type)));
       continue;
@@ -1664,7 +1685,7 @@ function buildIsland3D() {
   bridgePlanks = []; whirls = [];
   const g = islandGroup = new THREE.Group(); scene.add(g);
   const il = isl(), th = il.theme, jungle = save.island === 1;
-  const sky = il.uw ? 0x0d5c8f : il.death ? 0x5e5873 : il.volc ? 0xd9a08a : il.upper ? 0x7986cb : il.mid ? 0xa8dcff : il.sky ? 0xc6ecff : 0x8fd3ff; scene.background.set(sky); scene.fog.color.set(sky);   // Death Island has a dark, gloomy sky
+  const sky = il.trial ? 0x2a0a4a : il.uw ? 0x0d5c8f : il.death ? 0x5e5873 : il.volc ? 0xd9a08a : il.upper ? 0x7986cb : il.mid ? 0xa8dcff : il.sky ? 0xc6ecff : 0x8fd3ff; scene.background.set(sky); scene.fog.color.set(sky);   // Death Island has a dark, gloomy sky
 
   // shallow water, foam, beach, grass
   g.add(flatShapeMesh(1.16, 0x4fc3f7, -5.5, { transparent: true, opacity: 0.55 }));
@@ -1672,7 +1693,7 @@ function buildIsland3D() {
   const sand = new THREE.Mesh(new THREE.ExtrudeGeometry(islandShape(1), { depth: 12, bevelEnabled: false, curveSegments: 1 }).rotateX(-Math.PI / 2), mat(th.sand));
   sand.position.set(CX, -10, CY); sand.receiveShadow = true; g.add(sand);
   const grass = flatShapeMesh(0.86, th.grass, 2.2); grass.receiveShadow = true; g.add(grass);
-  ocean.material.color.set(il.uw ? 0xbfae86 : il.upper ? 0x9fa8da : il.mid ? 0xffffff : 0x1e88e5);   // under the sea, the "ocean" around you is the sandy sea floor (and way up in the sky it's a sea of clouds far below)
+  ocean.material.color.set(il.trial ? 0x311b92 : il.uw ? 0xbfae86 : il.upper ? 0x9fa8da : il.mid ? 0xffffff : 0x1e88e5);   // under the sea, the "ocean" around you is the sandy sea floor (and way up in the sky it's a sea of clouds far below)
   ocean.position.y = il.mid ? -1200 : -6;
   if (il.mid) {                     // Middle Skylands: the whole island is one big cloud, with a fluffy bottom and clouds far below
     foam.visible = false; g.children[0].visible = false;
@@ -1792,10 +1813,10 @@ function buildIsland3D() {
 
   // dock + boat (south side)
   const dy = CY + RY * il.f(Math.PI / 2);
-  const dock = new THREE.Mesh(new THREE.BoxGeometry(32, 4, 236), flatMat(0x8d6e63)); dock.position.set(CX, 0, dy + 60); dock.receiveShadow = dock.castShadow = true; g.add(dock); dock.visible = !il.uw && !il.mid;
-  if (!il.uw && !il.mid) for (const ox of [-14, 14]) for (const oz of [-50, 0, 50, 100, 160]) { const pole = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, 16, 6), flatMat(0x5d4037)); pole.position.set(CX + ox, -4, dy + 10 + oz); g.add(pole); }
+  const dock = new THREE.Mesh(new THREE.BoxGeometry(32, 4, 236), flatMat(0x8d6e63)); dock.position.set(CX, 0, dy + 60); dock.receiveShadow = dock.castShadow = true; g.add(dock); dock.visible = !il.uw && !il.mid && !il.trial;
+  if (!il.uw && !il.mid && !il.trial) for (const ox of [-14, 14]) for (const oz of [-50, 0, 50, 100, 160]) { const pole = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, 16, 6), flatMat(0x5d4037)); pole.position.set(CX + ox, -4, dy + 10 + oz); g.add(pole); }
   // the Ship Seller stands next to the dock
-  shipSeller = shipSeller3D(); const ssp = shipSellerPos(); shipSeller.position.set(ssp.x, 2, ssp.y); shipSeller.rotation.y = Math.PI; g.add(shipSeller); shipSeller.visible = !il.uw && !il.mid;
+  shipSeller = shipSeller3D(); const ssp = shipSellerPos(); shipSeller.position.set(ssp.x, 2, ssp.y); shipSeller.rotation.y = Math.PI; g.add(shipSeller); shipSeller.visible = !il.uw && !il.mid && !il.trial;
   // the other islands, far away across the sea
   if (il.uw) g.add(bubbleLift3D(liftPos()));
   ISLANDS.forEach((il2, j) => { if (j !== save.island && seaOf(j) === seaOf(save.island) && !il.uw && !il.mid) { const far = farIsland3D(j), c = islandCenter(j); far.position.set(c.x, 0, c.y); g.add(far); } });
@@ -1803,13 +1824,14 @@ function buildIsland3D() {
   // boss arena ring
   arenaRing = new THREE.Mesh(new THREE.RingGeometry(160, 170, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffd54f, transparent: true, opacity: 0.5 }));
   const bh = bossHome(); arenaRing.position.set(bh.x, 3 + platH(bh.x, bh.y), bh.y); g.add(arenaRing); arenaRing.visible = !!il.boss;
-  const AREA3D = { gem: gem3D, prophet: prophet3D, well: well3D, storm: storm3D, heaven: heaven3D, reef: reef3D, lava: lava3D, roman: roman3D, prison: prison3D, cloud: cloud3D, barracks: barracks3D, fortress: fortress3D, skullrock: skullRock3D, sandcamp: sandCamp3D, fort: fort3D, oasis: oasis3D, hideout: hideout3D, valley: valley3D, icepeak: icePeak3D, camp: crabCamp3D, town: town3D, lair: kingLair3D, bigtown: bigTown3D, factory: factory3D, lab: lab3D, kitchen: kitchen3D };
+  const AREA3D = { trial: trial3D, gem: gem3D, prophet: prophet3D, well: well3D, storm: storm3D, heaven: heaven3D, reef: reef3D, lava: lava3D, roman: roman3D, prison: prison3D, cloud: cloud3D, barracks: barracks3D, fortress: fortress3D, skullrock: skullRock3D, sandcamp: sandCamp3D, fort: fort3D, oasis: oasis3D, hideout: hideout3D, valley: valley3D, icepeak: icePeak3D, camp: crabCamp3D, town: town3D, lair: kingLair3D, bigtown: bigTown3D, factory: factory3D, lab: lab3D, kitchen: kitchen3D };
   for (const a of il.areas || []) g.add(AREA3D[a.look](a));
   for (const l of il.ladders || []) g.add(ladder3D(l));
   for (const h of il.houses) g.add(house3D(h));
   chestMesh = buildChest(); g.add(chestMesh);
   npcMesh = buildNpc(); const np = npcPos(); npcMesh.position.set(np.x, 2 + np.h, np.y); g.add(npcMesh);
   const stall = shopStall3D(), sp = shopPos(); stall.position.set(sp.x, 2, sp.y); stall.rotation.y = Math.PI; g.add(stall);
+  if (nakaPos()) { const nk = nakaShop3D(), np2 = nakaPos(); nk.position.set(np2.x, 2, np2.y); nk.rotation.y = Math.PI; g.add(nk); }
   styleKiosk = null; gunShopMesh = null; teacherMesh = null;
   if (teacherPos()) { const tp = teacherPos(); teacherMesh = teacher3D(); teacherMesh.position.set(tp.x, 2 + groundAt(tp.x, tp.y), tp.y); g.add(teacherMesh); }
   if (gunShopPos()) { const gp = gunShopPos(); gunShopMesh = gunShop3D(isDead() ? 'dead' : isJr() ? 'jr' : ''); gunShopMesh.position.set(gp.x, 2 + gp.h, gp.y); gunShopMesh.rotation.y = gp.rot || 0; g.add(gunShopMesh); }
@@ -2333,7 +2355,8 @@ function lodge3D(x, y, side) {   // big wooden jungle lodge on stilts
 // ---------- characters ----------
 function addTo(g, geo, material, x, y, z) { const m = new THREE.Mesh(geo, material); m.position.set(x, y, z); m.castShadow = true; g.add(m); return m; }
 // ---- Quest Giver: an old sailor with a white beard and a captain's hat ----
-const npcPos = () => { const I = isl(); if (I.skyLadderTop) return { x: I.skyLadderTop.x + 90, y: I.skyLadderTop.y - 70, h: I.skyH };   // up on the floating island
+const npcPos = () => { const I = isl(); if (I.trial) return { x: CX, y: CY - RY * 0.55 - 40, h: 0 };   // the Mysterious Being, in front of his throne
+  if (I.skyLadderTop) return { x: I.skyLadderTop.x + 90, y: I.skyLadderTop.y - 70, h: I.skyH };   // up on the floating island
   const d = dockPoint(); return { x: d.x - 80, y: d.y - 40, h: 0 }; };
 function buildProphet() {          // the Prophet: a hooded purple robe with gold stars, a long white beard and a staff with a glowing hourglass
   const g = new THREE.Group(), robe = flatMat(0x4527a0), gold = new THREE.MeshStandardMaterial({ color: 0xffc107, metalness: 0.7, roughness: 0.3 }), white = flatMat(0xf5f5f5);
@@ -2354,6 +2377,7 @@ function buildProphet() {          // the Prophet: a hooded purple robe with gol
 }
 function buildNpc() {
   if (isl().prophet) return buildProphet();
+  if (isl().trial) return buildBeing();
   const g = new THREE.Group(), skin = flatMat(0xe0ac69), coat = flatMat(0x5d4037), navy = flatMat(0x1a237e), white = flatMat(0xf5f5f5);
   addTo(g, new THREE.CapsuleGeometry(3, 6, 2, 6), flatMat(0x263238), -4, 6, 0);
   addTo(g, new THREE.CapsuleGeometry(3, 6, 2, 6), flatMat(0x263238), 4, 6, 0);
@@ -3754,6 +3778,8 @@ function drawHUD() {
       label(npcName(), q.x, q.y, 13, '#ffe082', 800, 3);
       if (d < 90 && $('talk').hidden) label('Press E to talk', q.x, q.y + 18, 14, '#ffffff', 800, 4);
     } }
+  if (nakaPos()) { const np2 = nakaPos(), d = dist(player, np2), q = d < 1200 && proj(np2.x, np2.y, 96);   // Nakashima's sign
+    if (q) { label('✨ Nakashima · Scroll Awakening', q.x, q.y, 15, '#ffd54f', 900, 4); if (d < 100 && $('shop').hidden) label('Press E to talk', q.x, q.y + 18, 14, '#ffffff', 800, 4); } }
   // Perm Shop sign
   { const sp = shopPos(), d = dist(player, sp), q = d < 1200 && proj(sp.x, sp.y, 105);
     if (q) { label('🛒 Perm Shop', q.x, q.y, 15, '#e1bee7', 900, 4); if (d < 100 && $('shop').hidden) label('Press E to shop', q.x, q.y + 18, 14, '#ffffff', 800, 4); } }
@@ -3875,7 +3901,7 @@ window.addEventListener('keydown', e => {
   if (k === 'e') {
     if (player.boat) leaveShip();
     else if (nearShip()) boardShip();
-    else if (!openChest() && !openLift() && !openShop() && !openStyleShop() && !openGunShop() && !openShipShop() && !openTeacher()) talk();
+    else if (!openChest() && !openLift() && !openShop() && !openNaka() && !openStyleShop() && !openGunShop() && !openShipShop() && !openTeacher()) talk();
   }
   if (['z', 'x', 'c', 'v', 'y'].includes(k) && !e.repeat) {
     if (save.equipped === 'power') usePower(k);
@@ -4145,6 +4171,7 @@ const CHEST_RESPAWN = 10 * 60 * 1000;   // 10 minutes, in milliseconds
 let chestWasReady = false;
 function chestSpots() {           // the hidden places a chest can be on this island (h = how high up)
   const il = isl(), spots = [];
+  if (il.trial) return [{ x: -1e5, y: -1e5, h: 0, where: 'none' }];   // no chests in the Awakening Trial
   if (il.houses.length) {          // on top of a house roof!
     const h = il.houses[1], lx = h.side * 35, ly = 25;
     spots.push({ x: h.x + lx * Math.cos(h.rot) + ly * Math.sin(h.rot), y: h.y - lx * Math.sin(h.rot) + ly * Math.cos(h.rot), h: h.top, where: 'roof' });
@@ -4183,7 +4210,7 @@ function openChest() {
 }
 function chestTick() {             // tell the player when a new chest appears
   const r = chestReady();
-  if (r && !chestWasReady) toast('💜 A Special Chest is hidden somewhere on this island!', '#ce93d8', 3.5);
+  if (r && !chestWasReady && !isl().trial) toast('💜 A Special Chest is hidden somewhere on this island!', '#ce93d8', 3.5);
   chestWasReady = r;
 }
 
@@ -4311,6 +4338,32 @@ const POWERS = {
     y: { name: 'In the Freezer',     icon: '❄️', cd: 40 },
   } },
 };
+// ✨ AWAKENED MOVES (the designer's design, Tim picked the new names). Pay the Mysterious Being to awaken a move: it gets its new name and hits 2.5x harder
+const AWAKEN = {
+  glass:   { z: 'Crystal Cataclysm',      x: 'Shard Cathedral',          c: 'Prism Jet',             v: 'Mirror Barrage',      y: 'Kaleidoscope Kingdom' },
+  slime:   { z: 'Slime Monsoon',          x: 'Slime Legion',             c: 'Slime Tsunami',         v: 'Atomic Ooze',         y: 'The Slime Emperor' },
+  wax:     { z: 'Candle Prison',          x: 'Molten Wax Meteors',       c: 'Wax Hyper Cycle',       v: 'Hallelujah Inferno',  y: 'Wax Cathedral' },
+  coal:    { z: 'Supervolcano of Coal',   x: 'Coal Titan',               c: 'Coal Express',          v: 'Black Diamond Thunder', y: 'Everest of Coal' },
+  karate:  { z: 'Mountain Mega Chop',     x: 'Ultra Hyper Beam',         c: 'Meteor Kick',           v: '1 2 3 4 5 MEGA Baboom', y: 'Combo Wombo Supremo' },
+  portal:  { z: 'Black Hole Levitation',  x: 'Infinite Dimension',       c: 'Warp Gate',             v: 'Dimension Slicer',    y: 'God of the Universe' },
+  rocket:  { z: 'Planet Crash Landing',   x: 'Galaxy Maneuver',          c: '4 Rocket Deport',       v: 'Supernova Rocket',    y: 'Rocket Armada' },
+  flame:   { z: 'Phoenix Bullets',        x: 'Inferno Haven',            c: 'Phoenix Dive',          v: 'Sun Bomb',            y: 'Phoenix Rebirth Blaze' },
+  light:   { z: 'Solar Beam',             x: 'Holy Cross',               c: 'Comet Rider',           v: 'Light Symphony',      y: 'Judgement from Heaven' },
+  iron:    { z: 'Titanium Fortress',      x: 'Titanium Combat',          c: 'Iron Bullet Train',     v: 'Adamant Transformation', y: 'Titan Golems' },
+  thunder: { z: 'Thunderstruck Overload', x: 'Heaven and Earth Judgement', c: 'Plasma Orbs',         v: 'Ion Flash',           y: 'Mega Boom Hurricane' },
+  music:   { z: 'Grand Rhapsody',         x: 'Standing Ovation',         c: 'Soaring Symphony',      v: 'Bass Drop',           y: 'Thunder Drums Finale' },
+  magma:   { z: 'Lava Titan Chop',        x: 'Magma Tsunami',            c: 'Meteor Boulder',        v: 'Core Meltdown',       y: 'Volcano Apocalypse' },
+  rubber:  { z: 'Rubber Cannon',          x: 'Rubber Python',            c: 'Mega Slingshot',        v: 'Rubber Hailstorm',    y: 'Colossal Rubber Fist' },
+  dark:    { z: 'Dark Castle',            x: 'The Endless Abyss',        c: 'Shadow Wings',          v: "Reaper's Blade",      y: 'Army of Shadows' },
+  gem:     { z: 'Diamond Hurricane',      x: 'Ruby Inferno',             c: 'Treasure Starship',     v: 'Topaz Lightning',     y: 'Rainbow Opal Cataclysm' },
+  ice:     { z: 'Glacier Launch',         x: 'Ice Age',                  c: 'Polar Comet',           v: 'Absolute Zero',       y: 'Eternal Blizzard' },
+};
+const AWK_MULT = 2.5;              // awakened moves hit 2.5x harder
+const AWK_PRICE = { Common: 20000, Rare: 50000, Legendary: 120000, Mythical: 250000, Admin: 200000 };   // acorns for each move (Tim picked: the designer can change them)
+let awkMult = 1;                   // while an awakened move (or something it made) is hitting, this is AWK_MULT
+const awakened = (pw, k) => !!((save.awk || {})[pw] || {})[k];
+const moveName = (pw, k) => awakened(pw, k) && AWAKEN[pw] ? AWAKEN[pw][k] : POWERS[pw].moves[k].name;
+const awkPrice = pw => AWK_PRICE[rarityOf(pw) || 'Common'] || 20000;
 const SCROLL_POWERS = { Common: ['glass', 'slime', 'wax', 'coal', 'karate', 'rocket'], Rare: ['flame', 'light', 'ice', 'gem', 'iron', 'dark', 'rubber'], Legendary: ['magma', 'music', 'thunder'], Mythical: [], Admin: ['portal'] };   // which powers each kind of scroll can give
 const MOVE_KEYS = ['z', 'x', 'c', 'v', 'y'];
 const moveCd = {};                 // seconds left before each move can be used again
@@ -4400,7 +4453,7 @@ const PERM_SHOP = ['glass', 'slime', 'wax', 'coal', 'karate', 'rocket', 'flame',
 const rarityOf = pw => Object.keys(SCROLL_POWERS).find(r => SCROLL_POWERS[r].includes(pw));
 const PERM_PRICE = { Common: 30, Rare: 60, Legendary: 120 };   // Rare perms cost double, Legendary cost 4 times as much
 const permPrice = pw => save.admin ? 0 : PERM_PRICE[rarityOf(pw)] || 30;   // Admin mode: every perm scroll is free!
-const shopPos = () => { const d = dockPoint(); return { x: d.x + 90, y: d.y - 70 }; };
+const shopPos = () => { if (isl().trial) return { x: -1e5, y: -1e5 }; const d = dockPoint(); return { x: d.x + 90, y: d.y - 70 }; };
 const materials = () => Object.keys(ITEMS).filter(id => ITEMS[id].type === 'item');
 const matCount = () => materials().reduce((n, id) => n + (save.inv[id] || 0), 0);
 let shopMode = 'perm';
@@ -4422,7 +4475,7 @@ function renderShop() {
       const rank = i === 0 ? 'WORST' : i === PERM_SHOP.length - 1 ? 'BEST' : '#' + (i + 1);
       return `<div class="item"><div class="rank">${rank}</div><div class="ic">${P.icon}</div>
         <div class="info"><b>${P.name}</b> <span style="color:${ITEMS[rar.toLowerCase() + 'Scroll'].color};font-size:12px">· ${rar}${owned ? ' · ⭐ Perm owned' : ''}</span>
-        <div class="mvs">${MOVE_KEYS.map(k => `${k.toUpperCase()} ${P.moves[k].name}`).join(' · ')}</div></div>${btn}</div>`;
+        <div class="mvs">${MOVE_KEYS.map(k => `${k.toUpperCase()} ${awakened(pw, k) ? '✨' : ''}${moveName(pw, k)}`).join(' · ')}</div></div>${btn}</div>`;
     }).join('');
 }
 function buyPerm(pw) {
@@ -4443,6 +4496,9 @@ $('shop').addEventListener('click', e => {
   const gb = e.target.closest('[data-gun-buy]'); if (gb) { buyGun(gb.dataset.gunBuy); return; }
   const shb = e.target.closest('[data-ship-buy]'); if (shb) { buyShip(shb.dataset.shipBuy); return; }
   const tp = e.target.closest('[data-tp]'); if (tp) { teleportTo(+tp.dataset.tp); return; }
+  const aws = e.target.closest('[data-awk-start]'); if (aws) { startTrial(aws.dataset.awkStart); return; }
+  const awb = e.target.closest('[data-awk-buy]'); if (awb) { awakenMoves(awb.dataset.awkBuy.split('')); return; }
+  const awl = e.target.closest('[data-awk-leave]'); if (awl) { $('shop').hidden = true; leaveTrial(); return; }
   const shs = e.target.closest('[data-ship-spawn]'); if (shs) { spawnShip(shs.dataset.shipSpawn); renderShipShop(); return; }
   const b = e.target.closest('[data-perm-buy]'); if (b) { buyPerm(b.dataset.permBuy); return; }
   const u = e.target.closest('[data-perm-use]'); if (u) { setPower(u.dataset.permUse); renderShop(); }
@@ -4483,6 +4539,18 @@ function usePower(k) {
   const mv = POWERS[save.power].moves[k];
   if (!mv || (moveCd[k] || 0) > 0) return;
   moveCd[k] = mv.cd;
+  const m = awakened(save.power, k) ? AWK_MULT : 1, n1 = slimeFx.length, n2 = shards.length, s0 = player.surf;
+  awkMult = m;
+  try { powerMove(k); } finally { awkMult = 1; }
+  if (m > 1) {                     // an awakened move: everything it made keeps hitting 2.5x harder, and it glows gold
+    for (let i = n1; i < slimeFx.length; i++) slimeFx[i].awk = m;
+    for (let i = n2; i < shards.length; i++) shards[i].awk = m;
+    if (player.surf && player.surf !== s0) player.surf.awk = m;
+    floatText(`✨ ${AWAKEN[save.power][k]}!`, player.x, player.y, '#ffd54f', 95); ring(player.x, player.y, 70, '#ffd54f', 0.5);
+    burst(player.x, player.y, ['#ffd54f', '#fff59d', '#ffffff'], 16, 160, player.h + 30);
+  }
+}
+function powerMove(k) {            // do move k of your power (usePower checks the cooldown first)
   const p = player, fx = Math.sin(p.dir), fy = Math.cos(p.dir);
   if (save.power === 'slime') { slimeMove(k, p, fx, fy); return; }
   if (save.power === 'wax') { waxMove(k, p, fx, fy); return; }
@@ -4534,16 +4602,17 @@ function addShard(x, y, h, vx, vy, life, hits) {
   shards.push({ x, y, h, vx, vy, life, hits, mesh: m });
 }
 function powerTick(dt) {
+  awkMult = 1;
   for (const k of MOVE_KEYS) { if (moveCd[k] > 0) moveCd[k] = Math.max(0, moveCd[k] - dt); if (voidCd[k] > 0) voidCd[k] = Math.max(0, voidCd[k] - dt); if (okfCd[k] > 0) okfCd[k] = Math.max(0, okfCd[k] - dt); }
   if (okfAnim && (okfAnim.t += dt) > okfAnim.dur) okfAnim = null;
   if (player.invis > 0) player.invis -= dt;
-  slimeTick(dt); scrollAnimTick(dt); iceWalkTick(dt);
+  slimeTick(dt); scrollAnimTick(dt); iceWalkTick(dt); trialTick(dt);
   for (const s of shards) {        // flying glass pieces
     s.life -= dt; s.x += s.vx * dt; s.y += s.vy * dt;
     s.mesh.position.set(s.x, 2 + s.h, s.y); s.mesh.rotation.y = Math.atan2(s.vx, s.vy); s.mesh.rotation.z += dt * 12;
     if (s.hits) {
       const e = enemies.find(e => !e.dead && Math.hypot(e.x - s.x, e.y - s.y) < e.r + 14);
-      if (e) { attack(e, 2.5); burst(s.x, s.y, GLASS_COLORS, 16, 200, 20); s.life = 0; }
+      if (e) { awkMult = s.awk || 1; attack(e, 2.5); awkMult = 1; burst(s.x, s.y, GLASS_COLORS, 16, 200, 20); s.life = 0; }
     }
     if (s.life <= 0) scene.remove(s.mesh);
   }
@@ -4628,12 +4697,12 @@ function slimeTick(dt) {
   const p = player;
   if (p.surf) {                    // riding the Slime Tide: you're fast, you smash enemies you touch, and you leave a trail
     const d = p.surf;
-    for (const e of enemies) if (!e.dead && dist(p, e) < 45 + e.r && clock - (d.hitAt.get(e) || -9) > 0.5) { d.hitAt.set(e, clock); attack(e, d.fire ? 2.2 : d.kick ? 2 : d.wax ? 1.8 : 1.5); }
+    for (const e of enemies) if (!e.dead && dist(p, e) < 45 + e.r && clock - (d.hitAt.get(e) || -9) > 0.5) { d.hitAt.set(e, clock); awkMult = d.awk || 1; attack(e, d.fire ? 2.2 : d.kick ? 2 : d.wax ? 1.8 : 1.5); awkMult = 1; }
     d.trail -= dt; if (d.fire && p.moving && Math.random() < 0.5) burst(p.x, p.y, FLAME_COLORS, 2, 60, p.h + 25);
     if (d.trail <= 0 && p.moving && !d.wax && !d.kick && !d.fire) { d.trail = 0.07; puddle(p.x, p.y, rand(22, 32), 2.5); }
   }
   for (const o of slimeFx) {
-    o.life -= dt;
+    o.life -= dt; awkMult = o.awk || 1;   // (things an awakened move made hit harder)
     if (o.kind === 'drop') {
       if ((o.delay -= dt) > 0) continue;
       o.mesh.visible = true; o.vh -= 900 * dt; o.h += o.vh * dt;
@@ -4749,6 +4818,7 @@ function slimeTick(dt) {
     }
     if (o.life <= 0) scene.remove(o.mesh);
   }
+  awkMult = 1;
   slimeFx = slimeFx.filter(o => o.life > 0);
 }
 // ---------------- the Wax power ----------------
@@ -6370,7 +6440,7 @@ const SHIPS = {
   sentinel: { name: 'Sentinel', icon: '🚢', price: 200000, speed: 600, turn: 0.9, len: 330, wid: 100, deck: 30, helm: { z: -120, h: 70 }, cam: 600, desc: 'A HUGE warship with three masts and 12 cannons. The biggest and fastest ship on the ocean!' },
 };
 let ship = null;                   // your ship in the water: { type, x, y, dir, speed, mesh }
-const shipSellerPos = () => { const d = dockPoint(); return { x: d.x - 110, y: d.y + 120 }; };
+const shipSellerPos = () => { if (isl().trial) return { x: -1e5, y: -1e5 }; const d = dockPoint(); return { x: d.x - 110, y: d.y + 120 }; };
 function hullGeo(w, L, h) {        // a boat shape seen from above (pointy at the front), pulled up into 3D
   const sh = new THREE.Shape();
   sh.moveTo(-w / 2, L / 2); sh.lineTo(w / 2, L / 2); sh.lineTo(w / 2, -L * 0.12);
@@ -6581,6 +6651,178 @@ function prophet3D(a) {            // the Millennium Circle: a ring of tall old 
   addTo(g, new THREE.CylinderGeometry(70, 80, 6, 20), gold, 0, 4, -a.r * 0.45);
   g.traverse(o => { if (o.isMesh) o.castShadow = true; });
   return g;
+}
+// ================= ✨ Scroll Awakening (the designer's design) =================
+// Nakashima has a little shop on every island. Pick a scroll -> fight 3 waves of enemies 100 levels under you on the Baseplate ->
+// meet the Mysterious Being in his throne room -> pay acorns to AWAKEN moves (new name, 2.5x stronger)
+const nakaPos = () => { const il = isl(); if (il.trial) return null; const d = dockPoint(); return { x: d.x + 190, y: d.y - 10 }; };
+function nakaShop3D() {            // a little shrine-shop: red posts, a dark curved roof, a counter with a glowing orb and a scroll, and Nakashima behind it
+  const g = new THREE.Group(), red = flatMat(0xc62828), wood = flatMat(0x5d4037), gold = new THREE.MeshStandardMaterial({ color: 0xffc107, metalness: 0.7, roughness: 0.3 });
+  addTo(g, new THREE.BoxGeometry(90, 4, 70), flatMat(0x8d6e63), 0, 2, 0);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) addTo(g, new THREE.CylinderGeometry(3, 3, 74, 8), red, sx * 40, 39, sz * 30);
+  const roof = addTo(g, new THREE.ConeGeometry(78, 30, 4), flatMat(0x263238), 0, 90, 0); roof.rotation.y = Math.PI / 4; roof.scale.z = 0.8;
+  addTo(g, new THREE.BoxGeometry(100, 5, 6), red, 0, 76, 34); addTo(g, new THREE.BoxGeometry(100, 5, 6), red, 0, 76, -34);
+  addTo(g, new THREE.SphereGeometry(5, 10, 8), gold, 0, 108, 0);
+  addTo(g, new THREE.BoxGeometry(76, 26, 16), wood, 0, 15, 22);                                                       // the counter
+  addTo(g, new THREE.SphereGeometry(7, 14, 10), new THREE.MeshBasicMaterial({ color: 0xe040fb }), -20, 35, 22);         // a glowing orb...
+  addTo(g, new THREE.SphereGeometry(11, 14, 10), new THREE.MeshBasicMaterial({ color: 0xe040fb, transparent: true, opacity: 0.25, depthWrite: false }), -20, 35, 22);
+  addTo(g, new THREE.CylinderGeometry(3, 3, 22, 10).rotateZ(Math.PI / 2), flatMat(0xfff3e0), 18, 31, 22);             // ...and a scroll
+  for (const sx of [-1, 1]) addTo(g, new THREE.CylinderGeometry(3.6, 3.6, 3, 10).rotateZ(Math.PI / 2), gold, 18 + sx * 12, 31, 22);
+  const n = new THREE.Group(); n.position.set(0, 4, 0); g.add(n);                                                       // Nakashima: a wise old shopkeeper
+  addTo(n, new THREE.CapsuleGeometry(9, 14, 3, 8), flatMat(0x1a237e), 0, 22, 0);                                       // dark blue robe
+  addTo(n, new THREE.BoxGeometry(19, 3, 19), flatMat(0xffc107), 0, 21, 0);                                             // gold sash
+  addTo(n, new THREE.SphereGeometry(8, 12, 10), flatMat(0xf1c27d), 0, 42, 0);
+  addTo(n, new THREE.ConeGeometry(5, 12, 8).rotateX(Math.PI), flatMat(0xfafafa), 0, 35, 5);                            // white beard
+  addTo(n, new THREE.SphereGeometry(4, 8, 6), flatMat(0xfafafa), 0, 51, -2);                                           // white topknot
+  addTo(n, new THREE.TorusGeometry(8, 1.2, 6, 16).rotateX(Math.PI / 2), flatMat(0xc62828), 0, 45, 0);                  // red headband
+  for (const sx of [-1, 1]) addTo(n, new THREE.SphereGeometry(1.2, 6, 6), flatMat(0x212121), sx * 3, 43, 7.4);
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  return g;
+}
+function buildBeing() {            // the Mysterious Being: a tall floating figure in a dark starry cloak, no face, just two glowing eyes, with orbs circling him
+  const g = new THREE.Group(), cloak = flatMat(0x12002a), glowP = new THREE.MeshBasicMaterial({ color: 0xe040fb }), white = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  addTo(g, new THREE.ConeGeometry(16, 56, 14, 1, true), cloak, 0, 40, 0).material.side = THREE.DoubleSide;             // a long cloak (he floats: no feet!)
+  g.userData.head = addTo(g, new THREE.SphereGeometry(11, 14, 12), cloak, 0, 70, 0);                                   // the hood
+  addTo(g, new THREE.SphereGeometry(8.5, 12, 10), new THREE.MeshBasicMaterial({ color: 0x000000 }), 0, 69, 3.5);      // darkness inside the hood
+  for (const sx of [-1, 1]) addTo(g, new THREE.SphereGeometry(1.8, 8, 6), white, sx * 3.2, 70, 11);                   // two glowing eyes
+  for (let i = 0; i < 14; i++) { const a = i * 2.4, h = 18 + (i * 37) % 48; addTo(g, new THREE.SphereGeometry(0.9, 5, 4), i % 3 ? white : glowP, Math.cos(a) * (16 - h * 0.18), h, Math.sin(a) * (16 - h * 0.18)); }   // stars on the cloak
+  for (const sx of [-1, 1]) addTo(g, new THREE.ConeGeometry(5, 26, 8), cloak, sx * 14, 50, 4).rotation.z = sx * 0.5;   // wide sleeves
+  for (let i = 0; i < 3; i++) { const a = i / 3 * Math.PI * 2; addTo(g, new THREE.SphereGeometry(3.5, 10, 8), glowP, Math.cos(a) * 24, 60 + i * 5, Math.sin(a) * 24); }   // orbs floating around him
+  addTo(g, new THREE.TorusGeometry(22, 0.8, 6, 30).rotateX(Math.PI / 2), glowP, 0, 14, 0);
+  for (const o of g.children) o.position.y += 10;   // he floats above the floor
+  return g;
+}
+function trial3D(a) {              // the Baseplate and the Throne Room
+  const g = new THREE.Group(), c = areaPos(a); g.position.set(c.x, 2, c.y);
+  const glowP = new THREE.MeshBasicMaterial({ color: 0xe040fb }), gold = new THREE.MeshStandardMaterial({ color: 0xffc107, metalness: 0.75, roughness: 0.25 });
+  if (a.style === 'plate') {         // a giant grey baseplate with a grid of studs, glowing purple edges and 4 pillars
+    const R = a.r;
+    addTo(g, new THREE.BoxGeometry(R * 2, 6, R * 2), flatMat(0x9e9e9e), 0, 1, 0);
+    const studs = []; for (let x = -R + 40; x < R; x += 80) for (let z = -R + 40; z < R; z += 80) studs.push({ x, z });
+    g.add(instanced(new THREE.CylinderGeometry(9, 9, 4, 12), flatMat(0xbdbdbd), studs, (d, t) => d.position.set(t.x, 5, t.z)));
+    for (const [w, d, x, z] of [[R * 2, 6, 0, R], [R * 2, 6, 0, -R], [6, R * 2, R, 0], [6, R * 2, -R, 0]]) addTo(g, new THREE.BoxGeometry(w, 4, d), glowP, x, 5, z);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      addTo(g, new THREE.CylinderGeometry(12, 16, 140, 8), flatMat(0x424242), sx * R, 70, sz * R);
+      addTo(g, new THREE.SphereGeometry(16, 12, 10), glowP, sx * R, 150, sz * R);
+    }
+  } else {                           // the Throne Room: a dark stone floor, 3 tall walls, purple torches, a red carpet and a huge gold throne
+    const R = a.r, stone = flatMat(0x37474f);
+    addTo(g, new THREE.BoxGeometry(R * 2, 6, R * 2), flatMat(0x263238), 0, 1, 0);
+    addTo(g, new THREE.BoxGeometry(R * 2, 170, 16), stone, 0, 85, -R);                                                 // back wall
+    for (const sx of [-1, 1]) addTo(g, new THREE.BoxGeometry(16, 170, R * 2), stone, sx * R, 85, 0);                    // side walls (the front is open)
+    for (let i = 0; i < 4; i++) for (const sx of [-1, 1]) {
+      const z = -R * 0.75 + i * R * 0.5;
+      addTo(g, new THREE.CylinderGeometry(9, 11, 160, 8), flatMat(0x546e7a), sx * (R - 30), 80, z);
+      addTo(g, new THREE.ConeGeometry(7, 20, 6), glowP, sx * (R - 30), 172, z);                                         // purple torch flames
+    }
+    addTo(g, new THREE.BoxGeometry(70, 1, R * 1.6), flatMat(0x8e0000), 0, 5, R * 0.15);                                 // the red carpet
+    const t = new THREE.Group(); t.position.set(0, 4, -R + 40); g.add(t);                                               // the throne
+    addTo(t, new THREE.BoxGeometry(80, 16, 50), flatMat(0x4a148c), 0, 8, 0);
+    addTo(t, new THREE.BoxGeometry(60, 30, 40), gold, 0, 30, 0);
+    addTo(t, new THREE.BoxGeometry(50, 8, 36), flatMat(0x7b1fa2), 0, 48, 2);
+    addTo(t, new THREE.BoxGeometry(66, 140, 10), gold, 0, 110, -18);
+    addTo(t, new THREE.BoxGeometry(50, 110, 3), flatMat(0x7b1fa2), 0, 105, -12);
+    for (const sx of [-1, 1]) { addTo(t, new THREE.BoxGeometry(8, 26, 40), gold, sx * 31, 58, 0); addTo(t, new THREE.ConeGeometry(7, 26, 6), gold, sx * 30, 193, -18); }
+    addTo(t, new THREE.SphereGeometry(12, 14, 10), new THREE.MeshBasicMaterial({ color: 0xffffff }), 0, 150, -10).scale.set(1.4, 0.8, 0.5);   // a glowing eye on top of the throne
+    addTo(t, new THREE.SphereGeometry(6, 12, 10), glowP, 0, 150, -5);
+  }
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  return g;
+}
+const ownedScrolls = () => [...new Set([save.power, ...(save.perms || [])])].filter(pw => pw && POWERS[pw] && AWAKEN[pw]);
+function openNaka() {
+  if (sailing || !nakaPos() || dist(player, nakaPos()) > 100) return false;
+  shopMode = 'naka'; closeTalk(); $('inv').hidden = true; $('shop').hidden = false; renderNaka(); return true;
+}
+function renderNaka() {
+  const list = ownedScrolls(), T = trialPick();
+  $('shopBody').innerHTML = `<h2>✨ Nakashima's Scroll Awakening</h2><div class="mats">🧓 Nakashima: "Which scroll do you want to awaken? First you must beat 3 waves of level ${T.lv} enemies on the Baseplate. Then the Mysterious Being will awaken your moves... for a price."</div>` +
+    (list.length ? list.map(pw => { const P = POWERS[pw], n = MOVE_KEYS.filter(k => awakened(pw, k)).length;
+      return `<div class="item"><div class="ic">${P.icon}</div><div class="info"><b>${P.name} Scroll</b> <span style="color:#ffd54f">${n ? `✨ ${n} / 5 awakened` : ''}</span><div class="mvs">${rarityOf(pw)} · 🪙${awkPrice(pw).toLocaleString()} for each move</div></div>` +
+        (n >= 5 ? '<button disabled>✨ Fully awakened</button>' : `<button data-awk-start="${pw}">⚔️ Start the trial</button>`) + '</div>'; }).join('')
+      : '<div class="mats">You don\'t have a scroll yet! Read one from your inventory first.</div>');
+}
+let trial = null, trialShip = null;   // trial = { pw, wave, from, done, next, lv, types }
+const trialIndex = () => ISLANDS.findIndex(il => il.trial);
+function trialPick() {             // enemies 100 levels under you: the minions of the highest island at (or under) that level
+  const lv = Math.max(1, save.level - 100); let best = 0;
+  ISLANDS.forEach((il, j) => { if (!il.trial && il.minions.length && il.levelToGo <= lv && il.levelToGo >= ISLANDS[best].levelToGo) best = j; });
+  const types = ISLANDS[best].minions.map(m => m.type).filter(t => !ENEMY[t].mini && !ENEMY[t].boss);
+  return { lv, types: types.length ? types : ['crab'] };
+}
+const platePos = () => { const a = isl().areas.find(a => a.style === 'plate'); return areaPos(a); };
+function startTrial(pw) {
+  $('shop').hidden = true;
+  if (player.boat) leaveShip(true);
+  trialShip = ship ? ship.type : null; if (ship) { scene.remove(ship.mesh); ship = null; }   // your ship waits for you back home
+  const from = save.island; save.trialFrom = from;
+  save.island = trialIndex(); persist(); setupIsland();
+  trial = Object.assign({ pw, wave: 0, from, done: false, next: 2.5 }, trialPick());
+  const c = platePos(); player.x = c.x; player.y = c.y + 200; player.dir = Math.PI; camState.yaw = Math.PI; updateCamera(0, true);
+  const fl = $('scrollFlash'); fl.style.transition = 'none'; fl.style.background = 'rgba(224,64,251,.85)'; fl.style.opacity = 1;
+  requestAnimationFrame(() => { fl.style.transition = 'opacity 1.2s'; fl.style.opacity = 0; });
+  toast(`⚔️ THE AWAKENING TRIAL for your ${POWERS[pw].name} Scroll! Beat 3 waves of level ${trial.lv} enemies!`, '#e040fb', 5);
+}
+function trialTick(dt) {           // send the waves, one after another
+  if (!isl().trial || !trial || trial.done) return;
+  if (enemies.some(e => e.trial && !e.dead)) return;
+  trial.next -= dt; if (trial.next > 0) return;
+  for (const e of enemies) if (e.trial) removeEnemyMesh(e);
+  enemies = enemies.filter(e => !e.trial);
+  if (trial.wave >= 3) { trial.done = true; enterThrone(); return; }
+  trial.wave++; trial.next = 2;
+  const n = [6, 8, 10][trial.wave - 1], c = platePos();
+  for (let i = 0; i < n; i++) {
+    const a = i / n * Math.PI * 2, e = makeEnemy(trial.types[i % trial.types.length], { x: c.x + Math.cos(a) * 280, y: c.y + Math.sin(a) * 280 });
+    e.trial = true; e.aggro = true; enemies.push(e);
+  }
+  burst(c.x, c.y, ['#e040fb', '#b388ff', '#ffffff'], 40, 300, 20); ring(c.x, c.y, 280, '#e040fb', 0.8); shake = Math.max(shake, 6);
+  toast(`🌊 WAVE ${trial.wave} / 3! ${n} enemies!`, '#e040fb', 2.5);
+}
+function enterThrone() {           // you beat all the waves: WHOOSH, into the throne room
+  const n = npcPos(); player.x = n.x; player.y = n.y + 150; player.h = 0; player.flying = false; player.surf = null; player.dir = Math.PI;
+  player.hp = playerMaxHp(save.level); camState.yaw = Math.PI; updateCamera(0, true);
+  const fl = $('scrollFlash'); fl.style.transition = 'none'; fl.style.background = 'rgba(255,255,255,.9)'; fl.style.opacity = 1;
+  requestAnimationFrame(() => { fl.style.transition = 'opacity 1.5s'; fl.style.opacity = 0; });
+  musicSound((ac, out, t) => { ['E5', 'B5', 'E6', 'G6', 'B6'].forEach((nn, i) => INSTR.bell(ac, out, t + i * 0.15, freq(nn))); hiss(ac, out, t, 1.5, 0.06, 'bandpass', 700); });
+  toast('✨ You beat all 3 waves! You were pulled into a strange throne room... Talk to the Mysterious Being.', '#e040fb', 6);
+}
+function beingTalk() {
+  if (!trial || !trial.done) { toast('👁️ "Beat the waves first, little hero..."', '#e040fb', 3); return; }
+  shopMode = 'being'; closeTalk(); $('inv').hidden = true; $('shop').hidden = false; renderBeing();
+}
+function renderBeing() {
+  const pw = trial.pw, P = POWERS[pw], price = awkPrice(pw), money = save.infAcorns ? '∞' : (save.acorns || 0).toLocaleString();
+  const left = MOVE_KEYS.filter(k => !awakened(pw, k)), canAll = save.infAcorns || (save.acorns || 0) >= price * left.length;
+  $('shopBody').innerHTML = `<h2>👁️ The Mysterious Being</h2><div class="mats">"You have proven yourself. Pay me, and I will AWAKEN the moves of your ${P.icon} ${P.name} Scroll. Awakened moves get a new name and hit ${AWK_MULT}x harder."<br>Your acorns: 🪙${money}</div>` +
+    MOVE_KEYS.map(k => { const done = awakened(pw, k), can = save.infAcorns || (save.acorns || 0) >= price;
+      return `<div class="item"><div class="ic">${P.moves[k].icon}</div><div class="info"><b>${k.toUpperCase()}: ${done ? `✨ ${AWAKEN[pw][k]}` : `${P.moves[k].name} → ✨ ${AWAKEN[pw][k]}`}</b><div class="mvs">${done ? `Awakened! (was ${P.moves[k].name})` : `${AWK_MULT}x damage`}</div></div>` +
+        (done ? '<button disabled>✅ Awakened</button>' : can ? `<button data-awk-buy="${k}">Awaken 🪙${price.toLocaleString()}</button>` : `<button disabled>Need 🪙${(price - (save.acorns || 0)).toLocaleString()}</button>`) + '</div>'; }).join('') +
+    (left.length > 1 ? `<div class="item"><div class="ic">🌟</div><div class="info"><b>Awaken ALL ${left.length} moves</b><div class="mvs">🪙${(price * left.length).toLocaleString()}</div></div>` + (canAll ? `<button data-awk-buy="${left.join('')}">Awaken all</button>` : '<button disabled>Not enough acorns</button>') + '</div>' : '') +
+    `<div class="item"><div class="ic">🚪</div><div class="info"><b>Go back to ${ISLANDS[trial.from].name}</b></div><button data-awk-leave="1">Leave</button></div>`;
+}
+function awakenMoves(ks) {
+  if (!trial || !trial.done) return;
+  const pw = trial.pw, todo = ks.filter(k => !awakened(pw, k)), cost = awkPrice(pw) * todo.length;
+  if (!todo.length || !(save.infAcorns || (save.acorns || 0) >= cost)) return;
+  if (!save.infAcorns) save.acorns -= cost;
+  save.awk = save.awk || {}; save.awk[pw] = Object.assign(save.awk[pw] || {}, Object.fromEntries(todo.map(k => [k, true]))); persist();
+  const n = npcPos(); burst(player.x, player.y, ['#ffd54f', '#e040fb', '#ffffff', '#fff59d'], 60, 280, 30); ring(player.x, player.y, 120, '#ffd54f', 0.9); ring(n.x, n.y, 90, '#e040fb', 0.7); shake = Math.max(shake, 8);
+  const fl = $('scrollFlash'); fl.style.transition = 'none'; fl.style.background = 'radial-gradient(circle, rgba(255,213,79,.8) 0%, rgba(224,64,251,.4) 50%, transparent 80%)'; fl.style.opacity = 1;
+  requestAnimationFrame(() => { fl.style.transition = 'opacity 1.4s'; fl.style.opacity = 0; });
+  musicSound((ac, out, t) => { ['C5', 'E5', 'G5', 'C6', 'E6', 'G6'].forEach((nn, i) => INSTR.bell(ac, out, t + i * 0.09, freq(nn))); });
+  toast(todo.length === 1 ? `✨ ${POWERS[pw].moves[todo[0]].name} AWAKENED into ${AWAKEN[pw][todo[0]]}!` : `✨ ${todo.length} moves AWAKENED: ${todo.map(k => AWAKEN[pw][k]).join(', ')}!`, '#ffd54f', 5);
+  renderBeing();
+}
+function leaveTrial() {            // back to the island you came from (your ship is waiting at the dock)
+  const from = trial ? trial.from : (save.trialFrom ?? 0);
+  for (const e of enemies) if (e.trial) removeEnemyMesh(e);
+  enemies = enemies.filter(e => !e.trial); trial = null;
+  save.island = from; persist(); setupIsland();
+  if (trialShip && !isl().uw && !isl().mid) { const S = SHIPS[trialShip]; ship = { type: trialShip, x: CX, y: dockEdge() + 180 + S.len / 2, dir: 0, speed: 0, mesh: shipMesh(trialShip) }; }
+  trialShip = null;
+  const np2 = nakaPos(); if (np2) { player.x = np2.x; player.y = np2.y + 80; }
+  toast(`🏝️ Back to ${isl().name}!`, '#80d8ff', 3);
 }
 function gem3D(a) {                // Gem Harbor's places
   const g = new THREE.Group(), c = areaPos(a); g.position.set(c.x, 2, c.y);
@@ -7238,7 +7480,8 @@ function renderMoves() {           // the move buttons in the bottom-left corner
   setHTML('moves', `<div class="pw">${pw.icon} ${pw.name}${holdingVoid ? '' : ' Power'}</div><div class="row5">` + MOVE_KEYS.filter(k => pw.moves[k]).map(k => {
     const mv = pw.moves[k], left = cds[k] || 0; let on = (k === 'c' && (player.flying || player.surf)) || (k === 'y' && slimeFx.some(o => o.kind === 'god' || o.kind === 'config' || o.kind === 'summit' || o.kind === 'combo' || o.kind === 'rcombo' || o.kind === 'godw')) || (k === 'x' && slimeFx.some(o => o.kind === 'hbeam'));
     if (holdingVoid) on = slimeFx.some(o => (save.equipped === 'voidStep' ? o.void : o.ocean) === k);
-    return `<div class="col"><div class="nm">${mv.name}</div><div class="mv ${on ? 'on' : ''}" title="${mv.name}"><span class="k">${k.toUpperCase()}</span>${mv.icon}` +
+    const nm = holdingVoid ? mv.name : moveName(save.power, k), awk = !holdingVoid && awakened(save.power, k);
+    return `<div class="col"><div class="nm"${awk ? ' style="color:#ffd54f"' : ''}>${awk ? '✨' : ''}${nm}</div><div class="mv ${on ? 'on' : ''}" title="${nm}"${awk ? ' style="box-shadow:0 0 10px #ffd54f"' : ''}><span class="k">${k.toUpperCase()}</span>${mv.icon}` +
       (left > 0 ? `<div class="cd" style="height:${Math.round(left / mv.cd * 100)}%"></div><span class="t">${Math.ceil(left)}</span>` : '') + `</div></div>`;
   }).join('') + '</div>');
 }
@@ -7394,7 +7637,7 @@ function okfTick(o, dt) {
 
 // ================= Talking to the Quest Giver =================
 // the designer named the Quest Givers: O'll Jim Bob on Starter Island, then O'll Jim Bob 1, O'll Jim Bob 2... on the next islands
-const npcName = (j = save.island) => ISLANDS[j].prophet ? 'The Prophet' : j === 0 ? "O'll Jim Bob" : `O'll Jim Bob ${j}`;
+const npcName = (j = save.island) => ISLANDS[j].trial ? 'The Mysterious Being' : ISLANDS[j].prophet ? 'The Prophet' : j === 0 ? "O'll Jim Bob" : `O'll Jim Bob ${j}`;
 function npcState() {        // 'new' = has a quest for you, 'busy' = you are doing his quest, '' = nothing right now
   const il = isl(), states = il.quests.map((q, i) => questState(il, i));
   if (states.includes('active') || bossQuestActive()) return 'busy';
@@ -7529,6 +7772,7 @@ function goFirstSea() {            // the portal on Gem Harbor: back to the Prop
 function talk() {
   if (sailing || dist(player, npcPos()) > 90 || Math.abs(player.h - npcPos().h) > 60) return;
   if (isl().prophet) { prophetTalk(); return; }
+  if (isl().trial) { beingTalk(); return; }
   const il = isl(), btns = [];
   let say;
   const active = il.quests.findIndex((q, i) => questState(il, i) === 'active');
@@ -7581,7 +7825,7 @@ function renderPanel() {
   $('sPower').textContent = save.power ? `${POWERS[save.power].icon} ${POWERS[save.power].name}${(save.perms || []).includes(save.power) ? ' ⭐ Perm' : ''}` : 'None (read a scroll!)';
   renderMoves();
   const island = isl();
-  setHTML('quests', island.prophet ? `<div class="row"><span>🔮 Talk to the Prophet at the dock: the Quest of the Millennium${save.secondSea || save.bosses[save.island] ? ' (✅ Second Sea unlocked!)' : ''}</span></div>` : !island.quests.length ? '<div class="row"><span>💀 No quests here. Just you and the boss!</span></div>' : island.quests.map((q, i) => {
+  setHTML('quests', island.trial ? `<div class="row active"><span>✨ Awakening Trial: ${!trial ? '' : trial.done ? 'Talk to the Mysterious Being!' : `Wave ${trial.wave} / 3 (level ${trial.lv} enemies)`}</span></div>` : island.prophet ? `<div class="row"><span>🔮 Talk to the Prophet at the dock: the Quest of the Millennium${save.secondSea || save.bosses[save.island] ? ' (✅ Second Sea unlocked!)' : ''}</span></div>` : !island.quests.length ? '<div class="row"><span>💀 No quests here. Just you and the boss!</span></div>' : island.quests.map((q, i) => {
     const st = questState(island, i), n = Math.min((save.q[q.id] || { n: 0 }).n, q.need);
     const times = (save.q[q.id] || {}).times || 1;
     const tag = st === 'done' ? `<span class="tag ok">✅ Done${times > 1 ? ' ×' + times : ''}</span>`
@@ -7591,7 +7835,8 @@ function renderPanel() {
       : '<span class="tag lock">🔒 Finish the quest above</span>';
     return `<div class="row ${st}"><span>${i + 1}. ${q.text} <span style="color:#d7a86e;font-size:11px">🪙${questAcorns(q).toLocaleString()}</span></span>${tag}</div>`;
   }).join(''));
-  if (!island.boss) {
+  if (island.trial) setHTML('boss', '<div class="row"><span>👁️ No boss: beat the 3 waves, then meet the Mysterious Being</span></div>');
+  else if (!island.boss) {
     setHTML('boss', `<div class="row"><span>☁️ No boss here! At level 475, step on the 🔵 blue pad in the temple</span><span class="tag ${L >= 475 ? 'ok' : 'lock'}">${L >= 475 ? '✅ Ready' : '🔒 Lv 475'}</span></div>`);
   } else {
   const b = island.boss, bd = ENEMY[b.type];
@@ -7607,8 +7852,10 @@ function renderPanel() {
   setHTML('boss', `<div class="row ${bossOut ? 'active' : ''}"><span>👑 ${bd.name} · Lv ${b.level}</span>${bTag}</div>` + bqRow);
   }
   setHTML('islands', ISLANDS.map((it, i) => {
+    if (it.trial) return '';
     const here = i === save.island, ok = L >= it.levelToGo;
     const btn = here ? '<button disabled>📍 Here</button>'
+      : isl().trial ? '<span class="tag lock">✨ Finish the trial first</span>'
       : it.sea === 2 && !save.secondSea ? '<span class="tag lock">🔮 Beat Aeon first</span>'
       : ok && seaOf(i) !== seaOf(save.island) ? '<span class="tag">🌀 Through the Prophet\'s portal</span>'
       : ok && it.upper ? '<span class="tag">🔵 Teleport Pad in Middle Skylands</span>'
@@ -7616,7 +7863,7 @@ function renderPanel() {
       : ok ? '<span class="tag">⛵ Sail there by ship</span>'
       : `<button disabled>🔒 Lv ${it.levelToGo}</button>`;
     return (it.sea === 2 && seaOf(i - 1) !== 2 ? '<div class="row" style="background:rgba(64,196,255,.15);color:#80d8ff;font-weight:800"><span>🌊 The Second Sea</span></div>' : '') + `<div class="row ${here ? 'active' : ''}"><span>${i + 1}. ${it.name}${save.bosses[i] ? ' 👑' : ''}</span>${btn}</div>`;
-  }).join('') + `<div class="row" style="opacity:.5"><span>${ISLANDS.length + 1}. More islands coming soon…</span><span class="tag">🔒</span></div>`);
+  }).join('') + `<div class="row" style="opacity:.5"><span>${ISLANDS.filter(it => !it.trial).length + 1}. More islands coming soon…</span><span class="tag">🔒</span></div>`);
 }
 
 // ================= Main loop =================
@@ -7638,7 +7885,7 @@ window.__game = {
   step(n = 1, dt = 1 / 60) { for (let i = 0; i < n; i++) update(dt); render(); renderPanel(); },
   state: () => ({ level: save.level, kills: save.kills, island: save.island, enemies: enemies.length, x: Math.round(player.x), y: Math.round(player.y) }),
   load(s) { save = Object.assign(newSave(), s); persist(); setupIsland(); toasts = []; renderHotbar(); }, toggleInv, giveItem, teacherPos, openTeacher, learnAbility, airJump, dash, toggleAura, get player() { return player; },
-  Music, SEA_SONG, keys, swing, camState, talk, npcPos, onKill, npcState, groundAt, update, usePower, openShipShop, spawnShip, boardShip, leaveShip, getShip: () => ship, islandNd, shipSellerPos, dockEdge, openGunShop, gunShopPos, openStyleShop, styleShopPos, voidMove, voidCd, okfMove, okfCd, riseUp, liftPos, islandCenter, get save() { return save; }, equip, selectHotbar, get summit() { return summit; }, openShop, buyPerm, shopPos, renderShop, get slimeFx() { return slimeFx; }, Music, TRACKS, playStep, usePower, readScroll, moveCd, openChest, chestSpots, chestSpot, chestReady, get island() { return isl(); }, acceptFirst() { const b = document.querySelector('#talkBtns button'); if (b) b.click(); }, get player() { return player; }, get enemies() { return enemies; },
+  Music, SEA_SONG, keys, swing, camState, talk, npcPos, onKill, npcState, groundAt, update, usePower, openShipShop, spawnShip, boardShip, leaveShip, getShip: () => ship, islandNd, shipSellerPos, dockEdge, openGunShop, gunShopPos, openStyleShop, styleShopPos, voidMove, voidCd, okfMove, okfCd, riseUp, liftPos, islandCenter, get save() { return save; }, equip, selectHotbar, get summit() { return summit; }, openShop, buyPerm, shopPos, renderShop, get slimeFx() { return slimeFx; }, Music, TRACKS, playStep, usePower, readScroll, moveCd, openChest, chestSpots, chestSpot, chestReady, get island() { return isl(); }, acceptFirst() { const b = document.querySelector('#talkBtns button'); if (b) b.click(); }, get player() { return player; }, get enemies() { return enemies; }, get trial() { return trial; }, startTrial, leaveTrial, openNaka, nakaPos,
 };
 </script>
 </body>
