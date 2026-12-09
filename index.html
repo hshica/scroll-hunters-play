@@ -111,7 +111,7 @@
       <div class="inv admin" id="admin" hidden><button class="close" id="adminClose">✕</button>
         <h2>👑 Admin Panel</h2>
         <div class="sub">Special powers for the game's boss. Press P to open or close.</div>
-        <div class="abtns"><button id="btnLv">⬆️ +5 levels</button><button id="btnScroll">📜 +1 Common Scroll</button><button id="btnRare" style="background:#0d47a1;border-color:#42a5f5">📜 +1 Rare Scroll</button><button id="btnLegend" style="background:#8d6e00;border-color:#ffd54f">📜 +1 Legendary Scroll</button><button id="btnAdminScroll" style="background:#006064;border-color:#00e5ff">👑 +1 Admin Scroll</button><button id="btnBosses" style="background:#4a148c;border-color:#e040fb">👹 Respawn all bosses</button><button id="btnVoidKills" style="background:#311b92;border-color:#7c4dff">🦵 +150 Void Step kills</button><button id="btnSerenity" style="background:#0277bd;border-color:#ffd54f">🛥️ Get Serenity</button><button id="btnMats">🦀 +30 Crab Claws</button><button id="btnAdmin">👑 Free perms: OFF</button><button id="btnInf">∞ Infinite acorns: OFF</button><button id="btnReset">🗑️ Reset progress</button><div style="grid-column:1/-1;display:flex;gap:8px"><input id="lvInput" type="number" min="0" step="1" placeholder="Type a level, like 699" style="flex:1;font-size:15px;padding:10px;border-radius:10px;border:2px solid #ffd54f;background:#1c2b3a;color:#fff"><button id="btnSetLv" style="background:#8d6e00;border-color:#ffd54f">🎯 Set level</button></div></div>
+        <div class="abtns"><button id="btnLv">⬆️ +5 levels</button><button id="btnScroll">📜 +1 Common Scroll</button><button id="btnRare" style="background:#0d47a1;border-color:#42a5f5">📜 +1 Rare Scroll</button><button id="btnLegend" style="background:#8d6e00;border-color:#ffd54f">📜 +1 Legendary Scroll</button><button id="btnAdminScroll" style="background:#006064;border-color:#00e5ff">👑 +1 Admin Scroll</button><button id="btnBosses" style="background:#4a148c;border-color:#e040fb">👹 Respawn all bosses</button><button id="btnVoidKills" style="background:#311b92;border-color:#7c4dff">🦵 +150 Void Step kills</button><button id="btnOkfKills" style="background:#01579b;border-color:#4fc3f7">🌊 +500 Ocean Kung Fu kills</button><button id="btnSerenity" style="background:#0277bd;border-color:#ffd54f">🛥️ Get Serenity</button><button id="btnMats">🦀 +30 Crab Claws</button><button id="btnAdmin">👑 Free perms: OFF</button><button id="btnInf">∞ Infinite acorns: OFF</button><button id="btnReset">🗑️ Reset progress</button><div style="grid-column:1/-1;display:flex;gap:8px"><input id="lvInput" type="number" min="0" step="1" placeholder="Type a level, like 699" style="flex:1;font-size:15px;padding:10px;border-radius:10px;border:2px solid #ffd54f;background:#1c2b3a;color:#fff"><button id="btnSetLv" style="background:#8d6e00;border-color:#ffd54f">🎯 Set level</button></div></div>
       </div>
       <div class="hotbar" id="hotbar"></div>
       <div class="moves" id="moves"></div>
@@ -227,6 +227,10 @@ const ENEMY = {
   arcticWarrior: { name: 'Arctic Warrior', hp: 440000,dmg: 2380,xp: 195000,r: 19, speed: 80, tall: true, reach: 34 },   // Frozen Castle, the 8th Second Sea island (the designer's design)
   snowLurker:    { name: 'Snow Lurker',    hp: 465000,dmg: 2440,xp: 205000,r: 20, speed: 94, tall: true, reach: 30 },
   iceAdmiral:    { name: 'The Ice Admiral', hp: 4300000,dmg: 2500,xp: 2200000,r: 66, speed: 60, boss: true, tall: true, reach: 46 },   // Frozen Castle's boss: he has AWAKENED ICE!
+  oceanSoldier:  { name: 'Ocean Soldier',  hp: 500000,dmg: 2560,xp: 215000,r: 19, speed: 80, tall: true, reach: 36 },   // Forgotten Island, the 9th Second Sea island (the designer's design)
+  waterFighter:  { name: 'Water Fighter',  hp: 525000,dmg: 2620,xp: 228000,r: 18, speed: 92, tall: true, reach: 30 },
+  tideKeeper:    { name: 'The Tide Keeper', hp: 4800000,dmg: 2700,xp: 2400000,r: 68, speed: 58, boss: true, tall: true, reach: 46 },   // Forgotten Island's boss: lives UNDER THE SEA and summons sea beasts
+  seaBeast:      { name: 'Sea Beast',      hp: 300000,dmg: 2300,xp: 60000,r: 680, speed: 45, tall: true, reach: 60 },   // summoned by the Tide Keeper: the designer made them 10 TIMES BIGGER than the Tide Keeper!
   lavaNinja:   { name: 'Lava Ninja',       hp: 300000,dmg: 2000,xp: 122000,r: 17, speed: 96, tall: true, reach: 30 },   // Cold and Hot: Hot Side (the designer's design)
   magmaBandit: { name: 'Magma Bandit',     hp: 320000,dmg: 2050,xp: 135000,r: 20, speed: 76, tall: true, reach: 32 },
   magmaSage:   { name: 'The Magma Sage',   hp: 3400000,dmg: 2150,xp: 1800000,r: 66, speed: 58, boss: true, tall: true, reach: 44 },   // the Hot Side's boss
@@ -306,7 +310,7 @@ function featherMesh() {           // Flamingo's giant pink feather: a long stem
   return g;
 }
 const theName = n => /^The /.test(n) ? n : 'the ' + n;   // 'the Gorilla King', but 'The Chef' (not 'the The Chef')
-const ENEMY_COLOR = { arcticWarrior: 0xe1f5fe, snowLurker: 0xfafafa, iceAdmiral: 0x0d47a1, shipStowaway: 0x8d6e63, shipwright: 0x6d4c41, shipSteward: 0xb9f6ca, shipGeneral: 0x1a237e, capCursebeard: 0x00e676, cursedCaptain: 0x8b1a1a, darkbeard: 0x4a148c, lavaNinja: 0x212121, magmaBandit: 0x8d6e63, magmaSage: 0xff6d00, order: 0xffd54f, labAssistant: 0xf5f5f5, spikedWarrior: 0x37474f, smokeAdmiral: 0x9e9e9e, frostTrooper: 0x4fc3f7, winterWarrior: 0x6d4c41, frostMonarch: 0x80d8ff, vampire: 0x4a0000, zombie: 0x558b2f, mrUndead: 0x00e676, oceanLieutenant: 0x0d47a1, oceanCaptain: 0x1a237e, fajita: 0x76ff03, thief: 0x4a148c, mercenary: 0x795548, gemLord: 0xaa00ff, flamingoPirate: 0xff4081, labStaff: 0xfafafa, jimothy: 0x76ff03, aeon: 0x4527a0, vesselPirate: 0x00897b, vesselLieutenant: 0x1a237e, vesselCreator: 0x00695c, scronda: 0x5c6bc0, wsker: 0x283593, royalSquad: 0x7b1fa2, royalGeneral: 0xffc107, enru: 0xfafafa, godGuard: 0xfff8e1, crab: 0xe5533d, crabKing: 0xc62828, monkey: 0x8d5a3b, gorilla: 0x555555, gorillaKing: 0x263238, robot: 0x90a4ae, cyborg: 0x546e7a, chef: 0xfafafa, frostBandit: 0x1565c0, snowman: 0xffffff, yeti: 0xeceff1, sandBandit: 0xd7b98e, sandGeneral: 0xb8860b, crocodile: 0x558b2f, sentation: 0x4a148c, armySoldier: 0x558b2f, headOfDeport: 0x33691e, skyBandit: 0x4fc3f7, skyRuler: 0xfafafa, skyMonarch: 0xffd54f, criminal: 0xff6d00, dangerCriminal: 0x212121, keeper: 0x283593, chiefKeeper: 0x1a237e, flamingo: 0xff4081, romanWarrior: 0xc62828, gladiator: 0x8d6e63, champion: 0xffc107, lavaBandit: 0xbf360c, lavaSpy: 0x212121, magmaGeneral: 0xff6d00, fishyWarrior: 0x26a69a, fishyGeneral: 0x00838f, fishymanWarlord: 0x1a237e };
+const ENEMY_COLOR = { oceanSoldier: 0x1565c0, waterFighter: 0x4fc3f7, tideKeeper: 0x00897b, seaBeast: 0x00695c, arcticWarrior: 0xe1f5fe, snowLurker: 0xfafafa, iceAdmiral: 0x0d47a1, shipStowaway: 0x8d6e63, shipwright: 0x6d4c41, shipSteward: 0xb9f6ca, shipGeneral: 0x1a237e, capCursebeard: 0x00e676, cursedCaptain: 0x8b1a1a, darkbeard: 0x4a148c, lavaNinja: 0x212121, magmaBandit: 0x8d6e63, magmaSage: 0xff6d00, order: 0xffd54f, labAssistant: 0xf5f5f5, spikedWarrior: 0x37474f, smokeAdmiral: 0x9e9e9e, frostTrooper: 0x4fc3f7, winterWarrior: 0x6d4c41, frostMonarch: 0x80d8ff, vampire: 0x4a0000, zombie: 0x558b2f, mrUndead: 0x00e676, oceanLieutenant: 0x0d47a1, oceanCaptain: 0x1a237e, fajita: 0x76ff03, thief: 0x4a148c, mercenary: 0x795548, gemLord: 0xaa00ff, flamingoPirate: 0xff4081, labStaff: 0xfafafa, jimothy: 0x76ff03, aeon: 0x4527a0, vesselPirate: 0x00897b, vesselLieutenant: 0x1a237e, vesselCreator: 0x00695c, scronda: 0x5c6bc0, wsker: 0x283593, royalSquad: 0x7b1fa2, royalGeneral: 0xffc107, enru: 0xfafafa, godGuard: 0xfff8e1, crab: 0xe5533d, crabKing: 0xc62828, monkey: 0x8d5a3b, gorilla: 0x555555, gorillaKing: 0x263238, robot: 0x90a4ae, cyborg: 0x546e7a, chef: 0xfafafa, frostBandit: 0x1565c0, snowman: 0xffffff, yeti: 0xeceff1, sandBandit: 0xd7b98e, sandGeneral: 0xb8860b, crocodile: 0x558b2f, sentation: 0x4a148c, armySoldier: 0x558b2f, headOfDeport: 0x33691e, skyBandit: 0x4fc3f7, skyRuler: 0xfafafa, skyMonarch: 0xffd54f, criminal: 0xff6d00, dangerCriminal: 0x212121, keeper: 0x283593, chiefKeeper: 0x1a237e, flamingo: 0xff4081, romanWarrior: 0xc62828, gladiator: 0x8d6e63, champion: 0xffc107, lavaBandit: 0xbf360c, lavaSpy: 0x212121, magmaGeneral: 0xff6d00, fishyWarrior: 0x26a69a, fishyGeneral: 0x00838f, fishymanWarlord: 0x1a237e };
 
 const ISLANDS = [
   {
@@ -777,6 +781,26 @@ const ISLANDS = [
     boss: { type: 'iceAdmiral', level: 1400, rewardXp: 880000 },
     bossTalk: "The ICE ADMIRAL rules the Frozen Castle from his throne room in the south. Be careful: he has AWAKENED ICE! Reach level 1400 and beat him! Oh, and Pirishima the Reformed is here by the gate. She used to be a bad pirate, but now she's nice. She teaches something called UNIVERSE STEP...",
   },
+  {
+    name: 'Forgotten Island', levelToGo: 1425, seed: 379, sea: 2, forgot: true,   // the designer's design: the 9th Second Sea island. The whole south half is UNDER THE SEA
+    theme: { sand: 0xe6d5a8, grass: 0x8bab6a },
+    minions: [{ type: 'oceanSoldier', count: 18 }, { type: 'waterFighter', count: 17 }], villages: 0, size: 2.7, trees: 0.4,
+    fishy: { x: -0.16, y: 0.6 },   // Fishynaka the Reformed: teaches Sharkman Karate
+    areas: [
+      { name: 'The Forgotten Plaza',     x: 0, y: 0.5,      r: 240, types: [], look: 'forgot', style: 'plaza', icon: '🏛️' },
+      { name: 'The Ocean Soldier Camp',  x: -0.55, y: 0.25, r: 380, types: ['oceanSoldier'], look: 'forgot', style: 'barracks', icon: '🔱' },
+      { name: 'The Water Fighter Dojo',  x: 0.55, y: 0.25,  r: 380, types: ['waterFighter'], look: 'forgot', style: 'dojo', icon: '💧' },
+      { name: 'The Sunken Temple',       x: 0, y: -0.5,     r: 380, boss: true, look: 'forgot', style: 'sunken', icon: '🌊' },
+    ],
+    quests: [
+      { id: 'forg1', text: 'Beat 8 Ocean Soldiers', target: 'oceanSoldier', need: 8, level: 1425, rewardXp: 900000,
+        talk: "Welcome to the FORGOTTEN ISLAND! Nobody remembers this place... and half of it sank UNDER THE SEA! 🌊 The Ocean Soldiers camp in the north-west. Beat 8 Ocean Soldiers!" },
+      { id: 'forg2', text: 'Beat 8 Water Fighters', target: 'waterFighter', need: 8, level: 1450, rewardXp: 950000,
+        talk: "The Water Fighters train in their dojo in the north-east. They fight with water swirling around their fists! Beat 8 Water Fighters!" },
+    ],
+    boss: { type: 'tideKeeper', level: 1475, rewardXp: 1050000 },
+    bossTalk: "Walk into the sea in the south and you'll find the SUNKEN TEMPLE. That's where the TIDE KEEPER lives, UNDER THE WATER! He can summon SEA BEASTS from the deep, so be ready! Reach level 1475 and beat him! Oh, and Fishynaka the Reformed is here in the plaza. He teaches SHARKMAN KARATE...",
+  },
 ];
 
 // ================= World size & helpers =================
@@ -906,6 +930,8 @@ ISLANDS.forEach(isl => {
     if (!clearOfPaths(x, y, 0)) continue;
     if (isl.volc && lavaH(isl, x, y) > 0) continue;   // no trees on the volcano or the baseplates
     if (isl.huts.some(h => Math.hypot(h.x - x, h.y - y) < 70)) continue;
+    if (isl.fishy && Math.hypot(CX + isl.fishy.x * RX - x, CY + isl.fishy.y * RY - y) < 300) continue;
+    if (isl.forgot && ((x - CX) / (0.8 * RX)) ** 2 + ((y - (CY - 0.5 * RY)) / (0.57 * RY)) ** 2 < 1) continue;   // no trees under the sea
     if (isl.piri && Math.hypot(CX + isl.piri.x * RX - x, CY + isl.piri.y * RY - y) < 300) continue;
     if (isl.roda && Math.hypot(CX + isl.roda.x * RX - x, CY + isl.roda.y * RY - y) < 300) continue;
     if (isl.osahi2 && Math.hypot(CX + isl.osahi2.x * RX - x, CY + isl.osahi2.y * RY - y) < 300) continue;
@@ -917,7 +943,7 @@ ISLANDS.forEach(isl => {
 });
 const isl = () => ISLANDS[save.island];
 // Where every island is in the big ocean (the middle of each island). You sail between them with a ship!
-const WORLD_POS = [{ x: 0, y: 0 }, { x: 7600, y: -1200 }, { x: 15200, y: 600 }, { x: 23700, y: -900 }, { x: 32100, y: 800 }, { x: 34600, y: -6900 }, { x: 42300, y: -8600 }, { x: 51200, y: -3600 }, { x: 59600, y: 2600 }, { x: 67400, y: -2200 }, { x: 75800, y: 600 }, { x: 42300, y: -8600 }, { x: 42300, y: -8600 }, { x: 84400, y: -1800 }, { x: 92600, y: 900 }, { x: 40400, y: -600 }, { x: 0, y: 400000 }, { x: -400000, y: 0 }, { x: 13000, y: 402000 }, { x: 5000, y: 411000 }, { x: 17000, y: 415000 }, { x: 9000, y: 424000 }, { x: 15000, y: 432000 }, { x: 21000, y: 440000 }, { x: 8000, y: 447000 }];   // (the Second Sea is very far away from the First Sea)
+const WORLD_POS = [{ x: 0, y: 0 }, { x: 7600, y: -1200 }, { x: 15200, y: 600 }, { x: 23700, y: -900 }, { x: 32100, y: 800 }, { x: 34600, y: -6900 }, { x: 42300, y: -8600 }, { x: 51200, y: -3600 }, { x: 59600, y: 2600 }, { x: 67400, y: -2200 }, { x: 75800, y: 600 }, { x: 42300, y: -8600 }, { x: 42300, y: -8600 }, { x: 84400, y: -1800 }, { x: 92600, y: 900 }, { x: 40400, y: -600 }, { x: 0, y: 400000 }, { x: -400000, y: 0 }, { x: 13000, y: 402000 }, { x: 5000, y: 411000 }, { x: 17000, y: 415000 }, { x: 9000, y: 424000 }, { x: 15000, y: 432000 }, { x: 21000, y: 440000 }, { x: 8000, y: 447000 }, { x: 17000, y: 455000 }];   // (the Second Sea is very far away from the First Sea)
 // the middle of island j, measured from the island you're on now
 const seaOf = j => ISLANDS[j].sea || 1;   // 1 = the First Sea, 2 = the Second Sea
 function islandCenter(j) { return { x: CX + WORLD_POS[j].x - WORLD_POS[save.island].x, y: CY + WORLD_POS[j].y - WORLD_POS[save.island].y }; }
@@ -1262,6 +1288,12 @@ const TRACKS = [
     melody: ['D5','-','F5','A5','-','G5','F5','E5',  'D5','-','-','-','A4','-','D5','-',  'F5','-','A5','C6','-','A#5','A5','G5',  'A5','-','E5','-','C#5','-','-','-',
              'D6','-','C6','A5','-','F5','G5','A5',  'G5','-','F5','D5','-','A#4','D5','-',  'C5','-','E5','G5','-','A#5','A5','G5',  'A5','-','-','-',0,'C#5','E5','A5'],
     drums: { kick: 'x.x..x..', clap: '....x...', tomLow: 'x...x...', shaker: 'xxxxxxxx' } },
+  { name: 'Forgotten Depths', bpm: 74,           // Forgotten Island: a slow, dreamy underwater song with a soft flute and bubbly rising notes
+    chords: ['Em', 'C', 'G', 'D', 'Em', 'Am', 'C', 'B'],
+    lead: 'flute', stab: true, bassSteps: [0, 6],
+    melody: ['E4','G4','B4','E5','-','-','D5','-',  'C5','-','B4','-','G4','-','-','-',  'D4','G4','B4','D5','-','-','F#5','-',  'E5','-','D5','-','A4','-','-','-',
+             'E4','G4','B4','E5','-','G5','F#5','E5',  'C5','-','-','A4','-','C5','E5','-',  'G5','-','E5','-','C5','-','G4','-',  'F#4','-','A4','-','D#5','-','B4','-'],
+    drums: { kick: 'x.......', clap: '........', tomLow: '......x.', shaker: '..x...x.' } },
   { name: 'Frozen Halls', bpm: 96,               // the Frozen Castle: a cold, sparkly, royal waltz with icy bells
     chords: ['Dm', 'Bb', 'C', 'A', 'Dm', 'Gm', 'A', 'Dm'],
     lead: 'synth', bell: true, bassSteps: [0, 4],
@@ -1461,7 +1493,8 @@ function gainXp(n) {
 }
 function onKill(e) {
   save.kills++;
-  if (save.equipped === 'voidStep') save.voidKills = (save.voidKills || 0) + 1;   // Pirishima wants you to beat 150 enemies with Void Step
+  if (save.equipped === 'voidStep') save.voidKills = (save.voidKills || 0) + 1;
+  if (save.equipped === 'oceanKungFu') save.okfKills = (save.okfKills || 0) + 1;   // Fishynaka wants you to beat 500 enemies with Ocean Kung Fu   // Pirishima wants you to beat 150 enemies with Void Step
   if (e.def.boss) {   // handle the boss first, so a level-up can't make it reappear right away
     if (!save.bosses[save.island]) toast(`🏆 You beat ${theName(e.def.name)}!`, '#ffd54f', 3.5);
     save.bosses[save.island] = true; bossTimer = 45;
@@ -1608,6 +1641,7 @@ function swing() {
   if (w.venom && hits.length) poisonE(hits, 3, w.dmg * 0.15, true);   // Venom Fang: poison!
   if (w.tusk && hits.length) for (const e of hits) if (!e.dead && !e.def.boss) { const d = dist(e, p) || 1, nx = e.x + (e.x - p.x) / d * 90, ny = e.y + (e.y - p.y) / d * 90; if (insideIsland(nx, ny)) { e.x = nx; e.y = ny; e.lx = e.x; e.ly = e.y; } }   // Mammoth Tusk: knocked flying
   if (w.dblade) darkBladeHit(p, w, hits);   // Dark Blade
+  if (w.yclub || w.mpull || w.gcloud || w.kfire) my3Swing(p, w, hits);   // the M1s of Yeti, Magnet, Gas and Kitsune
   if (w.tclaw && hits.length) { const fx = Math.sin(p.dir), fy = Math.cos(p.dir); clawMarks(p, fx, fy, ['#ff9100', '#ffffff', '#ffd54f'], 1, 45); for (const e of hits) attack(e, w.dmg * 0.4); poisonE(hits, 2, w.dmg * 0.12, true); }   // Tiger Claws: 3 slashes, and they bleed
   if (w.grav && hits.length) {     // Gravity Mace: everyone close gets PULLED into the enemy you hit
     const e = hits[0]; ring(e.x, e.y, 200, '#7c4dff', 0.4); burst(e.x, e.y, MY_COLS.gravity, 10, 140, 20);
@@ -1841,7 +1875,8 @@ function update(dt) {
   const here = areaAt(p.x, p.y);   // tell the player when they walk into a special area
   if (here !== p.area) { p.area = here; if (here) toast((here.icon || (here.boss ? '👑' : '🦀')) + ' ' + here.name, here.boss ? '#ffd54f' : '#ffccbc', 2); }
   if (!$('talk').hidden && dist(p, npcPos()) > 140) closeTalk();
-  if (!$('shop').hidden && dist(p, shopMode === 'abil' ? teacherPos() : shopMode === 'style' ? styleShopPos() : shopMode === 'gun' ? gunShopPos() : shopMode === 'ship' ? shipSellerPos() : shopMode === 'tp' ? p : shopMode === 'osahi' ? (osahiPos() || p) : shopMode === 'osahi2' ? (osahi2Pos() || p) : shopMode === 'roda' ? (rodaPos() || p) : shopMode === 'piri' ? (piriPos() || p) : shopMode === 'naka' ? (nakaPos() || p) : shopMode === 'being' ? npcPos() : shopPos()) > 160) $('shop').hidden = true;
+  forgotTick();
+  if (!$('shop').hidden && dist(p, shopMode === 'abil' ? teacherPos() : shopMode === 'style' ? styleShopPos() : shopMode === 'gun' ? gunShopPos() : shopMode === 'ship' ? shipSellerPos() : shopMode === 'tp' ? p : shopMode === 'osahi' ? (osahiPos() || p) : shopMode === 'osahi2' ? (osahi2Pos() || p) : shopMode === 'roda' ? (rodaPos() || p) : shopMode === 'piri' ? (piriPos() || p) : shopMode === 'fishy' ? (fishyPos() || p) : shopMode === 'naka' ? (nakaPos() || p) : shopMode === 'being' ? npcPos() : shopPos()) > 160) $('shop').hidden = true;
   const inFight = enemies.some(e => e.aggro && !e.dead);
   if (!inFight && !(p.swimming && save.power)) p.hp = Math.min(maxHp, p.hp + maxHp * 0.06 * dt);
 
@@ -1858,13 +1893,14 @@ function update(dt) {
     if (e.stuck > 0) { e.stuck -= dt; continue; }   // stuck in wax: can't move or attack
     if (!e.aggro && !e.hidden && !p.boat && !(p.invis > 0) && sameLevel(e) && dist(e, p) < (e.def.boss ? 170 : 120 + e.r)) e.aggro = true;   // the designer's rule: get close to an enemy and it comes after you!
     if (e.aggro) {
-      if (dist(e, p) > 420) { e.aggro = false; e.hp = e.def.hp; continue; }
+      if (dist(e, p) > 420 + (e.r > 100 ? e.r : 0)) { e.aggro = false; e.hp = e.def.hp; continue; }   // (GIANT enemies: measured from their edge)
       e.dir = Math.atan2(p.x - e.x, p.y - e.y);
-      if (e.type === 'headOfDeport' || e.type === 'skyMonarch' || e.type === 'flamingo' || e.type === 'champion' || e.type === 'magmaGeneral' || e.type === 'fishymanWarlord' || e.type === 'wsker' || e.type === 'enru' || e.type === 'vesselCreator' || e.type === 'aeon' || e.type === 'gemLord' || e.type === 'jimothy' || e.type === 'fajita' || e.type === 'mrUndead' || e.type === 'frostMonarch' || e.type === 'smokeAdmiral' || e.type === 'magmaSage' || e.type === 'order' || e.type === 'capCursebeard' || e.type === 'cursedCaptain' || e.type === 'darkbeard' || e.type === 'iceAdmiral') {
+      if (e.type === 'tideKeeper') tideSummon(e, dt);   // the Tide Keeper calls up SEA BEASTS
+      if (e.type === 'headOfDeport' || e.type === 'skyMonarch' || e.type === 'flamingo' || e.type === 'champion' || e.type === 'magmaGeneral' || e.type === 'fishymanWarlord' || e.type === 'wsker' || e.type === 'enru' || e.type === 'vesselCreator' || e.type === 'aeon' || e.type === 'gemLord' || e.type === 'jimothy' || e.type === 'fajita' || e.type === 'mrUndead' || e.type === 'frostMonarch' || e.type === 'smokeAdmiral' || e.type === 'magmaSage' || e.type === 'order' || e.type === 'capCursebeard' || e.type === 'cursedCaptain' || e.type === 'darkbeard' || e.type === 'iceAdmiral' || e.type === 'tideKeeper') {
         e.cannon = (e.cannon ?? 5) - dt;
         if (e.cannon <= 0) {
-          const zap = e.type === 'skyMonarch' || e.type === 'wsker' || e.type === 'enru', god = e.type === 'enru' || e.type === 'order', feather = e.type === 'flamingo', spear = e.type === 'champion', magma = e.type === 'magmaGeneral' || e.type === 'magmaSage', water = e.type === 'fishymanWarlord', vessel = e.type === 'vesselCreator', time = e.type === 'aeon', gem = e.type === 'gemLord', chem = e.type === 'jimothy', lime = e.type === 'fajita', ghost = e.type === 'mrUndead' || e.type === 'capCursebeard' || e.type === 'cursedCaptain' || e.type === 'darkbeard', icy = e.type === 'frostMonarch' || e.type === 'smokeAdmiral' || e.type === 'iceAdmiral', smoke = e.type === 'smokeAdmiral';
-          e.cannon = time || chem || lime || ghost || icy ? 4.5 : gem ? 5.5 : god || vessel ? 5 : zap || feather || spear || magma || water ? 6 : 7; if (e.type === 'iceAdmiral') iceAgeFx(e); floatText(e.type === 'iceAdmiral' ? '✨ AWAKENED ICE: ICE AGE!' : e.type === 'darkbeard' ? 'DARKNESS OF THE SEVEN SEAS!' : e.type === 'cursedCaptain' ? 'CURSE OF THE DEEP!' : e.type === 'capCursebeard' ? 'CURSED CANNONADE!' : e.type === 'order' ? 'DIVINE ORDER!' : e.type === 'magmaSage' ? 'ERUPTION OF THE SAGE!' : smoke ? 'SMOKE STORM!' : icy ? 'ICICLE BLIZZARD!' : ghost ? 'RISE OF THE DEAD!' : lime ? 'SIZZLING LIME BOMBS!' : chem ? 'CHEMICAL CHAOS!' : gem ? 'GEM STORM!' : time ? 'A THOUSAND YEARS OF SAND!' : vessel ? 'VESSEL BARRAGE!' : god ? 'THUNDER GOD STRIKE!' : e.type === 'wsker' ? 'LIGHTNING CLAWS!' : water ? 'WATER SPOUTS!' : magma ? 'MAGMA RAIN!' : spear ? 'THE CROWD THROWS SPEARS!' : feather ? 'FEATHER RAIN!' : zap ? 'THUNDER FROM THE SKY!' : 'FIRE THE CANNONS!', e.x, e.y, feather ? '#ff80ab' : icy ? '#80d8ff' : ghost ? '#00e676' : lime ? '#c6ff00' : '#ffd54f', e.r * 3 + 30);
+          const zap = e.type === 'skyMonarch' || e.type === 'wsker' || e.type === 'enru', god = e.type === 'enru' || e.type === 'order', feather = e.type === 'flamingo', spear = e.type === 'champion', magma = e.type === 'magmaGeneral' || e.type === 'magmaSage', water = e.type === 'fishymanWarlord' || e.type === 'tideKeeper', vessel = e.type === 'vesselCreator', time = e.type === 'aeon', gem = e.type === 'gemLord', chem = e.type === 'jimothy', lime = e.type === 'fajita', ghost = e.type === 'mrUndead' || e.type === 'capCursebeard' || e.type === 'cursedCaptain' || e.type === 'darkbeard', icy = e.type === 'frostMonarch' || e.type === 'smokeAdmiral' || e.type === 'iceAdmiral', smoke = e.type === 'smokeAdmiral';
+          e.cannon = time || chem || lime || ghost || icy ? 4.5 : gem ? 5.5 : god || vessel ? 5 : zap || feather || spear || magma || water ? 6 : 7; if (e.type === 'iceAdmiral') iceAgeFx(e); floatText(e.type === 'tideKeeper' ? 'TIDAL FURY!' : e.type === 'iceAdmiral' ? '✨ AWAKENED ICE: ICE AGE!' : e.type === 'darkbeard' ? 'DARKNESS OF THE SEVEN SEAS!' : e.type === 'cursedCaptain' ? 'CURSE OF THE DEEP!' : e.type === 'capCursebeard' ? 'CURSED CANNONADE!' : e.type === 'order' ? 'DIVINE ORDER!' : e.type === 'magmaSage' ? 'ERUPTION OF THE SAGE!' : smoke ? 'SMOKE STORM!' : icy ? 'ICICLE BLIZZARD!' : ghost ? 'RISE OF THE DEAD!' : lime ? 'SIZZLING LIME BOMBS!' : chem ? 'CHEMICAL CHAOS!' : gem ? 'GEM STORM!' : time ? 'A THOUSAND YEARS OF SAND!' : vessel ? 'VESSEL BARRAGE!' : god ? 'THUNDER GOD STRIKE!' : e.type === 'wsker' ? 'LIGHTNING CLAWS!' : water ? 'WATER SPOUTS!' : magma ? 'MAGMA RAIN!' : spear ? 'THE CROWD THROWS SPEARS!' : feather ? 'FEATHER RAIN!' : zap ? 'THUNDER FROM THE SKY!' : 'FIRE THE CANNONS!', e.x, e.y, feather ? '#ff80ab' : icy ? '#80d8ff' : ghost ? '#00e676' : lime ? '#c6ff00' : '#ffd54f', e.r * 3 + 30);
           for (let i = 0; i < (ghost || icy ? 15 : lime ? 14 : chem ? 13 : gem ? 9 : time ? 12 : god ? 11 : vessel ? 9 : feather || spear || magma || water ? 7 : 5); i++) {
             const sp = god || time || chem || lime || ghost || icy ? 170 : gem ? 140 : 110, x = p.x + (i ? rand(-sp, sp) : 0), y = p.y + (i ? rand(-sp, sp) : 0);
             const warn = new THREE.Mesh(new THREE.RingGeometry(40, 50, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xff1744, transparent: true, opacity: 0.8, depthWrite: false }));
@@ -2032,7 +2068,7 @@ function buildIsland3D() {
   bridgePlanks = []; whirls = [];
   const g = islandGroup = new THREE.Group(); scene.add(g);
   const il = isl(), th = il.theme, jungle = save.island === 1;
-  const sky = il.trial ? 0x2a0a4a : il.wreck ? 0x08231f : il.uw ? 0x0d5c8f : il.death ? 0x5e5873 : il.cursed ? 0x6f8a7e : il.frozen ? 0xbfdcf0 : il.volc || il.hot ? 0xd9a08a : il.upper ? 0x7986cb : il.mid ? 0xa8dcff : il.sky ? 0xc6ecff : 0x8fd3ff; scene.background.set(sky); scene.fog.color.set(sky);   // Death Island has a dark, gloomy sky
+  const sky = il.trial ? 0x2a0a4a : il.wreck ? 0x08231f : il.uw ? 0x0d5c8f : il.death ? 0x5e5873 : il.cursed ? 0x6f8a7e : il.frozen ? 0xbfdcf0 : il.forgot ? 0x9ec9d6 : il.volc || il.hot ? 0xd9a08a : il.upper ? 0x7986cb : il.mid ? 0xa8dcff : il.sky ? 0xc6ecff : 0x8fd3ff; scene.background.set(sky); scene.fog.color.set(sky);   // Death Island has a dark, gloomy sky
 
   // shallow water, foam, beach, grass
   g.add(flatShapeMesh(1.16, 0x4fc3f7, -5.5, { transparent: true, opacity: 0.55 }));
@@ -2183,7 +2219,7 @@ function buildIsland3D() {
   // boss arena ring
   arenaRing = new THREE.Mesh(new THREE.RingGeometry(160, 170, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffd54f, transparent: true, opacity: 0.5 }));
   const bh = bossHome(); arenaRing.position.set(bh.x, 3 + platH(bh.x, bh.y), bh.y); g.add(arenaRing); arenaRing.visible = !!il.boss;
-  const AREA3D = { frozen: frozenCastle3D, cursed: cursedShip3D, hotside: hotSide3D, coldhot: coldHot3D, frostmtn: frostMtn3D, wreck: wreck3D, lime: lime3D, trial: trial3D, gem: gem3D, prophet: prophet3D, well: well3D, storm: storm3D, heaven: heaven3D, reef: reef3D, lava: lava3D, roman: roman3D, prison: prison3D, cloud: cloud3D, barracks: barracks3D, fortress: fortress3D, skullrock: skullRock3D, sandcamp: sandCamp3D, fort: fort3D, oasis: oasis3D, hideout: hideout3D, valley: valley3D, icepeak: icePeak3D, camp: crabCamp3D, town: town3D, lair: kingLair3D, bigtown: bigTown3D, factory: factory3D, lab: lab3D, kitchen: kitchen3D };
+  const AREA3D = { forgot: forgotten3D, frozen: frozenCastle3D, cursed: cursedShip3D, hotside: hotSide3D, coldhot: coldHot3D, frostmtn: frostMtn3D, wreck: wreck3D, lime: lime3D, trial: trial3D, gem: gem3D, prophet: prophet3D, well: well3D, storm: storm3D, heaven: heaven3D, reef: reef3D, lava: lava3D, roman: roman3D, prison: prison3D, cloud: cloud3D, barracks: barracks3D, fortress: fortress3D, skullrock: skullRock3D, sandcamp: sandCamp3D, fort: fort3D, oasis: oasis3D, hideout: hideout3D, valley: valley3D, icepeak: icePeak3D, camp: crabCamp3D, town: town3D, lair: kingLair3D, bigtown: bigTown3D, factory: factory3D, lab: lab3D, kitchen: kitchen3D };
   for (const a of il.areas || []) g.add(AREA3D[a.look](a));
   for (const l of il.ladders || []) g.add(ladder3D(l));
   for (const h of il.houses) g.add(house3D(h));
@@ -2194,6 +2230,7 @@ function buildIsland3D() {
   styleKiosk = null; gunShopMesh = null; teacherMesh = null;
   if (teacherPos()) { const tp = teacherPos(); teacherMesh = teacher3D(); teacherMesh.position.set(tp.x, 2 + groundAt(tp.x, tp.y), tp.y); g.add(teacherMesh); }
   if (gunShopPos()) { const gp = gunShopPos(); gunShopMesh = isKuro() ? kuroShop3D() : isSus() ? susShop3D() : gunShop3D(isDead() ? 'dead' : isJr() ? 'jr' : ''); gunShopMesh.position.set(gp.x, 2 + gp.h, gp.y); gunShopMesh.rotation.y = gp.rot || 0; g.add(gunShopMesh); }
+  fishyMesh = null; if (fishyPos()) { const op = fishyPos(); fishyMesh = fishy3D(); fishyMesh.position.set(op.x, 2, op.y); fishyMesh.rotation.y = op.rot + Math.PI; g.add(fishyMesh); }   // Fishynaka in the Forgotten Plaza
   piriMesh = null; if (piriPos()) { const op = piriPos(); piriMesh = piri3D(); piriMesh.position.set(op.x, 2, op.y); piriMesh.rotation.y = op.rot + Math.PI; g.add(piriMesh); }   // Pirishima at the Frozen Gate
   rodaMesh = null; if (rodaPos()) { const op = rodaPos(); rodaMesh = roda3D(); rodaMesh.position.set(op.x, 2, op.y); rodaMesh.rotation.y = op.rot + Math.PI; g.add(rodaMesh); }   // El Rodaniel at the Cursed Docks
   osahi2Mesh = null; if (osahi2Pos()) { const op = osahi2Pos(); osahi2Mesh = osahi3D(); osahi2Mesh.position.set(op.x, 2, op.y); osahi2Mesh.rotation.y = op.rot + Math.PI; g.add(osahi2Mesh); }   // Osahi, back again on the Hot Side
@@ -2759,7 +2796,7 @@ function buildNpc() {
   addTo(head, new THREE.BoxGeometry(6, 1.5, 6), white, 0, 9.5, 8);                              // anchor badge
   return g;
 }
-const HELD_IDS = ['warlordTrident', 'crabKatana', 'gorillaHammer', 'waxSword', 'cyborgSpear', 'chefCutlass', 'slingshot', 'musket', 'dragonBreath', 'iceDagger', 'frostbiteBlade', 'scimitar', 'crocChomper', 'sandBlaster', 'tidebreaker', 'lightSpear', 'iceTrident', 'bayonet', 'commandSaber', 'cloudCutter', 'rulerStaff', 'monarchScepter', 'tripleKatana', 'bigento', 'ballAndChain', 'keeperBaton', 'chiefMace', 'flamingoBlade', 'gladius', 'gladiatorAxe', 'championSpear', 'magmaDagger', 'spyKnife', 'magmaSword', 'deathCane', 'darkDaggers', 'rubberFist', 'magmaSaber', 'maestroBaton', 'thunderboltBlade', 'blizzardScythe', 'silkWhip', 'heavenSpear', 'stormBlade', 'royalGreatsword', 'thunderHammer', 'pirateHook', 'lieutenantSaber', 'wellspringBlade', 'thiefDagger', 'mercAxe', 'crystalBlade', 'laserSword', 'oceanCutlass', 'captainAnchor', 'sizzleSkillet', 'sheshi', 'oneshi', 'shinzu', 'tyrantKatana', 'vampireBlade', 'zombieCleaver', 'ghostCutlass', 'yamanbagiri', 'silentSea', 'midnightBlade', 'earthHammer', 'koko', 'cdk', 'darkDagger', 'frostSpear', 'winterAxe', 'glacierBlade', 'phoenixFeather', 'gravityMace', 'fangAxe', 'doughMallet', 'spiritScythe', 'plasmaBlade', 'shockRod', 'spikedClub', 'smokeJitte', 'lavaKatana', 'magmaPistol', 'sageStaff', 'shadowBlade', 'creationLance', 'voidKatana', 'venomFang', 'mammothTusk', 'rustyCutlass', 'shipwrightHammer', 'carvingKnife', 'generalSaber', 'cursedAnchor', 'weirdoRevolver', 'darkBlade', 'tigerClaws', 'arcticSword', 'lurkerClaws', 'admiralIceBlade'];   // every weapon that has a 3D model in your hand
+const HELD_IDS = ['warlordTrident', 'crabKatana', 'gorillaHammer', 'waxSword', 'cyborgSpear', 'chefCutlass', 'slingshot', 'musket', 'dragonBreath', 'iceDagger', 'frostbiteBlade', 'scimitar', 'crocChomper', 'sandBlaster', 'tidebreaker', 'lightSpear', 'iceTrident', 'bayonet', 'commandSaber', 'cloudCutter', 'rulerStaff', 'monarchScepter', 'tripleKatana', 'bigento', 'ballAndChain', 'keeperBaton', 'chiefMace', 'flamingoBlade', 'gladius', 'gladiatorAxe', 'championSpear', 'magmaDagger', 'spyKnife', 'magmaSword', 'deathCane', 'darkDaggers', 'rubberFist', 'magmaSaber', 'maestroBaton', 'thunderboltBlade', 'blizzardScythe', 'silkWhip', 'heavenSpear', 'stormBlade', 'royalGreatsword', 'thunderHammer', 'pirateHook', 'lieutenantSaber', 'wellspringBlade', 'thiefDagger', 'mercAxe', 'crystalBlade', 'laserSword', 'oceanCutlass', 'captainAnchor', 'sizzleSkillet', 'sheshi', 'oneshi', 'shinzu', 'tyrantKatana', 'vampireBlade', 'zombieCleaver', 'ghostCutlass', 'yamanbagiri', 'silentSea', 'midnightBlade', 'earthHammer', 'koko', 'cdk', 'darkDagger', 'frostSpear', 'winterAxe', 'glacierBlade', 'phoenixFeather', 'gravityMace', 'fangAxe', 'doughMallet', 'spiritScythe', 'plasmaBlade', 'shockRod', 'spikedClub', 'smokeJitte', 'lavaKatana', 'magmaPistol', 'sageStaff', 'shadowBlade', 'creationLance', 'voidKatana', 'venomFang', 'mammothTusk', 'rustyCutlass', 'shipwrightHammer', 'carvingKnife', 'generalSaber', 'cursedAnchor', 'weirdoRevolver', 'darkBlade', 'tigerClaws', 'frostbiteClub', 'polarityBlade', 'smogScythe', 'foxfireFan', 'arcticSword', 'lurkerClaws', 'admiralIceBlade', 'tideSpear', 'aquaSaber', 'tideTrident'];   // every weapon that has a 3D model in your hand
 function buildPlayer() {
   const g = new THREE.Group(), skin = flatMat(0xf1c27d), shirt = flatMat(0x2979ff), dark = flatMat(0x37474f), hair = flatMat(0x6d4c41);
   g.userData.legL = addTo(g, new THREE.CapsuleGeometry(3, 6, 2, 6), dark, -4, 6, 0);
@@ -2825,9 +2862,29 @@ function buildPlayer() {
   { const gb = kat('glacierBlade', 0x80d8ff, 0x0d47a1, 0xb3e5fc); gb.scale.set(1.1, 1.1, 1.25); gb.children[2].material = new THREE.MeshBasicMaterial({ color: 0xb3e5fc, transparent: true, opacity: 0.7 }); }   // Glacier Blade: see-through ice
   { const pf = kat('phoenixFeather', 0xffd54f, 0xb71c1c, 0xff6d00); pf.scale.set(1.1, 1.1, 1.2); pf.children[2].material = new THREE.MeshBasicMaterial({ color: 0xff6d00 });   // Phoenix Feather Blade: a burning orange feather...
     for (let i = 0; i < 5; i++) addTo(pf, new THREE.ConeGeometry(1.4, 7, 4).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: i % 2 ? 0xffd54f : 0xff3d00 }), (i % 2 ? 1 : -1) * 2, 0, 12 + i * 4).rotation.y = (i % 2 ? 1 : -1) * 0.6; }   // ...with little flame barbs
+  { const w = new THREE.Group(); w.position.set(0, -15, 0); g.userData.armR.add(w); g.userData.frostbiteClub = w;   // Frostbite Club: a big ice club with icicle spikes
+    const ic = new THREE.MeshStandardMaterial({ color: 0x80d8ff, metalness: 0.3, roughness: 0.1, transparent: true, opacity: 0.9 });
+    addTo(w, new THREE.CylinderGeometry(1.5, 1.7, 14, 8).rotateX(Math.PI / 2), flatMat(0x5d4037), 0, 0, 2); addTo(w, new THREE.CylinderGeometry(6, 3, 30, 10).rotateX(-Math.PI / 2), ic, 0, 0, 24);
+    for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; addTo(w, new THREE.ConeGeometry(1.4, 8, 4), ic, Math.cos(a) * 5, Math.sin(a) * 5, 26 + (i % 2) * 8).rotation.set(Math.sin(a) * 1.4, 0, -Math.cos(a) * 1.4); } }
+  { const w = new THREE.Group(); w.position.set(0, -15, 0); g.userData.armR.add(w); g.userData.polarityBlade = w;   // Polarity Blade: half red, half blue, with a horseshoe guard
+    addTo(w, new THREE.CylinderGeometry(1.4, 1.4, 9, 6).rotateX(Math.PI / 2), flatMat(0x37474f), 0, 0, 0); const hs = new THREE.Mesh(new THREE.TorusGeometry(4.5, 1.3, 6, 12, Math.PI), flatMat(0xb0bec5, { metalness: 0.8, roughness: 0.3 })); hs.position.z = 6; w.add(hs);
+    addTo(w, new THREE.BoxGeometry(1.4, 3.6, 22), flatMat(0xff1744, { metalness: 0.5, roughness: 0.3 }), 0, 0, 18); addTo(w, new THREE.BoxGeometry(1.4, 3.6, 22), flatMat(0x2979ff, { metalness: 0.5, roughness: 0.3 }), 0, 0, 40); addTo(w, new THREE.ConeGeometry(1.9, 6, 4).rotateX(Math.PI / 2), flatMat(0x2979ff), 0, 0, 54); }
+  { const w = new THREE.Group(); w.position.set(0, -15, 0); g.userData.armR.add(w); g.userData.smogScythe = w;   // Smog Scythe: a long dark pole and a curved blade of glowing green gas
+    addTo(w, new THREE.CylinderGeometry(1.3, 1.3, 50, 6).rotateX(Math.PI / 2), flatMat(0x4a148c), 0, 0, 16); const bl = new THREE.Mesh(new THREE.TorusGeometry(14, 2.4, 6, 16, Math.PI * 0.9), new THREE.MeshBasicMaterial({ color: 0x9ccc65, transparent: true, opacity: 0.85 })); bl.position.set(0, 8, 40); bl.rotation.y = Math.PI / 2; w.add(bl);
+    for (let i = 0; i < 3; i++) addTo(w, new THREE.SphereGeometry(3, 6, 5), new THREE.MeshBasicMaterial({ color: 0x8e24aa, transparent: true, opacity: 0.5 }), 0, 6 + i * 4, 36 + i * 4); }
+  { const w = new THREE.Group(); w.position.set(0, -15, 0); g.userData.armR.add(w); g.userData.foxfireFan = w;   // Foxfire Fan: a white folding fan with red tips and a blue foxfire on top
+    for (let i = 0; i < 9; i++) { const sp = new THREE.Group(); sp.rotation.y = (i - 4) * 0.17; w.add(sp); addTo(sp, new THREE.BoxGeometry(3.4, 0.6, 22), flatMat(0xfafafa), 0, 0, 12); addTo(sp, new THREE.BoxGeometry(3.4, 0.7, 4), flatMat(0xff1744), 0, 0, 22); }
+    addTo(w, new THREE.SphereGeometry(4, 8, 6), new THREE.MeshBasicMaterial({ color: 0x448aff, transparent: true, opacity: 0.8 }), 0, 0, 28); addTo(w, new THREE.SphereGeometry(6, 8, 6), new THREE.MeshBasicMaterial({ color: 0x82b1ff, transparent: true, opacity: 0.3, depthWrite: false }), 0, 0, 28); }
   { const w = new THREE.Group(); w.position.set(0, -15, 0); g.userData.armR.add(w); g.userData.tigerClaws = w;   // Tiger Claws: a striped gauntlet with 3 long golden claws
     addTo(w, new THREE.CylinderGeometry(4, 3.4, 9, 10), flatMat(0xff8f00), 0, 2, 0); for (let i = 0; i < 3; i++) addTo(w, new THREE.TorusGeometry(3.8, 0.6, 4, 10).rotateX(Math.PI / 2), flatMat(0x1a1a1a), 0, -1 + i * 3, 0);
     for (let i = 0; i < 3; i++) { const c = addTo(w, new THREE.ConeGeometry(0.9, 18, 5).rotateX(Math.PI / 2), flatMat(0xffd54f, { metalness: 0.8, roughness: 0.2 }), (i - 1) * 2.6, -3, 10); c.rotation.x = 0.25; } }
+  { const w = new THREE.Group(); w.position.set(0, -15, 0); g.userData.armR.add(w); g.userData.tideSpear = w;   // Tide Spear: a long silver trident-spear
+    const sv = flatMat(0xcfd8dc, { metalness: 0.8, roughness: 0.25 }); addTo(w, new THREE.CylinderGeometry(1.1, 1.1, 64, 6).rotateX(Math.PI / 2), sv, 0, 0, 22);
+    for (const sx of [-1, 0, 1]) addTo(w, new THREE.ConeGeometry(1.2, 9, 5).rotateX(Math.PI / 2), sv, sx * 2.6, 0, 56); addTo(w, new THREE.BoxGeometry(7, 1, 1), sv, 0, 0, 51); }
+  { const as2 = kat('aquaSaber', 0x0288d1, 0x01579b, 0x4fc3f7); as2.children[2].material = new THREE.MeshBasicMaterial({ color: 0x4fc3f7, transparent: true, opacity: 0.75 }); }   // Aqua Saber: a blade of water
+  { const w = new THREE.Group(); w.position.set(0, -15, 0); g.userData.armR.add(w); g.userData.tideTrident = w;   // Tide Keeper's Trident: gold with glowing prongs
+    const gd = flatMat(0xffd54f, { metalness: 0.8, roughness: 0.25 }), gl = new THREE.MeshBasicMaterial({ color: 0x18ffff }); addTo(w, new THREE.CylinderGeometry(1.4, 1.4, 70, 6).rotateX(Math.PI / 2), gd, 0, 0, 24);
+    addTo(w, new THREE.BoxGeometry(12, 1.6, 1.6), gd, 0, 0, 56); for (const sx of [-1, 0, 1]) addTo(w, new THREE.ConeGeometry(1.6, 12, 5).rotateX(Math.PI / 2), gl, sx * 5, 0, 63); addTo(w, new THREE.SphereGeometry(2.6, 8, 6), gl, 0, 0, 54); }
   { const as = kat('arcticSword', 0xffd54f, 0x0288d1, 0x80d8ff); as.scale.set(1, 1, 1.05); as.children[2].material = new THREE.MeshStandardMaterial({ color: 0x80d8ff, metalness: 0.3, roughness: 0.1, transparent: true, opacity: 0.85 }); }   // Arctic Sword: a clear blue ice blade
   { const w = new THREE.Group(); w.position.set(0, -15, 0); g.userData.armR.add(w); g.userData.lurkerClaws = w;      // Lurker Claws: a furry white glove with 3 long icy claws
     addTo(w, new THREE.SphereGeometry(4.4, 10, 8), flatMat(0xf5f5f5), 0, 0, 2); const ic = new THREE.MeshStandardMaterial({ color: 0x80d8ff, metalness: 0.3, roughness: 0.1, transparent: true, opacity: 0.9 });
@@ -3967,6 +4024,71 @@ function buildEnemy(type) {
       addTo(jt, new THREE.CylinderGeometry(r * 0.05, r * 0.05, r * 1.3, 6).rotateX(Math.PI / 2), flatMat(0x90a4ae), 0, 0, r * 0.5);
       addTo(jt, new THREE.BoxGeometry(r * 0.05, r * 0.25, r * 0.05), flatMat(0x90a4ae), 0, r * 0.12, r * 0.2);
     }
+  } else if (type === 'oceanSoldier' || type === 'waterFighter' || type === 'tideKeeper' || type === 'seaBeast') {
+    // Forgotten Island (the designer named them, Tim drew them):
+    // Ocean Soldiers: soldiers in blue-and-silver armor, a helmet with a fin crest, a round shell shield and a trident-spear.
+    // Water Fighters: martial artists in a light-blue gi with bare arms, a blue headband, and balls of water spinning around their fists.
+    // The Tide Keeper: a GIANT old sea guardian: teal scales, a long seaweed beard, a crown of shells and coral, a cape of kelp and a huge glowing trident.
+    // Sea Beasts: scary deep-sea monsters: a fat dark-teal body, a huge jaw with sharp teeth, fins, spikes and a glowing lure on their head.
+    const glow = new THREE.MeshBasicMaterial({ color: 0x18ffff }), black = flatMat(0x1a1a1a), skin = flatMat(0xf1c27d), silver = new THREE.MeshStandardMaterial({ color: 0xcfd8dc, metalness: 0.7, roughness: 0.3 }), water = waterMat(0x4fc3f7, 0.6);
+    const legs = (mat, boot) => { for (const sx of [-1, 1]) {
+      addTo(g, new THREE.CapsuleGeometry(r * 0.2, r * 0.6, 2, 6), mat, sx * r * 0.3, r * 0.45, 0);
+      addTo(g, new THREE.CylinderGeometry(r * 0.24, r * 0.24, r * 0.25, 8), boot, sx * r * 0.3, r * 0.15, r * 0.04); } };
+    const arms = (mat, x = 0.78, rad = 0.17) => {
+      parts.armL = addTo(g, new THREE.CapsuleGeometry(r * rad, r * 0.8, 2, 6), mat, -r * x, r * 1.45, 0);
+      parts.armR = addTo(g, new THREE.CapsuleGeometry(r * rad, r * 0.8, 2, 6), mat, r * x, r * 1.45, 0); };
+    const hand = () => { const h = new THREE.Group(); h.position.set(0, -r * 0.5, 0); parts.armR.add(h); return h; };
+    if (type === 'oceanSoldier') {
+      const armor = new THREE.MeshStandardMaterial({ color: 0x1565c0, metalness: 0.6, roughness: 0.3 });
+      parts.body = addTo(g, new THREE.CapsuleGeometry(r * 0.52, r * 0.8, 3, 8), armor, 0, r * 1.35, 0);
+      addTo(g, new THREE.BoxGeometry(r * 0.6, r * 0.5, r * 0.06), silver, 0, r * 1.5, r * 0.5);
+      for (const sx of [-1, 1]) addTo(g, new THREE.SphereGeometry(r * 0.25, 8, 6), silver, sx * r * 0.62, r * 1.95, 0);
+      addTo(g, new THREE.SphereGeometry(r * 0.42, 12, 10), skin, 0, r * 2.42, 0);
+      addTo(g, new THREE.SphereGeometry(r * 0.46, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), silver, 0, r * 2.48, 0);      // a helmet...
+      addTo(g, new THREE.ConeGeometry(r * 0.22, r * 0.6, 3), flatMat(0x0288d1), 0, r * 2.9, -r * 0.05).scale.z = 0.3;   // ...with a fin crest
+      for (const sx of [-1, 1]) addTo(g, new THREE.SphereGeometry(r * 0.06, 6, 6), black, sx * r * 0.15, r * 2.45, r * 0.38);
+      legs(armor, silver); arms(armor);
+      const sh = new THREE.Group(); sh.position.set(0, -r * 0.3, r * 0.25); parts.armL.add(sh);                              // a shell shield
+      for (let i = 0; i < 7; i++) addTo(sh, new THREE.ConeGeometry(r * 0.12, r * 0.7, 4).rotateX(Math.PI / 2), flatMat(i % 2 ? 0xffccbc : 0xffab91), 0, 0, 0).rotation.z = (i - 3) * 0.3;
+      const sp = hand(); addTo(sp, new THREE.CylinderGeometry(r * 0.05, r * 0.05, r * 2.6, 6).rotateX(Math.PI / 2), silver, 0, 0, r * 0.6);   // a trident-spear
+      for (const sx of [-1, 0, 1]) addTo(sp, new THREE.ConeGeometry(r * 0.06, r * 0.4, 5).rotateX(Math.PI / 2), silver, sx * r * 0.12, 0, r * 2.0);
+    } else if (type === 'waterFighter') {
+      const gi = flatMat(0x81d4fa);
+      parts.body = addTo(g, new THREE.CapsuleGeometry(r * 0.5, r * 0.8, 3, 8), gi, 0, r * 1.35, 0);
+      addTo(g, new THREE.CylinderGeometry(r * 0.53, r * 0.53, r * 0.14, 12), flatMat(0x0d47a1), 0, r * 1.0, 0);             // a dark blue belt
+      addTo(g, new THREE.BoxGeometry(r * 0.4, r * 0.5, r * 0.05), skin, 0, r * 1.6, r * 0.48);
+      addTo(g, new THREE.SphereGeometry(r * 0.42, 12, 10), skin, 0, r * 2.42, 0);
+      addTo(g, new THREE.TorusGeometry(r * 0.43, r * 0.06, 6, 16).rotateX(Math.PI / 2), flatMat(0x0288d1), 0, r * 2.55, 0);   // a headband
+      addTo(g, new THREE.SphereGeometry(r * 0.44, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2.6), flatMat(0x263238), 0, r * 2.5, 0);
+      for (const sx of [-1, 1]) addTo(g, new THREE.SphereGeometry(r * 0.06, 6, 6), black, sx * r * 0.15, r * 2.45, r * 0.38);
+      legs(gi, skin); arms(skin, 0.78, 0.16);
+      for (const a of [parts.armL, parts.armR]) { addTo(a, new THREE.SphereGeometry(r * 0.22, 8, 6), skin, 0, -r * 0.5, 0); addTo(a, new THREE.TorusGeometry(r * 0.32, r * 0.06, 6, 14), water, 0, -r * 0.5, 0).rotation.x = Math.PI / 2; addTo(a, new THREE.SphereGeometry(r * 0.3, 10, 8), water, 0, -r * 0.5, 0); }   // water around the fists
+    } else if (type === 'tideKeeper') {
+      const scale = flatMat(0x00897b), dk = flatMat(0x004d40), kelp = flatMat(0x2e7d32, { side: THREE.DoubleSide }), coral = flatMat(0xff7043);
+      parts.body = addTo(g, new THREE.CapsuleGeometry(r * 0.56, r * 0.85, 3, 10), scale, 0, r * 1.4, 0);
+      for (let i = 0; i < 12; i++) addTo(g, new THREE.SphereGeometry(r * 0.09, 6, 5), dk, rand(-0.4, 0.4) * r, r * rand(1.0, 1.9), r * 0.5);   // scales
+      addTo(g, new THREE.CylinderGeometry(r * 0.7, r * 1.05, r * 2.1, 14, 1, true, Math.PI * 0.6, Math.PI * 0.8), kelp, 0, r * 1.3, 0);   // a cape of kelp
+      addTo(g, new THREE.SphereGeometry(r * 0.48, 14, 12), scale, 0, r * 2.48, 0);
+      for (const sx of [-1, 1]) { addTo(g, new THREE.SphereGeometry(r * 0.08, 8, 6), glow, sx * r * 0.17, r * 2.53, r * 0.42); addTo(g, new THREE.ConeGeometry(r * 0.1, r * 0.4, 4), dk, sx * r * 0.5, r * 2.5, 0).rotation.z = -sx * 1.2; }   // glowing eyes and fin ears
+      for (let i = 0; i < 6; i++) addTo(g, new THREE.CapsuleGeometry(r * 0.04, r * (0.5 + (i % 2) * 0.3), 2, 4), kelp, (i - 2.5) * r * 0.09, r * 1.95, r * 0.42);   // a long seaweed beard
+      const cr = new THREE.Group(); cr.position.set(0, r * 2.95, 0); g.add(cr);                                            // a crown of shells and coral
+      for (let i = 0; i < 7; i++) { const an = i / 7 * Math.PI * 2; addTo(cr, new THREE.ConeGeometry(r * 0.07, r * (i % 2 ? 0.3 : 0.45), 5), i % 2 ? coral : flatMat(0xffe0b2), Math.sin(an) * r * 0.35, r * 0.15, Math.cos(an) * r * 0.35); }
+      addTo(cr, new THREE.TorusGeometry(r * 0.38, r * 0.05, 6, 16).rotateX(Math.PI / 2), flatMat(0xffd54f), 0, 0, 0);
+      legs(scale, dk); arms(scale, 0.85, 0.2);
+      const tr = hand(); addTo(tr, new THREE.CylinderGeometry(r * 0.06, r * 0.06, r * 3, 6).rotateX(Math.PI / 2), flatMat(0xffd54f), 0, 0, r * 0.8);   // a HUGE glowing trident
+      for (const sx of [-1, 0, 1]) addTo(tr, new THREE.ConeGeometry(r * 0.08, r * 0.6, 5).rotateX(Math.PI / 2), glow, sx * r * 0.2, 0, r * 2.5);
+      addTo(tr, new THREE.BoxGeometry(r * 0.5, r * 0.08, r * 0.08), flatMat(0xffd54f), 0, 0, r * 2.2);
+      for (let i = 0; i < 6; i++) { const an = i / 6 * Math.PI * 2; addTo(g, new THREE.SphereGeometry(r * 0.12, 8, 6), water, Math.cos(an) * r * 1.1, r * (0.4 + (i % 3) * 0.6), Math.sin(an) * r * 1.1); }   // water bubbles floating around him
+    } else {
+      const sk = flatMat(0x00695c), dk = flatMat(0x003d33), teeth = flatMat(0xfafafa);
+      parts.body = addTo(g, new THREE.SphereGeometry(r * 0.85, 14, 10), sk, 0, r * 1.2, 0); parts.body.scale.set(1, 0.9, 1.3);   // a fat round body
+      const jaw = addTo(g, new THREE.SphereGeometry(r * 0.75, 12, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), dk, 0, r * 1.05, r * 0.5); jaw.scale.set(1, 0.7, 1);   // a huge lower jaw
+      for (let i = 0; i < 8; i++) { const a = (i / 7 - 0.5) * 2.2; addTo(g, new THREE.ConeGeometry(r * 0.07, r * 0.3, 4).rotateX(Math.PI), teeth, Math.sin(a) * r * 0.6, r * 1.15, r * 0.5 + Math.cos(a) * r * 0.55); addTo(g, new THREE.ConeGeometry(r * 0.06, r * 0.25, 4), teeth, Math.sin(a) * r * 0.55, r * 0.95, r * 0.5 + Math.cos(a) * r * 0.5); }   // SHARP teeth
+      for (const sx of [-1, 1]) { addTo(g, new THREE.SphereGeometry(r * 0.12, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffeb3b }), sx * r * 0.45, r * 1.6, r * 0.75); addTo(g, new THREE.ConeGeometry(r * 0.25, r * 0.7, 3), dk, sx * r * 0.85, r * 1.2, 0).rotation.z = -sx * 1.3; }   // yellow eyes and side fins
+      for (let i = 0; i < 4; i++) addTo(g, new THREE.ConeGeometry(r * 0.1, r * 0.45, 4), dk, 0, r * 2.0 - i * r * 0.05, -r * 0.2 - i * r * 0.3);   // spikes on the back
+      addTo(g, new THREE.CylinderGeometry(r * 0.03, r * 0.03, r * 0.8, 4), dk, 0, r * 2.3, r * 0.5).rotation.x = 0.8; addTo(g, new THREE.SphereGeometry(r * 0.12, 8, 6), glow, 0, r * 2.55, r * 0.85);   // a glowing lure
+      legs(sk, dk);
+    }
   } else if (type === 'arcticWarrior' || type === 'snowLurker' || type === 'iceAdmiral') {
     // Frozen Castle (the designer named them, Tim drew them):
     // Arctic Warriors: knights in white-and-ice armor with a fur cloak, a helmet with an ice crest, a round ice shield and a sword.
@@ -4513,7 +4635,7 @@ function buildEnemy(type) {
     if (king) addTo(g, new THREE.CylinderGeometry(r * 0.4, r * 0.45, r * 0.35, 6, 1, true), M(0xffd54f), 0, r * 2.5, r * 0.1).material.side = THREE.DoubleSide;
   }
   if (ENEMY[type].boss || ENEMY[type].mini) {
-    parts.aura = new THREE.Mesh(new THREE.SphereGeometry(r * 1.7, 16, 12), new THREE.MeshBasicMaterial({ color: type === 'iceAdmiral' ? 0x40c4ff : type === 'darkbeard' ? 0x7c4dff : type === 'cursedCaptain' || type === 'capCursebeard' ? 0x76ff03 : type === 'magmaSage' ? 0xff6d00 : type === 'smokeAdmiral' ? 0xbdbdbd : type === 'frostMonarch' ? 0x80d8ff : type === 'mrUndead' ? 0x00e676 : type === 'fajita' ? 0xc6ff00 : type === 'jimothy' ? 0x76ff03 : type === 'gemLord' ? 0xe040fb : type === 'aeon' ? 0xb388ff : type === 'vesselCreator' ? 0x1de9b6 : type === 'enru' ? 0xffeb3b : type === 'wsker' ? 0x40c4ff : type === 'crabKing' ? 0xff5252 : type === 'chef' ? 0xff9100 : type === 'yeti' ? 0x40c4ff : type === 'crocodile' ? 0x76ff03 : type === 'sentation' ? 0xd500f9 : type === 'headOfDeport' ? 0xffd54f : type === 'skyMonarch' ? 0xfff59d : type === 'flamingo' ? 0xff4081 : type === 'champion' ? 0xffd54f : type === 'magmaGeneral' ? 0xff3d00 : type === 'keeper' ? 0x536dfe : type === 'chiefKeeper' ? 0xffd54f : 0x7c4dff, transparent: true, opacity: 0.18, depthWrite: false }));
+    parts.aura = new THREE.Mesh(new THREE.SphereGeometry(r * 1.7, 16, 12), new THREE.MeshBasicMaterial({ color: type === 'tideKeeper' ? 0x18ffff : type === 'iceAdmiral' ? 0x40c4ff : type === 'darkbeard' ? 0x7c4dff : type === 'cursedCaptain' || type === 'capCursebeard' ? 0x76ff03 : type === 'magmaSage' ? 0xff6d00 : type === 'smokeAdmiral' ? 0xbdbdbd : type === 'frostMonarch' ? 0x80d8ff : type === 'mrUndead' ? 0x00e676 : type === 'fajita' ? 0xc6ff00 : type === 'jimothy' ? 0x76ff03 : type === 'gemLord' ? 0xe040fb : type === 'aeon' ? 0xb388ff : type === 'vesselCreator' ? 0x1de9b6 : type === 'enru' ? 0xffeb3b : type === 'wsker' ? 0x40c4ff : type === 'crabKing' ? 0xff5252 : type === 'chef' ? 0xff9100 : type === 'yeti' ? 0x40c4ff : type === 'crocodile' ? 0x76ff03 : type === 'sentation' ? 0xd500f9 : type === 'headOfDeport' ? 0xffd54f : type === 'skyMonarch' ? 0xfff59d : type === 'flamingo' ? 0xff4081 : type === 'champion' ? 0xffd54f : type === 'magmaGeneral' ? 0xff3d00 : type === 'keeper' ? 0x536dfe : type === 'chiefKeeper' ? 0xffd54f : 0x7c4dff, transparent: true, opacity: 0.18, depthWrite: false }));
     parts.aura.position.y = r; g.add(parts.aura);
   }
   g.userData.parts = parts;
@@ -4540,11 +4662,13 @@ function updateCamera(dt, snap) {
     ty = Math.max(ty, lavaH(I, tx, tz) + 25);
     if (Math.hypot(p.x - V.cx, p.y - V.cy) < V.rc) ty = Math.max(ty, V.top + 20);
   } }
+  const up = Math.max(0, -cs.pitch);                                  // looking up: the camera stays just above the ground...
+  if (up > 0) ty = Math.max(ty, groundAt(tx, tz, 0, p.h + 40) + 12);
   const k = snap ? 1 : 1 - Math.exp(-dt * 10);
   camera.position.x += (tx - camera.position.x) * k;
   camera.position.y += (ty - camera.position.y) * k;
   camera.position.z += (tz - camera.position.z) * k;
-  camera.lookAt(p.x + fx * 60, 26 + p.h, p.y + fz * 60);   // look a bit ahead of your character
+  camera.lookAt(p.x + fx * 60, 26 + p.h + up * 520, p.y + fz * 60);   // look a bit ahead of your character (...and tilts up toward the sky)
 }
 
 // ---------- sync 3D objects with the game every frame ----------
@@ -4636,8 +4760,18 @@ function sync3D() {
       v.children.forEach((c, i) => { if (i) { c.rotation.z = clock * (4 + i * 2) * (i % 2 ? 1 : -1); c.position.y = -4 + ((i - 1) * 4 + clock * 6) % 12; } });
       const pop = 1 + voidEquipT * 2.5; v.scale.setScalar(pop); v.children[0].material.opacity = 0.35 + Math.sin(clock * 6) * 0.12 + voidEquipT * 0.4; } }
   for (const la of legAuras) { la.visible = hasAbil('legAura'); la.material.opacity = 0.3 + Math.sin(clock * 6) * 0.12; la.scale.setScalar(1 + Math.sin(clock * 6) * 0.06); }
+  if (!u.skFin) { u.skFin = new THREE.Mesh(new THREE.ConeGeometry(5, 18, 3), flatMat(0x546e7a)); u.skFin.scale.z = 0.3; u.skFin.position.set(0, 8, -9); u.skFin.rotation.x = -0.35; u.body.add(u.skFin); }   // Sharkman Karate: a shark fin on your back!
+  u.skFin.visible = save.equipped === 'sharkmanKarate';
+  if (!u.skHands) u.skHands = [u.armL, u.armR].map(arm => { const h = sharkMesh(0.2); h.position.set(0, -15, 4); arm.add(h);   // Sharkman Karate: your fists turn into SHARK HEADS
+    const glow = new THREE.Mesh(new THREE.SphereGeometry(9, 10, 8), new THREE.MeshBasicMaterial({ color: 0x18ffff, transparent: true, opacity: 0.25, depthWrite: false })); glow.position.set(0, -15, 4); arm.add(glow); h.userData.glow = glow; return h; });
+  { const on = save.equipped === 'sharkmanKarate', fight = p.swing > 0 || !!okfAnim;
+    u.skHands.forEach((h, i) => { h.visible = on; h.userData.glow.visible = on; if (!on) return;
+      const P = h.userData.parts; P.jaw.rotation.x = fight ? Math.abs(Math.sin(clock * 30 + i)) * 0.9 : 0.15 + Math.abs(Math.sin(clock * 3 + i * 1.5)) * 0.35;   // CHOMP CHOMP when you fight, a slow bite when you don't
+      P.tail.rotation.y = Math.sin(clock * (fight ? 20 : 6) + i) * 0.5; h.scale.setScalar(0.2 * (fight ? 1.35 : 1));
+      h.userData.glow.material.opacity = 0.18 + Math.sin(clock * 5 + i) * 0.08 + (fight ? 0.2 : 0); h.userData.glow.scale.setScalar(fight ? 1.5 : 1);
+      if (fight && Math.random() < 0.25) { const wp = h.getWorldPosition(new THREE.Vector3()); burst(wp.x, wp.z, SHARK_COLORS, 1, 50, wp.y); } }); }
   for (const w of [u.okfL, u.okfR]) { w.visible = save.equipped === 'oceanKungFu'; w.rotation.y = clock * 7; w.scale.setScalar(okfAnim ? 1.6 : 1); }
-  if (okfAnim && save.equipped === 'oceanKungFu') {   // Ocean Kung Fu: your whole body does the kung fu move!
+  if (okfAnim && (save.equipped === 'oceanKungFu' || save.equipped === 'sharkmanKarate')) {   // Ocean Kung Fu: your whole body does the kung fu move!
     const a = okfAnim, k = Math.min(1, a.t / a.dur), s = Math.sin(k * Math.PI);
     if (a.k === 'z') {             // Tidal Palm: pull both hands back... then SHOVE them forward in a low lunge
       const f = clamp((k - 0.25) / 0.12, 0, 1), back = k < 0.25 ? k / 0.25 : 1 - f;
@@ -4820,6 +4954,8 @@ function drawHUD() {
     if (tp) { const d = dist(player, tp), q = d < 1500 && proj(tp.x, tp.y, 95);
       if (q) { const nxt = nextAbility(); if (nxt && save.level >= 0) label('!', q.x, q.y - 22 - Math.abs(Math.sin(clock * 4)) * 5, 28, '#ffab40', 900, 5);
         label('🏛️ Ability Teacher', q.x, q.y, 15, '#ffab40', 900, 4); if (d < 90 && $('shop').hidden) label('Press E to learn abilities', q.x, q.y + 18, 14, '#ffffff', 800, 4); } } }
+  { const op = fishyPos(); if (op) { const d = dist(player, op), q = d < 1400 && proj(op.x, op.y, 90);
+    if (q) { label('🦈 Fishynaka the Reformed', q.x, q.y, 15, '#4fc3f7', 900, 4); if (d < 80 && $('shop').hidden) label('Press E to talk', q.x, q.y + 18, 14, '#ffffff', 800, 4); } } }
   { const op = piriPos(); if (op) { const d = dist(player, op), q = d < 1400 && proj(op.x, op.y, 90);
     if (q) { label('🌌 Pirishima the Reformed', q.x, q.y, 15, '#b388ff', 900, 4); if (d < 80 && $('shop').hidden) label('Press E to talk', q.x, q.y + 18, 14, '#ffffff', 800, 4); } } }
   { const op = rodaPos(); if (op) { const d = dist(player, op), q = d < 1400 && proj(op.x, op.y, 90);
@@ -4905,7 +5041,7 @@ cv.addEventListener('pointerdown', e => {
 cv.addEventListener('pointermove', e => {
   if (!dragging) return;
   camState.yaw -= (e.clientX - lastX) * 0.006;
-  camState.pitch = clamp(camState.pitch + (e.clientY - lastY) * 0.004, 0.08, 1.1);
+  camState.pitch = clamp(camState.pitch + (e.clientY - lastY) * 0.004, -0.9, 1.1);   // (below 0 = the camera goes low and you LOOK UP: the designer asked for it)
   lastX = e.clientX; lastY = e.clientY;
 });
 cv.addEventListener('pointerup', e => { if (e.button === 2) dragging = false; });
@@ -4935,12 +5071,12 @@ window.addEventListener('keydown', e => {
   if (k === 'e') {
     if (player.boat) leaveShip();
     else if (nearShip()) boardShip();
-    else if (!openChest() && !openLift() && !openShop() && !openNaka() && !openOsahi() && !openOsahi2() && !openRoda() && !openPiri() && !summonDarkbeard() && !openStyleShop() && !openGunShop() && !openShipShop() && !openTeacher()) talk();
+    else if (!openChest() && !openLift() && !openShop() && !openNaka() && !openOsahi() && !openOsahi2() && !openRoda() && !openPiri() && !openFishy() && !summonDarkbeard() && !openStyleShop() && !openGunShop() && !openShipShop() && !openTeacher()) talk();
   }
   if (['z', 'x', 'c', 'v', 'y'].includes(k) && !e.repeat) {
     if (save.equipped === 'power') usePower(k);
     else if (save.equipped === 'voidStep' || save.equipped === 'universeStep') voidMove(k);
-    else if (save.equipped === 'oceanKungFu') okfMove(k);
+    else if (save.equipped === 'oceanKungFu' || save.equipped === 'sharkmanKarate') okfMove(k);
     else if (save.equipped === 'static' || save.equipped === 'dracoBreath' || save.equipped === 'superhuman') xStyleMove(save.equipped, k);
     else if (save.power && clock - (window.__hintT || -9) > 4) { window.__hintT = clock; toast(`Press 2 to hold your ${POWERS[save.power].icon} power, then use its moves!`, '#cfd8dc', 2.5); }
   }
@@ -4977,6 +5113,7 @@ $('btnSerenity').addEventListener('click', () => {   // the admin boat
 $('btnLegend').addEventListener('click', () => giveItem('legendaryScroll', 1));
 $('btnAdminScroll').addEventListener('click', () => giveItem('adminScroll', 1));
 $('btnBosses').addEventListener('click', respawnBosses);
+$('btnOkfKills').addEventListener('click', () => { save.okfKills = (save.okfKills || 0) + 500; persist(); toast(`🌊 Ocean Kung Fu kills: ${save.okfKills}`, '#4fc3f7', 2); });
 $('btnVoidKills').addEventListener('click', () => { save.voidKills = (save.voidKills || 0) + 150; persist(); toast(`🦵 Void Step kills: ${save.voidKills}`, '#b388ff', 2); });
 function respawnBosses() {          // admin: bring back EVERY boss on this island right now (the island boss, raid bosses, and Darkbeard on Cursed Land)
   let n = 0;
@@ -5091,6 +5228,13 @@ const ITEMS = {
   cursedAnchor:     { name: 'Cursed Anchor',    icon: '⚓', type: 'weapon', dmg: 26, reach: 50, cd: 0.42, slam: true, desc: "Cap Cursebeard's giant glowing anchor. Every hit SLAMS the ground! Dropped by Cap Cursebeard." },
   weirdoRevolver:   { name: 'Weirdo Revolver',  icon: '🔫', type: 'weapon', gun: 'weird', dmg: 28, reach: 0, range: 700, cd: 0.45, desc: "El Rodaniel's purple revolver with a googly eye. Every shot does something WEIRD: it bounces to other enemies, explodes into rainbow goo, or freezes the enemy with a HONK!" },
   darkBlade:        { name: 'Dark Blade',       icon: '⚔️', type: 'weapon', dmg: 115, reach: 58, cd: 0.26, dblade: true, desc: "A HIGH-TECH sword with a black energy blade, glowing cyan and purple edges and spinning hologram rings. Every swing shoots an energy slash, and every 4th hit OVERCLOCKS and chains lightning! Dropped by Darkbeard, or from El Rodaniel if you show him a Cheese Acorn." },
+  sharkmanKarate: { name: 'Sharkman Karate', icon: '🦈', type: 'style', dmg: 42, reach: 34, cd: 0.22, desc: 'The ocean\'s strongest fighting style: a better Ocean Kung Fu! Fight like a GREAT WHITE SHARK. Taught by Fishynaka the Reformed on Forgotten Island: 1,000,000,000 acorns, and you must beat 500 enemies with Ocean Kung Fu first.' },
+  oceanBadge:   { name: 'Ocean Badge',    icon: '🔱', type: 'item',   desc: 'A silver trident badge from an Ocean Soldier\'s armor. Dropped by Ocean Soldiers on Forgotten Island.' },
+  waterBead:    { name: 'Water Bead',     icon: '💧', type: 'item',   desc: 'A bead of water that never pops! Dropped by Water Fighters.' },
+  keeperShell:  { name: "Tide Keeper's Shell", icon: '🐚', type: 'trophy', desc: "The magic shell from the Tide Keeper's crown. Hold it to your ear and you can hear the whole ocean. Proof that you beat him!" },
+  tideSpear:    { name: 'Tide Spear',     icon: '🔱', type: 'weapon', dmg: 26.5, reach: 50, cd: 0.32, desc: 'A long silver trident-spear. It reaches really far! Dropped by Ocean Soldiers (rare).' },
+  aquaSaber:    { name: 'Aqua Saber',     icon: '🗡️', type: 'weapon', dmg: 27, reach: 42, cd: 0.24, splash: true, desc: 'A sword with a blade of rushing water. Every hit SPLASHES the enemies around! Dropped by Water Fighters (rare).' },
+  tideTrident:  { name: "Tide Keeper's Trident", icon: '🔱', type: 'weapon', dmg: 30, reach: 54, cd: 0.34, splash: true, slam: true, desc: "The Tide Keeper's giant glowing trident. Every hit SPLASHES and slams the ground! The Tide Keeper drops it half of the time." },
   universeStep: { name: 'Universe Step',  icon: '🌌', type: 'style',  dmg: 38, reach: 34, cd: 0.22, kick: true, desc: 'The AWAKENED Void Step! Your leg glows with a whole galaxy and every move hits way harder. Taught by Pirishima the Reformed on the Frozen Castle: 1,000,000,000 acorns, and you must beat 150 enemies with Void Step first.' },
   arcticBadge:  { name: 'Arctic Badge',   icon: '❄️', type: 'item',   desc: 'A snowflake badge from an Arctic Warrior\'s armor. Dropped by Arctic Warriors on the Frozen Castle.' },
   lurkerFur:    { name: 'Lurker Fur',     icon: '🧶', type: 'item',   desc: 'A tuft of soft white fur. Super warm! Dropped by Snow Lurkers.' },
@@ -5111,6 +5255,10 @@ const ITEMS = {
   shockRod:     { name: 'Shock Rod',      icon: '🔌', type: 'weapon', dmg: 17.5, reach: 40, cd: 0.32, shock: true, desc: 'A metal lab rod with a crackling blue tip. Every hit SHOCKS the enemy so it can\'t move for a moment. Dropped by Lab Assistants (rare).' },
   spikedClub:   { name: 'Spiked Club',    icon: '🏏', type: 'weapon', dmg: 18.2, reach: 42, cd: 0.4, slam: true, desc: 'A heavy club covered in ice spikes. Every hit makes the ground shake! Dropped by Spiked Warriors (rare).' },
   smokeJitte:   { name: 'Smoke Jitte',    icon: '💨', type: 'weapon', dmg: 19, reach: 42, cd: 0.3, smoky: true, desc: "The Smoke Admiral's metal baton. Every hit makes a cloud of smoke that hurts everyone around and makes them lost for a moment. Dropped by the Smoke Admiral." },
+  frostbiteClub: { name: 'Frostbite Club', icon: '🏏', type: 'weapon', dmg: 55, reach: 46, cd: 0.34, yclub: true, desc: 'A giant club of frozen ice with icicle spikes! Every hit FREEZES the enemy. Comes with the Yeti scroll.' },
+  polarityBlade: { name: 'Polarity Blade', icon: '🧲', type: 'weapon', dmg: 60, reach: 46, cd: 0.28, mpull: true, desc: 'A sword that is half RED and half BLUE, like a magnet! Every hit pulls the other enemies close by right into your blade. Comes with the Magnet scroll.' },
+  smogScythe:    { name: 'Smog Scythe',    icon: '☠️', type: 'weapon', dmg: 66, reach: 52, cd: 0.3, gcloud: true, desc: 'A scythe with a blade made of glowing green gas! Every hit POISONS the enemy. Comes with the Gas scroll.' },
+  foxfireFan:    { name: 'Foxfire Fan',    icon: '🪭', type: 'weapon', dmg: 72, reach: 42, cd: 0.24, kfire: true, desc: 'A magic white fan with blue foxfire on top! Every hit BURNS the enemy, and a foxfire jumps to another enemy. Comes with the Kitsune scroll.' },
   tigerClaws:   { name: 'Tiger Claws',    icon: '🐾', type: 'weapon', dmg: 50, reach: 40, cd: 0.22, tclaw: true, desc: 'Orange tiger-striped gauntlets with three long golden claws! Every hit rips 3 claw slashes through the enemy, and they bleed. Comes with the Tiger scroll.' },
   shadowBlade:  { name: 'Shadow Blade',   icon: '🌑', type: 'weapon', dmg: 30, reach: 44, cd: 0.3, shade: true, desc: 'A sword made of pure shadow! Every hit makes a shadow hand grab ANOTHER enemy close by. Comes with the Shadow scroll.' },
   creationLance:{ name: 'Creation Lance', icon: '🔱', type: 'weapon', dmg: 33, reach: 50, cd: 0.32, create: true, desc: 'A shining golden lance! Every hit CREATES a golden spear that flies at another enemy. Comes with the Creation scroll.' },
@@ -5187,7 +5335,7 @@ const ITEMS = {
   rareScroll:     { name: 'Rare Scroll',      icon: '📜', type: 'scroll', rarity: 'Rare',      color: '#42a5f5', desc: 'A glowing blue scroll from a Special Chest. Read it to get a Rare power, like 🔥 Flame!' },
   legendaryScroll:{ name: 'Legendary Scroll', icon: '📜', type: 'scroll', rarity: 'Legendary', color: '#ffd54f', desc: 'A shining golden scroll! It gives you a LEGENDARY power: the strongest powers in the game!' },
   adminScroll:    { name: 'Admin Scroll',     icon: '📜', type: 'scroll', rarity: 'Admin',     color: '#00e5ff', desc: '👑 TOP SECRET! Only admins know about this scroll. It never comes out of a chest.' },
-  mythicalScroll: { name: 'Mythical Scroll',  icon: '📜', type: 'scroll', rarity: 'Mythical',  color: '#ff5252', desc: 'WOW! A super rare red scroll that crackles with magic! It gives you one of the 11 MYTHICAL powers: Gravity, Dinosaur, Dough, Spirit, Tech, Shadow, Creation, Void, Venom, Mammoth or Tiger. The better ones are rarer!' },
+  mythicalScroll: { name: 'Mythical Scroll',  icon: '📜', type: 'scroll', rarity: 'Mythical',  color: '#ff5252', desc: 'WOW! A super rare red scroll that crackles with magic! It gives you one of the 15 MYTHICAL powers: Gravity, Dinosaur, Dough, Spirit, Tech, Shadow, Creation, Void, Venom, Mammoth, Tiger, Yeti, Magnet, Gas or Kitsune. The better ones are rarer!' },
 };
 // what's inside a Special Chest: [scroll, chance]. The chances add up to 1 (= 100%).
 const CHEST_LOOT = [['commonScroll', 0.60], ['rareScroll', 0.25], ['legendaryScroll', 0.12], ['mythicalScroll', 0.03]];
@@ -5196,6 +5344,7 @@ const DROPS = {
   crab: [['crabClaw', 0.3]], monkey: [['banana', 0.35]], gorilla: [['gorillaFur', 0.3]],
   lavaBandit: [['lavaRock', 0.3], ['magmaDagger', 0.08]], lavaSpy: [['lavaRock', 0.45], ['spyKnife', 0.06]], magmaGeneral: [['magmaBadge', 1], ['magmaSword', 0.5]],
   vampire: [['vampireFang', 0.35], ['vampireBlade', 0.08]], zombie: [['oldBone', 0.45], ['zombieCleaver', 0.06]], mrUndead: [['undeadHat', 1], ['ghostCutlass', 0.5]],
+  oceanSoldier: [['oceanBadge', 0.4], ['tideSpear', 0.07]], waterFighter: [['waterBead', 0.4], ['aquaSaber', 0.06]], tideKeeper: [['keeperShell', 1], ['tideTrident', 0.5]],
   arcticWarrior: [['arcticBadge', 0.4], ['arcticSword', 0.07]], snowLurker: [['lurkerFur', 0.4], ['lurkerClaws', 0.06]], iceAdmiral: [['admiralStar', 1], ['admiralIceBlade', 0.5]],
   shipStowaway: [['stolenBread', 0.4], ['rustyCutlass', 0.07]], shipwright: [['shipNails', 0.4], ['shipwrightHammer', 0.06]], shipSteward: [['silverTray', 0.4], ['carvingKnife', 0.06]], shipGeneral: [['generalMedal', 0.4], ['generalSaber', 0.05]], capCursebeard: [['cursebeardHat', 1], ['cursedAnchor', 0.5]],
   lavaNinja: [['ninjaStar', 0.4], ['lavaKatana', 0.07]], magmaBandit: [['magmaRock', 0.4], ['magmaPistol', 0.06]], magmaSage: [['sageBeads', 1], ['sageStaff', 0.5]],
@@ -5210,7 +5359,7 @@ const DROPS = {
 };
 // hotbar: slot 1 is always Combat, then every weapon you own
 // hotbar: slot 1 = your fighting style, slot 2 = your scroll power, then your weapons
-const styleId = () => save.inv[save.style] ? save.style : save.inv.superhuman ? 'superhuman' : save.inv.universeStep ? 'universeStep' : save.inv.dracoBreath ? 'dracoBreath' : save.inv.static ? 'static' : save.inv.oceanKungFu ? 'oceanKungFu' : save.inv.voidStep ? 'voidStep' : 'combat';   // the style you picked (Equip it in the inventory)
+const styleId = () => save.inv[save.style] ? save.style : save.inv.superhuman ? 'superhuman' : save.inv.sharkmanKarate ? 'sharkmanKarate' : save.inv.universeStep ? 'universeStep' : save.inv.dracoBreath ? 'dracoBreath' : save.inv.static ? 'static' : save.inv.oceanKungFu ? 'oceanKungFu' : save.inv.voidStep ? 'voidStep' : 'combat';   // the style you picked (Equip it in the inventory)
 // only ONE of each in the hotbar: 1 fighting style, 2 power, 3 sword, 4 gun (pick which sword/gun with Equip in the inventory)
 // a scroll's own weapon (Wax Sword, Spear of Light, Ice Trident) does NOT go in the sword slot: you use it while holding your power (slot 2)
 // Which weapon is the strongest? The game works it out by itself from the damage numbers, so it's never wrong
@@ -5221,7 +5370,7 @@ function bestTag(id) {
   const g = weaponGroup(id), top = Math.max(...Object.keys(ITEMS).filter(i => ITEMS[i].type === 'weapon' && !ITEMS[i].admin && weaponGroup(i) === g).map(i => ITEMS[i].dmg));
   return it.dmg === top ? ` <b style="color:#ffd54f">⭐ The strongest ${g} in the game!</b>` : '';
 }
-const POWER_WEAPON = { wax: 'waxSword', light: 'lightSpear', ice: 'iceTrident', dark: 'darkDaggers', rubber: 'rubberFist', magma: 'magmaSaber', music: 'maestroBaton', thunder: 'thunderboltBlade', blizzard: 'blizzardScythe', bug: 'silkWhip', quake: 'earthHammer', phoenix: 'phoenixFeather', gravity: 'gravityMace', dinosaur: 'fangAxe', dough: 'doughMallet', spirit: 'spiritScythe', tech: 'plasmaBlade', shadow: 'shadowBlade', creation: 'creationLance', void: 'voidKatana', venom: 'venomFang', mammoth: 'mammothTusk', tiger: 'tigerClaws' };   // the weapon that comes with each scroll
+const POWER_WEAPON = { wax: 'waxSword', light: 'lightSpear', ice: 'iceTrident', dark: 'darkDaggers', rubber: 'rubberFist', magma: 'magmaSaber', music: 'maestroBaton', thunder: 'thunderboltBlade', blizzard: 'blizzardScythe', bug: 'silkWhip', quake: 'earthHammer', phoenix: 'phoenixFeather', gravity: 'gravityMace', dinosaur: 'fangAxe', dough: 'doughMallet', spirit: 'spiritScythe', tech: 'plasmaBlade', shadow: 'shadowBlade', creation: 'creationLance', void: 'voidKatana', venom: 'venomFang', mammoth: 'mammothTusk', tiger: 'tigerClaws', yeti: 'frostbiteClub', magnet: 'polarityBlade', gas: 'smogScythe', kitsune: 'foxfireFan' };   // the weapon that comes with each scroll
 const isScrollWpn = id => Object.values(POWER_WEAPON).includes(id);
 const scrollWeapon = () => save.power && POWER_WEAPON[save.power] && save.inv[POWER_WEAPON[save.power]] ? POWER_WEAPON[save.power] : null;
 const heldWeaponId = () => save.equipped === 'power' ? scrollWeapon() : save.equipped;   // the weapon you can see in your hand
@@ -5254,6 +5403,7 @@ function equip(id) {
   const was = save.equipped; save.equipped = id; if (ITEMS[id] && ITEMS[id].type === 'style') save.style = id; persist();
   if (id === 'voidStep' && was !== 'voidStep') { voidEquipT = 1; burst(p.x, p.y, VOID_COLORS, 30, 160, 10); toast('🦵 Void Step!', '#b388ff', 1.5); }
   if (id === 'universeStep' && was !== 'universeStep') { voidEquipT = 1; burst(p.x, p.y, UNI_COLORS, 40, 200, 10); toast('🌌 Universe Step!', '#ffd54f', 1.5); }
+  if (id === 'sharkmanKarate' && was !== 'sharkmanKarate') { burst(p.x, p.y, SHARK_COLORS, 40, 200, 10); toast('🦈 Sharkman Karate!', '#4fc3f7', 1.5); }
   if (id === 'oceanKungFu' && was !== 'oceanKungFu') { burst(p.x, p.y, OCEAN_COLORS, 30, 160, 10); toast('🌊 Ocean Kung Fu!', '#4fc3f7', 1.5); }
 }
 let voidEquipT = 0;
@@ -5525,6 +5675,34 @@ const POWERS = {
     v: { name: 'Tiger Transformation', icon: '🐅', cd: 1 },
     y: { name: 'A Thousand Tigers',    icon: '🐾', cd: 40 },
   } },
+  yeti: { name: 'Yeti', icon: '🦍', moves: {   // the 12th MYTHICAL scroll (the designer's idea, Tim made the moves). Comes with the Frostbite Club (M1)
+    z: { name: 'Avalanche Punch',      icon: '🥶', cd: 5 },
+    x: { name: 'Snowball Barrage',     icon: '⚪', cd: 8 },
+    c: { name: 'Blizzard Ride',        icon: '🌨️', cd: 1 },
+    v: { name: 'Yeti Transformation',  icon: '🦍', cd: 1 },
+    y: { name: 'Eternal Winter',       icon: '❄️', cd: 40 },
+  } },
+  magnet: { name: 'Magnet', icon: '🧲', moves: {   // the 13th MYTHICAL scroll (the designer's idea, Tim made the moves). Comes with the Polarity Blade (M1)
+    z: { name: 'Magnetic Pull',        icon: '🧲', cd: 5 },
+    x: { name: 'Scrap Storm',          icon: '🔩', cd: 8 },
+    c: { name: 'Magnet Surf',          icon: '🛸', cd: 1 },
+    v: { name: 'Iron Titan Transformation', icon: '🦾', cd: 1 },
+    y: { name: 'Polarity Reversal',    icon: '🔄', cd: 40 },
+  } },
+  gas: { name: 'Gas', icon: '☁️', moves: {   // the 14th MYTHICAL scroll (the designer's idea, Tim made the moves). Comes with the Smog Scythe (M1)
+    z: { name: 'Toxic Cloud',          icon: '☁️', cd: 5 },
+    x: { name: 'Gas Bomb',             icon: '💣', cd: 8 },
+    c: { name: 'Cloud Rider',          icon: '🌫️', cd: 1 },
+    v: { name: 'Gas Giant Transformation', icon: '😶‍🌫️', cd: 1 },
+    y: { name: 'Ignition',             icon: '🔥', cd: 40 },
+  } },
+  kitsune: { name: 'Kitsune', icon: '🦊', moves: {   // the 15th and BEST MYTHICAL scroll (the designer's idea, Tim made the moves). Comes with the Foxfire Fan (M1)
+    z: { name: 'Foxfire Orbs',         icon: '🔵', cd: 5 },
+    x: { name: 'Spirit Dash',          icon: '🦊', cd: 8 },
+    c: { name: 'Nine-Tail Flight',     icon: '🌙', cd: 1 },
+    v: { name: 'Kitsune Transformation', icon: '🦊', cd: 1 },
+    y: { name: 'Heavenly Foxfire',     icon: '🏮', cd: 40 },
+  } },
   bug: { name: 'Bug', icon: '🕷️', moves: {   // the 5th LEGENDARY scroll (the designer's design). Comes with the Silk Whip (M1)
     z: { name: 'Web Strangle',               icon: '🕸️', cd: 5 },
     x: { name: 'Bird Cage',                  icon: '🐦', cd: 10 },
@@ -5609,6 +5787,10 @@ const AWAKEN = {
   creation: { z: 'Spears of Heaven',  x: 'Temple Prison',     c: 'Golden Throne',     v: 'Titan Creation',     y: 'Big Bang' },
   void:     { z: 'Reality Tear',      x: 'Black Star Orbs',   c: 'Dimension Walker',  v: 'Space Cutter',       y: 'End of the Universe' },
   venom:    { z: 'Acid Rain Spit',    x: 'Swamp of Doom',     c: 'Plague Wings',      v: 'Hydra King Form',    y: 'Ocean of Venom' },
+  yeti:     { z: 'Glacier Punch',     x: 'Snowball Avalanche', c: 'Whiteout Ride',     v: 'Ancient Yeti Form',  y: 'The Endless Winter' },
+  magnet:   { z: 'Black Hole Pull',   x: 'Junkyard Tornado',  c: 'Railgun Surf',      v: 'Mega Titan Form',    y: 'Planet Magnet' },
+  gas:      { z: 'Plague Cloud',      x: 'Mega Gas Bomb',     c: 'Storm Cloud Rider', v: 'Toxic Planet Form',  y: 'Supernova Ignition' },
+  kitsune:  { z: 'Ninefold Foxfire',  x: 'Phantom Fox Dash',  c: 'Moonlight Flight',  v: 'Celestial Fox Form', y: 'Foxfire of the Gods' },
   tiger:    { z: 'Shredding Claws',   x: 'King Pounce',       c: 'Storm Tiger',       v: 'Tiger King Form',    y: 'Ten Thousand Tigers' },
   mammoth:  { z: 'Mega Tusk Rampage', x: 'World Stomp',       c: 'Iceberg Throne',    v: 'Ancient Titan Form', y: 'Absolute Zero' },
   tech:     { z: 'Hyper Beam',        x: 'Mech Squadron',     c: 'Rocket Armor',      v: 'Titan Mech Form',          y: 'Death Star Laser' },
@@ -5631,7 +5813,7 @@ const awakened = (pw, k) => !!((save.awk || {})[pw] || {})[k];
 const moveName = (pw, k) => awakened(pw, k) && AWAKEN[pw] ? AWAKEN[pw][k] : POWERS[pw].moves[k].name;
 const awkTag = pw => { const n = MOVE_KEYS.filter(k => awakened(pw, k)).length; return n ? ` <span style="color:#ffd54f;font-weight:800;font-size:12px;text-shadow:0 0 6px #ffab00">✨ AWAKENED${n < 5 ? ` (${n}/5)` : ''}</span>` : ''; };   // the gold tag in the Perm Shop
 const awkPrice = pw => AWK_PRICE[rarityOf(pw) || 'Common'] || 20000;
-const SCROLL_POWERS = { Common: ['glass', 'slime', 'wax', 'coal', 'karate', 'rocket'], Rare: ['flame', 'light', 'ice', 'gem', 'iron', 'dark', 'rubber'], Legendary: ['magma', 'music', 'thunder', 'blizzard', 'bug', 'quake', 'phoenix'], Mythical: ['gravity', 'dinosaur', 'dough', 'spirit', 'tech', 'shadow', 'creation', 'void', 'venom', 'mammoth', 'tiger'], Admin: ['portal'] };   // which powers each kind of scroll can give
+const SCROLL_POWERS = { Common: ['glass', 'slime', 'wax', 'coal', 'karate', 'rocket'], Rare: ['flame', 'light', 'ice', 'gem', 'iron', 'dark', 'rubber'], Legendary: ['magma', 'music', 'thunder', 'blizzard', 'bug', 'quake', 'phoenix'], Mythical: ['gravity', 'dinosaur', 'dough', 'spirit', 'tech', 'shadow', 'creation', 'void', 'venom', 'mammoth', 'tiger', 'yeti', 'magnet', 'gas', 'kitsune'], Admin: ['portal'] };   // which powers each kind of scroll can give
 const MOVE_KEYS = ['z', 'x', 'c', 'v', 'y'];
 const moveCd = {};                 // seconds left before each move can be used again
 let glassFx = [], shards = [], glassGround = null;
@@ -5644,7 +5826,7 @@ function readScroll(id) {
   if (!choices.length) { toast(`You already have the ${POWERS[list[0]].name} power!`, '#cfd8dc', 2.5); return; }
   let pw = choices[Math.floor(Math.random() * choices.length)];
   if (it.rarity === 'Mythical') {   // the better Mythical scrolls are rarer: Gravity is the most common, Tech is the rarest
-    const W = { gravity: 30, dinosaur: 22, dough: 16, spirit: 11, tech: 7, shadow: 5, creation: 4, void: 3, venom: 1.5, mammoth: 0.5, tiger: 0.3 }, tot = choices.reduce((a, c) => a + (W[c] || 10), 0); let r = Math.random() * tot;
+    const W = { gravity: 30, dinosaur: 22, dough: 16, spirit: 11, tech: 7, shadow: 5, creation: 4, void: 3, venom: 1.5, mammoth: 0.5, tiger: 0.3, yeti: 0.25, magnet: 0.2, gas: 0.15, kitsune: 0.1 }, tot = choices.reduce((a, c) => a + (W[c] || 10), 0); let r = Math.random() * tot;
     for (const c of choices) { r -= W[c] || 10; if (r <= 0) { pw = c; break; } }
   }
   save.inv[id]--; renderInv();
@@ -5653,7 +5835,7 @@ function readScroll(id) {
 // ---- the scroll-reading animation ----
 // 1) a big scroll floats out in front of you and unrolls, 2) you touch it with your finger and it starts to glow,
 // 3) BLAST! a column of light in your new power's color, a flash, and the power's name in giant letters.
-const POWER_COLOR = { glass: '#80deea', slime: '#76ff03', wax: '#ffe0b2', coal: '#ff6d00', karate: '#ffd54f', rocket: '#ff9100', portal: '#00e5ff', flame: '#ff6d00', light: '#fff59d', ice: '#80d8ff', gem: '#e040fb', iron: '#b0bec5', dark: '#7c4dff', rubber: '#ff7043', magma: '#ff3d00', music: '#e040fb', thunder: '#ffeb3b', blizzard: '#b3e5fc', bug: '#e1bee7', quake: '#a1887f', phoenix: '#ff6d00', gravity: '#7c4dff', dinosaur: '#66bb6a', dough: '#ffcc80', spirit: '#84ffff', tech: '#00e676', shadow: '#7c4dff', creation: '#ffd54f', void: '#e040fb', venom: '#76ff03', mammoth: '#a1887f', tiger: '#ff9100' };
+const POWER_COLOR = { glass: '#80deea', slime: '#76ff03', wax: '#ffe0b2', coal: '#ff6d00', karate: '#ffd54f', rocket: '#ff9100', portal: '#00e5ff', flame: '#ff6d00', light: '#fff59d', ice: '#80d8ff', gem: '#e040fb', iron: '#b0bec5', dark: '#7c4dff', rubber: '#ff7043', magma: '#ff3d00', music: '#e040fb', thunder: '#ffeb3b', blizzard: '#b3e5fc', bug: '#e1bee7', quake: '#a1887f', phoenix: '#ff6d00', gravity: '#7c4dff', dinosaur: '#66bb6a', dough: '#ffcc80', spirit: '#84ffff', tech: '#00e676', shadow: '#7c4dff', creation: '#ffd54f', void: '#e040fb', venom: '#76ff03', mammoth: '#a1887f', tiger: '#ff9100', yeti: '#80d8ff', magnet: '#ff1744', gas: '#9ccc65', kitsune: '#448aff' };
 let scrollAnim = null;
 function startScrollAnim(pw, paperGlow) {
   if (scrollAnim) { scene.remove(scrollAnim.mesh); scene.remove(scrollAnim.beam); }
@@ -5720,7 +5902,7 @@ function setPower(pw) {            // switch to a power (from a scroll, or a per
 // ================= Perm Shop =================
 // Perm (permanent) scrolls are yours forever: switch between your perm powers any time, for free.
 // Listed from worst to best. Each costs 30 materials (any mix: Crab Claws, Gorilla Fur...).
-const PERM_SHOP = ['glass', 'slime', 'wax', 'coal', 'karate', 'rocket', 'flame', 'light', 'ice', 'gem', 'iron', 'dark', 'rubber', 'magma', 'music', 'thunder', 'blizzard', 'bug', 'quake', 'phoenix', 'gravity', 'dinosaur', 'dough', 'spirit', 'tech', 'shadow', 'creation', 'void', 'venom', 'mammoth', 'tiger'];
+const PERM_SHOP = ['glass', 'slime', 'wax', 'coal', 'karate', 'rocket', 'flame', 'light', 'ice', 'gem', 'iron', 'dark', 'rubber', 'magma', 'music', 'thunder', 'blizzard', 'bug', 'quake', 'phoenix', 'gravity', 'dinosaur', 'dough', 'spirit', 'tech', 'shadow', 'creation', 'void', 'venom', 'mammoth', 'tiger', 'yeti', 'magnet', 'gas', 'kitsune'];
 const rarityOf = pw => Object.keys(SCROLL_POWERS).find(r => SCROLL_POWERS[r].includes(pw));
 const PERM_PRICE = { Common: 30, Rare: 60, Legendary: 120 };   // Rare perms cost double, Legendary cost 4 times as much
 const permPrice = pw => save.admin ? 0 : PERM_PRICE[rarityOf(pw)] || 30;   // Admin mode: every perm scroll is free!
@@ -5767,6 +5949,7 @@ $('shop').addEventListener('click', e => {
   if (e.target.closest('[data-osahi-pay]')) { payOsahi(); return; }
   if (e.target.closest('[data-osahi-learn]')) { learnSuper(); return; }
   if (e.target.closest('[data-piri-learn]')) { learnUniverse(); return; }
+  if (e.target.closest('[data-fishy-learn]')) { learnShark(); return; }
   { const rb = e.target.closest('[data-roda-buy]'); if (rb) { rodaBuy(rb.dataset.rodaBuy); return; } }
   const gb = e.target.closest('[data-gun-buy]'); if (gb) { buyGun(gb.dataset.gunBuy); return; }
   const shb = e.target.closest('[data-ship-buy]'); if (shb) { buyShip(shb.dataset.shipBuy); return; }
@@ -5919,7 +6102,7 @@ function powerTick(dt) {
     if (p.awkAura > 0) { p.awkAura -= dt; if (Math.random() < dt * 30) { const a = rand(0, 6.28); burst(p.x + Math.cos(a) * 26, p.y + Math.sin(a) * 26, AWK_COLORS, 2, 60, p.h + rand(5, 60)); } }
     if (p.surf && p.surf.awk && Math.random() < dt * 20) burst(p.x + rand(-20, 20), p.y + rand(-20, 20), AWK_COLORS, 2, 80, p.h + 15);
   }
-  for (const k of MOVE_KEYS) { if (moveCd[k] > 0) moveCd[k] = Math.max(0, moveCd[k] - dt); if (voidCd[k] > 0) voidCd[k] = Math.max(0, voidCd[k] - dt); if (usCd[k] > 0) usCd[k] = Math.max(0, usCd[k] - dt); if (okfCd[k] > 0) okfCd[k] = Math.max(0, okfCd[k] - dt); if (stCd[k] > 0) stCd[k] = Math.max(0, stCd[k] - dt); if (drCd[k] > 0) drCd[k] = Math.max(0, drCd[k] - dt); if (shCd[k] > 0) shCd[k] = Math.max(0, shCd[k] - dt); }
+  for (const k of MOVE_KEYS) { if (moveCd[k] > 0) moveCd[k] = Math.max(0, moveCd[k] - dt); if (voidCd[k] > 0) voidCd[k] = Math.max(0, voidCd[k] - dt); if (usCd[k] > 0) usCd[k] = Math.max(0, usCd[k] - dt); if (skCd[k] > 0) skCd[k] = Math.max(0, skCd[k] - dt); if (okfCd[k] > 0) okfCd[k] = Math.max(0, okfCd[k] - dt); if (stCd[k] > 0) stCd[k] = Math.max(0, stCd[k] - dt); if (drCd[k] > 0) drCd[k] = Math.max(0, drCd[k] - dt); if (shCd[k] > 0) shCd[k] = Math.max(0, shCd[k] - dt); }
   if (okfAnim && (okfAnim.t += dt) > okfAnim.dur) okfAnim = null;
   if (xsAnim && (xsAnim.t += dt) > xsAnim.dur) xsAnim = null;
   if (player.invis > 0) player.invis -= dt;
@@ -6069,7 +6252,7 @@ function slimeTick(dt) {
       phoenixTick(o, dt);
     } else if (['myproj', 'myslam', 'myrush', 'myhole', 'mytail', 'myrex', 'mysticky', 'mylantern', 'myclap', 'mybeam', 'mydrones', 'myorbit', 'myride'].includes(o.kind)) {
       mythTick(o, dt);
-    } else if (['mypoison', 'myrise', 'myeclipse', 'mygenesis', 'myvoid', 'mypool', 'myiceage', 'tgclaw', 'tgpounce', 'tgroar'].includes(o.kind)) {
+    } else if (['mypoison', 'myrise', 'myeclipse', 'mygenesis', 'myvoid', 'mypool', 'myiceage', 'tgclaw', 'tgpounce', 'tgroar', 'g3cloud', 'g3ignite', 'k3sky'].includes(o.kind)) {
       mythTick2(o, dt);
     } else if (o.kind === 'osahirun') {
       osahiRunTick(o, dt);
@@ -6095,7 +6278,7 @@ function slimeTick(dt) {
       iceAgeTick(o, dt);
     } else if (o.kind === 'dbslash') {
       dbSlashTick(o, dt);
-    } else if (['otide', 'owhirl', 'oshark', 'otsunami', 'ogeyser'].includes(o.kind)) {
+    } else if (['otide', 'owhirl', 'oshark', 'otsunami', 'ogeyser', 'skjaws', 'skhammer', 'skdash', 'skmega'].includes(o.kind)) {
       okfTick(o, dt);
     } else if (['vspin', 'vother', 'vhole', 'vsing'].includes(o.kind)) {
       voidTick(o, dt);
@@ -10118,7 +10301,7 @@ function voidTick0(o, dt, S) {
 function renderMoves() {           // the move buttons in the bottom-left corner, with cooldowns
   const holdingVoid = !!STYLE_MOVES[save.equipped];   // holding a fighting style that has moves
   if (!holdingVoid && !(save.power && save.equipped === 'power')) { setHTML('moves', ''); return; }
-  const pw = holdingVoid ? STYLE_MOVES[save.equipped] : POWERS[save.power], cds = holdingVoid ? (save.equipped === 'voidStep' ? voidCd : save.equipped === 'universeStep' ? usCd : save.equipped === 'static' ? stCd : save.equipped === 'dracoBreath' ? drCd : save.equipped === 'superhuman' ? shCd : okfCd) : moveCd;
+  const pw = holdingVoid ? STYLE_MOVES[save.equipped] : POWERS[save.power], cds = holdingVoid ? (save.equipped === 'voidStep' ? voidCd : save.equipped === 'universeStep' ? usCd : save.equipped === 'sharkmanKarate' ? skCd : save.equipped === 'static' ? stCd : save.equipped === 'dracoBreath' ? drCd : save.equipped === 'superhuman' ? shCd : okfCd) : moveCd;
   setHTML('moves', `<div class="pw">${pw.icon} ${pw.name}${holdingVoid ? '' : ' Power'}</div><div class="row5">` + MOVE_KEYS.filter(k => pw.moves[k]).map(k => {
     const mv = pw.moves[k], left = cds[k] || 0; let on = (k === 'c' && (player.flying || player.surf)) || (k === 'y' && slimeFx.some(o => o.kind === 'god' || o.kind === 'config' || o.kind === 'summit' || o.kind === 'combo' || o.kind === 'rcombo' || o.kind === 'godw')) || (k === 'x' && slimeFx.some(o => o.kind === 'hbeam'));
     if (holdingVoid) on = slimeFx.some(o => save.equipped === 'voidStep' ? o.void === k : save.equipped === 'oceanKungFu' ? o.ocean === k : o.sty === save.equipped && o.sk === k);
@@ -10130,7 +10313,7 @@ function renderMoves() {           // the move buttons in the bottom-left corner
 
 // ================= 🌟 The 5 MYTHICAL scrolls (the designer's idea: each one is better than the one before) =================
 // Gravity < Dinosaur < Dough < Spirit < Tech. the designer picked the names; Tim made the moves and the M1s (the designer can rename them!)
-const MY_TIER = { gravity: 1, dinosaur: 1.15, dough: 1.32, spirit: 1.52, tech: 1.75, shadow: 2.0, creation: 2.25, void: 2.5, venom: 2.8, mammoth: 3.1, tiger: 3.45 };   // how much harder each one hits
+const MY_TIER = { gravity: 1, dinosaur: 1.15, dough: 1.32, spirit: 1.52, tech: 1.75, shadow: 2.0, creation: 2.25, void: 2.5, venom: 2.8, mammoth: 3.1, tiger: 3.45, yeti: 3.8, magnet: 4.2, gas: 4.6, kitsune: 5.0 };   // how much harder each one hits
 const MY_COLS = {
   gravity:  ['#7c4dff', '#311b92', '#b388ff', '#e1bee7', '#000000'],
   dinosaur: ['#66bb6a', '#2e7d32', '#a1887f', '#ffd54f', '#ffffff'],
@@ -10143,8 +10326,12 @@ const MY_COLS = {
   venom:    ['#76ff03', '#64dd17', '#aa00ff', '#ccff90', '#1b5e20'],
   mammoth:  ['#a1887f', '#6d4c41', '#fff8e1', '#e1f5fe', '#b3e5fc'],
   tiger:    ['#ff9100', '#212121', '#ffffff', '#ffd54f', '#ff3d00'],
+  yeti:     ['#80d8ff', '#ffffff', '#e1f5fe', '#40c4ff', '#b3e5fc'],
+  magnet:   ['#ff1744', '#2979ff', '#b0bec5', '#ffffff', '#ff8a80'],
+  gas:      ['#9ccc65', '#8e24aa', '#c5e1a5', '#ce93d8', '#ffeb3b'],
+  kitsune:  ['#448aff', '#ffffff', '#82b1ff', '#ff1744', '#ffd600'],
 };
-const MY_FORMS = ['dinosaur', 'spirit', 'tech', 'shadow', 'venom', 'mammoth', 'tiger'];   // these have a forever transformation on V
+const MY_FORMS = ['dinosaur', 'spirit', 'tech', 'shadow', 'venom', 'mammoth', 'tiger', 'yeti', 'magnet', 'gas', 'kitsune'];   // these have a forever transformation on V
 const myT = () => (MY_TIER[save.power] || 1) * (myForm ? 1.35 : 1);   // transformed = everything hits 35% harder
 const myGlow = (c, o = 0.85) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, side: THREE.DoubleSide });
 function myHit(x, y, R, m, fx) { let n = 0; for (const e of enemies) if (!e.dead && Math.hypot(e.x - x, e.y - y) < R + e.r) { attack(e, m * myT()); if (fx) fx(e); n++; } return n; }
@@ -10362,7 +10549,7 @@ function formMesh(pw) {
   g.userData.parts = parts; return g;
 }
 function myFormToggle(pw, p) {
-  const nm = { dinosaur: '🦖 PRIMAL TRANSFORMATION', spirit: '👻 SPIRIT TRANSFORMATION', tech: '🤖 MECH TRANSFORMATION', shadow: '😈 SHADOW TRANSFORMATION', venom: '🐍 VENOM TRANSFORMATION', mammoth: '🦣 MAMMOTH TRANSFORMATION', tiger: '🐯 TIGER TRANSFORMATION' }[pw];
+  const nm = { dinosaur: '🦖 PRIMAL TRANSFORMATION', spirit: '👻 SPIRIT TRANSFORMATION', tech: '🤖 MECH TRANSFORMATION', shadow: '😈 SHADOW TRANSFORMATION', venom: '🐍 VENOM TRANSFORMATION', mammoth: '🦣 MAMMOTH TRANSFORMATION', tiger: '🐯 TIGER TRANSFORMATION', yeti: '🦍 YETI TRANSFORMATION', magnet: '🦾 IRON TITAN TRANSFORMATION', gas: '☁️ GAS GIANT TRANSFORMATION', kitsune: '🦊 KITSUNE TRANSFORMATION' }[pw];
   if (myForm) { myForm.life = 0; scene.remove(myForm.mesh); myForm = null; toast('You turn back to normal', '#cfd8dc', 1.5); burst(p.x, p.y, MY_COLS[pw], 40, 200, p.h + 40); ring(p.x, p.y, 120, MY_COLS[pw][0], 0.5); return; }
   const g = formMesh(pw); scene.add(g);
   myForm = { kind: 'myform', pw, mesh: g, t: 0, atk: 0.5, big: 2, lx: p.x, ly: p.y, walk: 0, life: 1e9 };
@@ -10370,7 +10557,7 @@ function myFormToggle(pw, p) {
   ring(p.x, p.y, 260, MY_COLS[pw][0], 0.8); ring(p.x, p.y, 160, '#ffffff', 0.6); burst(p.x, p.y, MY_COLS[pw], 80, 320, p.h + 60); shake = Math.max(shake, 12);
   const pillar = new THREE.Mesh(new THREE.CylinderGeometry(60, 70, 600, 20, 1, true), myGlow(new THREE.Color(MY_COLS[pw][0]).getHex(), 0.5)); pillar.position.set(p.x, p.h + 300, p.y); scene.add(pillar); slimeFx.push({ kind: 'tflash', mesh: pillar, t: 0, life: 0.8 });
   myHit(p.x, p.y, 260, 8, e => webbed(e, 1));
-  toast(`${nm}! Press V again to turn back`, MY_COLS[pw][0], 3); floatText(pw === 'tiger' ? 'RRROOOAAARRR!' : pw === 'shadow' ? 'THE DARKNESS AWAKENS!' : pw === 'venom' ? 'HISSSSS!' : pw === 'mammoth' ? 'PRRRAWWOOO!' : pw === 'dinosaur' ? 'ROOOAAR!' : pw === 'spirit' ? 'AWAKEN!' : 'SYSTEMS ONLINE!', p.x, p.y, MY_COLS[pw][0], 130); mySound(true, ['C3', 'G3', 'C4', 'G4']);
+  toast(`${nm}! Press V again to turn back`, MY_COLS[pw][0], 3); floatText(pw === 'yeti' ? 'HRRRAAAWWW!' : pw === 'magnet' ? 'MAXIMUM POLARITY!' : pw === 'gas' ? 'FSSSSSHHHH...' : pw === 'kitsune' ? 'THE NINE TAILS RISE!' : pw === 'tiger' ? 'RRROOOAAARRR!' : pw === 'shadow' ? 'THE DARKNESS AWAKENS!' : pw === 'venom' ? 'HISSSSS!' : pw === 'mammoth' ? 'PRRRAWWOOO!' : pw === 'dinosaur' ? 'ROOOAAR!' : pw === 'spirit' ? 'AWAKEN!' : 'SYSTEMS ONLINE!', p.x, p.y, MY_COLS[pw][0], 130); mySound(true, ['C3', 'G3', 'C4', 'G4']);
 }
 function myFormTick(o, dt) {
   const p = player, g = o.mesh, P = g.userData.parts;
@@ -10406,7 +10593,7 @@ function myFormTick(o, dt) {
 }
 // ================= 🌟 Mythical scrolls 6-10: Shadow < Creation < Void < Venom < Mammoth (the designer's names; Tim made the moves and M1s) =================
 // Shadow, Venom and Mammoth have a forever TRANSFORMATION on V (the designer's idea)
-const MY2 = ['shadow', 'creation', 'void', 'venom', 'mammoth', 'tiger'];
+const MY2 = ['shadow', 'creation', 'void', 'venom', 'mammoth', 'tiger', 'yeti', 'magnet', 'gas', 'kitsune'];
 function poisonE(list, secs, m, raw) {   // POISON: green bubbles, and it keeps hurting every half second
   const l = list.filter(e => e && !e.dead); if (!l.length) return;
   slimeFx.push({ kind: 'mypoison', mesh: null, list: l, m: raw ? m : m * myT(), tick: 0.5, life: secs });
@@ -10427,6 +10614,7 @@ function furFoot(s = 1) { const g = new THREE.Group(), fur = flatMat(0x6d4c41); 
   for (let i = 0; i < 4; i++) addTo(g, new THREE.SphereGeometry(9, 8, 6), flatMat(0xfff8e1), -24 + i * 16, 6, 42); g.scale.setScalar(s); return g; }
 function mythMove2(pw, k, p, fx, fy) {
   if (pw === 'tiger') return tigerMove(k, p, fx, fy);
+  if (MY3.includes(pw)) return my3Move(pw, k, p, fx, fy);
   const C = MY_COLS[pw], ax = p.x + fx * 220, ay = p.y + fy * 220;
   const rise = (mesh, x, y, life = 0.9) => { mesh.position.set(x, groundAt(x, y) - 110, y); scene.add(mesh); slimeFx.push({ kind: 'myrise', mesh, x, y, t: 0, life }); };
   if (pw === 'shadow') {
@@ -10539,6 +10727,7 @@ function mythMove2(pw, k, p, fx, fy) {
 function mythTick2(o, dt) {
   const p = player; o.t += dt;
   if (o.kind === 'tgclaw' || o.kind === 'tgpounce' || o.kind === 'tgroar') return tigerTick(o, dt);
+  if (o.kind === 'g3cloud' || o.kind === 'g3ignite' || o.kind === 'k3sky') return my3Tick(o, dt);
   if (o.kind === 'mypoison') {
     o.tick -= dt; if (o.tick <= 0) { o.tick = 0.5; for (const e of o.list) if (!e.dead) { attack(e, o.m); burst(e.x, e.y, ['#76ff03', '#aa00ff', '#ccff90'], 4, 60, e.r * 2); } }
   } else if (o.kind === 'myrise') {   // something rising out of the ground... and sinking back
@@ -10580,6 +10769,7 @@ function mythTick2(o, dt) {
 // ---- the 3 new transformations ----
 function formMesh2(pw) {
   if (pw === 'tiger') return tigerMesh(1.35);   // a GIANT tiger
+  if (pw === 'yeti') return yetiMesh(1.25); if (pw === 'magnet') return magnetMesh(1.2); if (pw === 'gas') return gasMesh(1.3); if (pw === 'kitsune') return foxMesh(1.7);
   const g = new THREE.Group(), parts = {};
   if (pw === 'shadow') {            // a tall SHADOW DEMON: a body of black smoke, curved horns, glowing purple eyes and wispy shadow claws
     const blk = flatMat(0x0d0010), glow = new THREE.MeshBasicMaterial({ color: 0xd500f9 });
@@ -10622,6 +10812,7 @@ function formMesh2(pw) {
 }
 function form2Attack(o, dt, P) {
   if (o.pw === 'tiger') return tigerFormAttack(o, dt, P);
+  if (MY3.includes(o.pw)) return my3FormAttack(o, dt, P);
   const p = player;
   if (P.orbs && o.pw === 'shadow') P.orbs.forEach((r, i) => { const a = o.t * 1.5 + i / 5 * Math.PI * 2; r.position.set(Math.cos(a) * 70, 40 + Math.sin(o.t * 3 + i) * 30, Math.sin(a) * 70); });
   if (P.heads) P.heads.forEach((n, i) => { n.rotation.x = Math.sin(o.t * 2 + i * 2) * 0.25; n.rotation.z = -(i - 1) * 0.3 + Math.sin(o.t * 1.6 + i) * 0.15; });
@@ -10644,6 +10835,7 @@ function form2Attack(o, dt, P) {
 }
 // ---- the C rides ----
 function rideMesh2(pw, g, parts) {
+  if (MY3.includes(pw)) return my3Ride(pw, g, parts);
   if (pw === 'tiger') { const t = tigerMesh(0.85, true); t.position.y = -62; g.add(t); parts.push(t); return '🐯 Flying Tiger'; }   // you ride a flying spirit tiger
   if (pw === 'shadow') { addTo(g, new THREE.SphereGeometry(32, 12, 8), myGlow(0x12001a, 0.8), 0, -18, 0).scale.set(1.4, 0.45, 1.4);   // a cloud of shadow with glowing eyes in it
     for (let i = 0; i < 4; i++) { const e = addTo(g, new THREE.SphereGeometry(3, 6, 5), new THREE.MeshBasicMaterial({ color: 0xd500f9 }), Math.cos(i * 1.6) * 24, -14, Math.sin(i * 1.6) * 24); parts.push(e); } return '🌑 Shadow Glide'; }
@@ -10657,6 +10849,7 @@ function rideMesh2(pw, g, parts) {
   return '🧊 Glacier Ride';
 }
 function rideAnim2(o, dt) {
+  if (MY3.includes(o.pw)) return my3RideAnim(o, dt);
   if (o.pw === 'tiger') { const P = o.parts[0].userData.parts; P.legs.forEach((l, i) => l.rotation.x = (i % 2 ? 1 : -1) * Math.sin(o.t * 8) * 0.7); P.tail.rotation.y = Math.sin(o.t * 4) * 0.5; if (Math.random() < 0.4) burst(player.x, player.y, MY_COLS.tiger, 1, 40, player.h - 30); return; }
   if (o.pw === 'creation' || o.pw === 'void') o.parts.forEach(r => r.rotation.z += dt * 3);
   else if (o.pw === 'venom') o.parts.forEach((w, i) => w.rotation.y = (i ? -1 : 1) * (0.4 + Math.sin(o.t * 10) * 0.5));
@@ -10664,7 +10857,203 @@ function rideAnim2(o, dt) {
   if (o.pw === 'shadow' && Math.random() < 0.5) burst(player.x, player.y, MY_COLS.shadow, 1, 30, player.h - 10);
   if (o.pw === 'mammoth' && Math.random() < 0.4) burst(player.x, player.y, ['#ffffff', '#e1f5fe'], 1, 40, player.h - 20);
 }
-function rideShot2(pw) { return pw === 'tiger' ? clawShot() : pw === 'shadow' ? shadowHand(0.25) : pw === 'creation' ? goldSpear() : pw === 'void' ? voidOrb() : pw === 'venom' ? venomBlob(0.7) : icicleMesh(0.8); }
+function rideShot2(pw) { return MY3.includes(pw) ? my3RideShot(pw) : pw === 'tiger' ? clawShot() : pw === 'shadow' ? shadowHand(0.25) : pw === 'creation' ? goldSpear() : pw === 'void' ? voidOrb() : pw === 'venom' ? venomBlob(0.7) : icicleMesh(0.8); }
+// ================= 🦍 YETI, 🧲 MAGNET, ☁️ GAS and 🦊 KITSUNE: Mythical scrolls 12-15 (the designer's idea, Tim made the moves and the M1s) =================
+// Each one is better than the one before: Yeti < Magnet < Gas < Kitsune (the new BEST scroll). They all have a forever transformation on V.
+const MY3 = ['yeti', 'magnet', 'gas', 'kitsune'];
+// ---------- the 3D things ----------
+function snowballMesh(r = 14) { const g = new THREE.Group(); addTo(g, new THREE.DodecahedronGeometry(r, 1), flatMat(0xffffff), 0, 0, 0); addTo(g, new THREE.SphereGeometry(r * 1.25, 10, 8), myGlow(0xb3e5fc, 0.3), 0, 0, 0); return g; }
+function iceFist(s = 1) { const g = new THREE.Group(), ic = myGlow(0x80d8ff, 0.8); addTo(g, new THREE.BoxGeometry(40, 34, 44), ic, 0, 0, 0); for (let i = 0; i < 4; i++) addTo(g, new THREE.BoxGeometry(9, 10, 14), ic, -15 + i * 10, 12, 26); addTo(g, new THREE.SphereGeometry(40, 10, 8), myGlow(0xffffff, 0.2), 0, 0, 0); g.position.y = 40; const o = new THREE.Group(); o.add(g); o.scale.setScalar(s); return o; }
+function scrapMesh() { const g = new THREE.Group(), m = flatMat([0x90a4ae, 0x78909c, 0xb0bec5, 0x8d6e63][Math.floor(rand(0, 4))], { metalness: 0.8, roughness: 0.35 });
+  const t = Math.floor(rand(0, 3)); if (t === 0) addTo(g, new THREE.CylinderGeometry(4, 4, 3, 6), m, 0, 0, 0); else if (t === 1) addTo(g, new THREE.BoxGeometry(3, 3, 16), m, 0, 0, 0); else addTo(g, new THREE.TorusGeometry(6, 1.6, 4, 8), m, 0, 0, 0);   // nuts, bolts, gears
+  addTo(g, new THREE.SphereGeometry(7, 6, 5), myGlow(Math.random() < 0.5 ? 0xff1744 : 0x2979ff, 0.3), 0, 0, 0); return g; }
+function horseshoe(s = 1) { const g = new THREE.Group(); const u = new THREE.Mesh(new THREE.TorusGeometry(30, 9, 8, 20, Math.PI), flatMat(0xb0bec5, { metalness: 0.8, roughness: 0.3 })); u.rotation.z = Math.PI; g.add(u);
+  addTo(g, new THREE.BoxGeometry(18.5, 22, 18.5), flatMat(0xff1744), -30, 8, 0); addTo(g, new THREE.BoxGeometry(18.5, 22, 18.5), flatMat(0x2979ff), 30, 8, 0); g.scale.setScalar(s); return g; }
+function gasPuff(s = 1, c = 0x9ccc65) { const g = new THREE.Group(); for (let i = 0; i < 5; i++) addTo(g, new THREE.SphereGeometry(rand(10, 16), 8, 6), myGlow(i % 2 ? c : 0x8e24aa, 0.45), rand(-10, 10), rand(-6, 6), rand(-10, 10)); g.scale.setScalar(s); return g; }
+function gasCan() { const g = new THREE.Group(); addTo(g, new THREE.CylinderGeometry(8, 8, 22, 10), flatMat(0x558b2f), 0, 0, 0); addTo(g, new THREE.CylinderGeometry(3, 3, 6, 8), flatMat(0x212121), 0, 13, 0);
+  addTo(g, new THREE.BoxGeometry(16.5, 5, 16.5), flatMat(0xffeb3b), 0, 0, 0); addTo(g, new THREE.SphereGeometry(4, 6, 5), new THREE.MeshBasicMaterial({ color: 0x212121 }), 0, 0, 8.5); return g; }
+const foxfire = (s = 1) => { const f = soulFlame(0x448aff); f.scale.setScalar(s); return f; };
+function yetiMesh(s = 1, spirit = false) {   // a big furry white YETI: icy-blue face, horns, huge arms with ice claws
+  const g = new THREE.Group(), P = {}, fur = spirit ? myGlow(0xffffff, 0.55) : flatMat(0xf5f5f5), fur2 = spirit ? myGlow(0xe3f2fd, 0.5) : flatMat(0xe0e0e0), face = spirit ? myGlow(0x80d8ff, 0.6) : flatMat(0x81d4fa), ice = myGlow(0x40c4ff, 0.9);
+  addTo(g, new THREE.SphereGeometry(42, 14, 12), fur, 0, 70, 0).scale.set(1.1, 1.15, 0.9);
+  for (let i = 0; i < 16; i++) { const a = rand(0, 6.28); addTo(g, new THREE.ConeGeometry(7, 18, 5), fur2, Math.cos(a) * 42, rand(40, 105), Math.sin(a) * 36).rotation.set(rand(-0.6, 0.6), 0, rand(-0.6, 0.6)); }   // shaggy fur
+  const head = new THREE.Group(); head.position.set(0, 122, 10); g.add(head); P.head = head;
+  addTo(head, new THREE.SphereGeometry(24, 12, 10), fur, 0, 0, 0); addTo(head, new THREE.SphereGeometry(15, 12, 10), face, 0, -2, 14).scale.set(1.2, 1, 0.7);
+  for (const sx of [-1, 1]) { addTo(head, new THREE.SphereGeometry(3.5, 8, 6), new THREE.MeshBasicMaterial({ color: 0x0d47a1 }), sx * 6, 3, 23); addTo(head, new THREE.ConeGeometry(4, 22, 6), flatMat(0xb0bec5), sx * 18, 18, -2).rotation.z = -sx * 0.7; }   // eyes and horns
+  for (let i = -1; i <= 1; i += 2) addTo(head, new THREE.ConeGeometry(2.4, 8, 4).rotateX(Math.PI), new THREE.MeshBasicMaterial({ color: 0xffffff }), i * 5, -12, 22);   // 2 big fangs
+  P.arms = [-1, 1].map(sx => { const a = new THREE.Group(); a.position.set(sx * 50, 95, 0); g.add(a); addTo(a, new THREE.CapsuleGeometry(14, 50, 3, 8), fur, 0, -32, 0); addTo(a, new THREE.SphereGeometry(17, 10, 8), face, 0, -66, 4);
+    for (let i = 0; i < 3; i++) addTo(a, new THREE.ConeGeometry(3, 16, 4).rotateX(Math.PI), ice, -6 + i * 6, -84, 8); return a; });
+  P.legs = [-1, 1].map(sx => { const l = new THREE.Group(); l.position.set(sx * 22, 36, 0); g.add(l); addTo(l, new THREE.CapsuleGeometry(13, 22, 3, 8), fur, 0, -18, 0); addTo(l, new THREE.BoxGeometry(26, 10, 34), face, 0, -34, 6); return l; });
+  g.userData.parts = P; g.scale.setScalar(s); return g;
+}
+function magnetMesh(s = 1) {         // an IRON TITAN: a big metal robot body, a glowing core, and GIANT horseshoe magnets for hands
+  const g = new THREE.Group(), P = {}, iron = flatMat(0x607d8b, { metalness: 0.85, roughness: 0.3 }), dark = flatMat(0x37474f, { metalness: 0.8, roughness: 0.4 });
+  addTo(g, new THREE.BoxGeometry(80, 70, 50), iron, 0, 90, 0); addTo(g, new THREE.BoxGeometry(60, 30, 40), dark, 0, 45, 0);
+  addTo(g, new THREE.SphereGeometry(13, 12, 10), new THREE.MeshBasicMaterial({ color: 0xff1744 }), -12, 95, 26); addTo(g, new THREE.SphereGeometry(13, 12, 10), new THREE.MeshBasicMaterial({ color: 0x2979ff }), 12, 95, 26);   // a red + blue core
+  for (let i = 0; i < 5; i++) addTo(g, new THREE.BoxGeometry(84, 3, 3), dark, 0, 62 + i * 14, 25);
+  const head = addTo(g, new THREE.BoxGeometry(36, 30, 32), iron, 0, 142, 0); P.head = head; addTo(g, new THREE.BoxGeometry(28, 6, 2), new THREE.MeshBasicMaterial({ color: 0x18ffff }), 0, 145, 16.5);   // a glowing visor
+  for (const sx of [-1, 1]) addTo(g, new THREE.CylinderGeometry(2, 2, 22, 6), dark, sx * 12, 166, 0);   // antennas
+  P.arms = [-1, 1].map(sx => { const a = new THREE.Group(); a.position.set(sx * 54, 115, 0); g.add(a); addTo(a, new THREE.CylinderGeometry(10, 10, 60, 8), dark, 0, -30, 0); const h = horseshoe(0.9); h.position.set(0, -78, 0); h.rotation.set(Math.PI, 0, 0); a.add(h); return a; });
+  P.legs = [-1, 1].map(sx => { const l = new THREE.Group(); l.position.set(sx * 24, 32, 0); g.add(l); addTo(l, new THREE.BoxGeometry(24, 40, 26), dark, 0, -14, 0); addTo(l, new THREE.BoxGeometry(30, 10, 38), iron, 0, -32, 6); return l; });
+  g.userData.parts = P; g.scale.setScalar(s); return g;
+}
+function gasMesh(s = 1) {             // a GAS GIANT: a huge swirling cloud of purple and green gas with a spooky face, and little gas clouds orbiting around it
+  const g = new THREE.Group(), P = {};
+  for (let i = 0; i < 14; i++) addTo(g, new THREE.SphereGeometry(rand(26, 42), 10, 8), myGlow(i % 3 ? 0x7cb342 : 0x8e24aa, 0.4), rand(-36, 36), rand(50, 150), rand(-26, 26));
+  addTo(g, new THREE.ConeGeometry(40, 80, 12).rotateX(Math.PI), myGlow(0x689f38, 0.4), 0, 40, 0);   // a wispy bottom
+  const head = new THREE.Group(); head.position.set(0, 120, 34); g.add(head); P.head = head;
+  for (const sx of [-1, 1]) addTo(head, new THREE.SphereGeometry(7, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffeb3b }), sx * 14, 6, 6);
+  addTo(head, new THREE.TorusGeometry(10, 3, 6, 12, Math.PI), new THREE.MeshBasicMaterial({ color: 0x1b0a2a }), 0, -10, 6).rotation.z = Math.PI;   // a spooky grin
+  P.orbs = [0, 1, 2, 3].map(() => { const o = gasPuff(0.9); g.add(o); return o; });
+  g.userData.parts = P; g.scale.setScalar(s); return g;
+}
+function foxMesh(s = 1, spirit = false) {   // a KITSUNE: a white spirit fox with red markings, blue foxfire and NINE glowing tails
+  const g = new THREE.Group(), P = {}, wht = spirit ? myGlow(0xffffff, 0.6) : flatMat(0xfafafa), red = new THREE.MeshBasicMaterial({ color: 0xff1744 }), blue = myGlow(0x448aff, 0.55);
+  addTo(g, new THREE.SphereGeometry(28, 14, 10), wht, 0, 46, 0).scale.set(0.8, 0.75, 1.6);
+  const head = new THREE.Group(); head.position.set(0, 64, 46); g.add(head); P.head = head;
+  addTo(head, new THREE.SphereGeometry(17, 12, 10), wht, 0, 0, 0); addTo(head, new THREE.ConeGeometry(9, 22, 8).rotateX(Math.PI / 2), wht, 0, -4, 18);   // a pointy snout
+  addTo(head, new THREE.SphereGeometry(2.6, 6, 5), flatMat(0x212121), 0, -3, 29);
+  for (const sx of [-1, 1]) { addTo(head, new THREE.ConeGeometry(7, 20, 4), wht, sx * 10, 18, -2); addTo(head, new THREE.ConeGeometry(4, 12, 4), red, sx * 10, 17, 1);   // big ears
+    addTo(head, new THREE.BoxGeometry(6, 2.4, 1), new THREE.MeshBasicMaterial({ color: 0xffd600 }), sx * 7, 4, 15).rotation.z = sx * 0.4;   // sly golden eyes...
+    addTo(head, new THREE.BoxGeometry(8, 1.6, 1), red, sx * 9, 8, 14).rotation.z = sx * 0.5; }                     // ...with red markings
+  addTo(head, new THREE.SphereGeometry(3, 6, 5), red, 0, 12, 14);   // a red mark on the forehead
+  P.legs = [[-1, 1], [1, 1], [-1, -1], [1, -1]].map(([sx, sz]) => { const l = new THREE.Group(); l.position.set(sx * 13, 36, sz * 26); g.add(l); addTo(l, new THREE.CylinderGeometry(5, 4, 30, 8), wht, 0, -16, 0); addTo(l, new THREE.SphereGeometry(6, 8, 6), blue, 0, -32, 2); return l; });   // paws of blue foxfire
+  P.tails = []; for (let i = 0; i < 9; i++) { const t = new THREE.Group(); t.position.set(0, 50, -40); t.rotation.set(-0.9 + Math.abs(i - 4) * 0.08, (i - 4) * 0.28, 0); g.add(t);   // NINE tails, spread out like a fan
+    addTo(t, new THREE.CapsuleGeometry(7, 46, 3, 8), wht, 0, 0, -30).rotation.x = Math.PI / 2; addTo(t, new THREE.SphereGeometry(10, 8, 6), blue, 0, 0, -62); P.tails.push(t); }
+  P.orbs = [0, 1, 2].map(() => { const f = foxfire(0.9); g.add(f); return f; });
+  g.userData.parts = P; g.scale.setScalar(s); return g;
+}
+// ---------- Z, X and Y (C = the ride, V = the transformation) ----------
+function my3Move(pw, k, p, fx, fy) {
+  const C = MY_COLS[pw], ax = p.x + fx * 220, ay = p.y + fy * 220;
+  const targets = (n, R = 650) => { const l = nearest(p.x, p.y, n, R); return l.length ? l : [{ x: ax, y: ay, dummy: true }]; };
+  if (pw === 'yeti') {
+    if (k === 'z') {               // Avalanche Punch: a GIANT fist of ice and snow flies forward, freezing everyone it hits
+      const f = iceFist(1.4); f.rotation.y = p.dir; myRush(f, p.x + fx * 40, p.y + fy * 40, fx, fy, { L: 520, sp: 1100, w: 90, dmg: 24, stun: 0.8, back: 60 });
+      toast('🥶 AVALANCHE PUNCH!', '#80d8ff', 1.2); mySound(false, ['D4', 'A4']);
+    } else if (k === 'x') {        // Snowball Barrage: throw 6 HUGE snowballs that freeze where they land
+      const T = targets(6); for (let i = 0; i < 6; i++) { const e = T[i % T.length]; myShot(snowballMesh(16), p.x, p.h + 60, p.y, e.x + (e.dummy ? rand(-80, 80) : 0), e.y + (e.dummy ? rand(-80, 80) : 0), { target: e.dummy ? null : e, dur: 0.45, arc: 140, r: 110, dmg: 13, stick: true, boom: true, delay: i * 0.12 }); }
+      toast('⚪ SNOWBALL BARRAGE!', '#e1f5fe', 1.2);
+    } else if (k === 'y') {        // Eternal Winter: the sky turns white, icicles rain down... then a GIANT iceberg crashes onto the middle
+      for (let i = 0; i < 14; i++) { const a = rand(0, 6.28), d = rand(80, 420); mySlam(icicleMesh(2.4), ax + Math.cos(a) * d, ay + Math.sin(a) * d, { delay: i * 0.08, dur: 0.35, R: 110, dmg: 10, stun: 0.8, cols: C }); }
+      const berg = icicleMesh(9); mySlam(berg, ax, ay, { delay: 1.3, dur: 0.6, h0: 800, R: 520, dmg: 100, stun: 2, big: true, cols: C });
+      toast('❄️ ETERNAL WINTER!', '#80d8ff', 2.5); floatText('ETERNAL WINTER!', p.x, p.y, '#e1f5fe', 130); mySound(true, ['D2', 'A2', 'D3']);
+    }
+  } else if (pw === 'magnet') {
+    if (k === 'z') {               // Magnetic Pull: YANK every enemy in front of you right up to you... then a magnetic SHOCK
+      const l = inFront(p, fx, fy, 480, 130), px = p.x + fx * 60, py = p.y + fy * 60;
+      for (const e of l) { zigBolt(p.x, p.h + 30, p.y, e.x, groundAt(e.x, e.y) + e.r, e.y, Math.random() < 0.5 ? 0xff1744 : 0x2979ff, 3, 0.3); if (!e.def.boss && insideIsland(px, py)) { e.x = px + rand(-30, 30); e.y = py + rand(-30, 30); e.lx = e.x; e.ly = e.y; } }
+      myHit(px, py, 150, 22, e => webbed(e, 0.8)); ring(px, py, 150, '#ff1744', 0.5); ring(px, py, 100, '#2979ff', 0.5); burst(px, py, C, 30, 200, 30);
+      toast('🧲 MAGNETIC PULL!', '#ff1744', 1.2); mySound(false, ['A3', 'E4']);
+    } else if (k === 'x') {        // Scrap Storm: pull bits of metal out of the ground and fire them like a storm
+      const T = targets(5); for (let i = 0; i < 14; i++) { const e = T[i % T.length]; myShot(scrapMesh(), p.x + rand(-60, 60), p.h + rand(40, 100), p.y + rand(-60, 60), e.x + (e.dummy ? rand(-90, 90) : 0), e.y + (e.dummy ? rand(-90, 90) : 0), { target: e.dummy ? null : e, dur: 0.25, arc: 30, r: 70, dmg: 3.6, delay: i * 0.05 }); }
+      toast('🔩 SCRAP STORM!', '#b0bec5', 1.2);
+    } else if (k === 'y') {        // Polarity Reversal: a GIANT magnet comes down from the sky, PULLS everyone in, then flips and SLAMS them
+      const m = horseshoe(7); m.rotation.x = Math.PI; mySlam(m, ax, ay, { dur: 1.5, h0: 700, R: 540, dmg: 110, pull: 620, stun: 2, big: true, cols: C });
+      toast('🔄 POLARITY REVERSAL!', '#ff1744', 2.5); floatText('POLARITY REVERSAL!', p.x, p.y, '#2979ff', 130); mySound(true, ['E2', 'B2', 'E3']);
+    }
+  } else if (pw === 'gas') {
+    if (k === 'z') {               // Toxic Cloud: a big cloud of poison gas that hurts everyone inside it
+      const g = gasPuff(4.5); g.position.set(ax, groundAt(ax, ay) + 30, ay); scene.add(g);
+      slimeFx.push({ kind: 'g3cloud', mesh: g, x: ax, y: ay, R: 210, tick: 0, t: 0, life: 3.2 });
+      toast('☁️ TOXIC CLOUD!', '#9ccc65', 1.2); mySound(false, ['F3', 'C4']);
+    } else if (k === 'x') {        // Gas Bomb: throw a gas can that BLOWS UP into a poison explosion
+      const e = targets(1)[0]; myShot(gasCan(), p.x, p.h + 50, p.y, e.x, e.y, { target: e.dummy ? null : e, dur: 0.55, arc: 160, r: 230, dmg: 28, poison: true, boom: true });
+      toast('💣 GAS BOMB!', '#ffeb3b', 1.2);
+    } else if (k === 'y') {        // Ignition: fill the whole area with gas... then ONE spark makes it all EXPLODE
+      const g = new THREE.Group(); for (let i = 0; i < 18; i++) { const pf = gasPuff(rand(2, 3.5)); const a = rand(0, 6.28), d = rand(0, 480); pf.position.set(Math.cos(a) * d, rand(10, 80), Math.sin(a) * d); g.add(pf); }
+      g.position.set(p.x, groundAt(p.x, p.y), p.y); g.scale.setScalar(0.1); scene.add(g);
+      slimeFx.push({ kind: 'g3ignite', mesh: g, x: p.x, y: p.y, t: 0, boom: false, life: 2.6 });
+      toast('🔥 IGNITION!', '#ff6d00', 2.5); floatText('THE GAS IS SPREADING...', p.x, p.y, '#9ccc65', 120); mySound(false, ['C3', 'F3']);
+    }
+  } else {
+    if (k === 'z') {               // Foxfire Orbs: 9 orbs of blue foxfire chase enemies and burn them
+      const T = targets(9); for (let i = 0; i < 9; i++) { const e = T[i % T.length], a = p.dir + (i - 4) * 0.35; myShot(foxfire(1.1), p.x + Math.sin(a) * 50, p.h + 50 + (i % 3) * 12, p.y + Math.cos(a) * 50, e.x, e.y, { target: e.dummy ? null : e, dur: 0.4, arc: 80, r: 55, dmg: 3, delay: i * 0.05, cols: ['#448aff', '#82b1ff', '#ffffff'] }); }
+      for (const e of nearest(p.x, p.y, 9, 650)) setTimeout(() => burnE(e, 2), 500);
+      toast('🔵 FOXFIRE ORBS!', '#448aff', 1.2); mySound(false, ['E5', 'B5']);
+    } else if (k === 'x') {        // Spirit Dash: you turn into a blue spirit fox and dash THROUGH enemies, burning them
+      const x0 = p.x, y0 = p.y; for (const e of styleDash(p, fx, fy, 420, 28 * myT(), C)) burnE(e, 3);
+      const f = foxMesh(0.9, true); f.position.set(p.x, p.h, p.y); f.rotation.y = p.dir; scene.add(f); slimeFx.push({ kind: 'eqfade', mesh: f, t: 0, life: 0.5 });
+      for (let i = 0; i < 6; i++) { const k2 = i / 6; burst(x0 + (p.x - x0) * k2, y0 + (p.y - y0) * k2, C, 6, 80, p.h + 30); }
+      toast('🦊 SPIRIT DASH!', '#448aff', 1.2);
+    } else if (k === 'y') {        // Heavenly Foxfire: a GIANT nine-tailed fox spirit appears in the sky and rains foxfire on everyone
+      const big = foxMesh(5, true); big.rotation.y = p.dir + Math.PI; big.position.set(ax + fx * 300, groundAt(ax, ay) + 250, ay + fy * 300); big.scale.setScalar(0.1); scene.add(big);
+      slimeFx.push({ kind: 'k3sky', mesh: big, x: ax, y: ay, t: 0, rain: 0, boom: false, life: 3.4 });
+      toast('🏮 HEAVENLY FOXFIRE!', '#448aff', 2.5); floatText('THE NINE TAILS AWAKEN!', p.x, p.y, '#82b1ff', 130); mySound(true, ['E3', 'B3', 'E4']);
+    }
+  }
+}
+function my3Tick(o, dt) {
+  const p = player;
+  if (o.kind === 'g3cloud') {
+    o.mesh.rotation.y += dt * 0.8; o.mesh.scale.setScalar(4.5 * (o.life < 0.4 ? o.life / 0.4 : Math.min(1, o.t * 4)));
+    o.tick -= dt; if (o.tick <= 0 && o.life > 0.3) { o.tick = 0.4; const l = enemies.filter(e => !e.dead && Math.hypot(e.x - o.x, e.y - o.y) < o.R + e.r); for (const e of l) attack(e, 3.2 * myT()); poisonE(l, 2, 1.2); burst(o.x + rand(-o.R, o.R) * 0.6, o.y + rand(-o.R, o.R) * 0.6, MY_COLS.gas, 4, 60, 30); }
+  } else if (o.kind === 'g3ignite') {
+    if (!o.boom) { o.mesh.scale.setScalar(Math.min(1, 0.1 + o.t / 1.4)); o.mesh.rotation.y += dt * 0.5; if (Math.random() < 0.6) burst(o.x + rand(-450, 450), o.y + rand(-450, 450), MY_COLS.gas, 2, 50, 30); }
+    if (!o.boom && o.t >= 1.7) { o.boom = true; o.life = 0.6;   // ✨ spark... KABOOM!
+      myHit(o.x, o.y, 560, 112, e => { burnE(e, 4); poisonE([e], 3, 1.5); }); ring(o.x, o.y, 560, '#ff6d00', 1); ring(o.x, o.y, 380, '#ffd54f', 0.8); ring(o.x, o.y, 200, '#9ccc65', 0.6);
+      burst(o.x, o.y, ['#ff6d00', '#ffd54f', '#9ccc65', '#8e24aa', '#ffffff'], 150, 520, 40); shake = Math.max(shake, 24); floatText('💥 KA-BOOOOM!!!', o.x, o.y, '#ff6d00', 170); mySound(true, ['C2', 'G2', 'C3']);
+      o.mesh.traverse(m => { if (m.material) m.material.color.setHex(Math.random() < 0.5 ? 0xff6d00 : 0xffd54f); }); }
+    if (o.boom) { o.mesh.scale.multiplyScalar(1 + dt * 1.2); o.mesh.traverse(m => { if (m.material) m.material.opacity = Math.max(0, o.life / 0.6) * 0.5; }); }
+  } else if (o.kind === 'k3sky') {
+    o.mesh.scale.setScalar(5 * Math.min(1, o.t / 0.6)); const P = o.mesh.userData.parts; P.tails.forEach((t, i) => t.rotation.y = (i - 4) * 0.28 + Math.sin(o.t * 4 + i) * 0.1);
+    if (o.t > 0.6 && o.t < 2.4) { o.rain -= dt; if (o.rain <= 0) { o.rain = 0.07; const e = nearest(o.x, o.y, 6, 600)[Math.floor(rand(0, 6))], a = rand(0, 6.28), d = rand(0, 380), tx = e ? e.x : o.x + Math.cos(a) * d, ty = e ? e.y : o.y + Math.sin(a) * d;
+      myShot(foxfire(1.2), o.mesh.position.x, o.mesh.position.y + 150, o.mesh.position.z, tx, ty, { target: e || null, dur: 0.35, arc: 0, r: 70, dmg: 3.2, cols: ['#448aff', '#82b1ff', '#ffffff'] }); } }
+    if (!o.boom && o.t >= 2.6) { o.boom = true; o.life = 0.6;
+      myHit(o.x, o.y, 560, 70, e => { burnE(e, 4); webbed(e, 1.5); }); ring(o.x, o.y, 560, '#448aff', 1); ring(o.x, o.y, 360, '#ffffff', 0.7); burst(o.x, o.y, MY_COLS.kitsune, 130, 480, 40); shake = Math.max(shake, 20); floatText('🦊 HEAVENLY FOXFIRE!!!', o.x, o.y, '#82b1ff', 170); }
+    if (o.boom) o.mesh.traverse(m => { if (m.material) m.material.opacity = Math.max(0, o.life / 0.6) * 0.6; });
+  }
+}
+// ---------- V: the transformations attack by themselves ----------
+function my3FormAttack(o, dt, P) {
+  const p = player, pw = o.pw, C = MY_COLS[pw];
+  if (P.tails) P.tails.forEach((t, i) => t.rotation.y = (i - 4) * 0.28 + Math.sin(o.t * 3 + i) * 0.12);
+  if (P.orbs && pw === 'kitsune') P.orbs.forEach((r, i) => { const a = o.t * 2.5 + i / 3 * Math.PI * 2; r.position.set(Math.cos(a) * 60, 90 + Math.sin(o.t * 4 + i) * 10, Math.sin(a) * 60); });
+  if (P.legs && P.legs.length === 4) P.legs.forEach((l, i) => l.rotation.x = ((i === 0 || i === 3) ? 1 : -1) * Math.sin(o.walk) * 0.6);
+  o.atk -= dt;
+  if (o.atk <= 0) {
+    if (pw === 'yeti') { o.atk = 0.6; const e = nearest(p.x, p.y, 1, 280)[0]; if (e) { attack(e, 9.5 * myT()); webbed(e, 0.6); burst(e.x, e.y, C, 16, 200, 30); floatText('SMASH!', e.x, e.y, '#e1f5fe', 70); if (P.arms) P.arms[Math.floor(rand(0, 2))].rotation.x = -1.4; } }
+    else if (pw === 'magnet') { o.atk = 0.5; for (const e of nearest(p.x, p.y, 2, 480)) { zigBolt(p.x, p.h + 90, p.y, e.x, groundAt(e.x, e.y) + e.r, e.y, Math.random() < 0.5 ? 0xff1744 : 0x2979ff, 3, 0.15); attack(e, 5 * myT()); if (!e.def.boss) { const d = dist(e, p) || 1; if (d > 90) { e.x -= (e.x - p.x) / d * 40; e.y -= (e.y - p.y) / d * 40; e.lx = e.x; e.ly = e.y; } } } }
+    else if (pw === 'gas') { o.atk = 0.6; const e = nearest(p.x, p.y, 1, 480)[0]; if (e) myShot(gasPuff(1.4), p.x, p.h + 120, p.y, e.x, e.y, { target: e, dur: 0.4, arc: 40, r: 110, dmg: 5.2, poison: true }); }
+    else { o.atk = 0.5; for (const e of nearest(p.x, p.y, 3, 500)) myShot(foxfire(1), p.x, p.h + 100, p.y, e.x, e.y, { target: e, dur: 0.35, arc: 60, r: 45, dmg: 3.6, cols: ['#448aff', '#82b1ff', '#ffffff'] }); }
+  }
+  if (P.arms && pw === 'yeti') P.arms.forEach(a => a.rotation.x *= Math.max(0, 1 - dt * 6));
+  o.big -= dt;
+  if (o.big <= 0) {
+    o.big = 2.5; if (!nearest(p.x, p.y, 1, 330).length) return;
+    if (pw === 'yeti') { myHit(p.x, p.y, 320, 9, e => webbed(e, 1.2)); ring(p.x, p.y, 320, '#80d8ff', 0.7); burst(p.x, p.y, C, 40, 260, 10); shake = Math.max(shake, 12); floatText('GROUND POUND!', p.x, p.y, '#e1f5fe', 90);
+      const cr = crackMesh(300); cr.position.set(p.x, groundAt(p.x, p.y) + 1, p.y); scene.add(cr); slimeFx.push({ kind: 'eqfade', mesh: cr, t: 0, life: 1 }); }
+    else if (pw === 'magnet') { myHit(p.x, p.y, 330, 9.5, e => webbed(e, 0.8)); ring(p.x, p.y, 330, '#ff1744', 0.6); ring(p.x, p.y, 260, '#2979ff', 0.6); burst(p.x, p.y, C, 40, 260, 60); floatText('MAGNETIC PULSE!', p.x, p.y, '#ff8a80', 90); }
+    else if (pw === 'gas') { const l = enemies.filter(e => !e.dead && dist(e, p) < 320 + e.r); for (const e of l) attack(e, 7 * myT()); poisonE(l, 3, 1.5); ring(p.x, p.y, 320, '#9ccc65', 0.6); burst(p.x, p.y, C, 50, 240, 40); floatText('GAS BURST!', p.x, p.y, '#9ccc65', 90); }
+    else { myHit(p.x, p.y, 340, 10, e => burnE(e, 3)); ring(p.x, p.y, 340, '#448aff', 0.7); ring(p.x, p.y, 220, '#ffffff', 0.5); burst(p.x, p.y, C, 50, 280, 40); floatText('FOXFIRE RING!', p.x, p.y, '#82b1ff', 90); }
+  }
+}
+// ---------- C: the rides ----------
+function my3Ride(pw, g, parts) {
+  if (pw === 'yeti') { for (let i = 0; i < 6; i++) { const c = addTo(g, new THREE.SphereGeometry(rand(16, 24), 8, 6), myGlow(0xffffff, 0.75), rand(-30, 30), -24, rand(-30, 30)); parts.push(c); } return '🌨️ Blizzard Ride'; }   // a fluffy snow cloud
+  if (pw === 'magnet') { addTo(g, new THREE.CylinderGeometry(40, 40, 6, 24), flatMat(0x607d8b, { metalness: 0.85, roughness: 0.3 }), 0, -20, 0); for (let i = 0; i < 2; i++) { const r = addTo(g, new THREE.TorusGeometry(46 + i * 8, 2, 6, 24).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: i ? 0x2979ff : 0xff1744 }), 0, -20, 0); parts.push(r); } return '🛸 Magnet Surf'; }   // a floating metal disc
+  if (pw === 'gas') { const c = gasPuff(2.4); c.position.y = -24; g.add(c); parts.push(c); return '🌫️ Cloud Rider'; }
+  const f = foxMesh(0.8, true); f.position.y = -58; g.add(f); parts.push(f); return '🌙 Nine-Tail Flight';   // ride a flying spirit fox
+}
+function my3RideAnim(o, dt) {
+  if (o.pw === 'yeti') o.parts.forEach((c, i) => c.position.y = -24 + Math.sin(o.t * 2 + i) * 3);
+  else if (o.pw === 'magnet') o.parts.forEach((r, i) => r.rotation.z += dt * (i ? -3 : 3));
+  else if (o.pw === 'gas') o.parts[0].rotation.y += dt;
+  else { const P = o.parts[0].userData.parts; P.legs.forEach((l, i) => l.rotation.x = (i % 2 ? 1 : -1) * Math.sin(o.t * 8) * 0.7); P.tails.forEach((t, i) => t.rotation.y = (i - 4) * 0.28 + Math.sin(o.t * 5 + i) * 0.15); }
+  if (Math.random() < 0.4) burst(player.x, player.y, MY_COLS[o.pw], 1, 40, player.h - 20);
+}
+function my3RideShot(pw) { return pw === 'yeti' ? snowballMesh(7) : pw === 'magnet' ? scrapMesh() : pw === 'gas' ? gasPuff(0.6) : foxfire(0.7); }
+// ---------- the M1 weapons ----------
+function my3Swing(p, w, hits) {
+  if (!hits.length) return;
+  const fx = Math.sin(p.dir), fy = Math.cos(p.dir);
+  if (w.yclub) { for (const e of hits) { attack(e, w.dmg * 0.5); webbed(e, 0.6); burst(e.x, e.y, MY_COLS.yeti, 10, 150, 24); } ring(hits[0].x, hits[0].y, 60, '#80d8ff', 0.3); }   // Frostbite Club: freezes
+  if (w.mpull) { const h = hits[0]; attack(h, w.dmg * 0.45); for (const e of enemies) if (!e.dead && e !== h && !e.def.boss && dist(e, h) < 240) { zigBolt(e.x, groundAt(e.x, e.y) + e.r, e.y, h.x, groundAt(h.x, h.y) + h.r, h.y, Math.random() < 0.5 ? 0xff1744 : 0x2979ff, 2, 0.15); const d = dist(e, h) || 1; e.x += (h.x - e.x) / d * Math.min(d - 30, 90); e.y += (h.y - e.y) / d * Math.min(d - 30, 90); e.lx = e.x; e.ly = e.y; attack(e, w.dmg * 0.3); } }   // Polarity Blade: pulls the others in
+  if (w.gcloud) { for (const e of hits) attack(e, w.dmg * 0.45); poisonE(hits, 3, w.dmg * 0.12, true); burst(hits[0].x, hits[0].y, MY_COLS.gas, 14, 140, 30); }   // Smog Scythe: poison
+  if (w.kfire) { for (const e of hits) { attack(e, w.dmg * 0.5); burnE(e, 2); } const o = enemies.filter(e => !e.dead && !hits.includes(e) && dist(e, p) < 300).sort((a, b) => dist(a, p) - dist(b, p))[0];   // Foxfire Fan: burns, and a foxfire jumps to another enemy
+    if (o) { zigBolt(hits[0].x, groundAt(hits[0].x, hits[0].y) + 20, hits[0].y, o.x, groundAt(o.x, o.y) + o.r, o.y, 0x448aff, 3, 0.2); attack(o, w.dmg * 0.5); burnE(o, 2); burst(o.x, o.y, MY_COLS.kitsune, 10, 140, 30); } }
+  void fx; void fy;
+}
 // ================= 🐯 the TIGER scroll: the 11th and BEST Mythical scroll (the designer's idea, Tim made the moves and the M1). V = a forever transformation =================
 function tigerMesh(s = 1, spirit = false) {   // a tiger: orange with black stripes, a white muzzle and belly, ears, a long striped tail
   const g = new THREE.Group(), P = {};
@@ -11544,6 +11933,131 @@ function caveShop3D() {            // the Sky Cave: a rocky cave with glowing cr
   for (const sx of [-1, 1]) { addTo(dh, new THREE.ConeGeometry(2, 10, 5), flatMat(0xffd54f), sx * 5, 18, 4).rotation.x = 0.5; addTo(dh, new THREE.SphereGeometry(1.6, 6, 6), new THREE.MeshBasicMaterial({ color: 0xffeb3b }), sx * 4, 11, -8); }
   g.userData.portal = orb; return g;
 }
+// ================= 🏝️ Forgotten Island, the 9th Second Sea island (the designer's design): the south half is UNDER THE SEA =================
+const sunkenZone = () => { const I = isl(); if (!I.forgot) return null; return { x: CX, y: CY - 0.5 * RY, sx: 0.78 * RX, sy: 0.55 * RY }; };
+const inSunken = (x, y) => { const z = sunkenZone(); return !!z && ((x - z.x) / z.sx) ** 2 + ((y - z.y) / z.sy) ** 2 < 1; };
+let wasSunken = false;
+function forgotTick() {              // walk into the sunken half: the sky turns deep blue like you're under water, and bubbles float up
+  const z = sunkenZone(), p = player; if (!z) { wasSunken = false; return; }
+  const inside = inSunken(p.x, p.y) && p.h < 260;
+  if (inside !== wasSunken) { wasSunken = inside; const c = inside ? 0x0d5c8f : 0x9ec9d6; scene.background.set(c); scene.fog.color.set(c); if (inside) toast('🫧 You are under the sea!', '#4fc3f7', 1.6); }
+  if (inside && Math.random() < 0.25) burst(p.x + rand(-200, 200), p.y + rand(-200, 200), ['#e1f5fe', '#b3e5fc', '#ffffff'], 1, 20, rand(10, 120));
+}
+function forgotten3D(a) {            // Forgotten Island's places
+  const g = new THREE.Group(), c = areaPos(a); g.position.set(c.x, 2, c.y);
+  const stone = flatMat(0xbcaaa4), stone2 = flatMat(0x8d8079), moss = flatMat(0x7cb342), sand = flatMat(0xe6d5a8), wood = flatMat(0x6d4c41);
+  const ruin = (x, z, h, R = 12, mat = stone) => { const pl = addTo(g, new THREE.CylinderGeometry(R, R * 1.1, h, 10), mat, x, h / 2, z); pl.rotation.z = rand(-0.12, 0.12); addTo(g, new THREE.BoxGeometry(R * 2.6, 6, R * 2.6), mat, x, h + 3, z); if (Math.random() < 0.6) addTo(g, new THREE.SphereGeometry(R * 0.9, 8, 6), moss, x, h * 0.4, z + R * 0.6).scale.set(1, 0.4, 0.6); return pl; };
+  if (a.style === 'plaza') {        // the Forgotten Plaza: an old, broken town square nobody remembers, with moss and vines
+    addTo(g, new THREE.CylinderGeometry(a.r * 0.85, a.r * 0.85, 4, 40), stone2, 0, 2, 0);
+    for (let i = 0; i < 9; i++) { const an = i / 9 * Math.PI * 2; ruin(Math.cos(an) * a.r * 0.7, Math.sin(an) * a.r * 0.7, rand(30, 110)); }   // broken pillars
+    addTo(g, new THREE.CylinderGeometry(34, 40, 18, 16), stone, 0, 9, 0); const st = addTo(g, new THREE.BoxGeometry(18, 60, 14), stone, 0, 48, 0); st.rotation.z = 0.25;   // a tipped-over statue
+    addTo(g, new THREE.SphereGeometry(12, 10, 8), stone, 8, 82, 0); for (let i = 0; i < 8; i++) addTo(g, new THREE.BoxGeometry(rand(10, 26), rand(6, 12), rand(10, 26)), stone2, rand(-150, 150), 4, rand(-150, 150)).rotation.y = rand(0, 3);   // rubble
+  } else if (a.style === 'barracks') {   // the Ocean Soldiers' camp: blue tents, a flag with a wave on it, spear racks
+    addTo(g, new THREE.CylinderGeometry(a.r * 0.85, a.r * 0.85, 4, 40), sand, 0, 2, 0);
+    for (let i = 0; i < 6; i++) { const an = i / 6 * Math.PI * 2 + 0.4, x = Math.cos(an) * a.r * 0.55, z = Math.sin(an) * a.r * 0.55; const t = addTo(g, new THREE.ConeGeometry(42, 60, 4), flatMat(i % 2 ? 0x1565c0 : 0x0d47a1), x, 30, z); t.rotation.y = an; addTo(g, new THREE.BoxGeometry(18, 30, 2), flatMat(0x1a1a1a), x - Math.cos(an) * 26, 15, z - Math.sin(an) * 26).rotation.y = -an + Math.PI / 2; }
+    addTo(g, new THREE.CylinderGeometry(2.5, 2.5, 160, 6), wood, 0, 80, 0); const fl = addTo(g, new THREE.PlaneGeometry(70, 44), flatMat(0x0288d1, { side: THREE.DoubleSide }), 35, 135, 0); fl.userData.spinY = 0;
+    addTo(g, new THREE.TorusGeometry(12, 3, 6, 12, Math.PI), flatMat(0xffffff), 35, 133, 1);   // a white wave on the flag
+    for (const [x, z] of [[-80, 60], [80, -60]]) { addTo(g, new THREE.BoxGeometry(60, 4, 6), wood, x, 46, z); for (let i = 0; i < 5; i++) { addTo(g, new THREE.CylinderGeometry(1.2, 1.2, 70, 5), wood, x - 24 + i * 12, 36, z + 4); addTo(g, new THREE.ConeGeometry(3, 10, 5), flatMat(0x4fc3f7), x - 24 + i * 12, 74, z + 4); } }
+  } else if (a.style === 'dojo') {  // the Water Fighters' training ground: a wooden dojo floor, fountains and training posts
+    addTo(g, new THREE.CylinderGeometry(a.r * 0.85, a.r * 0.85, 4, 40), sand, 0, 2, 0); addTo(g, new THREE.BoxGeometry(260, 6, 260), flatMat(0xa1887f), 0, 5, 0);
+    for (let i = -3; i <= 3; i++) addTo(g, new THREE.BoxGeometry(260, 0.6, 2), flatMat(0x795548), 0, 8.4, i * 36);
+    for (let i = 0; i < 4; i++) { const an = i / 4 * Math.PI * 2 + Math.PI / 4, x = Math.cos(an) * a.r * 0.62, z = Math.sin(an) * a.r * 0.62;   // water fountains
+      addTo(g, new THREE.CylinderGeometry(30, 34, 14, 16), stone, x, 7, z); const w = addTo(g, new THREE.CylinderGeometry(6, 12, 70, 10, 1, true), waterMat(0x4fc3f7, 0.6), x, 48, z); w.userData.spinY = 2; addTo(g, new THREE.SphereGeometry(16, 10, 8), waterMat(0xe1f5fe, 0.6), x, 84, z).scale.y = 0.5; }
+    for (let i = 0; i < 6; i++) { const an = i / 6 * Math.PI * 2; addTo(g, new THREE.CylinderGeometry(6, 6, 50, 8), wood, Math.cos(an) * 100, 30, Math.sin(an) * 100); }   // training posts
+  } else if (a.style === 'sunken') {   // 🌊 THE SUNKEN HALF: a giant dome of sea water with a sandy sea floor, coral, kelp, a sunken temple... and the Tide Keeper
+    const z = sunkenZone(); g.position.set(z.x, 2, z.y); const R = 1, sx = z.sx, sy = z.sy;
+    const floor = addTo(g, new THREE.CircleGeometry(R, 48).rotateX(-Math.PI / 2), flatMat(0xd7c49e), 0, 2.5, 0); floor.scale.set(sx, 1, sy);   // the sea floor
+    const wall = addTo(g, new THREE.CylinderGeometry(R, R, 360, 48, 1, true), waterMat(0x0277bd, 0.28), 0, 180, 0); wall.scale.set(sx, 1, sy); wall.material.side = THREE.DoubleSide;   // the walls of the water...
+    const top = addTo(g, new THREE.CircleGeometry(R, 48).rotateX(Math.PI / 2), waterMat(0x4fc3f7, 0.35), 0, 360, 0); top.scale.set(sx, 1, sy);                                     // ...and the sea surface on top
+    const top2 = addTo(g, new THREE.CircleGeometry(R, 48).rotateX(-Math.PI / 2), waterMat(0x81d4fa, 0.3), 0, 360.5, 0); top2.scale.set(sx, 1, sy);
+    const inside = (x, y) => (x / sx) ** 2 + (y / sy) ** 2 < 0.85;
+    for (let i = 0; i < 60; i++) { const x = rand(-sx, sx), y = rand(-sy, sy); if (!inside(x, y) || Math.hypot(x, y) < 300) continue;   // coral and kelp
+      if (i % 3 === 0) { const k = new THREE.Group(); k.position.set(x, 0, y); g.add(k); for (let j = 0; j < 5; j++) addTo(k, new THREE.CapsuleGeometry(3, 18, 2, 5), flatMat(0x2e7d32), Math.sin(j) * 3, 12 + j * 22, Math.cos(j) * 3).rotation.z = Math.sin(j * 1.7) * 0.3; k.userData.spinY = 0.4; }
+      else { const cc = [0xff7043, 0xec407a, 0xab47bc, 0xffca28][i % 4]; for (let j = 0; j < 4; j++) addTo(g, new THREE.CylinderGeometry(2, 3.5, rand(14, 34), 6), flatMat(cc), x + rand(-10, 10), 10, y + rand(-10, 10)).rotation.set(rand(-0.5, 0.5), 0, rand(-0.5, 0.5)); addTo(g, new THREE.SphereGeometry(8, 8, 6), flatMat(cc), x, 4, y).scale.y = 0.5; } }
+    for (let i = 0; i < 12; i++) { const x = rand(-sx, sx) * 0.8, y = rand(-sy, sy) * 0.8; if (!inside(x, y) || Math.hypot(x, y) < 320) continue; ruin(x, y, rand(40, 140), 14, flatMat(0x78909c)); }   // sunken ruins
+    addTo(g, new THREE.CylinderGeometry(330, 340, 6, 40), flatMat(0x90a4ae), 0, 3, 0);                                   // the Tide Keeper's temple floor
+    for (let i = 0; i < 12; i++) { const an = i / 12 * Math.PI * 2; ruin(Math.cos(an) * 310, Math.sin(an) * 310, 160, 16, flatMat(0x80cbc4)); }   // a ring of tall pillars
+    addTo(g, new THREE.TorusGeometry(220, 6, 6, 48).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x18ffff }), 0, 7, 0);   // a glowing ring
+    const sh = new THREE.Group(); sh.position.set(0, 0, -260); g.add(sh);                                                 // a giant shell throne
+    for (let i = 0; i < 9; i++) { const f = addTo(sh, new THREE.ConeGeometry(16, 140, 4), flatMat(i % 2 ? 0xffccbc : 0xffab91), (i - 4) * 22, 70 - Math.abs(i - 4) * 10, 0); f.rotation.z = (i - 4) * -0.18; }
+    for (let i = 0; i < 30; i++) { const b = addTo(g, new THREE.SphereGeometry(rand(2, 6), 6, 5), waterMat(0xffffff, 0.5), rand(-500, 500), rand(20, 340), rand(-500, 500)); b.userData.spinY = 0; }   // bubbles
+  }
+  return g;
+}
+// ---- 🌊 the Tide Keeper summons SEA BEASTS from the deep ----
+function tideSummon(e, dt) {
+  e.summonT = (e.summonT ?? 3) - dt; if (e.summonT > 0) return; e.summonT = 9;
+  for (const b of enemies) if (b.type === 'seaBeast' && b.dead) removeEnemyMesh(b);
+  enemies = enemies.filter(b => !(b.type === 'seaBeast' && b.dead));
+  const alive = enemies.filter(b => b.type === 'seaBeast').length; if (alive >= 4) return;
+  for (let i = 0; i < Math.min(2, 4 - alive); i++) { const a = rand(0, 6.28), x = e.x + Math.cos(a) * 750, y = e.y + Math.sin(a) * 750;
+    const b = makeEnemy('seaBeast', { x, y }); b.trial = true; b.aggro = true; b.spawn = 0.8;
+    trialLevelUp(b, save.level); b.def.hp *= 100; b.hp = b.def.hp; enemies.push(b);   // the designer's rule: Sea Beasts are YOUR level, with 100 times the health!   // (trial = it doesn't come back by itself)
+    ring(x, y, 700, '#18ffff', 0.8); ring(x, y, 400, '#ffffff', 0.6); burst(x, y, ['#0288d1', '#18ffff', '#ffffff'], 80, 600, 40); shake = Math.max(shake, 16); }
+  floatText('RISE, BEASTS OF THE DEEP!', e.x, e.y, '#18ffff', e.r * 3 + 40); ring(e.x, e.y, e.r * 3, '#18ffff', 0.6);
+}
+// ---- 🦈 Fishynaka the Reformed: teaches SHARKMAN KARATE (a better Ocean Kung Fu) ----
+let fishyMesh = null;
+const FISHY_PRICE = 1000000000, FISHY_KILLS = 500;
+const fishyPos = () => { const I = isl(); if (!I.fishy) return null; const x = CX + I.fishy.x * RX, y = CY + I.fishy.y * RY; return { x, y, h: 0, rot: Math.atan2(x - CX, y - CY) }; };
+function fishy3D() {               // a fish-man karate master: teal skin, a fin on his head, a white karate gi with a BLACK belt, and a shark-tooth necklace
+  const g = new THREE.Group(), skin = flatMat(0x26a69a), gi = flatMat(0xfafafa), blk = flatMat(0x1a1a1a);
+  for (const sx of [-1, 1]) { addTo(g, new THREE.CapsuleGeometry(3.4, 10, 2, 6), gi, sx * 4.5, 8, 0); addTo(g, new THREE.BoxGeometry(6, 3, 9), skin, sx * 4.5, 1.5, 1.5); }
+  addTo(g, new THREE.CapsuleGeometry(8, 12, 3, 8), gi, 0, 26, 0); addTo(g, new THREE.CylinderGeometry(8.4, 8.4, 2.4, 12), blk, 0, 21, 0);   // the gi and black belt
+  addTo(g, new THREE.BoxGeometry(2, 8, 1), blk, 3, 16, 8);
+  addTo(g, new THREE.BoxGeometry(12, 10, 1), skin, 0, 32, 7.4);                                                           // his chest (the gi is open)
+  for (let i = 0; i < 5; i++) addTo(g, new THREE.ConeGeometry(0.9, 3, 4).rotateX(Math.PI), gi, (i - 2) * 2.2, 35 - Math.abs(i - 2) * 0.8, 8.3);   // a shark-tooth necklace
+  for (const sx of [-1, 1]) { const a = addTo(g, new THREE.CapsuleGeometry(3, 13, 2, 6), gi, sx * 11, 29, 0); a.rotation.z = sx * 0.2; addTo(g, new THREE.SphereGeometry(3.4, 8, 6), skin, sx * 12.5, 20, 0); }
+  addTo(g, new THREE.SphereGeometry(8, 12, 10), skin, 0, 46, 0).scale.set(1, 1.05, 1.15);
+  addTo(g, new THREE.ConeGeometry(4, 14, 4), flatMat(0x00796b), 0, 56, -2).rotation.x = -0.4;                            // a fin on his head
+  for (const sx of [-1, 1]) { addTo(g, new THREE.SphereGeometry(1.8, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffeb3b }), sx * 3.4, 48, 7.4); addTo(g, new THREE.ConeGeometry(2.4, 6, 4), flatMat(0x00796b), sx * 8.5, 46, 0).rotation.z = -sx * 1.3;   // yellow eyes and fin ears
+    for (let i = 0; i < 3; i++) addTo(g, new THREE.BoxGeometry(0.4, 3, 0.4), flatMat(0x004d40), sx * 6, 43 + i * 1.6, 5); }   // gills
+  addTo(g, new THREE.BoxGeometry(6, 1, 1), blk, 0, 42, 8.4);                                                             // a calm little smile
+  addTo(g, new THREE.TorusGeometry(8.4, 1, 6, 16).rotateX(Math.PI / 2), flatMat(0xd32f2f), 0, 50, 0);                   // a red headband
+  g.scale.setScalar(1.15); return g;
+}
+function openFishy() {
+  const op = fishyPos();
+  if (!op || sailing || dist(player, op) > 80) return false;
+  shopMode = 'fishy'; closeTalk(); $('inv').hidden = true; $('shop').hidden = false; renderFishy(); return true;
+}
+function renderFishy() {
+  const have = !!save.inv.sharkmanKarate, hasOkf = !!save.inv.oceanKungFu, kills = Math.min(FISHY_KILLS, save.okfKills || 0), can = save.infAcorns || (save.acorns || 0) >= FISHY_PRICE;
+  let talk, btn = '';
+  if (have) talk = `"Your fists are as strong as a GREAT WHITE SHARK now. You are a true <b>Sharkman</b>! 🦈"`;
+  else talk = `"Welcome, young one. I am <b>Fishynaka</b>. Long ago I was a bad fish-pirate... but now I am <b>reformed</b>, and I teach karate. 🥋<br>I can teach you <b>SHARKMAN KARATE</b>, the ocean's strongest style. It costs <b>🪙 1,000,000,000 acorns</b>, and you must beat <b>500 enemies with Ocean Kung Fu</b> first."`;
+  if (!have) btn = !hasOkf ? '<button disabled>🔒 You need Ocean Kung Fu first</button>'
+    : kills < FISHY_KILLS ? `<button disabled>🔒 Beat ${FISHY_KILLS - kills} more with Ocean Kung Fu</button>`
+    : can ? `<button data-fishy-learn>Pay 🪙${FISHY_PRICE.toLocaleString()}</button>` : `<button disabled>Need 🪙${(FISHY_PRICE - (save.acorns || 0)).toLocaleString()} more</button>`;
+  const bar = `<div class="item"><div class="ic">🌊</div><div class="info"><b>Enemies beaten with Ocean Kung Fu</b><div class="mvs">${kills} / ${FISHY_KILLS}</div>
+    <div style="height:8px;background:#333;border-radius:4px;margin-top:4px"><div style="height:8px;width:${Math.round(kills / FISHY_KILLS * 100)}%;background:#4fc3f7;border-radius:4px"></div></div></div>${kills >= FISHY_KILLS ? '<span style="color:#69f0ae;font-weight:800">✔ Done</span>' : ''}</div>`;
+  $('shopBody').innerHTML = `<h2>🦈 Fishynaka the Reformed</h2><div class="mats">${talk}</div>` + (have ? '' : bar) +
+    `<div class="item"><div class="ic">🦈</div><div class="info"><b>Sharkman Karate</b> <span style="color:#ffd54f;font-size:12px">· Fighting style · damage ×${ITEMS.sharkmanKarate.dmg}</span>
+      <div class="mvs">${MOVE_KEYS.filter(k => SHARK_KARATE.moves[k]).map(k => `${k.toUpperCase()} ${SHARK_KARATE.moves[k].name}`).join(' · ')}</div></div>${have ? '<button disabled>✔ Learned</button>' : btn}</div>`;
+}
+function learnShark() {
+  if (save.inv.sharkmanKarate || !save.inv.oceanKungFu || (save.okfKills || 0) < FISHY_KILLS) return;
+  if (!(save.infAcorns || (save.acorns || 0) >= FISHY_PRICE)) return; if (!save.infAcorns) save.acorns -= FISHY_PRICE;
+  save.inv.sharkmanKarate = 1; persist();
+  equip('sharkmanKarate'); renderHotbar(); renderFishy();
+  const p = player; ring(p.x, p.y, 240, '#0288d1', 0.9); ring(p.x, p.y, 160, '#ffffff', 0.8); burst(p.x, p.y, SHARK_COLORS, 110, 360, p.h + 40); shake = Math.max(shake, 14);
+  const pillar = new THREE.Mesh(new THREE.CylinderGeometry(40, 50, 700, 20, 1, true), waterMat(0x0288d1, 0.55)); pillar.position.set(p.x, p.h + 350, p.y); scene.add(pillar); slimeFx.push({ kind: 'tflash', mesh: pillar, t: 0, life: 1.2 });
+  const op = fishyPos(); if (op) floatText('🦈 YOU ARE A SHARKMAN NOW!', op.x, op.y, '#4fc3f7', 130);
+  toast('🦈 You learned SHARKMAN KARATE! The ocean\'s strongest style!', '#4fc3f7', 5);
+  musicSound((ac, out, t) => ['A3', 'C4', 'E4', 'A4', 'C5', 'E5', 'A5'].forEach((nn, i) => INSTR.bell(ac, out, t + i * 0.09, freq(nn))));
+}
+// ---- 🦈 SHARKMAN KARATE: the same 4 moves as Ocean Kung Fu, but bigger, darker deep-sea colors, with shark fins, and MUCH stronger ----
+const SHARK_KARATE = { name: 'Sharkman Karate', icon: '🦈', moves: {
+  z: { name: 'Great White Palm',     icon: '🖐️', cd: 5 },
+  x: { name: 'Hammerhead Cyclone',   icon: '🌀', cd: 8 },
+  c: { name: 'Megalodon Dash',       icon: '🦈', cd: 4 },
+  v: { name: 'Sharkman Tsunami',     icon: '🌊', cd: 14 },
+} };
+const skCd = {}, SK_MULT = 9.5, SK_SIZE = 1.45;
+const SHARK_COLORS = ['#0288d1', '#01579b', '#e1f5fe', '#ffffff', '#18ffff'];
+function sharkFins(g, n, R) {        // shark fins sticking out of the water
+  for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, f = new THREE.Mesh(new THREE.ConeGeometry(7, 26, 3), flatMat(0x37474f)); f.scale.z = 0.3; f.position.set(Math.cos(a) * R, 14, Math.sin(a) * R); f.rotation.y = -a; g.add(f); }
+}
 // ================= Ocean Kung Fu (the SECRET fighting style from the hidden shop in Underwater City) =================
 // the designer asked for the style; Tim made up the moves (the designer can rename them!)
 const OCEAN_KF = { name: 'Ocean Kung Fu', icon: '🌊', moves: {
@@ -11552,7 +12066,7 @@ const OCEAN_KF = { name: 'Ocean Kung Fu', icon: '🌊', moves: {
   c: { name: 'Shark Dash',     icon: '🦈', cd: 5 },
   v: { name: 'Tsunami Fist',   icon: '🌊', cd: 18 },
 } };
-const STYLE_MOVES = { universeStep: UNIVERSE_STEP, voidStep: VOID_STEP, oceanKungFu: OCEAN_KF, static: STATIC_ST, dracoBreath: DRACO_ST, superhuman: SUPER_ST };
+const STYLE_MOVES = { sharkmanKarate: SHARK_KARATE, universeStep: UNIVERSE_STEP, voidStep: VOID_STEP, oceanKungFu: OCEAN_KF, static: STATIC_ST, dracoBreath: DRACO_ST, superhuman: SUPER_ST };
 const okfCd = {};
 const OCEAN_COLORS = ['#4fc3f7', '#0288d1', '#e1f5fe', '#ffffff'];
 const waterMat = (c, o) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, side: THREE.DoubleSide });
@@ -11581,9 +12095,94 @@ function waterShark() {           // a ghost shark made of water that wraps arou
   g.userData.jaw = jaw; return g;
 }
 function okfMove(k) {
-  const mv = OCEAN_KF.moves[k];
-  if (!mv || sailing || !$('inv').hidden || !$('shop').hidden || (okfCd[k] || 0) > 0) return;
-  okfCd[k] = mv.cd;
+  const sk = save.equipped === 'sharkmanKarate', S = sk ? SHARK_KARATE : OCEAN_KF, cds = sk ? skCd : okfCd, mv = S.moves[k];
+  if (!mv || sailing || !$('inv').hidden || !$('shop').hidden || (cds[k] || 0) > 0) return;
+  cds[k] = mv.cd; const n0 = slimeFx.length;
+  try { okfMove0(k); } finally {
+    if (sk) for (const o of slimeFx.slice(n0)) {   // Sharkman Karate: bigger, deep-sea colors, shark fins, and MUCH stronger
+      o.shark = true; o.sty = 'sharkmanKarate'; o.sk = k; delete o.ocean;
+      if (o.mesh && o.kind !== 'karc') { o.mesh.scale.multiplyScalar(o.kind === 'oshark' ? 1.8 : SK_SIZE); if (o.kind === 'owhirl' || o.kind === 'otide') sharkFins(o.mesh, o.kind === 'owhirl' ? 5 : 3, o.kind === 'owhirl' ? 90 : 60);
+        o.mesh.traverse(m => { if (m.material && m.material.color && m.material.transparent) { const c = m.material.color.getHex(); m.material.color.setHex(c === 0x0277bd ? 0x01579b : c === 0x0288d1 ? 0x01579b : c === 0x4fc3f7 ? 0x0288d1 : c === 0x29b6f6 ? 0x0277bd : c); } }); }
+    }
+  }
+  if (sk) sharkExtras(k);
+  if (sk) { const p = player; burst(p.x, p.y, SHARK_COLORS, 26, 200, p.h + 20); toast('🦈 ' + mv.name.toUpperCase() + '!', '#4fc3f7', 1.4); }
+}
+// ---- 🦈 cooler Sharkman Karate animations (the designer asked): real sharks in every move ----
+function sharkMesh(s = 1, hammer = false) {   // a shark: grey on top, white belly, fins, a tail, black eyes, and a jaw full of teeth that can CHOMP
+  const g = new THREE.Group(), grey = flatMat(0x607d8b), white = flatMat(0xeceff1), P = {};
+  const body = addTo(g, new THREE.SphereGeometry(20, 14, 10), grey, 0, 0, 0); body.scale.set(0.75, 0.7, 2.2);
+  addTo(g, new THREE.SphereGeometry(19, 14, 10), white, 0, -4, 2).scale.set(0.7, 0.5, 2.1);
+  const fin = addTo(g, new THREE.ConeGeometry(9, 26, 3), grey, 0, 22, -4); fin.scale.z = 0.25; fin.rotation.x = -0.35;            // the dorsal fin
+  for (const sx of [-1, 1]) { const pf = addTo(g, new THREE.ConeGeometry(6, 24, 3), grey, sx * 16, -8, 8); pf.scale.z = 0.25; pf.rotation.set(0.3, 0, -sx * 1.9); }   // side fins
+  const tail = new THREE.Group(); tail.position.set(0, 0, -44); g.add(tail); P.tail = tail;
+  for (const sy of [-1, 1]) { const t = addTo(tail, new THREE.ConeGeometry(7, 26, 3), grey, 0, sy * 11, -6); t.scale.z = 0.25; t.rotation.x = sy * -2.3; }
+  const head = new THREE.Group(); head.position.set(0, 0, 36); g.add(head);
+  if (hammer) { const hb = addTo(head, new THREE.BoxGeometry(46, 7, 12), grey, 0, 2, 4); for (const sx of [-1, 1]) addTo(head, new THREE.SphereGeometry(2.6, 6, 5), new THREE.MeshBasicMaterial({ color: 0x111111 }), sx * 23, 3, 6); void hb; }
+  else for (const sx of [-1, 1]) addTo(head, new THREE.SphereGeometry(2.4, 6, 5), new THREE.MeshBasicMaterial({ color: 0x111111 }), sx * 9, 5, 2);
+  const jaw = new THREE.Group(); jaw.position.set(0, -6, 0); head.add(jaw); P.jaw = jaw;
+  addTo(jaw, new THREE.BoxGeometry(18, 3, 16), white, 0, -2, 6);
+  for (let i = 0; i < 6; i++) { addTo(jaw, new THREE.ConeGeometry(1.4, 5, 4), white, -7.5 + i * 3, 1, 13); addTo(head, new THREE.ConeGeometry(1.4, 5, 4).rotateX(Math.PI), white, -7.5 + i * 3, -5, 13); }   // rows of sharp teeth
+  addTo(head, new THREE.BoxGeometry(18, 2, 2), new THREE.MeshBasicMaterial({ color: 0xb71c1c }), 0, -7, 6);   // a red mouth inside
+  g.userData.parts = P; g.scale.setScalar(s); return g;
+}
+function sharkExtras(k) {          // called after each Sharkman Karate move
+  const p = player, fx = Math.sin(p.dir), fy = Math.cos(p.dir);
+  if (k === 'z') {                 // a GREAT WHITE bursts out of the front of the wave and rides it... then CHOMP!
+    const m = sharkMesh(2.6); m.visible = false; scene.add(m);
+    slimeFx.push({ kind: 'skjaws', shark: true, mesh: m, x: p.x + fx * 30, y: p.y + fy * 30, fx, fy, dir: p.dir, h: p.h, t: 0, delay: 0.17, life: 1.1, done: false });
+  } else if (k === 'x') {          // 4 HAMMERHEAD sharks circle round and round the water tornado, biting everyone they pass
+    const x = p.x + fx * 110, y = p.y + fy * 110;
+    slimeFx.push({ kind: 'skhammer', shark: true, mesh: null, x, y, list: [0, 1, 2, 3].map(() => { const m = sharkMesh(1.4, true); scene.add(m); return m; }), t: 0, tick: 0, life: 2.6 });
+  } else if (k === 'c') {          // you leave a trail of shark fins cutting through the water, and finish with a BIG bite
+    slimeFx.push({ kind: 'skdash', shark: true, mesh: null, t: 0, fin: 0, fx, fy, life: 0.5, done: false });
+  } else if (k === 'v') {          // a GIANT MEGALODON leaps out of the ground where you slam, flies over in an arc, and dives back down
+    const m = sharkMesh(6); m.visible = false; scene.add(m);
+    slimeFx.push({ kind: 'skmega', shark: true, mesh: m, x: p.x, y: p.y, fx, fy, dir: p.dir, h: p.h, t: -0.44, life: 2.2, boom: false });
+  }
+}
+function skTick(o, dt) {
+  const p = player; o.t += dt;
+  if (o.kind === 'skjaws') {
+    if (o.t < o.delay) { o.x = p.x + o.fx * 30; o.y = p.y + o.fy * 30; o.h = p.h; o.life += dt; return; }
+    o.mesh.visible = true; const sp = 560 * dt; o.x += o.fx * sp; o.y += o.fy * sp;
+    const lunge = Math.min(1, (o.t - o.delay) * 3);
+    o.mesh.position.set(o.x + o.fx * 60, 2 + o.h + 40 + Math.sin(o.t * 8) * 6, o.y + o.fy * 60); o.mesh.rotation.set(-0.25 * lunge, o.dir, 0);
+    o.mesh.userData.parts.jaw.rotation.x = 0.7; o.mesh.userData.parts.tail.rotation.y = Math.sin(o.t * 16) * 0.5;
+    if (!o.done && o.life < 0.25) { o.done = true; o.mesh.userData.parts.jaw.rotation.x = 0;   // CHOMP!
+      const cx = o.x + o.fx * 100, cy = o.y + o.fy * 100; hitAll(cx, cy, 150, 3); ring(cx, cy, 150, '#ffffff', 0.6); burst(cx, cy, SHARK_COLORS, 40, 260, 40); shake = Math.max(shake, 10); floatText('🦈 CHOMP!', cx, cy, '#ffffff', 100); }
+    if (o.done) o.mesh.userData.parts.jaw.rotation.x = 0;
+    if (o.life <= 0) scene.remove(o.mesh);
+  } else if (o.kind === 'skhammer') {
+    const R = 150 * SK_SIZE, grow = Math.min(1, o.t / 0.3, o.life / 0.3);
+    o.list.forEach((m, i) => { const a = o.t * 3 + i / 4 * Math.PI * 2, x = o.x + Math.cos(a) * R, y = o.y + Math.sin(a) * R;
+      m.position.set(x, groundAt(x, y) + 30 + Math.sin(o.t * 6 + i) * 10 + i * 18, y); m.rotation.set(0, -a + Math.PI, 0.5); m.scale.setScalar(1.4 * Math.max(0.01, grow));
+      m.userData.parts.tail.rotation.y = Math.sin(o.t * 18 + i) * 0.5; m.userData.parts.jaw.rotation.x = Math.abs(Math.sin(o.t * 10 + i)) * 0.6;
+      if (Math.random() < 0.3) burst(x, y, SHARK_COLORS, 1, 40, 40); });
+    o.tick -= dt; if (o.tick <= 0 && o.life > 0.2) { o.tick = 0.35; o.list.forEach(m => hitAll(m.position.x, m.position.z, 70, 0.5)); }
+    if (o.life <= 0) o.list.forEach(m => scene.remove(m));
+  } else if (o.kind === 'skdash') {
+    o.fin -= dt;
+    if (o.fin <= 0 && o.t < 0.45) { o.fin = 0.04; const f = new THREE.Mesh(new THREE.ConeGeometry(8, 30, 3), flatMat(0x546e7a)); f.scale.z = 0.25; f.position.set(p.x - o.fx * 30 + rand(-30, 30), groundAt(p.x, p.y) + 12, p.y - o.fy * 30 + rand(-30, 30)); f.rotation.y = p.dir; scene.add(f);
+      slimeFx.push({ kind: 'eqfade', mesh: f, t: 0, life: 0.7 }); ring(f.position.x, f.position.z, 24, '#e1f5fe', 0.35); }
+    if (!o.done && o.t >= 0.45) { o.done = true;   // a BIG bite at the end: a ring of giant teeth snaps shut
+      const cx = p.x + o.fx * 50, cy = p.y + o.fy * 50, tg = new THREE.Group();
+      for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2, t = new THREE.Mesh(new THREE.ConeGeometry(8, 34, 4), flatMat(0xffffff)); t.position.set(Math.cos(a) * 80, 30 + (i % 2 ? 26 : -26), Math.sin(a) * 80); t.rotation.z = i % 2 ? Math.PI : 0; tg.add(t); }
+      tg.position.set(cx, groundAt(cx, cy) + 10, cy); scene.add(tg); slimeFx.push({ kind: 'eqfade', mesh: tg, t: 0, life: 0.5 });
+      hitAll(cx, cy, 120, 3); burst(cx, cy, SHARK_COLORS, 30, 220, 30); floatText('MEGA CHOMP!', cx, cy, '#ffffff', 90); shake = Math.max(shake, 8); }
+  } else if (o.kind === 'skmega') {
+    if (o.t < 0) return;
+    o.mesh.visible = true; const k = Math.min(1, o.t / 1.5), gh = groundAt(o.x, o.y);
+    const x = o.x + o.fx * 500 * k, y = o.y + o.fy * 500 * k, h = gh - 120 + Math.sin(k * Math.PI) * 560;
+    o.mesh.position.set(x, h, y); o.mesh.rotation.set(-Math.cos(k * Math.PI) * 1.1, o.dir, 0);   // nose up... then nose down
+    o.mesh.userData.parts.tail.rotation.y = Math.sin(o.t * 10) * 0.5; o.mesh.userData.parts.jaw.rotation.x = k < 0.8 ? 0.7 : 0;
+    if (Math.random() < 0.6) burst(x, y, SHARK_COLORS, 2, 80, h);
+    if (!o.boom && k >= 1) { o.boom = true; o.life = 0.3; o.mesh.visible = false;   // SPLASHDOWN!
+      hitAll(x, y, 320, 5); ring(x, y, 320, '#0288d1', 0.9); ring(x, y, 200, '#ffffff', 0.7); burst(x, y, SHARK_COLORS, 90, 420, 30); shake = Math.max(shake, 18); floatText('🦈 MEGALODON!!!', x, y, '#4fc3f7', 150); }
+    if (o.life <= 0) scene.remove(o.mesh);
+  }
+}
+function okfMove0(k) {
   okfAnim = { k, t: 0, dur: { z: 0.55, x: 0.7, c: 0.45, v: 0.8 }[k] };
   const p = player, fx = Math.sin(p.dir), fy = Math.cos(p.dir);
   if (k === 'z') {                 // Tidal Palm: shove your palms and a curved wave (with a GIANT water hand) rushes forward
@@ -11627,6 +12226,10 @@ function okfMove(k) {
   }
 }
 function okfTick(o, dt) {
+  if (o.shark) { awkMult = SK_MULT; try { if (o.kind.startsWith('sk')) skTick(o, dt); else okfTick0(o, dt, SK_SIZE); } finally { awkMult = 1; } if (Math.random() < 0.2) burst(o.x ?? player.x, o.y ?? player.y, SHARK_COLORS, 2, 100, 40); }
+  else okfTick0(o, dt, 1);
+}
+function okfTick0(o, dt, S) {
   const p = player;
   if (o.kind === 'otide') {
     o.t += dt;
@@ -11634,9 +12237,9 @@ function okfTick(o, dt) {
     if (!o.mesh.visible) { o.mesh.visible = true; shake = Math.max(shake, 5); burst(o.x, o.y, OCEAN_COLORS, 26, 220, o.h + 20); ring(o.x, o.y, 70, '#e1f5fe', 0.4); }
     const sp = 560 * dt; o.x += o.fx * sp; o.y += o.fy * sp;
     const grow = Math.min(1.25, 0.45 + (o.t - o.delay) * 2.2);
-    o.mesh.position.set(o.x, 2 + o.h + 25, o.y); o.mesh.rotation.y = o.dir; o.mesh.scale.set(grow, grow, grow * Math.min(1, o.life / 0.25));
+    o.mesh.position.set(o.x, 2 + o.h + 25, o.y); o.mesh.rotation.y = o.dir; o.mesh.scale.set(grow * S, grow * S, grow * S * Math.min(1, o.life / 0.25));
     o.hand.position.y = Math.sin(o.t * 18) * 2; o.hand.rotation.z = Math.sin(o.t * 10) * 0.08;
-    for (const e of enemies) if (!e.dead && !o.hit.has(e) && dist(e, o) < e.r + 80 * grow) {
+    for (const e of enemies) if (!e.dead && !o.hit.has(e) && dist(e, o) < e.r + 80 * grow * S) {
       o.hit.add(e); attack(e, 2.6); burst(e.x, e.y, OCEAN_COLORS, 14, 180, 20); floatText('SPLOOSH!', e.x, e.y, '#81d4fa', 60);
       if (!e.def.boss && insideIsland(e.x + o.fx * 80, e.y + o.fy * 80)) { e.x += o.fx * 80; e.y += o.fy * 80; e.lx = e.x; e.ly = e.y; }   // the wave pushes them back
     }
@@ -11649,22 +12252,22 @@ function okfTick(o, dt) {
     for (const e of enemies) {     // pull enemies into the middle, and lift the small ones up and spin them
       if (e.dead || e.def.boss) continue;
       const dx = o.x - e.x, dy = o.y - e.y, d = Math.hypot(dx, dy);
-      if (d < 260 && d > 20) { const pull = Math.min(d - 20, 220 * dt), tw = 1.6 * dt; e.x += dx / d * pull - dy / d * d * tw * 0.5; e.y += dy / d * pull + dx / d * d * tw * 0.5; e.lx = e.x; e.ly = e.y; }
+      if (d < 260 * S && d > 20) { const pull = Math.min(d - 20, 220 * dt), tw = 1.6 * dt; e.x += dx / d * pull - dy / d * d * tw * 0.5; e.y += dy / d * pull + dx / d * d * tw * 0.5; e.lx = e.x; e.ly = e.y; }
       if (d < 90) e.dir += dt * 12;
     }
     if (Math.random() < 0.6) burst(o.x + rand(-60, 60), o.y + rand(-60, 60), OCEAN_COLORS, 2, 60, 120);
-    o.tick -= dt; if (o.tick <= 0 && o.life > 0.2) { o.tick = 0.3; hitAll(o.x, o.y, 100, 0.6); ring(o.x, o.y, 120, '#81d4fa', 0.3); }
-    if (o.life <= 0) { hitAll(o.x, o.y, 150, 2.5); burst(o.x, o.y, OCEAN_COLORS, 60, 300, 60); ring(o.x, o.y, 160, '#4fc3f7', 0.6); ring(o.x, o.y, 100, '#ffffff', 0.5); shake = Math.max(shake, 8); floatText('SPLASH!', o.x, o.y, '#4fc3f7', 90); }
-    else o.mesh.scale.setScalar(Math.max(0.01, o.life < 0.4 ? o.life / 0.4 : grow));
+    o.tick -= dt; if (o.tick <= 0 && o.life > 0.2) { o.tick = 0.3; hitAll(o.x, o.y, 100 * S, 0.6); ring(o.x, o.y, 120 * S, '#81d4fa', 0.3); }
+    if (o.life <= 0) { hitAll(o.x, o.y, 150 * S, 2.5); burst(o.x, o.y, OCEAN_COLORS, 60, 300, 60); ring(o.x, o.y, 160, '#4fc3f7', 0.6); ring(o.x, o.y, 100, '#ffffff', 0.5); shake = Math.max(shake, 8); floatText('SPLASH!', o.x, o.y, '#4fc3f7', 90); }
+    else o.mesh.scale.setScalar(Math.max(0.01, o.life < 0.4 ? o.life / 0.4 : grow) * S);
   } else if (o.kind === 'oshark') {
     o.t += dt;
     const sp = 950 * dt, ok = (x, y) => insideIsland(x, y, isl().uw ? 0.97 : SEA_LIMIT) && groundAt(x, y, p.r, Math.max(p.h, 0)) <= Math.max(p.h, 0) + STEP_UP;
     if (ok(p.x + o.fx * sp, p.y)) p.x += o.fx * sp;
     if (ok(p.x, p.y + o.fy * sp)) p.y += o.fy * sp;
     const pop = Math.min(1, o.t / 0.08, o.life / 0.1);
-    o.mesh.position.set(p.x, 2 + p.h + 26, p.y); o.mesh.rotation.y = p.dir; o.mesh.rotation.z = Math.sin(o.t * 30) * 0.08; o.mesh.scale.setScalar(Math.max(0.01, pop));
+    o.mesh.position.set(p.x, 2 + p.h + 26, p.y); o.mesh.rotation.y = p.dir; o.mesh.rotation.z = Math.sin(o.t * 30) * 0.08; o.mesh.scale.setScalar(Math.max(0.01, pop) * (o.shark ? 1.8 : 1));
     o.mesh.userData.jaw.rotation.x = Math.abs(Math.sin(o.t * 22)) * 0.7;     // CHOMP CHOMP CHOMP
-    for (const e of enemies) if (!e.dead && !o.hit.has(e) && dist(e, p) < e.r + 44) { o.hit.add(e); attack(e, 2.4); floatText('CHOMP!', e.x, e.y, '#4fc3f7', 60); burst(e.x, e.y, OCEAN_COLORS, 14, 170, 20); shake = Math.max(shake, 4); }
+    for (const e of enemies) if (!e.dead && !o.hit.has(e) && dist(e, p) < e.r + 44 * S) { o.hit.add(e); attack(e, 2.4); floatText('CHOMP!', e.x, e.y, '#4fc3f7', 60); burst(e.x, e.y, OCEAN_COLORS, 14, 170, 20); shake = Math.max(shake, 4); }
     o.wake -= dt; if (o.wake <= 0) { o.wake = 0.05; ring(p.x - o.fx * 30, p.y - o.fy * 30, 26, '#b3e5fc', 0.45); }
     burst(p.x - o.fx * 40, p.y - o.fy * 40, OCEAN_COLORS, 2, 70, p.h + 10);
     if (o.life <= 0) { burst(p.x + o.fx * 40, p.y + o.fy * 40, OCEAN_COLORS, 24, 220, 20); ring(p.x, p.y, 70, '#4fc3f7', 0.4); }
@@ -11681,7 +12284,7 @@ function okfTick(o, dt) {
       gy.position.set(o.x, 2 + o.h, o.y); gy.scale.set(1, 0.01, 1); scene.add(gy);
       slimeFx.push({ kind: 'ogeyser', mesh: gy, col, top, t: 0, life: 0.9 });
     }
-    const R = Math.min(340, 30 + o.t * 420), R2 = Math.max(1, Math.min(340, o.t * 420 - 60) / 0.72), fade = Math.min(1, o.life / 0.4);
+    const R = Math.min(340 * S, 30 + o.t * 420 * S), R2 = Math.max(1, Math.min(340 * S, o.t * 420 * S - 60) / 0.72), fade = Math.min(1, o.life / 0.4);
     o.mesh.scale.set(R, 1 + Math.sin(o.t * 14) * 0.08, R); o.wall.material.opacity = 0.75 * fade; o.foamTop.material.opacity = 0.85 * fade;
     o.wall2.scale.set(R2 / R, 1, R2 / R); o.foam2.scale.set(R2 / R, 1, R2 / R); o.wall2.material.opacity = 0.6 * fade; o.foam2.material.opacity = 0.8 * fade;
     for (let i = 0; i < 4; i++) { const a = rand(0, Math.PI * 2); burst(o.x + Math.sin(a) * R, o.y + Math.cos(a) * R, OCEAN_COLORS, 1, 90, o.h + 95); }
@@ -11944,7 +12547,7 @@ window.__game = {
   step(n = 1, dt = 1 / 60) { for (let i = 0; i < n; i++) update(dt); render(); renderPanel(); },
   state: () => ({ level: save.level, kills: save.kills, island: save.island, enemies: enemies.length, x: Math.round(player.x), y: Math.round(player.y) }),
   load(s) { save = Object.assign(newSave(), s); persist(); setupIsland(); toasts = []; renderHotbar(); }, toggleInv, giveItem, teacherPos, openTeacher, learnAbility, airJump, dash, toggleAura, get player() { return player; },
-  Music, SEA_SONG, keys, swing, camState, talk, npcPos, onKill, npcState, groundAt, update, usePower, openShipShop, spawnShip, boardShip, leaveShip, getShip: () => ship, islandNd, shipSellerPos, dockEdge, openGunShop, gunShopPos, openStyleShop, styleShopPos, osahiPos, openOsahi, osahi2Pos, openOsahi2, rodaPos, openRoda, rodaBuy, piriPos, openPiri, learnUniverse, usCd, altarPos, summonDarkbeard, respawnBosses, voidMove, voidCd, okfMove, okfCd, riseUp, liftPos, islandCenter, get save() { return save; }, equip, selectHotbar, get summit() { return summit; }, openShop, buyPerm, shopPos, renderShop, get slimeFx() { return slimeFx; }, Music, TRACKS, playStep, usePower, readScroll, moveCd, openChest, chestSpots, chestSpot, chestReady, get island() { return isl(); }, acceptFirst() { const b = document.querySelector('#talkBtns button'); if (b) b.click(); }, get player() { return player; }, get enemies() { return enemies; }, get trial() { return trial; }, startTrial, leaveTrial, openNaka, nakaPos, ITEMS, bestTag, weaponGroup, startTyrant, pullTyrant, renderGunShop, startCdk, fuseCdk, TRACKS,
+  Music, SEA_SONG, keys, swing, camState, talk, npcPos, onKill, npcState, groundAt, update, usePower, openShipShop, spawnShip, boardShip, leaveShip, getShip: () => ship, islandNd, shipSellerPos, dockEdge, openGunShop, gunShopPos, openStyleShop, styleShopPos, osahiPos, openOsahi, osahi2Pos, openOsahi2, rodaPos, openRoda, rodaBuy, piriPos, openPiri, learnUniverse, usCd, fishyPos, openFishy, learnShark, skCd, inSunken, altarPos, summonDarkbeard, respawnBosses, voidMove, voidCd, okfMove, okfCd, riseUp, liftPos, islandCenter, get save() { return save; }, equip, selectHotbar, get summit() { return summit; }, openShop, buyPerm, shopPos, renderShop, get slimeFx() { return slimeFx; }, Music, TRACKS, playStep, usePower, readScroll, moveCd, openChest, chestSpots, chestSpot, chestReady, get island() { return isl(); }, acceptFirst() { const b = document.querySelector('#talkBtns button'); if (b) b.click(); }, get player() { return player; }, get enemies() { return enemies; }, get trial() { return trial; }, startTrial, leaveTrial, openNaka, nakaPos, ITEMS, bestTag, weaponGroup, startTyrant, pullTyrant, renderGunShop, startCdk, fuseCdk, TRACKS,
 };
 </script>
 </body>
