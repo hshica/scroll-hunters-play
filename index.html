@@ -125,7 +125,7 @@
     <div class="help">
       <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> walk ·
       <b>Left click</b> or <kbd>F</kbd> punch / swing / shoot ·
-      <b>Hold right mouse + drag</b> (or <kbd>←</kbd> <kbd>→</kbd>) turn the camera · <kbd>E</kbd> talk · <kbd>I</kbd> inventory · <kbd>M</kbd> music ·<span id="adminHelp"> <kbd>P</kbd> admin ·</span> <kbd>1</kbd>–<kbd>4</kbd> hotbar (1 = fighting style, 2 = power, 3 = sword, 4 = gun) ·
+      <b>Hold right mouse + drag</b> (or <kbd>←</kbd> <kbd>→</kbd>) turn the camera · <kbd>E</kbd> talk · <kbd>I</kbd> inventory · <kbd>M</kbd> music · <kbd>H</kbd> go home ·<span id="adminHelp"> <kbd>P</kbd> admin ·</span> <kbd>1</kbd>–<kbd>4</kbd> hotbar (1 = fighting style, 2 = power, 3 = sword, 4 = gun) ·
       <kbd>Space</kbd> jump · <b>Mouse wheel</b> zoom. Abilities (from the 🏛️ Ability Teacher on Colosseum Island): <kbd>Space</kbd> in the air = Air Jump · <kbd>Q</kbd> Dash · <kbd>T</kbd> Aura on/off.<br>
       Read a scroll in your inventory to get a power, then use its moves with <kbd>Z</kbd> <kbd>X</kbd> <kbd>C</kbd> <kbd>V</kbd> <kbd>Y</kbd>. Flying: <kbd>Space</kbd> up, <kbd>Shift</kbd> down.<br>
       Talk to the <b>Quest Giver</b> (O'll Jim Bob) at the dock to get quests. Finish them and reach the boss level, and the boss will appear! To go to another island, get a ship from the <b>⚓ Ship Seller</b> by the dock and sail there.
@@ -930,6 +930,7 @@ ISLANDS.forEach(isl => {
     if (!clearOfPaths(x, y, 0)) continue;
     if (isl.volc && lavaH(isl, x, y) > 0) continue;   // no trees on the volcano or the baseplates
     if (isl.huts.some(h => Math.hypot(h.x - x, h.y - y) < 70)) continue;
+    if (Math.hypot(CX - 200 - x, CY + RY * isl.f(Math.PI / 2) * 0.8 - 120 - y) < 120) continue;   // room for Mr. I Like Haikyuu!!
     if (isl.fishy && Math.hypot(CX + isl.fishy.x * RX - x, CY + isl.fishy.y * RY - y) < 300) continue;
     if (isl.forgot && ((x - CX) / (0.8 * RX)) ** 2 + ((y - (CY - 0.5 * RY)) / (0.57 * RY)) ** 2 < 1) continue;   // no trees under the sea
     if (isl.piri && Math.hypot(CX + isl.piri.x * RX - x, CY + isl.piri.y * RY - y) < 300) continue;
@@ -1439,6 +1440,7 @@ function setupIsland(arriving) {
   buildIsland3D();
   camState.yaw = Math.PI;
   updateCamera(0, true);
+  hkArrive();
 }
 function makeEnemy(type, p) {
   const def = ENEMY[type];
@@ -1787,6 +1789,7 @@ const SWIM_H = -18;      // how low you float when swimming (the water comes up 
 const angleDiff = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 function knockedOut() {
   if (isl().trial) { player.hp = playerMaxHp(save.level); toast(`💫 You were knocked out! The trial failed... Talk to ${trial && trial.kind === 'tyrant' ? 'Tsuchiro Jr.' : trial && trial.kind === 'cdk' ? 'Sensei Kuro' : 'Nakashima'} to try again.`, '#ff8a80', 4.5); leaveTrial(); return; }
+  if (hkPos() || (save.home != null && save.home !== save.island)) { player.hp = playerMaxHp(save.level); player.flying = false; player.surf = null; player.h = 0; for (const e of enemies) { e.aggro = false; if (!e.dead) e.hp = e.def.hp; } hkGoHome = true; return; }   // wake up next to Mr. I Like Haikyuu!! (on the next frame)
   toast('💫 You were knocked out! Back to the dock.', '#ff8a80', 2.5);
   const d = dockPoint(); player.x = d.x; player.y = d.y; player.hp = playerMaxHp(save.level); player.flying = false; player.surf = null; player.h = 0;
   if (player.boat) { player.boat = null; camState.dist = player.camBefore || 170; }
@@ -1795,6 +1798,7 @@ function knockedOut() {
 
 function update(dt) {
   clock += dt;
+  if (hkGoHome) { hkGoHome = false; goHome('ko'); }
   if (sailing) {
     sailing.t += dt;
     if (!sailing.switched && sailing.t >= 0.7) { sailing.switched = true; save.island = sailing.to; persist(); setupIsland(); }
@@ -1876,7 +1880,7 @@ function update(dt) {
   if (here !== p.area) { p.area = here; if (here) toast((here.icon || (here.boss ? '👑' : '🦀')) + ' ' + here.name, here.boss ? '#ffd54f' : '#ffccbc', 2); }
   if (!$('talk').hidden && dist(p, npcPos()) > 140) closeTalk();
   forgotTick();
-  if (!$('shop').hidden && dist(p, shopMode === 'abil' ? teacherPos() : shopMode === 'style' ? styleShopPos() : shopMode === 'gun' ? gunShopPos() : shopMode === 'ship' ? shipSellerPos() : shopMode === 'tp' ? p : shopMode === 'osahi' ? (osahiPos() || p) : shopMode === 'osahi2' ? (osahi2Pos() || p) : shopMode === 'roda' ? (rodaPos() || p) : shopMode === 'piri' ? (piriPos() || p) : shopMode === 'fishy' ? (fishyPos() || p) : shopMode === 'naka' ? (nakaPos() || p) : shopMode === 'being' ? npcPos() : shopPos()) > 160) $('shop').hidden = true;
+  if (!$('shop').hidden && dist(p, shopMode === 'abil' ? teacherPos() : shopMode === 'style' ? styleShopPos() : shopMode === 'gun' ? gunShopPos() : shopMode === 'ship' ? shipSellerPos() : shopMode === 'tp' ? p : shopMode === 'osahi' ? (osahiPos() || p) : shopMode === 'osahi2' ? (osahi2Pos() || p) : shopMode === 'roda' ? (rodaPos() || p) : shopMode === 'piri' ? (piriPos() || p) : shopMode === 'fishy' ? (fishyPos() || p) : shopMode === 'hk' ? (hkPos() || p) : shopMode === 'naka' ? (nakaPos() || p) : shopMode === 'being' ? npcPos() : shopPos()) > 160) $('shop').hidden = true;
   const inFight = enemies.some(e => e.aggro && !e.dead);
   if (!inFight && !(p.swimming && save.power)) p.hp = Math.min(maxHp, p.hp + maxHp * 0.06 * dt);
 
@@ -2231,6 +2235,7 @@ function buildIsland3D() {
   if (teacherPos()) { const tp = teacherPos(); teacherMesh = teacher3D(); teacherMesh.position.set(tp.x, 2 + groundAt(tp.x, tp.y), tp.y); g.add(teacherMesh); }
   if (gunShopPos()) { const gp = gunShopPos(); gunShopMesh = isKuro() ? kuroShop3D() : isSus() ? susShop3D() : gunShop3D(isDead() ? 'dead' : isJr() ? 'jr' : ''); gunShopMesh.position.set(gp.x, 2 + gp.h, gp.y); gunShopMesh.rotation.y = gp.rot || 0; g.add(gunShopMesh); }
   fishyMesh = null; if (fishyPos()) { const op = fishyPos(); fishyMesh = fishy3D(); fishyMesh.position.set(op.x, 2, op.y); fishyMesh.rotation.y = op.rot + Math.PI; g.add(fishyMesh); }   // Fishynaka in the Forgotten Plaza
+  hkMesh = null; if (hkPos()) { const op = hkPos(); hkMesh = hk3D(); hkMesh.position.set(op.x, groundAt(op.x, op.y) + 2, op.y); hkMesh.rotation.y = op.rot; g.add(hkMesh); }   // Mr. I Like Haikyuu!! on every island
   piriMesh = null; if (piriPos()) { const op = piriPos(); piriMesh = piri3D(); piriMesh.position.set(op.x, 2, op.y); piriMesh.rotation.y = op.rot + Math.PI; g.add(piriMesh); }   // Pirishima at the Frozen Gate
   rodaMesh = null; if (rodaPos()) { const op = rodaPos(); rodaMesh = roda3D(); rodaMesh.position.set(op.x, 2, op.y); rodaMesh.rotation.y = op.rot + Math.PI; g.add(rodaMesh); }   // El Rodaniel at the Cursed Docks
   osahi2Mesh = null; if (osahi2Pos()) { const op = osahi2Pos(); osahi2Mesh = osahi3D(); osahi2Mesh.position.set(op.x, 2, op.y); osahi2Mesh.rotation.y = op.rot + Math.PI; g.add(osahi2Mesh); }   // Osahi, back again on the Hot Side
@@ -4674,6 +4679,7 @@ function updateCamera(dt, snap) {
 // ---------- sync 3D objects with the game every frame ----------
 function sync3D() {
   const p = player, pm = playerMesh, u = pm.userData;
+  if (hkMesh) { const b = hkMesh.userData.ball, t = (clock * 1.6) % 1; b.position.y = 60 + 4 * t * (1 - t) * 26; b.rotation.x = clock * 5; b.rotation.y = clock * 3; }   // bump, bump, bump the volleyball
   const bob = p.moving ? Math.abs(Math.sin(p.walk)) * 2.5 : Math.sin(clock * 2.5) * 0.5;
   airplane.visible = !!p.flying && save.power === 'glass'; coalRide.visible = !!p.flying && save.power === 'coal';
   { const on = !!p.flying && save.power === 'rocket'; for (const b of rocketBoots) { b.visible = on; if (on) b.userData.flame.scale.set(1, 0.8 + Math.random() * 0.6, 1); } }
@@ -4954,6 +4960,8 @@ function drawHUD() {
     if (tp) { const d = dist(player, tp), q = d < 1500 && proj(tp.x, tp.y, 95);
       if (q) { const nxt = nextAbility(); if (nxt && save.level >= 0) label('!', q.x, q.y - 22 - Math.abs(Math.sin(clock * 4)) * 5, 28, '#ffab40', 900, 5);
         label('🏛️ Ability Teacher', q.x, q.y, 15, '#ffab40', 900, 4); if (d < 90 && $('shop').hidden) label('Press E to learn abilities', q.x, q.y + 18, 14, '#ffffff', 800, 4); } } }
+  { const op = hkPos(); if (op) { const d = dist(player, op), q = d < 1400 && proj(op.x, op.y, 90);
+    if (q) { label('🏐 Mr. I Like Haikyuu!!' + (save.home === save.island ? ' · 🏠' : ''), q.x, q.y, 15, '#ffd600', 900, 4); if (d < 80 && $('shop').hidden) label('Press E to talk', q.x, q.y + 18, 14, '#ffffff', 800, 4); } } }
   { const op = fishyPos(); if (op) { const d = dist(player, op), q = d < 1400 && proj(op.x, op.y, 90);
     if (q) { label('🦈 Fishynaka the Reformed', q.x, q.y, 15, '#4fc3f7', 900, 4); if (d < 80 && $('shop').hidden) label('Press E to talk', q.x, q.y + 18, 14, '#ffffff', 800, 4); } } }
   { const op = piriPos(); if (op) { const d = dist(player, op), q = d < 1400 && proj(op.x, op.y, 90);
@@ -5071,7 +5079,7 @@ window.addEventListener('keydown', e => {
   if (k === 'e') {
     if (player.boat) leaveShip();
     else if (nearShip()) boardShip();
-    else if (!openChest() && !openLift() && !openShop() && !openNaka() && !openOsahi() && !openOsahi2() && !openRoda() && !openPiri() && !openFishy() && !summonDarkbeard() && !openStyleShop() && !openGunShop() && !openShipShop() && !openTeacher()) talk();
+    else if (!openChest() && !openLift() && !openShop() && !openNaka() && !openOsahi() && !openOsahi2() && !openRoda() && !openPiri() && !openFishy() && !openHk() && !summonDarkbeard() && !openStyleShop() && !openGunShop() && !openShipShop() && !openTeacher()) talk();
   }
   if (['z', 'x', 'c', 'v', 'y'].includes(k) && !e.repeat) {
     if (save.equipped === 'power') usePower(k);
@@ -5084,6 +5092,7 @@ window.addEventListener('keydown', e => {
   if (k === 'i') toggleInv();
   if (k === 'p' && ADMIN_OK) $('admin').hidden = !$('admin').hidden;
   if (k === 'm') Music.toggle();
+  if (k === 'h' && $('shop').hidden && $('inv').hidden) goHome();   // H = go home to Mr. I Like Haikyuu!!
   if (k >= '1' && k <= '4') selectHotbar(+k - 1);
   if (k.startsWith('arrow')) e.preventDefault();
 });
@@ -5950,6 +5959,8 @@ $('shop').addEventListener('click', e => {
   if (e.target.closest('[data-osahi-learn]')) { learnSuper(); return; }
   if (e.target.closest('[data-piri-learn]')) { learnUniverse(); return; }
   if (e.target.closest('[data-fishy-learn]')) { learnShark(); return; }
+  if (e.target.closest('[data-hk-home]')) { hkSetHome(); return; }
+  { const b = e.target.closest('[data-hk-tp]'); if (b) { hkTeleport(+b.dataset.hkTp); return; } }
   { const rb = e.target.closest('[data-roda-buy]'); if (rb) { rodaBuy(rb.dataset.rodaBuy); return; } }
   const gb = e.target.closest('[data-gun-buy]'); if (gb) { buyGun(gb.dataset.gunBuy); return; }
   const shb = e.target.closest('[data-ship-buy]'); if (shb) { buyShip(shb.dataset.shipBuy); return; }
@@ -11485,6 +11496,80 @@ function iceAgeTick(o, dt) {
   o.mesh.position.y = g - 60 + 120 * up * down;
 }
 // ---- 🌌 Pirishima the Reformed: she used to be a bad pirate, but now she's nice. She teaches UNIVERSE STEP ----
+// ================= 🏐 Mr. I Like Haikyuu!! (the designer's design): he stands on EVERY island. He is your HOME SPAWN POINT
+// Talk to him to set your home. If you forget, he sets it for you the first time you reach a new island.
+// When you get knocked out, you wake up next to him on your home island. Press H anywhere to go home.
+// He can also teleport you to any island... but only the ones your level is high enough for.
+let hkMesh = null, hkGoHome = false;
+const hkPos = () => { const I = isl(); if (I.trial) return null; const d = dockPoint(), x = d.x - 200, y = d.y - 120; return { x, y, h: 0, rot: Math.atan2(d.x - x, d.y - y) }; };
+function hk3D() {                    // a sporty guy in a blue-and-yellow volleyball jersey, white headband, knee pads, sneakers, always bouncing a volleyball
+  const g = new THREE.Group(), skin = flatMat(0xf1c27d), blue = flatMat(0x1e88e5), yellow = flatMat(0xffd600), white = flatMat(0xfafafa), black = flatMat(0x1a1a1a), hair = flatMat(0x4e342e);
+  for (const sx of [-1, 1]) {
+    addTo(g, new THREE.CapsuleGeometry(2.6, 10, 2, 6), skin, sx * 4, 9, 0);
+    addTo(g, new THREE.CylinderGeometry(3.2, 3.2, 4, 10), white, sx * 4, 9, 0.3);                                            // knee pads
+    addTo(g, new THREE.BoxGeometry(5.5, 3, 9), white, sx * 4, 1.5, 1.5); addTo(g, new THREE.BoxGeometry(5.7, 1, 9.2), blue, sx * 4, 0.5, 1.5);   // sneakers
+  }
+  addTo(g, new THREE.CylinderGeometry(7, 7.5, 7, 12), blue, 0, 18, 0);                                                       // shorts
+  addTo(g, new THREE.CapsuleGeometry(6.5, 10, 2, 10), blue, 0, 28, 0);                                                       // the jersey...
+  addTo(g, new THREE.BoxGeometry(13.5, 2.2, 13.5), yellow, 0, 30, 0);                                                        // ...with a yellow stripe
+  addTo(g, new THREE.BoxGeometry(3, 6, 0.4), yellow, 0, 27, 6.6); addTo(g, new THREE.BoxGeometry(1.4, 1.4, 0.4), yellow, -1.2, 29.6, 6.6);   // and a big number 1
+  const armL = addTo(g, new THREE.CapsuleGeometry(2.4, 12, 2, 6), skin, -9.5, 29, 0); armL.rotation.z = 0.2;
+  const armR = addTo(g, new THREE.CapsuleGeometry(2.4, 12, 2, 6), skin, 9, 36, 2); armR.rotation.z = Math.PI - 0.3;            // his right arm is UP, ready to hit the ball
+  for (const a of [armL, armR]) addTo(a, new THREE.CylinderGeometry(2.8, 2.8, 2.5, 8), yellow, 0, -5, 0);                   // wristbands
+  addTo(g, new THREE.SphereGeometry(7.5, 12, 10), skin, 0, 45, 0);
+  addTo(g, new THREE.SphereGeometry(8.1, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2.2), hair, 0, 46, -0.3);                       // messy brown hair
+  for (let i = 0; i < 7; i++) { const an = i / 7 * Math.PI * 2; addTo(g, new THREE.ConeGeometry(1.8, 5, 4), hair, Math.cos(an) * 5, 52, Math.sin(an) * 5 - 1).rotation.set(Math.sin(an) * 0.6, 0, -Math.cos(an) * 0.6); }
+  addTo(g, new THREE.TorusGeometry(7.7, 1.1, 6, 18).rotateX(Math.PI / 2), white, 0, 48, 0);                                 // a white headband
+  for (const sx of [-1, 1]) addTo(g, new THREE.SphereGeometry(1.2, 6, 6), black, sx * 2.8, 46, 6.8);
+  addTo(g, new THREE.TorusGeometry(2.2, 0.45, 4, 10, Math.PI), flatMat(0x8d4b3b), 0, 42.8, 7).rotation.z = Math.PI;      // a big happy smile
+  const ball = new THREE.Group(); ball.position.set(11, 60, 4); g.add(ball); g.userData.ball = ball;                         // a volleyball: white, yellow and blue panels
+  addTo(ball, new THREE.SphereGeometry(4.5, 14, 10), white, 0, 0, 0);
+  addTo(ball, new THREE.TorusGeometry(4.55, 0.9, 6, 20), yellow, 0, 0, 0); addTo(ball, new THREE.TorusGeometry(4.55, 0.9, 6, 20), blue, 0, 0, 0).rotation.y = Math.PI / 2;
+  g.scale.setScalar(1.15); return g;
+}
+const hkCanGo = j => { const il = ISLANDS[j]; return !!il && !il.trial && save.level >= il.levelToGo && (seaOf(j) !== 2 || !!save.secondSea); };
+function hkArrive() {                // a brand new island? Mr. I Like Haikyuu!! sets your home here for you
+  if (isl().trial) return;
+  save.visited = save.visited || {};
+  if (!save.visited[save.island]) { const first = save.home == null; save.visited[save.island] = 1; save.home = save.island; persist();
+    if (!first) toast(`🏐 New island! Mr. I Like Haikyuu!! made ${isl().name} your home spawn point.`, '#ffd600', 3.5); }
+}
+function hkPlace() { const h = hkPos(); if (!h) return; player.x = h.x + Math.sin(h.rot) * 40; player.y = h.y + Math.cos(h.rot) * 40; player.h = 0; player.dir = h.rot; }
+function goHome(why) {               // back to Mr. I Like Haikyuu!! on your home island
+  if (isl().trial) { toast('You can\'t go home in the middle of a trial!', '#ff8a80', 2); return; }
+  if (sailing) return;
+  const home = save.home != null && ISLANDS[save.home] && !ISLANDS[save.home].trial ? save.home : save.island;
+  if (home !== save.island) teleportTo(home);
+  else { if (player.boat) leaveShip(true); burst(player.x, player.y, ['#ffd600', '#1e88e5', '#ffffff'], 30, 200, 30); }
+  hkPlace(); updateCamera(0, true); $('shop').hidden = true;
+  burst(player.x, player.y, ['#ffd600', '#1e88e5', '#ffffff'], 40, 220, 30); ring(player.x, player.y, 90, '#ffd600', 0.7);
+  toast(why === 'ko' ? `💫 You were knocked out! Back home on ${isl().name} with Mr. I Like Haikyuu!! 🏐` : `🏠 Home sweet home: ${isl().name}! 🏐`, why === 'ko' ? '#ff8a80' : '#ffd600', 3);
+}
+function openHk() {
+  const op = hkPos();
+  if (!op || sailing || dist(player, op) > 80) return false;
+  shopMode = 'hk'; closeTalk(); $('inv').hidden = true; $('shop').hidden = false; renderHk(); return true;
+}
+function renderHk() {
+  const isHome = save.home === save.island, homeName = save.home != null && ISLANDS[save.home] ? ISLANDS[save.home].name : 'nowhere yet';
+  const row = j => { const il = ISLANDS[j], ok = hkCanGo(j);
+    return `<div class="item"><div class="ic">${il.special ? '💀' : '🏝️'}</div><div class="info"><b>${il.name}</b><div class="mvs">Level ${il.levelToGo}+${j === save.home ? ' · 🏠 your home' : ''}</div></div>` +
+      (j === save.island ? '<button disabled>📍 Here</button>' : ok ? `<button data-hk-tp="${j}">🌀 Go!</button>` : `<button disabled>🔒 ${seaOf(j) === 2 && !save.secondSea ? 'Second Sea' : 'Level ' + il.levelToGo}</button>`) + '</div>'; };
+  const list = sea => ISLANDS.map((il, j) => !il.trial && seaOf(j) === sea ? row(j) : '').join('');
+  $('shopBody').innerHTML = `<h2>🏐 Mr. I Like Haikyuu!!</h2><div class="mats">"Hey hey HEY! I'm <b>Mr. I Like Haikyuu!!</b> I LOVE volleyball! 🏐<br>I can make this island your <b>home spawn point</b>. When you get knocked out, you'll wake up right here next to me! And if you ever get lost, press <kbd>H</kbd> to come home.<br>I can also teleport you to any island... if your level is high enough!"</div>` +
+    `<div class="item"><div class="ic">🏠</div><div class="info"><b>Home spawn point</b><div class="mvs">Now: ${homeName}</div></div>${isHome ? '<button disabled>✔ This is your home</button>' : '<button data-hk-home>🏠 Make this my home</button>'}</div>` +
+    `<h3 style="margin:14px 0 6px;color:#ffd600">🌊 First Sea</h3>` + list(1) + `<h3 style="margin:14px 0 6px;color:#40c4ff">🌊 Second Sea</h3>` + list(2);
+}
+function hkSetHome() {
+  save.home = save.island; save.visited = save.visited || {}; save.visited[save.island] = 1; persist(); renderHk();
+  const p = player; ring(p.x, p.y, 100, '#ffd600', 0.8); burst(p.x, p.y, ['#ffd600', '#1e88e5', '#ffffff'], 40, 200, 30);
+  const op = hkPos(); if (op) floatText('🏐 NICE SERVE! HOME SET!', op.x, op.y, '#ffd600', 90);
+  toast(`🏠 ${isl().name} is now your home spawn point!`, '#ffd600', 3);
+}
+function hkTeleport(j) {
+  if (!hkCanGo(j)) { toast(`🔒 You need level ${ISLANDS[j].levelToGo} to go there!`, '#ff8a80', 2); return; }
+  teleportTo(j); hkPlace(); updateCamera(0, true);
+}
 let piriMesh = null;
 const PIRI_PRICE = 1000000000, PIRI_KILLS = 150;
 const piriPos = () => { const I = isl(); if (!I.piri) return null; const x = CX + I.piri.x * RX, y = CY + I.piri.y * RY; return { x, y, h: 0, rot: Math.atan2(x - CX, y - CY) }; };
@@ -12547,7 +12632,7 @@ window.__game = {
   step(n = 1, dt = 1 / 60) { for (let i = 0; i < n; i++) update(dt); render(); renderPanel(); },
   state: () => ({ level: save.level, kills: save.kills, island: save.island, enemies: enemies.length, x: Math.round(player.x), y: Math.round(player.y) }),
   load(s) { save = Object.assign(newSave(), s); persist(); setupIsland(); toasts = []; renderHotbar(); }, toggleInv, giveItem, teacherPos, openTeacher, learnAbility, airJump, dash, toggleAura, get player() { return player; },
-  Music, SEA_SONG, keys, swing, camState, talk, npcPos, onKill, npcState, groundAt, update, usePower, openShipShop, spawnShip, boardShip, leaveShip, getShip: () => ship, islandNd, shipSellerPos, dockEdge, openGunShop, gunShopPos, openStyleShop, styleShopPos, osahiPos, openOsahi, osahi2Pos, openOsahi2, rodaPos, openRoda, rodaBuy, piriPos, openPiri, learnUniverse, usCd, fishyPos, openFishy, learnShark, skCd, inSunken, altarPos, summonDarkbeard, respawnBosses, voidMove, voidCd, okfMove, okfCd, riseUp, liftPos, islandCenter, get save() { return save; }, equip, selectHotbar, get summit() { return summit; }, openShop, buyPerm, shopPos, renderShop, get slimeFx() { return slimeFx; }, Music, TRACKS, playStep, usePower, readScroll, moveCd, openChest, chestSpots, chestSpot, chestReady, get island() { return isl(); }, acceptFirst() { const b = document.querySelector('#talkBtns button'); if (b) b.click(); }, get player() { return player; }, get enemies() { return enemies; }, get trial() { return trial; }, startTrial, leaveTrial, openNaka, nakaPos, ITEMS, bestTag, weaponGroup, startTyrant, pullTyrant, renderGunShop, startCdk, fuseCdk, TRACKS,
+  Music, SEA_SONG, keys, swing, camState, talk, npcPos, onKill, npcState, groundAt, update, usePower, openShipShop, spawnShip, boardShip, leaveShip, getShip: () => ship, islandNd, shipSellerPos, dockEdge, openGunShop, gunShopPos, openStyleShop, styleShopPos, osahiPos, openOsahi, osahi2Pos, openOsahi2, rodaPos, openRoda, rodaBuy, piriPos, openPiri, learnUniverse, usCd, fishyPos, openFishy, learnShark, skCd, inSunken, hkPos, openHk, goHome, hkSetHome, hkTeleport, hkCanGo, knockedOut, altarPos, summonDarkbeard, respawnBosses, voidMove, voidCd, okfMove, okfCd, riseUp, liftPos, islandCenter, get save() { return save; }, equip, selectHotbar, get summit() { return summit; }, openShop, buyPerm, shopPos, renderShop, get slimeFx() { return slimeFx; }, Music, TRACKS, playStep, usePower, readScroll, moveCd, openChest, chestSpots, chestSpot, chestReady, get island() { return isl(); }, acceptFirst() { const b = document.querySelector('#talkBtns button'); if (b) b.click(); }, get player() { return player; }, get enemies() { return enemies; }, get trial() { return trial; }, startTrial, leaveTrial, openNaka, nakaPos, ITEMS, bestTag, weaponGroup, startTyrant, pullTyrant, renderGunShop, startCdk, fuseCdk, TRACKS,
 };
 </script>
 </body>
