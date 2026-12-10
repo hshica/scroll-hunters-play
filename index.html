@@ -111,7 +111,7 @@
       <div class="inv admin" id="admin" hidden><button class="close" id="adminClose">✕</button>
         <h2>👑 Admin Panel</h2>
         <div class="sub">Special powers for the game's boss. Press P to open or close.</div>
-        <div class="abtns"><button id="btnLv">⬆️ +5 levels</button><button id="btnScroll">📜 +1 Common Scroll</button><button id="btnRare" style="background:#0d47a1;border-color:#42a5f5">📜 +1 Rare Scroll</button><button id="btnLegend" style="background:#8d6e00;border-color:#ffd54f">📜 +1 Legendary Scroll</button><button id="btnAdminScroll" style="background:#006064;border-color:#00e5ff">👑 +1 Admin Scroll</button><button id="btnBosses" style="background:#4a148c;border-color:#e040fb">👹 Respawn all bosses</button><button id="btnVoidKills" style="background:#311b92;border-color:#7c4dff">🦵 +150 Void Step kills</button><button id="btnOkfKills" style="background:#01579b;border-color:#4fc3f7">🌊 +500 Ocean Kung Fu kills</button><button id="btnSerenity" style="background:#0277bd;border-color:#ffd54f">🛥️ Get Serenity</button><button id="btnMats">🦀 +30 Crab Claws</button><button id="btnAdmin">👑 Free perms: OFF</button><button id="btnInf">∞ Infinite acorns: OFF</button><button id="btnReset">🗑️ Reset progress</button><div style="grid-column:1/-1;display:flex;gap:8px"><input id="lvInput" type="number" min="0" step="1" placeholder="Type a level, like 699" style="flex:1;font-size:15px;padding:10px;border-radius:10px;border:2px solid #ffd54f;background:#1c2b3a;color:#fff"><button id="btnSetLv" style="background:#8d6e00;border-color:#ffd54f">🎯 Set level</button></div></div>
+        <div class="abtns"><button id="btnLv">⬆️ +5 levels</button><button id="btnScroll">📜 +1 Common Scroll</button><button id="btnRare" style="background:#0d47a1;border-color:#42a5f5">📜 +1 Rare Scroll</button><button id="btnLegend" style="background:#8d6e00;border-color:#ffd54f">📜 +1 Legendary Scroll</button><button id="btnAdminScroll" style="background:#006064;border-color:#00e5ff">👑 +1 Admin Scroll</button><button id="btnBosses" style="background:#4a148c;border-color:#e040fb">👹 Respawn all bosses</button><button id="btnVoidKills" style="background:#311b92;border-color:#7c4dff">🦵 +150 Void Step kills</button><button id="btnOkfKills" style="background:#01579b;border-color:#4fc3f7">🌊 +500 Ocean Kung Fu kills</button><button id="btnDracoKills" style="background:#bf360c;border-color:#ff6d00">🐉 +600 Draco Breath kills</button><button id="btnSerenity" style="background:#0277bd;border-color:#ffd54f">🛥️ Get Serenity</button><button id="btnMats">🦀 +30 Crab Claws</button><button id="btnAdmin">👑 Free perms: OFF</button><button id="btnInf">∞ Infinite acorns: OFF</button><button id="btnReset">🗑️ Reset progress</button><div style="grid-column:1/-1;display:flex;gap:8px"><input id="lvInput" type="number" min="0" step="1" placeholder="Type a level, like 699" style="flex:1;font-size:15px;padding:10px;border-radius:10px;border:2px solid #ffd54f;background:#1c2b3a;color:#fff"><button id="btnSetLv" style="background:#8d6e00;border-color:#ffd54f">🎯 Set level</button></div></div>
       </div>
       <div class="hotbar" id="hotbar"></div>
       <div class="moves" id="moves"></div>
@@ -2002,9 +2002,9 @@ function update(dt) {
   abilityTick(dt, floor);
   const here = areaAt(p.x, p.y);   // tell the player when they walk into a special area
   if (here !== p.area) { p.area = here; if (here) toast((here.icon || (here.boss ? '👑' : '🦀')) + ' ' + here.name, here.boss ? '#ffd54f' : '#ffccbc', 2); }
-  if (!$('talk').hidden && dist(p, npcPos()) > 140) closeTalk();
+  if (!$('talk').hidden && dist(p, npcPos()) > 140 && !(npc2Pos() && dist(p, npc2Pos()) <= 140)) closeTalk();   // (Hydra Island has a 2nd O'll Jim Bob)
   forgotTick();
-  if (!$('shop').hidden && dist(p, shopMode === 'abil' ? teacherPos() : shopMode === 'style' ? styleShopPos() : shopMode === 'gun' ? gunShopPos() : shopMode === 'ship' ? shipSellerPos() : shopMode === 'tp' ? p : shopMode === 'osahi' ? (osahiPos() || p) : shopMode === 'osahi2' ? (osahi2Pos() || p) : shopMode === 'roda' ? (rodaPos() || p) : shopMode === 'piri' ? (piriPos() || p) : shopMode === 'fishy' ? (fishyPos() || p) : shopMode === 'hk' ? (hkPos() || p) : shopMode === 'naka' ? (nakaPos() || p) : shopMode === 'being' ? npcPos() : shopPos()) > 160) $('shop').hidden = true;
+  if (!$('shop').hidden && dist(p, shopMode === 'abil' ? teacherPos() : shopMode === 'style' ? styleShopPos() : shopMode === 'gun' ? gunShopPos() : shopMode === 'ship' ? shipSellerPos() : shopMode === 'tp' ? p : shopMode === 'osahi' ? (osahiPos() || p) : shopMode === 'osahi2' ? (osahi2Pos() || p) : shopMode === 'roda' ? (rodaPos() || p) : shopMode === 'piri' ? (piriPos() || p) : shopMode === 'fishy' ? (fishyPos() || p) : shopMode === 'uxon' ? (uxonPos() || p) : shopMode === 'hk' ? (hkPos() || p) : shopMode === 'naka' ? (nakaPos() || p) : shopMode === 'being' ? npcPos() : shopPos()) > 160) $('shop').hidden = true;
   const inFight = enemies.some(e => e.aggro && !e.dead);
   if (!inFight && !(p.swimming && save.power && !leviSwim())) p.hp = Math.min(maxHp, p.hp + maxHp * 0.06 * dt);
 
@@ -5297,6 +5297,7 @@ $('btnSerenity').addEventListener('click', () => {   // the admin boat
 $('btnLegend').addEventListener('click', () => giveItem('legendaryScroll', 1));
 $('btnAdminScroll').addEventListener('click', () => giveItem('adminScroll', 1));
 $('btnBosses').addEventListener('click', respawnBosses);
+$('btnDracoKills').addEventListener('click', () => { save.dracoKills = (save.dracoKills || 0) + 600; persist(); toast(`🐉 Draco Breath kills: ${save.dracoKills}`, '#ff6d00', 2); if (shopMode === 'uxon' && !$('shop').hidden) renderUxon(); });
 $('btnOkfKills').addEventListener('click', () => { save.okfKills = (save.okfKills || 0) + 500; persist(); toast(`🌊 Ocean Kung Fu kills: ${save.okfKills}`, '#4fc3f7', 2); });
 $('btnVoidKills').addEventListener('click', () => { save.voidKills = (save.voidKills || 0) + 150; persist(); toast(`🦵 Void Step kills: ${save.voidKills}`, '#b388ff', 2); });
 function respawnBosses() {          // admin: bring back EVERY boss on this island right now (the island boss, raid bosses, and Darkbeard on Cursed Land)
@@ -7107,13 +7108,16 @@ function openUxon() {
 }
 function renderUxon() {
   const have = !!save.inv.dracoWhisker, hasDraco = !!save.inv.dracoBreath, kills = Math.min(UXON_KILLS, save.dracoKills || 0), can = save.infAcorns || (save.acorns || 0) >= UXON_PRICE;
+  const ready = hasDraco && kills >= UXON_KILLS;
   const talk = have ? `"The dragon inside you is fully AWAKE. Fight well, young dragon. 🐲"`
+    : !ready ? `"Hmm... I am <b>Uxon</b>, master of the Dragon Dojo. 🐉 I can feel it... <b>you are not ready yet.</b><br>${hasDraco ? `Your dragon fire is still too weak. Beat <b>${UXON_KILLS - kills} more enemies with Draco Breath</b>, then come back to me.` : 'You do not even know <b>Draco Breath</b>! Learn it first, then beat <b>600 enemies</b> with it, and come back to me.'}"`
     : `"Ahh... I smell dragon fire on you. I am <b>Uxon</b>, master of the Dragon Dojo. 🐉<br>If you know <b>Draco Breath</b>, I can AWAKEN it into <b>DRACO WHISKER</b>: the same dragon moves, but much, much stronger. It costs <b>🪙 1,000,000,000 acorns</b>, and first you must beat <b>600 enemies with Draco Breath</b> to prove your dragon fire is strong enough."`;
   const btn = have ? '<button disabled>✔ Learned</button>' : !hasDraco ? '<button disabled>🔒 You need Draco Breath first</button>'
     : kills < UXON_KILLS ? `<button disabled>🔒 Beat ${UXON_KILLS - kills} more with Draco Breath</button>`
     : can ? `<button data-uxon-learn>Pay 🪙${UXON_PRICE.toLocaleString()}</button>` : `<button disabled>Need 🪙${(UXON_PRICE - (save.acorns || 0)).toLocaleString()} more</button>`;
   const bar = `<div class="item"><div class="ic">🐉</div><div class="info"><b>Enemies beaten with Draco Breath</b><div class="mvs">${kills} / ${UXON_KILLS}</div>
     <div style="height:8px;background:#333;border-radius:4px;margin-top:4px"><div style="height:8px;width:${Math.round(kills / UXON_KILLS * 100)}%;background:#ff6d00;border-radius:4px"></div></div></div>${kills >= UXON_KILLS ? '<span style="color:#69f0ae;font-weight:800">✔ Done</span>' : ''}</div>`;
+  if (!have && !ready) { $('shopBody').innerHTML = `<h2>🐲 Uxon, Master of the Dragon Dojo</h2><div class="mats">${talk}</div>` + (hasDraco ? bar : ''); return; }   // the designer's rule: not 600 Draco Breath kills yet = "you are not ready yet"
   $('shopBody').innerHTML = `<h2>🐲 Uxon, Master of the Dragon Dojo</h2><div class="mats">${talk}</div>` + (have ? '' : bar) +
     `<div class="item"><div class="ic">🐲</div><div class="info"><b>Draco Whisker</b> <span style="color:#ffd54f;font-size:12px">· Fighting style · awakened Draco Breath · damage ×${ITEMS.dracoWhisker.dmg}</span>
       <div class="mvs">${MOVE_KEYS.filter(k => DRACOW_ST.moves[k]).map(k => `${k.toUpperCase()} ${DRACOW_ST.moves[k].name}`).join(' · ')}</div></div>${btn}</div>`;
