@@ -1789,7 +1789,7 @@ const SWIM_H = -18;      // how low you float when swimming (the water comes up 
 const angleDiff = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 function knockedOut() {
   if (isl().trial) { player.hp = playerMaxHp(save.level); toast(`💫 You were knocked out! The trial failed... Talk to ${trial && trial.kind === 'tyrant' ? 'Tsuchiro Jr.' : trial && trial.kind === 'cdk' ? 'Sensei Kuro' : 'Nakashima'} to try again.`, '#ff8a80', 4.5); leaveTrial(); return; }
-  if (hkPos() || (save.home != null && save.home !== save.island)) { player.hp = playerMaxHp(save.level); player.flying = false; player.surf = null; player.h = 0; for (const e of enemies) { e.aggro = false; if (!e.dead) e.hp = e.def.hp; } hkGoHome = true; return; }   // wake up next to Mr. I Like Haikyuu!! (on the next frame)
+  if (hkPos() || hkHome() !== save.island) { player.hp = playerMaxHp(save.level); player.flying = false; player.surf = null; player.h = 0; for (const e of enemies) { e.aggro = false; if (!e.dead) e.hp = e.def.hp; } hkGoHome = true; return; }   // wake up next to Mr. I Like Haikyuu!! (on the next frame)
   toast('💫 You were knocked out! Back to the dock.', '#ff8a80', 2.5);
   const d = dockPoint(); player.x = d.x; player.y = d.y; player.hp = playerMaxHp(save.level); player.flying = false; player.surf = null; player.h = 0;
   if (player.boat) { player.boat = null; camState.dist = player.camBefore || 170; }
@@ -4961,7 +4961,7 @@ function drawHUD() {
       if (q) { const nxt = nextAbility(); if (nxt && save.level >= 0) label('!', q.x, q.y - 22 - Math.abs(Math.sin(clock * 4)) * 5, 28, '#ffab40', 900, 5);
         label('🏛️ Ability Teacher', q.x, q.y, 15, '#ffab40', 900, 4); if (d < 90 && $('shop').hidden) label('Press E to learn abilities', q.x, q.y + 18, 14, '#ffffff', 800, 4); } } }
   { const op = hkPos(); if (op) { const d = dist(player, op), q = d < 1400 && proj(op.x, op.y, 90);
-    if (q) { label('🏐 Mr. I Like Haikyuu!!' + (save.home === save.island ? ' · 🏠' : ''), q.x, q.y, 15, '#ffd600', 900, 4); if (d < 80 && $('shop').hidden) label('Press E to talk', q.x, q.y + 18, 14, '#ffffff', 800, 4); } } }
+    if (q) { label('🏐 Mr. I Like Haikyuu!!' + (hkHome() === save.island ? ' · 🏠' : ''), q.x, q.y, 15, '#ffd600', 900, 4); if (d < 80 && $('shop').hidden) label('Press E to talk', q.x, q.y + 18, 14, '#ffffff', 800, 4); } } }
   { const op = fishyPos(); if (op) { const d = dist(player, op), q = d < 1400 && proj(op.x, op.y, 90);
     if (q) { label('🦈 Fishynaka the Reformed', q.x, q.y, 15, '#4fc3f7', 900, 4); if (d < 80 && $('shop').hidden) label('Press E to talk', q.x, q.y + 18, 14, '#ffffff', 800, 4); } } }
   { const op = piriPos(); if (op) { const d = dist(player, op), q = d < 1400 && proj(op.x, op.y, 90);
@@ -11528,17 +11528,21 @@ function hk3D() {                    // a sporty guy in a blue-and-yellow volley
   g.scale.setScalar(1.15); return g;
 }
 const hkCanGo = j => { const il = ISLANDS[j]; return !!il && !il.trial && save.level >= il.levelToGo && (seaOf(j) !== 2 || !!save.secondSea); };
+function hkHome() {                 // the designer's rule: you can't go home to an island that's TOO STRONG for you. Then you go to the best island you can grind on
+  if (save.home != null && hkCanGo(save.home)) return save.home;
+  let best = 0; ISLANDS.forEach((il, j) => { if (hkCanGo(j) && !il.special && il.levelToGo >= ISLANDS[best].levelToGo) best = j; }); return best;
+}
 function hkArrive() {                // a brand new island? Mr. I Like Haikyuu!! sets your home here for you
   if (isl().trial) return;
   save.visited = save.visited || {};
-  if (!save.visited[save.island]) { const first = save.home == null; save.visited[save.island] = 1; save.home = save.island; persist();
+  if (!save.visited[save.island] && hkCanGo(save.island)) { const first = save.home == null; save.visited[save.island] = 1; save.home = save.island; persist();   // (only islands your level is high enough for)
     if (!first) toast(`🏐 New island! Mr. I Like Haikyuu!! made ${isl().name} your home spawn point.`, '#ffd600', 3.5); }
 }
 function hkPlace() { const h = hkPos(); if (!h) return; player.x = h.x + Math.sin(h.rot) * 40; player.y = h.y + Math.cos(h.rot) * 40; player.h = 0; player.dir = h.rot; }
 function goHome(why) {               // back to Mr. I Like Haikyuu!! on your home island
   if (isl().trial) { toast('You can\'t go home in the middle of a trial!', '#ff8a80', 2); return; }
   if (sailing) return;
-  const home = save.home != null && ISLANDS[save.home] && !ISLANDS[save.home].trial ? save.home : save.island;
+  const home = hkHome();
   if (home !== save.island) teleportTo(home);
   else { if (player.boat) leaveShip(true); burst(player.x, player.y, ['#ffd600', '#1e88e5', '#ffffff'], 30, 200, 30); }
   hkPlace(); updateCamera(0, true); $('shop').hidden = true;
@@ -11551,25 +11555,26 @@ function openHk() {
   shopMode = 'hk'; closeTalk(); $('inv').hidden = true; $('shop').hidden = false; renderHk(); return true;
 }
 function renderHk() {
-  const isHome = save.home === save.island, homeName = save.home != null && ISLANDS[save.home] ? ISLANDS[save.home].name : 'nowhere yet';
+  const isHome = hkHome() === save.island, homeName = ISLANDS[hkHome()].name, tooStrong = !hkCanGo(save.island);
   const row = j => { const il = ISLANDS[j], ok = hkCanGo(j);
     return `<div class="item"><div class="ic">${il.special ? '💀' : '🏝️'}</div><div class="info"><b>${il.name}</b><div class="mvs">Level ${il.levelToGo}+${j === save.home ? ' · 🏠 your home' : ''}</div></div>` +
       (j === save.island ? '<button disabled>📍 Here</button>' : ok ? `<button data-hk-tp="${j}">🌀 Go!</button>` : `<button disabled>🔒 ${seaOf(j) === 2 && !save.secondSea ? 'Second Sea' : 'Level ' + il.levelToGo}</button>`) + '</div>'; };
   const list = sea => ISLANDS.map((il, j) => !il.trial && seaOf(j) === sea ? row(j) : '').join('');
-  const portal = false, home = save.home != null && ISLANDS[save.home] && !ISLANDS[save.home].trial ? save.home : null;   // the designer's rule: Mr. I Like Haikyuu!! ONLY teleports you to your HOME island. NO EXCEPTIONS
+  const portal = false, home = hkHome();   // the designer's rule: Mr. I Like Haikyuu!! ONLY teleports you to your HOME island. NO EXCEPTIONS
   $('shopBody').innerHTML = `<h2>🏐 Mr. I Like Haikyuu!!</h2><div class="mats">"Hey hey HEY! I'm <b>Mr. I Like Haikyuu!!</b> I LOVE volleyball! 🏐<br>I can make this island your <b>home spawn point</b>. When you get knocked out, you'll wake up right here next to me! And if you ever get lost, press <kbd>H</kbd> to come home.<br>I can teleport you to your <b>home island</b>. Only there. No exceptions!"</div>` +
-    `<div class="item"><div class="ic">🏠</div><div class="info"><b>Home spawn point</b><div class="mvs">Now: ${homeName}</div></div>${isHome ? '<button disabled>✔ This is your home</button>' : '<button data-hk-home>🏠 Make this my home</button>'}</div>` +
+    `<div class="item"><div class="ic">🏠</div><div class="info"><b>Home spawn point</b><div class="mvs">Now: ${homeName}</div></div>${isHome ? '<button disabled>✔ This is your home</button>' : tooStrong ? `<button disabled>🔒 Level ${isl().levelToGo} needed</button>` : '<button data-hk-home>🏠 Make this my home</button>'}</div>` +
     (portal ? `<h3 style="margin:14px 0 6px;color:#ffd600">🌊 First Sea</h3>` + list(1) + `<h3 style="margin:14px 0 6px;color:#40c4ff">🌊 Second Sea</h3>` + list(2)
       : home == null ? '' : `<h3 style="margin:14px 0 6px;color:#ffd600">🏠 Teleport home</h3>` + `<div class="item"><div class="ic">🏠</div><div class="info"><b>${ISLANDS[home].name}</b><div class="mvs">Your home island</div></div>${home === save.island ? '<button disabled>📍 Here</button>' : `<button data-hk-tp="${home}">🌀 Go home!</button>`}</div>`);
 }
 function hkSetHome() {
+  if (!hkCanGo(save.island)) { toast(`🔒 This island is too strong for you! You need level ${isl().levelToGo} to make it your home.`, '#ff8a80', 3); return; }
   save.home = save.island; save.visited = save.visited || {}; save.visited[save.island] = 1; persist(); renderHk();
   const p = player; ring(p.x, p.y, 100, '#ffd600', 0.8); burst(p.x, p.y, ['#ffd600', '#1e88e5', '#ffffff'], 40, 200, 30);
   const op = hkPos(); if (op) floatText('🏐 NICE SERVE! HOME SET!', op.x, op.y, '#ffd600', 90);
   toast(`🏠 ${isl().name} is now your home spawn point!`, '#ffd600', 3);
 }
 function hkTeleport(j) {
-  if (j !== save.home) { toast('🔒 Mr. I Like Haikyuu!! only teleports you to your home island!', '#ff8a80', 2.5); return; }
+  if (j !== hkHome()) { toast('🔒 Mr. I Like Haikyuu!! only teleports you to your home island!', '#ff8a80', 2.5); return; }
   teleportTo(j); hkPlace(); updateCamera(0, true);
 }
 let piriMesh = null;
