@@ -1440,7 +1440,7 @@ function setupIsland(arriving) {
   buildIsland3D();
   camState.yaw = Math.PI;
   updateCamera(0, true);
-  hkArrive();
+  hkArrive(); guideArrive();
 }
 function makeEnemy(type, p) {
   const def = ENEMY[type];
@@ -1484,13 +1484,14 @@ function bossCheck(silent) {
 }
 function gainXp(n) {
   if (save.level >= MAX_LEVEL) return;
-  save.xp += n; let up = false;
+  save.xp += n; let up = false; const oldLv = save.level;
   while (save.level < MAX_LEVEL && save.xp >= xpToNext(save.level)) { save.xp -= xpToNext(save.level); save.level++; up = true; }
   if (save.level >= MAX_LEVEL) save.xp = 0;
   if (up) {
     player.hp = playerMaxHp(save.level); toast(`⬆️ Level ${save.level}!`, '#ffe082'); bossCheck();
     lvlGlow = 1.2; ring(player.x, player.y, 60, '#ffd54f', 0.7); ring(player.x, player.y, 35, '#fff59d', 0.5);
     burst(player.x, player.y, ['#ffd54f', '#fff59d', '#ffffff'], 24, 120);
+    guideCheck(oldLv);   // a new island unlocked? Tell you, and show the way
   }
 }
 function onKill(e) {
@@ -5007,6 +5008,7 @@ function drawHUD() {
   // island name banner + messages
   ctx.fillStyle = 'rgba(8,30,48,.65)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(W / 2 - 120, 10, 240, 34, 17) : ctx.rect(W / 2 - 120, 10, 240, 34); ctx.fill();
   label(`🏝️ ${isl().name}`, W / 2, 28, 17, '#fff', 800, 0);
+  drawGuide();
   toasts.forEach((t, i) => {
     const age = t.max - t.life, slide = Math.max(0, 1 - age / 0.25);
     ctx.globalAlpha = clamp(t.life / 0.4, 0, 1);
@@ -11496,6 +11498,46 @@ function iceAgeTick(o, dt) {
   o.mesh.position.y = g - 60 + 120 * up * down;
 }
 // ---- 🌌 Pirishima the Reformed: she used to be a bad pirate, but now she's nice. She teaches UNIVERSE STEP ----
+// ================= 🧭 the NEXT ISLAND guide (the designer's design): when your level is high enough for a new island, a message tells you, and an arrow guides you there
+function guideCheck(oldLv) {
+  const sea = seaOf(save.island); if (isl().trial) return;
+  let best = -1;
+  ISLANDS.forEach((il, j) => { if (seaOf(j) === sea && !il.trial && !il.special && il.levelToGo > oldLv && il.levelToGo <= save.level && (best < 0 || il.levelToGo > ISLANDS[best].levelToGo)) best = j; });
+  if (best < 0) return;
+  save.guide = best; persist();
+  toast(`🎉 You can go to the next island: ${ISLANDS[best].name}! Follow the arrow! 🧭`, '#69f0ae', 6);
+  const p = player; ring(p.x, p.y, 120, '#69f0ae', 0.8); burst(p.x, p.y, ['#69f0ae', '#ffffff', '#ffd54f'], 40, 220, 30);
+  musicSound((ac, out, t) => ['C5', 'E5', 'G5', 'C6'].forEach((nn, i) => INSTR.bell(ac, out, t + i * 0.12, freq(nn))));
+}
+function guideArrive() {
+  if (save.guide == null || save.guide !== save.island) return;
+  save.guide = null; persist(); toast(`🧭 You made it to ${isl().name}! Talk to the quest guy by the dock!`, '#69f0ae', 4);
+}
+function guideTarget() {             // where the arrow points, and a little hint for HOW to get there
+  const j = save.guide; if (j == null || !ISLANDS[j] || j === save.island) return null;
+  const T = ISLANDS[j], here = isl(), lower = lowerSkyIndex();
+  if (seaOf(j) !== seaOf(save.island) || here.trial) return { hint: `${T.name} is in the ${seaOf(j) === 2 ? 'Second' : 'First'} Sea` };
+  if (T.upper) { if (here.mid) return Object.assign(padPos(), { hint: 'Step on the blue Teleport Pad!' }); if (here.sky) return { hint: 'Fly UP through the clouds!' }; return Object.assign(islandCenter(lower), { hint: 'Sail to the Lower Skylands, then fly up!' }); }
+  if (T.mid) { if (here.sky) return { hint: 'Fly UP through the clouds!' }; return Object.assign(islandCenter(lower), { hint: 'Sail to the Lower Skylands, then fly up!' }); }
+  if (here.mid) return { hint: 'Jump off the cloud to go back down!' };
+  if (here.uw) return { hint: 'Take the Bubble Lift back up to the sea!' };
+  return Object.assign(islandCenter(j), { hint: T.uw ? 'Sail into its whirlpool!' : 'Get on your ship and sail there!' });
+}
+function drawGuide() {
+  const g = guideTarget(); if (!g) return;
+  const name = ISLANDS[save.guide].name, w = 300, h = 50, x0 = W / 2 - w / 2, y0 = H - 135;   // (just above the hotbar)
+  ctx.fillStyle = 'rgba(8,48,30,.75)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x0, y0, w, h, 14) : ctx.rect(x0, y0, w, h); ctx.fill();
+  ctx.textAlign = 'left'; ctx.font = '800 14px system-ui, sans-serif'; ctx.fillStyle = '#69f0ae'; ctx.fillText('🧭 Next island: ' + name, x0 + 52, y0 + 17);
+  ctx.font = '600 12px system-ui, sans-serif'; ctx.fillStyle = '#ffffff'; ctx.fillText(g.hint, x0 + 52, y0 + 35); ctx.textAlign = 'center';
+  ctx.save(); ctx.translate(x0 + 25, y0 + 25);
+  if (g.x != null) {                 // a green arrow that turns with the camera, pointing at the island
+    const p = player, a = Math.atan2(g.x - p.x, g.y - p.y), pulse = 1 + Math.sin(clock * 6) * 0.08;
+    ctx.rotate(camState.yaw - a); ctx.scale(pulse, pulse);
+    ctx.fillStyle = '#69f0ae'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(0, -18); ctx.lineTo(13, 2); ctx.lineTo(5, 2); ctx.lineTo(5, 16); ctx.lineTo(-5, 16); ctx.lineTo(-5, 2); ctx.lineTo(-13, 2); ctx.closePath(); ctx.stroke(); ctx.fill();
+  } else { ctx.font = '24px system-ui, sans-serif'; ctx.fillText('⬆️', 0, 1); }
+  ctx.restore();
+}
 // ================= 🏐 Mr. I Like Haikyuu!! (the designer's design): he stands on EVERY island. He is your HOME SPAWN POINT
 // Talk to him to set your home. If you forget, he sets it for you the first time you reach a new island.
 // When you get knocked out, you wake up next to him on your home island. Press H anywhere to go home.
@@ -12639,7 +12681,7 @@ window.__game = {
   step(n = 1, dt = 1 / 60) { for (let i = 0; i < n; i++) update(dt); render(); renderPanel(); },
   state: () => ({ level: save.level, kills: save.kills, island: save.island, enemies: enemies.length, x: Math.round(player.x), y: Math.round(player.y) }),
   load(s) { save = Object.assign(newSave(), s); persist(); setupIsland(); toasts = []; renderHotbar(); }, toggleInv, giveItem, teacherPos, openTeacher, learnAbility, airJump, dash, toggleAura, get player() { return player; },
-  Music, SEA_SONG, keys, swing, camState, talk, npcPos, onKill, npcState, groundAt, update, usePower, openShipShop, spawnShip, boardShip, leaveShip, getShip: () => ship, islandNd, shipSellerPos, dockEdge, openGunShop, gunShopPos, openStyleShop, styleShopPos, osahiPos, openOsahi, osahi2Pos, openOsahi2, rodaPos, openRoda, rodaBuy, piriPos, openPiri, learnUniverse, usCd, fishyPos, openFishy, learnShark, skCd, inSunken, hkPos, openHk, goHome, hkSetHome, hkTeleport, hkCanGo, knockedOut, altarPos, summonDarkbeard, respawnBosses, voidMove, voidCd, okfMove, okfCd, riseUp, liftPos, islandCenter, get save() { return save; }, equip, selectHotbar, get summit() { return summit; }, openShop, buyPerm, shopPos, renderShop, get slimeFx() { return slimeFx; }, Music, TRACKS, playStep, usePower, readScroll, moveCd, openChest, chestSpots, chestSpot, chestReady, get island() { return isl(); }, acceptFirst() { const b = document.querySelector('#talkBtns button'); if (b) b.click(); }, get player() { return player; }, get enemies() { return enemies; }, get trial() { return trial; }, startTrial, leaveTrial, openNaka, nakaPos, ITEMS, bestTag, weaponGroup, startTyrant, pullTyrant, renderGunShop, startCdk, fuseCdk, TRACKS,
+  Music, SEA_SONG, keys, swing, camState, talk, npcPos, onKill, npcState, groundAt, update, usePower, openShipShop, spawnShip, boardShip, leaveShip, getShip: () => ship, islandNd, shipSellerPos, dockEdge, openGunShop, gunShopPos, openStyleShop, styleShopPos, osahiPos, openOsahi, osahi2Pos, openOsahi2, rodaPos, openRoda, rodaBuy, piriPos, openPiri, learnUniverse, usCd, fishyPos, openFishy, learnShark, skCd, inSunken, hkPos, openHk, goHome, guideTarget, gainXp, hkSetHome, hkTeleport, hkCanGo, knockedOut, altarPos, summonDarkbeard, respawnBosses, voidMove, voidCd, okfMove, okfCd, riseUp, liftPos, islandCenter, get save() { return save; }, equip, selectHotbar, get summit() { return summit; }, openShop, buyPerm, shopPos, renderShop, get slimeFx() { return slimeFx; }, Music, TRACKS, playStep, usePower, readScroll, moveCd, openChest, chestSpots, chestSpot, chestReady, get island() { return isl(); }, acceptFirst() { const b = document.querySelector('#talkBtns button'); if (b) b.click(); }, get player() { return player; }, get enemies() { return enemies; }, get trial() { return trial; }, startTrial, leaveTrial, openNaka, nakaPos, ITEMS, bestTag, weaponGroup, startTyrant, pullTyrant, renderGunShop, startCdk, fuseCdk, TRACKS,
 };
 </script>
 </body>
