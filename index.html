@@ -11556,9 +11556,11 @@ function renderHk() {
     return `<div class="item"><div class="ic">${il.special ? '💀' : '🏝️'}</div><div class="info"><b>${il.name}</b><div class="mvs">Level ${il.levelToGo}+${j === save.home ? ' · 🏠 your home' : ''}</div></div>` +
       (j === save.island ? '<button disabled>📍 Here</button>' : ok ? `<button data-hk-tp="${j}">🌀 Go!</button>` : `<button disabled>🔒 ${seaOf(j) === 2 && !save.secondSea ? 'Second Sea' : 'Level ' + il.levelToGo}</button>`) + '</div>'; };
   const list = sea => ISLANDS.map((il, j) => !il.trial && seaOf(j) === sea ? row(j) : '').join('');
-  $('shopBody').innerHTML = `<h2>🏐 Mr. I Like Haikyuu!!</h2><div class="mats">"Hey hey HEY! I'm <b>Mr. I Like Haikyuu!!</b> I LOVE volleyball! 🏐<br>I can make this island your <b>home spawn point</b>. When you get knocked out, you'll wake up right here next to me! And if you ever get lost, press <kbd>H</kbd> to come home.<br>I can also teleport you to any island... if your level is high enough!"</div>` +
+  const portal = false, home = save.home != null && ISLANDS[save.home] && !ISLANDS[save.home].trial ? save.home : null;   // the designer's rule: Mr. I Like Haikyuu!! ONLY teleports you to your HOME island. NO EXCEPTIONS
+  $('shopBody').innerHTML = `<h2>🏐 Mr. I Like Haikyuu!!</h2><div class="mats">"Hey hey HEY! I'm <b>Mr. I Like Haikyuu!!</b> I LOVE volleyball! 🏐<br>I can make this island your <b>home spawn point</b>. When you get knocked out, you'll wake up right here next to me! And if you ever get lost, press <kbd>H</kbd> to come home.<br>I can teleport you to your <b>home island</b>. Only there. No exceptions!"</div>` +
     `<div class="item"><div class="ic">🏠</div><div class="info"><b>Home spawn point</b><div class="mvs">Now: ${homeName}</div></div>${isHome ? '<button disabled>✔ This is your home</button>' : '<button data-hk-home>🏠 Make this my home</button>'}</div>` +
-    `<h3 style="margin:14px 0 6px;color:#ffd600">🌊 First Sea</h3>` + list(1) + `<h3 style="margin:14px 0 6px;color:#40c4ff">🌊 Second Sea</h3>` + list(2);
+    (portal ? `<h3 style="margin:14px 0 6px;color:#ffd600">🌊 First Sea</h3>` + list(1) + `<h3 style="margin:14px 0 6px;color:#40c4ff">🌊 Second Sea</h3>` + list(2)
+      : home == null ? '' : `<h3 style="margin:14px 0 6px;color:#ffd600">🏠 Teleport home</h3>` + `<div class="item"><div class="ic">🏠</div><div class="info"><b>${ISLANDS[home].name}</b><div class="mvs">Your home island</div></div>${home === save.island ? '<button disabled>📍 Here</button>' : `<button data-hk-tp="${home}">🌀 Go home!</button>`}</div>`);
 }
 function hkSetHome() {
   save.home = save.island; save.visited = save.visited || {}; save.visited[save.island] = 1; persist(); renderHk();
@@ -11567,7 +11569,7 @@ function hkSetHome() {
   toast(`🏠 ${isl().name} is now your home spawn point!`, '#ffd600', 3);
 }
 function hkTeleport(j) {
-  if (!hkCanGo(j)) { toast(`🔒 You need level ${ISLANDS[j].levelToGo} to go there!`, '#ff8a80', 2); return; }
+  if (j !== save.home) { toast('🔒 Mr. I Like Haikyuu!! only teleports you to your home island!', '#ff8a80', 2.5); return; }
   teleportTo(j); hkPlace(); updateCamera(0, true);
 }
 let piriMesh = null;
