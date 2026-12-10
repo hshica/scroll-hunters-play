@@ -227,6 +227,7 @@ const ENEMY = {
   arcticWarrior: { name: 'Arctic Warrior', hp: 440000,dmg: 2380,xp: 195000,r: 19, speed: 80, tall: true, reach: 34 },   // Frozen Castle, the 8th Second Sea island (the designer's design)
   snowLurker:    { name: 'Snow Lurker',    hp: 465000,dmg: 2440,xp: 205000,r: 20, speed: 94, tall: true, reach: 30 },
   iceAdmiral:    { name: 'The Ice Admiral', hp: 4300000,dmg: 2500,xp: 2200000,r: 66, speed: 60, boss: true, tall: true, reach: 46 },   // Frozen Castle's boss: he has AWAKENED ICE!
+  ripCinqrat:    { name: '😈 rip_cinqrat · Raid Boss · Lv 1500', hp: 12000000,dmg: 2900,xp: 5000000,r: 85, speed: 56, tall: true, mini: true, raid: true, raidDrop: 'memeHammer', raidRespawn: 120, reach: 56 },   // Raid Island's RAID BOSS (the designer's design): he has the AWAKENED MEME scroll
   oceanSoldier:  { name: 'Ocean Soldier',  hp: 500000,dmg: 2560,xp: 215000,r: 19, speed: 80, tall: true, reach: 36 },   // Forgotten Island, the 9th Second Sea island (the designer's design)
   waterFighter:  { name: 'Water Fighter',  hp: 525000,dmg: 2620,xp: 228000,r: 18, speed: 92, tall: true, reach: 30 },
   tideKeeper:    { name: 'The Tide Keeper', hp: 4800000,dmg: 2700,xp: 2400000,r: 68, speed: 58, boss: true, tall: true, reach: 46 },   // Forgotten Island's boss: lives UNDER THE SEA and summons sea beasts
@@ -310,7 +311,7 @@ function featherMesh() {           // Flamingo's giant pink feather: a long stem
   return g;
 }
 const theName = n => /^The /.test(n) ? n : 'the ' + n;   // 'the Gorilla King', but 'The Chef' (not 'the The Chef')
-const ENEMY_COLOR = { oceanSoldier: 0x1565c0, waterFighter: 0x4fc3f7, tideKeeper: 0x00897b, seaBeast: 0x00695c, arcticWarrior: 0xe1f5fe, snowLurker: 0xfafafa, iceAdmiral: 0x0d47a1, shipStowaway: 0x8d6e63, shipwright: 0x6d4c41, shipSteward: 0xb9f6ca, shipGeneral: 0x1a237e, capCursebeard: 0x00e676, cursedCaptain: 0x8b1a1a, darkbeard: 0x4a148c, lavaNinja: 0x212121, magmaBandit: 0x8d6e63, magmaSage: 0xff6d00, order: 0xffd54f, labAssistant: 0xf5f5f5, spikedWarrior: 0x37474f, smokeAdmiral: 0x9e9e9e, frostTrooper: 0x4fc3f7, winterWarrior: 0x6d4c41, frostMonarch: 0x80d8ff, vampire: 0x4a0000, zombie: 0x558b2f, mrUndead: 0x00e676, oceanLieutenant: 0x0d47a1, oceanCaptain: 0x1a237e, fajita: 0x76ff03, thief: 0x4a148c, mercenary: 0x795548, gemLord: 0xaa00ff, flamingoPirate: 0xff4081, labStaff: 0xfafafa, jimothy: 0x76ff03, aeon: 0x4527a0, vesselPirate: 0x00897b, vesselLieutenant: 0x1a237e, vesselCreator: 0x00695c, scronda: 0x5c6bc0, wsker: 0x283593, royalSquad: 0x7b1fa2, royalGeneral: 0xffc107, enru: 0xfafafa, godGuard: 0xfff8e1, crab: 0xe5533d, crabKing: 0xc62828, monkey: 0x8d5a3b, gorilla: 0x555555, gorillaKing: 0x263238, robot: 0x90a4ae, cyborg: 0x546e7a, chef: 0xfafafa, frostBandit: 0x1565c0, snowman: 0xffffff, yeti: 0xeceff1, sandBandit: 0xd7b98e, sandGeneral: 0xb8860b, crocodile: 0x558b2f, sentation: 0x4a148c, armySoldier: 0x558b2f, headOfDeport: 0x33691e, skyBandit: 0x4fc3f7, skyRuler: 0xfafafa, skyMonarch: 0xffd54f, criminal: 0xff6d00, dangerCriminal: 0x212121, keeper: 0x283593, chiefKeeper: 0x1a237e, flamingo: 0xff4081, romanWarrior: 0xc62828, gladiator: 0x8d6e63, champion: 0xffc107, lavaBandit: 0xbf360c, lavaSpy: 0x212121, magmaGeneral: 0xff6d00, fishyWarrior: 0x26a69a, fishyGeneral: 0x00838f, fishymanWarlord: 0x1a237e };
+const ENEMY_COLOR = { ripCinqrat: 0x1a1a1a, oceanSoldier: 0x1565c0, waterFighter: 0x4fc3f7, tideKeeper: 0x00897b, seaBeast: 0x00695c, arcticWarrior: 0xe1f5fe, snowLurker: 0xfafafa, iceAdmiral: 0x0d47a1, shipStowaway: 0x8d6e63, shipwright: 0x6d4c41, shipSteward: 0xb9f6ca, shipGeneral: 0x1a237e, capCursebeard: 0x00e676, cursedCaptain: 0x8b1a1a, darkbeard: 0x4a148c, lavaNinja: 0x212121, magmaBandit: 0x8d6e63, magmaSage: 0xff6d00, order: 0xffd54f, labAssistant: 0xf5f5f5, spikedWarrior: 0x37474f, smokeAdmiral: 0x9e9e9e, frostTrooper: 0x4fc3f7, winterWarrior: 0x6d4c41, frostMonarch: 0x80d8ff, vampire: 0x4a0000, zombie: 0x558b2f, mrUndead: 0x00e676, oceanLieutenant: 0x0d47a1, oceanCaptain: 0x1a237e, fajita: 0x76ff03, thief: 0x4a148c, mercenary: 0x795548, gemLord: 0xaa00ff, flamingoPirate: 0xff4081, labStaff: 0xfafafa, jimothy: 0x76ff03, aeon: 0x4527a0, vesselPirate: 0x00897b, vesselLieutenant: 0x1a237e, vesselCreator: 0x00695c, scronda: 0x5c6bc0, wsker: 0x283593, royalSquad: 0x7b1fa2, royalGeneral: 0xffc107, enru: 0xfafafa, godGuard: 0xfff8e1, crab: 0xe5533d, crabKing: 0xc62828, monkey: 0x8d5a3b, gorilla: 0x555555, gorillaKing: 0x263238, robot: 0x90a4ae, cyborg: 0x546e7a, chef: 0xfafafa, frostBandit: 0x1565c0, snowman: 0xffffff, yeti: 0xeceff1, sandBandit: 0xd7b98e, sandGeneral: 0xb8860b, crocodile: 0x558b2f, sentation: 0x4a148c, armySoldier: 0x558b2f, headOfDeport: 0x33691e, skyBandit: 0x4fc3f7, skyRuler: 0xfafafa, skyMonarch: 0xffd54f, criminal: 0xff6d00, dangerCriminal: 0x212121, keeper: 0x283593, chiefKeeper: 0x1a237e, flamingo: 0xff4081, romanWarrior: 0xc62828, gladiator: 0x8d6e63, champion: 0xffc107, lavaBandit: 0xbf360c, lavaSpy: 0x212121, magmaGeneral: 0xff6d00, fishyWarrior: 0x26a69a, fishyGeneral: 0x00838f, fishymanWarlord: 0x1a237e };
 
 const ISLANDS = [
   {
@@ -801,6 +802,21 @@ const ISLANDS = [
     boss: { type: 'tideKeeper', level: 1475, rewardXp: 1050000 },
     bossTalk: "Walk into the sea in the south and you'll find the SUNKEN TEMPLE. That's where the TIDE KEEPER lives, UNDER THE WATER! He can summon SEA BEASTS from the deep, so be ready! Reach level 1475 and beat him! Oh, and Fishynaka the Reformed is here in the plaza. He teaches SHARKMAN KARATE...",
   },
+  {
+    name: 'Raid Island', levelToGo: 1500, seed: 383, sea: 2, raidIsl: true,   // the designer's design: the LAST island of the Second Sea. A RAID island: the raid boss rip_cinqrat lives here
+    theme: { sand: 0x6d5f7a, grass: 0x4a4458 },
+    minions: [{ type: 'ripCinqrat', count: 1 }], villages: 0, size: 2.4, trees: 0.15,
+    areas: [
+      { name: 'The Raid Camp',          x: 0, y: 0.5,   r: 240, types: [], look: 'raid2', style: 'plaza', icon: '⛺' },
+      { name: 'The Meme Raid Arena',    x: 0, y: -0.3,  r: 440, types: ['ripCinqrat'], look: 'raid2', style: 'memeRaid', icon: '😈' },
+    ],
+    quests: [
+      { id: 'raid1', text: 'Beat rip_cinqrat', target: 'ripCinqrat', need: 1, level: 1500, rewardXp: 3000000,
+        talk: "Welcome to RAID ISLAND, the last island of the Second Sea! 😈 In the giant arena lives the RAID BOSS rip_cinqrat. He has the AWAKENED MEME SCROLL! Watch out for the pink circles: that's his giant hammer coming down. BONK! And when he's down to half health... he turns into the MEME LORD. Beat him!" },
+    ],
+    boss: null,     // no island boss: the RAID BOSS is the big fight here
+    bossTalk: "rip_cinqrat comes back 2 minutes after you beat him, so you can raid him again and again! Every time you beat him you might get his GOLDEN BONK HAMMER.",
+  },
 ];
 
 // ================= World size & helpers =================
@@ -931,6 +947,7 @@ ISLANDS.forEach(isl => {
     if (isl.volc && lavaH(isl, x, y) > 0) continue;   // no trees on the volcano or the baseplates
     if (isl.huts.some(h => Math.hypot(h.x - x, h.y - y) < 70)) continue;
     if (Math.hypot(CX - 200 - x, CY + RY * isl.f(Math.PI / 2) * 0.8 - 120 - y) < 120) continue;   // room for Mr. I Like Haikyuu!!
+    if (isl.raidIsl && Math.hypot(x - CX, y - (CY - 0.3 * RY)) < 560) continue;   // no trees in the Meme Raid Arena
     if (isl.fishy && Math.hypot(CX + isl.fishy.x * RX - x, CY + isl.fishy.y * RY - y) < 300) continue;
     if (isl.forgot && ((x - CX) / (0.8 * RX)) ** 2 + ((y - (CY - 0.5 * RY)) / (0.57 * RY)) ** 2 < 1) continue;   // no trees under the sea
     if (isl.piri && Math.hypot(CX + isl.piri.x * RX - x, CY + isl.piri.y * RY - y) < 300) continue;
@@ -944,7 +961,7 @@ ISLANDS.forEach(isl => {
 });
 const isl = () => ISLANDS[save.island];
 // Where every island is in the big ocean (the middle of each island). You sail between them with a ship!
-const WORLD_POS = [{ x: 0, y: 0 }, { x: 7600, y: -1200 }, { x: 15200, y: 600 }, { x: 23700, y: -900 }, { x: 32100, y: 800 }, { x: 34600, y: -6900 }, { x: 42300, y: -8600 }, { x: 51200, y: -3600 }, { x: 59600, y: 2600 }, { x: 67400, y: -2200 }, { x: 75800, y: 600 }, { x: 42300, y: -8600 }, { x: 42300, y: -8600 }, { x: 84400, y: -1800 }, { x: 92600, y: 900 }, { x: 40400, y: -600 }, { x: 0, y: 400000 }, { x: -400000, y: 0 }, { x: 13000, y: 402000 }, { x: 5000, y: 411000 }, { x: 17000, y: 415000 }, { x: 9000, y: 424000 }, { x: 15000, y: 432000 }, { x: 21000, y: 440000 }, { x: 8000, y: 447000 }, { x: 17000, y: 455000 }];   // (the Second Sea is very far away from the First Sea)
+const WORLD_POS = [{ x: 0, y: 0 }, { x: 7600, y: -1200 }, { x: 15200, y: 600 }, { x: 23700, y: -900 }, { x: 32100, y: 800 }, { x: 34600, y: -6900 }, { x: 42300, y: -8600 }, { x: 51200, y: -3600 }, { x: 59600, y: 2600 }, { x: 67400, y: -2200 }, { x: 75800, y: 600 }, { x: 42300, y: -8600 }, { x: 42300, y: -8600 }, { x: 84400, y: -1800 }, { x: 92600, y: 900 }, { x: 40400, y: -600 }, { x: 0, y: 400000 }, { x: -400000, y: 0 }, { x: 13000, y: 402000 }, { x: 5000, y: 411000 }, { x: 17000, y: 415000 }, { x: 9000, y: 424000 }, { x: 15000, y: 432000 }, { x: 21000, y: 440000 }, { x: 8000, y: 447000 }, { x: 17000, y: 455000 }, { x: 4000, y: 463000 }];   // (the Second Sea is very far away from the First Sea)
 // the middle of island j, measured from the island you're on now
 const seaOf = j => ISLANDS[j].sea || 1;   // 1 = the First Sea, 2 = the Second Sea
 function islandCenter(j) { return { x: CX + WORLD_POS[j].x - WORLD_POS[save.island].x, y: CY + WORLD_POS[j].y - WORLD_POS[save.island].y }; }
@@ -1289,6 +1306,12 @@ const TRACKS = [
     melody: ['D5','-','F5','A5','-','G5','F5','E5',  'D5','-','-','-','A4','-','D5','-',  'F5','-','A5','C6','-','A#5','A5','G5',  'A5','-','E5','-','C#5','-','-','-',
              'D6','-','C6','A5','-','F5','G5','A5',  'G5','-','F5','D5','-','A#4','D5','-',  'C5','-','E5','G5','-','A#5','A5','G5',  'A5','-','-','-',0,'C#5','E5','A5'],
     drums: { kick: 'x.x..x..', clap: '....x...', tomLow: 'x...x...', shaker: 'xxxxxxxx' } },
+  { name: 'Raid Time', bpm: 150,                  // Raid Island: a fast, heavy, exciting boss-fight song with a big organ
+    chords: ['Dm', 'Dm', 'A#', 'C', 'Dm', 'Gm', 'A', 'A'],
+    lead: 'organ', bassSteps: [0, 2, 4, 6],
+    melody: ['D5','-','D5','F5','-','E5','D5','C5',  'D5','-','A4','-','-','-','-','-',  'A#4','-','D5','F5','-','A#5','A5','G5',  'G5','-','E5','-','C5','-','E5','-',
+             'D5','F5','A5','-','D6','-','C6','A5',  'A#5','-','G5','-','D5','-','G5','-',  'A5','-','C#6','-','E6','-','D6','C#6',  'A5','-','-','-','E5','-','C#5','-'],
+    drums: { kick: 'x.x.x.x.', clap: '..x...x.', tomLow: 'x......x', shaker: 'xxxxxxxx' } },
   { name: 'Forgotten Depths', bpm: 74,           // Forgotten Island: a slow, dreamy underwater song with a soft flute and bubbly rising notes
     chords: ['Em', 'C', 'G', 'D', 'Em', 'Am', 'C', 'B'],
     lead: 'flute', stab: true, bassSteps: [0, 6],
@@ -1901,17 +1924,18 @@ function update(dt) {
     if (e.aggro) {
       if (dist(e, p) > 420 + (e.r > 100 ? e.r : 0)) { e.aggro = false; e.hp = e.def.hp; continue; }   // (GIANT enemies: measured from their edge)
       e.dir = Math.atan2(p.x - e.x, p.y - e.y);
-      if (e.type === 'tideKeeper') tideSummon(e, dt);   // the Tide Keeper calls up SEA BEASTS
-      if (e.type === 'headOfDeport' || e.type === 'skyMonarch' || e.type === 'flamingo' || e.type === 'champion' || e.type === 'magmaGeneral' || e.type === 'fishymanWarlord' || e.type === 'wsker' || e.type === 'enru' || e.type === 'vesselCreator' || e.type === 'aeon' || e.type === 'gemLord' || e.type === 'jimothy' || e.type === 'fajita' || e.type === 'mrUndead' || e.type === 'frostMonarch' || e.type === 'smokeAdmiral' || e.type === 'magmaSage' || e.type === 'order' || e.type === 'capCursebeard' || e.type === 'cursedCaptain' || e.type === 'darkbeard' || e.type === 'iceAdmiral' || e.type === 'tideKeeper') {
+      if (e.type === 'tideKeeper') tideSummon(e, dt);
+      if (e.type === 'ripCinqrat') cinqratTick(e, dt);   // BONK! and the Meme Lord   // the Tide Keeper calls up SEA BEASTS
+      if (e.type === 'headOfDeport' || e.type === 'skyMonarch' || e.type === 'flamingo' || e.type === 'champion' || e.type === 'magmaGeneral' || e.type === 'fishymanWarlord' || e.type === 'wsker' || e.type === 'enru' || e.type === 'vesselCreator' || e.type === 'aeon' || e.type === 'gemLord' || e.type === 'jimothy' || e.type === 'fajita' || e.type === 'mrUndead' || e.type === 'frostMonarch' || e.type === 'smokeAdmiral' || e.type === 'magmaSage' || e.type === 'order' || e.type === 'capCursebeard' || e.type === 'cursedCaptain' || e.type === 'darkbeard' || e.type === 'iceAdmiral' || e.type === 'tideKeeper' || e.type === 'ripCinqrat') {
         e.cannon = (e.cannon ?? 5) - dt;
         if (e.cannon <= 0) {
-          const zap = e.type === 'skyMonarch' || e.type === 'wsker' || e.type === 'enru', god = e.type === 'enru' || e.type === 'order', feather = e.type === 'flamingo', spear = e.type === 'champion', magma = e.type === 'magmaGeneral' || e.type === 'magmaSage', water = e.type === 'fishymanWarlord' || e.type === 'tideKeeper', vessel = e.type === 'vesselCreator', time = e.type === 'aeon', gem = e.type === 'gemLord', chem = e.type === 'jimothy', lime = e.type === 'fajita', ghost = e.type === 'mrUndead' || e.type === 'capCursebeard' || e.type === 'cursedCaptain' || e.type === 'darkbeard', icy = e.type === 'frostMonarch' || e.type === 'smokeAdmiral' || e.type === 'iceAdmiral', smoke = e.type === 'smokeAdmiral';
-          e.cannon = time || chem || lime || ghost || icy ? 4.5 : gem ? 5.5 : god || vessel ? 5 : zap || feather || spear || magma || water ? 6 : 7; if (e.type === 'iceAdmiral') iceAgeFx(e); floatText(e.type === 'tideKeeper' ? 'TIDAL FURY!' : e.type === 'iceAdmiral' ? '✨ AWAKENED ICE: ICE AGE!' : e.type === 'darkbeard' ? 'DARKNESS OF THE SEVEN SEAS!' : e.type === 'cursedCaptain' ? 'CURSE OF THE DEEP!' : e.type === 'capCursebeard' ? 'CURSED CANNONADE!' : e.type === 'order' ? 'DIVINE ORDER!' : e.type === 'magmaSage' ? 'ERUPTION OF THE SAGE!' : smoke ? 'SMOKE STORM!' : icy ? 'ICICLE BLIZZARD!' : ghost ? 'RISE OF THE DEAD!' : lime ? 'SIZZLING LIME BOMBS!' : chem ? 'CHEMICAL CHAOS!' : gem ? 'GEM STORM!' : time ? 'A THOUSAND YEARS OF SAND!' : vessel ? 'VESSEL BARRAGE!' : god ? 'THUNDER GOD STRIKE!' : e.type === 'wsker' ? 'LIGHTNING CLAWS!' : water ? 'WATER SPOUTS!' : magma ? 'MAGMA RAIN!' : spear ? 'THE CROWD THROWS SPEARS!' : feather ? 'FEATHER RAIN!' : zap ? 'THUNDER FROM THE SKY!' : 'FIRE THE CANNONS!', e.x, e.y, feather ? '#ff80ab' : icy ? '#80d8ff' : ghost ? '#00e676' : lime ? '#c6ff00' : '#ffd54f', e.r * 3 + 30);
-          for (let i = 0; i < (ghost || icy ? 15 : lime ? 14 : chem ? 13 : gem ? 9 : time ? 12 : god ? 11 : vessel ? 9 : feather || spear || magma || water ? 7 : 5); i++) {
-            const sp = god || time || chem || lime || ghost || icy ? 170 : gem ? 140 : 110, x = p.x + (i ? rand(-sp, sp) : 0), y = p.y + (i ? rand(-sp, sp) : 0);
+          const zap = e.type === 'skyMonarch' || e.type === 'wsker' || e.type === 'enru', god = e.type === 'enru' || e.type === 'order', feather = e.type === 'flamingo', spear = e.type === 'champion', magma = e.type === 'magmaGeneral' || e.type === 'magmaSage', water = e.type === 'fishymanWarlord' || e.type === 'tideKeeper', vessel = e.type === 'vesselCreator', time = e.type === 'aeon', gem = e.type === 'gemLord', chem = e.type === 'jimothy', lime = e.type === 'fajita', ghost = e.type === 'mrUndead' || e.type === 'capCursebeard' || e.type === 'cursedCaptain' || e.type === 'darkbeard', icy = e.type === 'frostMonarch' || e.type === 'smokeAdmiral' || e.type === 'iceAdmiral', smoke = e.type === 'smokeAdmiral', meme = e.type === 'ripCinqrat';
+          e.cannon = meme ? (e.hp < e.def.hp * 0.5 ? 3 : 4) : time || chem || lime || ghost || icy ? 4.5 : gem ? 5.5 : god || vessel ? 5 : zap || feather || spear || magma || water ? 6 : 7; if (e.type === 'iceAdmiral') iceAgeFx(e); floatText(meme ? '✨ AWAKENED MEME: MEME APOCALYPSE!' : e.type === 'tideKeeper' ? 'TIDAL FURY!' : e.type === 'iceAdmiral' ? '✨ AWAKENED ICE: ICE AGE!' : e.type === 'darkbeard' ? 'DARKNESS OF THE SEVEN SEAS!' : e.type === 'cursedCaptain' ? 'CURSE OF THE DEEP!' : e.type === 'capCursebeard' ? 'CURSED CANNONADE!' : e.type === 'order' ? 'DIVINE ORDER!' : e.type === 'magmaSage' ? 'ERUPTION OF THE SAGE!' : smoke ? 'SMOKE STORM!' : icy ? 'ICICLE BLIZZARD!' : ghost ? 'RISE OF THE DEAD!' : lime ? 'SIZZLING LIME BOMBS!' : chem ? 'CHEMICAL CHAOS!' : gem ? 'GEM STORM!' : time ? 'A THOUSAND YEARS OF SAND!' : vessel ? 'VESSEL BARRAGE!' : god ? 'THUNDER GOD STRIKE!' : e.type === 'wsker' ? 'LIGHTNING CLAWS!' : water ? 'WATER SPOUTS!' : magma ? 'MAGMA RAIN!' : spear ? 'THE CROWD THROWS SPEARS!' : feather ? 'FEATHER RAIN!' : zap ? 'THUNDER FROM THE SKY!' : 'FIRE THE CANNONS!', e.x, e.y, feather ? '#ff80ab' : icy ? '#80d8ff' : ghost ? '#00e676' : lime ? '#c6ff00' : '#ffd54f', e.r * 3 + 30);
+          for (let i = 0; i < (meme ? 16 : ghost || icy ? 15 : lime ? 14 : chem ? 13 : gem ? 9 : time ? 12 : god ? 11 : vessel ? 9 : feather || spear || magma || water ? 7 : 5); i++) {
+            const sp = meme ? 200 : god || time || chem || lime || ghost || icy ? 170 : gem ? 140 : 110, x = p.x + (i ? rand(-sp, sp) : 0), y = p.y + (i ? rand(-sp, sp) : 0);
             const warn = new THREE.Mesh(new THREE.RingGeometry(40, 50, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xff1744, transparent: true, opacity: 0.8, depthWrite: false }));
-            warn.position.set(x, groundAt(x, y) + 4, y); if (zap) warn.material.color.set(0xffeb3b); if (feather) warn.material.color.set(0xff4081); if (spear) warn.material.color.set(0xffc107); if (magma) warn.material.color.set(0xff6d00); if (water) warn.material.color.set(0x00b0ff); if (vessel) warn.material.color.set(0x1de9b6); if (time) warn.material.color.set(0xb388ff); if (gem) warn.material.color.set(0xe040fb); if (chem) warn.material.color.set(0x76ff03); if (lime) warn.material.color.set(0xc6ff00); if (ghost) warn.material.color.set(0x00e676); if (icy) warn.material.color.set(smoke ? 0x9e9e9e : 0x80d8ff); scene.add(warn);
-            const ball = smoke ? smokeBall() : icy ? icicleMesh() : ghost ? skullMesh(1.7) : lime ? limeMesh(1.7) : chem ? flaskMesh(1.5) : gem ? crystalMesh(1.6, [0xe040fb, 0x00e5ff, 0xff1744, 0x00e676][i % 4]) : time ? hourglassMesh(1.6) : vessel ? vesselJar(1.4) : water ? new THREE.Mesh(new THREE.CylinderGeometry(16, 24, 260, 10), new THREE.MeshBasicMaterial({ color: 0x4fc3f7, transparent: true, opacity: 0.75 })) : spear ? spearMesh() : feather ? featherMesh() : zap ? new THREE.Mesh(new THREE.CylinderGeometry(6, 6, 400, 8), new THREE.MeshBasicMaterial({ color: 0xfff59d })) : magma ? new THREE.Mesh(new THREE.SphereGeometry(18, 10, 8), new THREE.MeshBasicMaterial({ color: 0xff6d00 })) : new THREE.Mesh(new THREE.SphereGeometry(12, 10, 8), flatMat(0x212121)); ball.visible = false; scene.add(ball); warn.userData.ball = ball;
+            warn.position.set(x, groundAt(x, y) + 4, y); if (zap) warn.material.color.set(0xffeb3b); if (feather) warn.material.color.set(0xff4081); if (spear) warn.material.color.set(0xffc107); if (magma) warn.material.color.set(0xff6d00); if (water) warn.material.color.set(0x00b0ff); if (vessel) warn.material.color.set(0x1de9b6); if (time) warn.material.color.set(0xb388ff); if (gem) warn.material.color.set(0xe040fb); if (chem) warn.material.color.set(0x76ff03); if (lime) warn.material.color.set(0xc6ff00); if (ghost) warn.material.color.set(0x00e676); if (icy) warn.material.color.set(smoke ? 0x9e9e9e : 0x80d8ff); if (meme) warn.material.color.set(0xff4081); scene.add(warn);
+            const ball = meme ? memeJunk(i) : smoke ? smokeBall() : icy ? icicleMesh() : ghost ? skullMesh(1.7) : lime ? limeMesh(1.7) : chem ? flaskMesh(1.5) : gem ? crystalMesh(1.6, [0xe040fb, 0x00e5ff, 0xff1744, 0x00e676][i % 4]) : time ? hourglassMesh(1.6) : vessel ? vesselJar(1.4) : water ? new THREE.Mesh(new THREE.CylinderGeometry(16, 24, 260, 10), new THREE.MeshBasicMaterial({ color: 0x4fc3f7, transparent: true, opacity: 0.75 })) : spear ? spearMesh() : feather ? featherMesh() : zap ? new THREE.Mesh(new THREE.CylinderGeometry(6, 6, 400, 8), new THREE.MeshBasicMaterial({ color: 0xfff59d })) : magma ? new THREE.Mesh(new THREE.SphereGeometry(18, 10, 8), new THREE.MeshBasicMaterial({ color: 0xff6d00 })) : new THREE.Mesh(new THREE.SphereGeometry(12, 10, 8), flatMat(0x212121)); ball.visible = false; scene.add(ball); warn.userData.ball = ball;
             slimeFx.push({ kind: 'cball', zap, feather, spear, water, vessel, time, gem, chem, lime, ghost, icy, smoke, mesh: warn, x, y, t: 0, delay: i * 0.15, life: 1.6, dmg: Math.round(e.def.dmg * 0.7) });
           }
         }
@@ -2074,7 +2098,7 @@ function buildIsland3D() {
   bridgePlanks = []; whirls = [];
   const g = islandGroup = new THREE.Group(); scene.add(g);
   const il = isl(), th = il.theme, jungle = save.island === 1;
-  const sky = il.trial ? 0x2a0a4a : il.wreck ? 0x08231f : il.uw ? 0x0d5c8f : il.death ? 0x5e5873 : il.cursed ? 0x6f8a7e : il.frozen ? 0xbfdcf0 : il.forgot ? 0x9ec9d6 : il.volc || il.hot ? 0xd9a08a : il.upper ? 0x7986cb : il.mid ? 0xa8dcff : il.sky ? 0xc6ecff : 0x8fd3ff; scene.background.set(sky); scene.fog.color.set(sky);   // Death Island has a dark, gloomy sky
+  const sky = il.trial ? 0x2a0a4a : il.wreck ? 0x08231f : il.uw ? 0x0d5c8f : il.death ? 0x5e5873 : il.cursed ? 0x6f8a7e : il.frozen ? 0xbfdcf0 : il.forgot ? 0x9ec9d6 : il.raidIsl ? 0x6a5a86 : il.volc || il.hot ? 0xd9a08a : il.upper ? 0x7986cb : il.mid ? 0xa8dcff : il.sky ? 0xc6ecff : 0x8fd3ff; scene.background.set(sky); scene.fog.color.set(sky);   // Death Island has a dark, gloomy sky
 
   // shallow water, foam, beach, grass
   g.add(flatShapeMesh(1.16, 0x4fc3f7, -5.5, { transparent: true, opacity: 0.55 }));
@@ -2225,7 +2249,7 @@ function buildIsland3D() {
   // boss arena ring
   arenaRing = new THREE.Mesh(new THREE.RingGeometry(160, 170, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffd54f, transparent: true, opacity: 0.5 }));
   const bh = bossHome(); arenaRing.position.set(bh.x, 3 + platH(bh.x, bh.y), bh.y); g.add(arenaRing); arenaRing.visible = !!il.boss;
-  const AREA3D = { forgot: forgotten3D, frozen: frozenCastle3D, cursed: cursedShip3D, hotside: hotSide3D, coldhot: coldHot3D, frostmtn: frostMtn3D, wreck: wreck3D, lime: lime3D, trial: trial3D, gem: gem3D, prophet: prophet3D, well: well3D, storm: storm3D, heaven: heaven3D, reef: reef3D, lava: lava3D, roman: roman3D, prison: prison3D, cloud: cloud3D, barracks: barracks3D, fortress: fortress3D, skullrock: skullRock3D, sandcamp: sandCamp3D, fort: fort3D, oasis: oasis3D, hideout: hideout3D, valley: valley3D, icepeak: icePeak3D, camp: crabCamp3D, town: town3D, lair: kingLair3D, bigtown: bigTown3D, factory: factory3D, lab: lab3D, kitchen: kitchen3D };
+  const AREA3D = { raid2: raidIsland3D, forgot: forgotten3D, frozen: frozenCastle3D, cursed: cursedShip3D, hotside: hotSide3D, coldhot: coldHot3D, frostmtn: frostMtn3D, wreck: wreck3D, lime: lime3D, trial: trial3D, gem: gem3D, prophet: prophet3D, well: well3D, storm: storm3D, heaven: heaven3D, reef: reef3D, lava: lava3D, roman: roman3D, prison: prison3D, cloud: cloud3D, barracks: barracks3D, fortress: fortress3D, skullrock: skullRock3D, sandcamp: sandCamp3D, fort: fort3D, oasis: oasis3D, hideout: hideout3D, valley: valley3D, icepeak: icePeak3D, camp: crabCamp3D, town: town3D, lair: kingLair3D, bigtown: bigTown3D, factory: factory3D, lab: lab3D, kitchen: kitchen3D };
   for (const a of il.areas || []) g.add(AREA3D[a.look](a));
   for (const l of il.ladders || []) g.add(ladder3D(l));
   for (const h of il.houses) g.add(house3D(h));
@@ -2803,7 +2827,7 @@ function buildNpc() {
   addTo(head, new THREE.BoxGeometry(6, 1.5, 6), white, 0, 9.5, 8);                              // anchor badge
   return g;
 }
-const HELD_IDS = ['warlordTrident', 'crabKatana', 'gorillaHammer', 'waxSword', 'cyborgSpear', 'chefCutlass', 'slingshot', 'musket', 'dragonBreath', 'iceDagger', 'frostbiteBlade', 'scimitar', 'crocChomper', 'sandBlaster', 'tidebreaker', 'lightSpear', 'iceTrident', 'bayonet', 'commandSaber', 'cloudCutter', 'rulerStaff', 'monarchScepter', 'tripleKatana', 'bigento', 'ballAndChain', 'keeperBaton', 'chiefMace', 'flamingoBlade', 'gladius', 'gladiatorAxe', 'championSpear', 'magmaDagger', 'spyKnife', 'magmaSword', 'deathCane', 'darkDaggers', 'rubberFist', 'magmaSaber', 'maestroBaton', 'thunderboltBlade', 'blizzardScythe', 'silkWhip', 'heavenSpear', 'stormBlade', 'royalGreatsword', 'thunderHammer', 'pirateHook', 'lieutenantSaber', 'wellspringBlade', 'thiefDagger', 'mercAxe', 'crystalBlade', 'laserSword', 'oceanCutlass', 'captainAnchor', 'sizzleSkillet', 'sheshi', 'oneshi', 'shinzu', 'tyrantKatana', 'vampireBlade', 'zombieCleaver', 'ghostCutlass', 'yamanbagiri', 'silentSea', 'midnightBlade', 'earthHammer', 'koko', 'cdk', 'darkDagger', 'frostSpear', 'winterAxe', 'glacierBlade', 'phoenixFeather', 'gravityMace', 'fangAxe', 'doughMallet', 'spiritScythe', 'plasmaBlade', 'shockRod', 'spikedClub', 'smokeJitte', 'lavaKatana', 'magmaPistol', 'sageStaff', 'shadowBlade', 'creationLance', 'voidKatana', 'venomFang', 'mammothTusk', 'rustyCutlass', 'shipwrightHammer', 'carvingKnife', 'generalSaber', 'cursedAnchor', 'weirdoRevolver', 'darkBlade', 'tigerClaws', 'frostbiteClub', 'polarityBlade', 'smogScythe', 'foxfireFan', 'arcticSword', 'lurkerClaws', 'admiralIceBlade', 'tideSpear', 'aquaSaber', 'tideTrident'];   // every weapon that has a 3D model in your hand
+const HELD_IDS = ['warlordTrident', 'crabKatana', 'gorillaHammer', 'waxSword', 'cyborgSpear', 'chefCutlass', 'slingshot', 'musket', 'dragonBreath', 'iceDagger', 'frostbiteBlade', 'scimitar', 'crocChomper', 'sandBlaster', 'tidebreaker', 'lightSpear', 'iceTrident', 'bayonet', 'commandSaber', 'cloudCutter', 'rulerStaff', 'monarchScepter', 'tripleKatana', 'bigento', 'ballAndChain', 'keeperBaton', 'chiefMace', 'flamingoBlade', 'gladius', 'gladiatorAxe', 'championSpear', 'magmaDagger', 'spyKnife', 'magmaSword', 'deathCane', 'darkDaggers', 'rubberFist', 'magmaSaber', 'maestroBaton', 'thunderboltBlade', 'blizzardScythe', 'silkWhip', 'heavenSpear', 'stormBlade', 'royalGreatsword', 'thunderHammer', 'pirateHook', 'lieutenantSaber', 'wellspringBlade', 'thiefDagger', 'mercAxe', 'crystalBlade', 'laserSword', 'oceanCutlass', 'captainAnchor', 'sizzleSkillet', 'sheshi', 'oneshi', 'shinzu', 'tyrantKatana', 'vampireBlade', 'zombieCleaver', 'ghostCutlass', 'yamanbagiri', 'silentSea', 'midnightBlade', 'earthHammer', 'koko', 'cdk', 'darkDagger', 'frostSpear', 'winterAxe', 'glacierBlade', 'phoenixFeather', 'gravityMace', 'fangAxe', 'doughMallet', 'spiritScythe', 'plasmaBlade', 'shockRod', 'spikedClub', 'smokeJitte', 'lavaKatana', 'magmaPistol', 'sageStaff', 'shadowBlade', 'creationLance', 'voidKatana', 'venomFang', 'mammothTusk', 'rustyCutlass', 'shipwrightHammer', 'carvingKnife', 'generalSaber', 'cursedAnchor', 'weirdoRevolver', 'darkBlade', 'tigerClaws', 'frostbiteClub', 'polarityBlade', 'smogScythe', 'foxfireFan', 'arcticSword', 'lurkerClaws', 'admiralIceBlade', 'tideSpear', 'aquaSaber', 'tideTrident', 'memeHammer'];   // every weapon that has a 3D model in your hand
 function buildPlayer() {
   const g = new THREE.Group(), skin = flatMat(0xf1c27d), shirt = flatMat(0x2979ff), dark = flatMat(0x37474f), hair = flatMat(0x6d4c41);
   g.userData.legL = addTo(g, new THREE.CapsuleGeometry(3, 6, 2, 6), dark, -4, 6, 0);
@@ -2885,6 +2909,8 @@ function buildPlayer() {
   { const w = new THREE.Group(); w.position.set(0, -15, 0); g.userData.armR.add(w); g.userData.tigerClaws = w;   // Tiger Claws: a striped gauntlet with 3 long golden claws
     addTo(w, new THREE.CylinderGeometry(4, 3.4, 9, 10), flatMat(0xff8f00), 0, 2, 0); for (let i = 0; i < 3; i++) addTo(w, new THREE.TorusGeometry(3.8, 0.6, 4, 10).rotateX(Math.PI / 2), flatMat(0x1a1a1a), 0, -1 + i * 3, 0);
     for (let i = 0; i < 3; i++) { const c = addTo(w, new THREE.ConeGeometry(0.9, 18, 5).rotateX(Math.PI / 2), flatMat(0xffd54f, { metalness: 0.8, roughness: 0.2 }), (i - 1) * 2.6, -3, 10); c.rotation.x = 0.25; } }
+  { const w = new THREE.Group(); w.position.set(0, -15, 0); g.userData.armR.add(w); g.userData.memeHammer = w;   // Golden Bonk Hammer
+    const hm = bonkHammer(); hm.scale.setScalar(0.28); hm.rotation.x = Math.PI / 2; hm.position.set(0, 0, -11); hm.traverse(m => { if (m.material && m.material.color && m.material.color.getHex() === 0xffeb3b) m.material = flatMat(0xffd600, { metalness: 0.8, roughness: 0.25 }); }); w.add(hm); }
   { const w = new THREE.Group(); w.position.set(0, -15, 0); g.userData.armR.add(w); g.userData.tideSpear = w;   // Tide Spear: a long silver trident-spear
     const sv = flatMat(0xcfd8dc, { metalness: 0.8, roughness: 0.25 }); addTo(w, new THREE.CylinderGeometry(1.1, 1.1, 64, 6).rotateX(Math.PI / 2), sv, 0, 0, 22);
     for (const sx of [-1, 0, 1]) addTo(w, new THREE.ConeGeometry(1.2, 9, 5).rotateX(Math.PI / 2), sv, sx * 2.6, 0, 56); addTo(w, new THREE.BoxGeometry(7, 1, 1), sv, 0, 0, 51); }
@@ -4031,6 +4057,8 @@ function buildEnemy(type) {
       addTo(jt, new THREE.CylinderGeometry(r * 0.05, r * 0.05, r * 1.3, 6).rotateX(Math.PI / 2), flatMat(0x90a4ae), 0, 0, r * 0.5);
       addTo(jt, new THREE.BoxGeometry(r * 0.05, r * 0.25, r * 0.05), flatMat(0x90a4ae), 0, r * 0.12, r * 0.2);
     }
+  } else if (type === 'ripCinqrat') {
+    const R = ripMesh(r); g.add(R.g); Object.assign(parts, { body: R.parts.body, armL: R.parts.armL, armR: R.parts.armR }); g.userData.ripParts = R.parts;
   } else if (type === 'oceanSoldier' || type === 'waterFighter' || type === 'tideKeeper' || type === 'seaBeast') {
     // Forgotten Island (the designer named them, Tim drew them):
     // Ocean Soldiers: soldiers in blue-and-silver armor, a helmet with a fin crest, a round shell shield and a trident-spear.
@@ -4642,7 +4670,7 @@ function buildEnemy(type) {
     if (king) addTo(g, new THREE.CylinderGeometry(r * 0.4, r * 0.45, r * 0.35, 6, 1, true), M(0xffd54f), 0, r * 2.5, r * 0.1).material.side = THREE.DoubleSide;
   }
   if (ENEMY[type].boss || ENEMY[type].mini) {
-    parts.aura = new THREE.Mesh(new THREE.SphereGeometry(r * 1.7, 16, 12), new THREE.MeshBasicMaterial({ color: type === 'tideKeeper' ? 0x18ffff : type === 'iceAdmiral' ? 0x40c4ff : type === 'darkbeard' ? 0x7c4dff : type === 'cursedCaptain' || type === 'capCursebeard' ? 0x76ff03 : type === 'magmaSage' ? 0xff6d00 : type === 'smokeAdmiral' ? 0xbdbdbd : type === 'frostMonarch' ? 0x80d8ff : type === 'mrUndead' ? 0x00e676 : type === 'fajita' ? 0xc6ff00 : type === 'jimothy' ? 0x76ff03 : type === 'gemLord' ? 0xe040fb : type === 'aeon' ? 0xb388ff : type === 'vesselCreator' ? 0x1de9b6 : type === 'enru' ? 0xffeb3b : type === 'wsker' ? 0x40c4ff : type === 'crabKing' ? 0xff5252 : type === 'chef' ? 0xff9100 : type === 'yeti' ? 0x40c4ff : type === 'crocodile' ? 0x76ff03 : type === 'sentation' ? 0xd500f9 : type === 'headOfDeport' ? 0xffd54f : type === 'skyMonarch' ? 0xfff59d : type === 'flamingo' ? 0xff4081 : type === 'champion' ? 0xffd54f : type === 'magmaGeneral' ? 0xff3d00 : type === 'keeper' ? 0x536dfe : type === 'chiefKeeper' ? 0xffd54f : 0x7c4dff, transparent: true, opacity: 0.18, depthWrite: false }));
+    parts.aura = new THREE.Mesh(new THREE.SphereGeometry(r * 1.7, 16, 12), new THREE.MeshBasicMaterial({ color: type === 'ripCinqrat' ? 0xff4081 : type === 'tideKeeper' ? 0x18ffff : type === 'iceAdmiral' ? 0x40c4ff : type === 'darkbeard' ? 0x7c4dff : type === 'cursedCaptain' || type === 'capCursebeard' ? 0x76ff03 : type === 'magmaSage' ? 0xff6d00 : type === 'smokeAdmiral' ? 0xbdbdbd : type === 'frostMonarch' ? 0x80d8ff : type === 'mrUndead' ? 0x00e676 : type === 'fajita' ? 0xc6ff00 : type === 'jimothy' ? 0x76ff03 : type === 'gemLord' ? 0xe040fb : type === 'aeon' ? 0xb388ff : type === 'vesselCreator' ? 0x1de9b6 : type === 'enru' ? 0xffeb3b : type === 'wsker' ? 0x40c4ff : type === 'crabKing' ? 0xff5252 : type === 'chef' ? 0xff9100 : type === 'yeti' ? 0x40c4ff : type === 'crocodile' ? 0x76ff03 : type === 'sentation' ? 0xd500f9 : type === 'headOfDeport' ? 0xffd54f : type === 'skyMonarch' ? 0xfff59d : type === 'flamingo' ? 0xff4081 : type === 'champion' ? 0xffd54f : type === 'magmaGeneral' ? 0xff3d00 : type === 'keeper' ? 0x536dfe : type === 'chiefKeeper' ? 0xffd54f : 0x7c4dff, transparent: true, opacity: 0.18, depthWrite: false }));
     parts.aura.position.y = r; g.add(parts.aura);
   }
   g.userData.parts = parts;
@@ -4820,6 +4848,7 @@ function sync3D() {
     const hop = e.moving ? Math.abs(Math.sin(e.walk)) * r * 0.25 : Math.sin(clock * (e.aggro ? 8 : 3) + e.x) * r * 0.05;
     const lk = e.lunge > 0 ? Math.sin((1 - e.lunge / 0.2) * Math.PI) * 10 : 0;
     m.position.set(e.x + Math.sin(e.dir) * lk, 2 + hop + (e.lift || 0) + platH(e.x, e.y), e.y + Math.cos(e.dir) * lk);
+    if (e.type === 'ripCinqrat') ripVisual(e);
     if (e.lift) m.rotation.z = Math.sin(clock * 3 + e.x) * 0.4;
     m.visible = !e.hidden;
     m.rotation.y = e.dir;
@@ -5240,6 +5269,7 @@ const ITEMS = {
   cursedAnchor:     { name: 'Cursed Anchor',    icon: '⚓', type: 'weapon', dmg: 26, reach: 50, cd: 0.42, slam: true, desc: "Cap Cursebeard's giant glowing anchor. Every hit SLAMS the ground! Dropped by Cap Cursebeard." },
   weirdoRevolver:   { name: 'Weirdo Revolver',  icon: '🔫', type: 'weapon', gun: 'weird', dmg: 28, reach: 0, range: 700, cd: 0.45, desc: "El Rodaniel's purple revolver with a googly eye. Every shot does something WEIRD: it bounces to other enemies, explodes into rainbow goo, or freezes the enemy with a HONK!" },
   darkBlade:        { name: 'Dark Blade',       icon: '⚔️', type: 'weapon', dmg: 115, reach: 58, cd: 0.26, dblade: true, desc: "A HIGH-TECH sword with a black energy blade, glowing cyan and purple edges and spinning hologram rings. Every swing shoots an energy slash, and every 4th hit OVERCLOCKS and chains lightning! Dropped by Darkbeard, or from El Rodaniel if you show him a Cheese Acorn." },
+  memeHammer:   { name: 'Golden Bonk Hammer', icon: '🔨', type: 'weapon', dmg: 31, reach: 48, cd: 0.3, splash: true, slam: true, desc: "rip_cinqrat's GIANT golden squeaky hammer. Every hit BONKS and slams the ground! The Raid Boss rip_cinqrat drops it." },
   sharkmanKarate: { name: 'Sharkman Karate', icon: '🦈', type: 'style', dmg: 42, reach: 34, cd: 0.22, desc: 'The ocean\'s strongest fighting style: a better Ocean Kung Fu! Fight like a GREAT WHITE SHARK. Taught by Fishynaka the Reformed on Forgotten Island: 1,000,000,000 acorns, and you must beat 500 enemies with Ocean Kung Fu first.' },
   oceanBadge:   { name: 'Ocean Badge',    icon: '🔱', type: 'item',   desc: 'A silver trident badge from an Ocean Soldier\'s armor. Dropped by Ocean Soldiers on Forgotten Island.' },
   waterBead:    { name: 'Water Bead',     icon: '💧', type: 'item',   desc: 'A bead of water that never pops! Dropped by Water Fighters.' },
@@ -6297,6 +6327,8 @@ function slimeTick(dt) {
       karateTick(o, dt);
     } else if (o.kind === 'shot') {
       shotTick(o, dt);
+    } else if (o.kind === 'ripbonk') {
+      ripBonkTick(o, dt);
     } else if (o.kind === 'iceage') {
       iceAgeTick(o, dt);
     } else if (o.kind === 'dbslash') {
@@ -6665,6 +6697,77 @@ function memeFormAttack(o, dt, P) {   // the Meme Lord attacks by himself: laugh
     mySlam(hm, e.x, e.y, { R: 280, dmg: 16, stun: 1.5, dur: 0.3, h0: 600, cols: MEME_COLS }); floatText('MEGA BONK!', e.x, e.y, '#ffeb3b', 200);
     for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2, f = memeFrog(); f.scale.setScalar(1.4); myShot(f, p.x, p.h + 120, p.y, e.x + Math.cos(a) * 90, e.y + Math.sin(a) * 90, { dur: 0.45, arc: 140, r: 80, dmg: 5, delay: i * 0.05, cols: MEME_COLS }); }
   }
+}
+// ================= 😈 RAID ISLAND (the designer's design): the LAST island of the Second Sea. The raid boss rip_cinqrat (lv 1500) has the AWAKENED MEME scroll
+// Tim made up: how he looks, his arena, his drop (the Bonk Hammer), and that he turns into the MEME LORD when he's down to half health.
+function raidIsland3D(a) {
+  const g = new THREE.Group(), c = areaPos(a); g.position.set(c.x, 2, c.y);
+  const stone = flatMat(0x4a3b5c), stone2 = flatMat(0x2e2438), gold = flatMat(0xffd600, { metalness: 0.7, roughness: 0.3 });
+  if (a.style === 'plaza') {        // the Raid Camp: tents for raiders, a notice board and torches
+    addTo(g, new THREE.CylinderGeometry(a.r * 0.85, a.r * 0.85, 4, 40), stone2, 0, 2, 0);
+    for (let i = 0; i < 5; i++) { const an = i / 5 * Math.PI * 2 + 0.3; addTo(g, new THREE.ConeGeometry(36, 54, 4), flatMat([0xff4081, 0x00e5ff, 0xffeb3b, 0x76ff03, 0xd500f9][i]), Math.cos(an) * a.r * 0.6, 27, Math.sin(an) * a.r * 0.6).rotation.y = an; }
+    addTo(g, new THREE.BoxGeometry(70, 46, 4), flatMat(0x6d4c41), 0, 50, -60); addTo(g, new THREE.BoxGeometry(60, 36, 4.5), flatMat(0xfff8e1), 0, 50, -59);   // a notice board: "RAID TODAY!"
+    for (const sx of [-1, 1]) { addTo(g, new THREE.CylinderGeometry(3, 3, 70, 6), flatMat(0x5d4037), sx * 120, 35, 40); addTo(g, new THREE.SphereGeometry(7, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff9100 }), sx * 120, 74, 40); }
+  } else {                          // 😈 rip_cinqrat's MEME RAID ARENA: a giant dark arena, pillars topped with laughing faces, rainbow banners, and a throne with a golden duck
+    addTo(g, new THREE.CylinderGeometry(a.r * 0.95, a.r, 10, 48), stone2, 0, 5, 0);
+    addTo(g, new THREE.TorusGeometry(a.r * 0.6, 4, 6, 48).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xff4081 }), 0, 11, 0);
+    addTo(g, new THREE.TorusGeometry(a.r * 0.3, 3, 6, 40).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffeb3b }), 0, 11, 0);
+    for (let i = 0; i < 10; i++) { const an = i / 10 * Math.PI * 2, x = Math.cos(an) * a.r * 0.9, z = Math.sin(an) * a.r * 0.9;
+      addTo(g, new THREE.CylinderGeometry(16, 20, 150, 10), stone, x, 80, z); const f = laughFace(0.55); f.position.set(x, 175, z); f.rotation.y = Math.atan2(-x, -z); g.add(f);   // pillars with laughing faces on top
+      if (i % 2) addTo(g, new THREE.PlaneGeometry(30, 90), flatMat(new THREE.Color(MEME_COLS[i % MEME_COLS.length]).getHex(), { side: THREE.DoubleSide }), x * 0.96, 90, z * 0.96).rotation.y = Math.atan2(x, z); }   // rainbow banners
+    const th = new THREE.Group(); th.position.set(0, 10, -a.r * 0.72); g.add(th);   // the throne, with a GOLDEN rubber duck on top
+    addTo(th, new THREE.BoxGeometry(90, 20, 60), stone, 0, 10, 0); addTo(th, new THREE.BoxGeometry(70, 130, 14), stone, 0, 85, -24); addTo(th, new THREE.BoxGeometry(76, 8, 18), gold, 0, 150, -24);
+    const d = bigDuck(0.7); d.traverse(m => { if (m.material) m.material = gold; }); d.position.set(0, 154, -24); th.add(d);
+  }
+  return g;
+}
+function ripMesh(r) {                // rip_cinqrat: a tall raider in a black hoodie, a glowing laughing-face mask, a gold crown, a rainbow scarf and a GIANT golden Bonk Hammer
+  const g = new THREE.Group(), parts = {}, hood = flatMat(0x1a1a1a), gold = flatMat(0xffd600, { metalness: 0.8, roughness: 0.25 }), glow = new THREE.MeshBasicMaterial({ color: 0xd500f9 });
+  const normal = new THREE.Group(); g.add(normal); parts.normal = normal;
+  for (const sx of [-1, 1]) { addTo(normal, new THREE.CapsuleGeometry(r * 0.2, r * 0.6, 2, 6), flatMat(0x263238), sx * r * 0.3, r * 0.45, 0); addTo(normal, new THREE.BoxGeometry(r * 0.4, r * 0.25, r * 0.6), flatMat(0xffffff), sx * r * 0.3, r * 0.12, r * 0.08); }   // white sneakers
+  parts.body = addTo(normal, new THREE.CapsuleGeometry(r * 0.55, r * 0.8, 3, 10), hood, 0, r * 1.4, 0);
+  addTo(normal, new THREE.BoxGeometry(r * 0.5, r * 0.25, r * 0.08), flatMat(0x333333), 0, r * 1.15, r * 0.52);   // a hoodie pocket
+  ['#ff1744', '#ffeb3b', '#00e5ff', '#d500f9'].forEach((c, i) => addTo(normal, new THREE.TorusGeometry(r * 0.48, r * 0.06, 6, 16).rotateX(Math.PI / 2), flatMat(new THREE.Color(c).getHex()), 0, r * (1.88 + i * 0.07), 0));   // a rainbow scarf
+  addTo(normal, new THREE.SphereGeometry(r * 0.48, 14, 10), hood, 0, r * 2.4, -r * 0.05);   // the hood...
+  const mask = laughFace(r / 90); mask.position.set(0, r * 2.4, r * 0.18); normal.add(mask); parts.mask = mask;   // ...with a laughing-face mask
+  for (const sx of [-1, 1]) addTo(mask, new THREE.SphereGeometry(6, 8, 6), glow, sx * 14, 12, 38);   // glowing purple eyes
+  const cr = new THREE.Group(); cr.position.set(0, r * 2.85, 0); normal.add(cr);
+  for (let i = 0; i < 6; i++) { const an = i / 6 * Math.PI * 2; addTo(cr, new THREE.ConeGeometry(r * 0.07, r * 0.28, 4), gold, Math.cos(an) * r * 0.3, 0, Math.sin(an) * r * 0.3); }
+  addTo(cr, new THREE.TorusGeometry(r * 0.31, r * 0.05, 6, 16).rotateX(Math.PI / 2), gold, 0, -r * 0.1, 0);
+  parts.armL = addTo(normal, new THREE.CapsuleGeometry(r * 0.17, r * 0.8, 2, 6), hood, -r * 0.8, r * 1.45, 0);
+  parts.armR = addTo(normal, new THREE.CapsuleGeometry(r * 0.17, r * 0.8, 2, 6), hood, r * 0.8, r * 1.45, 0);
+  const hm = bonkHammer(); hm.scale.setScalar(r / 75); hm.children[0].children.forEach(m => { if (m.material && m.material.color.getHex() === 0xffeb3b) m.material = gold; }); hm.position.set(0, -r * 2.2, r * 0.3); hm.rotation.x = 0.3; parts.armR.add(hm);   // a GIANT golden Bonk Hammer
+  for (let i = 0; i < 8; i++) { const s = addTo(normal, new THREE.OctahedronGeometry(r * 0.07, 0), new THREE.MeshBasicMaterial({ color: [0xffd600, 0xd500f9, 0xffffff][i % 3] }), 0, 0, 0); s.userData.orbit = i; }   // awakened sparkles
+  const lord = memeLordMesh(); lord.scale.setScalar(r / 60); lord.visible = false; g.add(lord); parts.lord = lord;   // half health: the MEME LORD!
+  g.userData.parts = parts; return { g, parts };
+}
+function ripVisual(e) {             // (every frame) sparkles orbit him, and at half health he IS the Meme Lord
+  const m = e.mesh && e.mesh.userData.ripParts, lord = e.hp < e.def.hp * 0.5;
+  if (m) { m.normal.visible = !lord; m.lord.visible = lord;
+    m.normal.children.forEach(s => { if (s.userData.orbit != null) { const a = clock * 2 + s.userData.orbit / 8 * Math.PI * 2; s.position.set(Math.cos(a) * e.r * 0.9, e.r * (1 + 0.8 * Math.sin(clock * 3 + s.userData.orbit)), Math.sin(a) * e.r * 0.9); } });
+    if (lord) { const P = m.lord.userData.parts; P.head.rotation.z = Math.sin(clock * 9) * 0.12; P.orbs.forEach((f, i) => { const a = clock * 2.2 + i / 4 * Math.PI * 2; f.position.set(Math.cos(a) * 80, 120 + Math.abs(Math.sin(clock * 6 + i)) * 30, Math.sin(a) * 80); }); } }
+}
+function cinqratTick(e, dt) {
+  const p = player, lord = e.hp < e.def.hp * 0.5;
+  if (lord && !e.wasLord) { e.wasLord = true; toast('😈 rip_cinqrat: "IT\'S MEME TIME!" He turned into the MEME LORD!', '#ff4081', 4); ring(e.x, e.y, 400, '#ff4081', 0.9); burst(e.x, e.y, MEME_COLS, 100, 400, 100); shake = Math.max(shake, 16); }
+  if (!lord) e.wasLord = false;
+  e.bonk = (e.bonk ?? 5) - dt;      // the BONK: a pink warning circle under you... then his giant hammer smashes down
+  if (e.bonk <= 0) { e.bonk = lord ? 4.5 : 7;
+    const R = lord ? 220 : 150, x = p.x, y = p.y, warn = new THREE.Mesh(new THREE.RingGeometry(R - 12, R, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xff4081, transparent: true, opacity: 0.85, depthWrite: false }));
+    warn.position.set(x, groundAt(x, y) + 4, y); scene.add(warn);
+    const hm = bonkHammer(); hm.scale.setScalar(lord ? 2.4 : 1.6); hm.visible = false; scene.add(hm);
+    slimeFx.push({ kind: 'ripbonk', mesh: warn, hm, e, x, y, R, t: 0, life: 1.4, dmg: Math.round(e.def.dmg * (lord ? 1.6 : 1.2)) });
+    floatText(lord ? 'MEGA BONK OF DOOM!' : 'BONK!', e.x, e.y, '#ff4081', e.r * 3 + 40); }
+}
+function ripBonkTick(o, dt) {
+  const p = player; o.t += dt;
+  o.mesh.material.opacity = 0.5 + Math.sin(o.t * 20) * 0.35;
+  if (o.t > 0.5) { o.hm.visible = true; const k = Math.min(1, (o.t - 0.5) / 0.3); o.hm.position.set(o.x, groundAt(o.x, o.y) + 500 * (1 - k * k), o.y); }
+  if (o.t >= 0.8 && !o.done) { o.done = true;
+    ring(o.x, o.y, o.R, '#ffeb3b', 0.6); burst(o.x, o.y, MEME_COLS, 50, 300, 20); shake = Math.max(shake, 12); floatText('BONK!', o.x, o.y, '#ffeb3b', 120);
+    musicSound((ac, out, t) => tone(ac, out, t, 900, 0.25, { vol: 0.18, slideTo: 300 }));
+    if (!o.e.dead && Math.hypot(p.x - o.x, p.y - o.y) < o.R && p.h < 150 && !p.boat && !(p.god > 0)) { p.hp -= o.dmg; p.hurt = 0.3; floatText(`-${o.dmg} 🔨`, p.x, p.y, '#ff4081', 60); } }
+  if (o.life <= 0) scene.remove(o.hm);
 }
 function memeMove(k, p, fx, fy) {
   if (k === 'z') {                  // Bonk Hammer: a giant squeaky hammer falls out of the sky... BONK! Everyone gets dizzy
@@ -12742,6 +12845,9 @@ function renderPanel() {
     return `<div class="row ${st}"><span>${i + 1}. ${q.text} <span style="color:#d7a86e;font-size:11px">🪙${questAcorns(q).toLocaleString()}</span></span>${tag}</div>`;
   }).join(''));
   if (island.trial) setHTML('boss', trial && trial.kind === 'cdk' ? '<div class="row"><span>☯️ No boss: beat the 3 waves, then fuse the swords</span></div>' : trial && trial.kind === 'tyrant' ? '<div class="row"><span>👑 No boss: beat the 2 waves, then pull out the sword</span></div>' : '<div class="row"><span>👁️ No boss: beat the 3 waves, then meet the Mysterious Being</span></div>');
+  else if (island.raidIsl) { const r = enemies.find(e => e.type === 'ripCinqrat');   // Raid Island: the RAID BOSS instead of an island boss
+    setHTML('boss', `<div class="row"><span>😈 RAID BOSS rip_cinqrat · Lv 1500</span><span class="tag ${r && !r.dead ? 'ok' : 'lock'}">${!r ? '' : r.dead ? `⏳ Back in ${Math.ceil(r.respawn)}s` : '⚔️ Here!'}</span></div>`);
+  }
   else if (!island.boss) {
     setHTML('boss', `<div class="row"><span>☁️ No boss here! At level 475, step on the 🔵 blue pad in the temple</span><span class="tag ${L >= 475 ? 'ok' : 'lock'}">${L >= 475 ? '✅ Ready' : '🔒 Lv 475'}</span></div>`);
   } else {
