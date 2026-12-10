@@ -1896,7 +1896,7 @@ function update(dt) {
   else if (ml > 0) {
     mx /= ml; my /= ml;
     const sp = (p.flying ? (save.power === 'meme' ? 1900 : p.phx === 2 ? 480 : 380) :   // (the Duck Ride says 23,543,668... really it's 5x faster than flying)
-                p.surf ? (p.surf.fire ? 580 : p.surf.kick ? 540 : p.surf.wax ? 440 : 480) : p.swimming ? 170 : hasAbil('legAura') ? 360 : 240) * dt;   // Leg Aura: run 50% faster   // swimming is a bit slower   // the glass airplane and the slime tide are faster than walking   // the glass airplane is faster than walking
+                p.surf ? (p.surf.fire ? 580 : p.surf.kick ? 540 : p.surf.wax ? 440 : 480) : p.swimming ? (leviSwim() ? 620 : 170) : hasAbil('legAura') ? 360 : 240) * dt;   // Leg Aura: run 50% faster   // swimming is a bit slower   // the glass airplane and the slime tide are faster than walking   // the glass airplane is faster than walking
     // you can walk somewhere if it's on the island and not a wall that is too high to step up
     // you can swim (or fly) out into the sea, but not forever: far out the sea is too rough (sail with the Islands list instead)
     // riding your power (flying or surfing), you can cross the whole sea to the next island!
@@ -1924,9 +1924,10 @@ function update(dt) {
   p.swimming = !isl().uw && !isl().mid && !p.boat && !p.flying && !p.surf && !iceWalker() && !insideIsland(p.x, p.y, 1.0) && !onDock(p.x, p.y);
   if (p.swimming && !wasSwim) {
     burst(p.x, p.y, ['#ffffff', '#b3e5fc', '#4fc3f7'], 20, 140, 0);
-    toast(save.power ? `💧 Your ${POWERS[save.power].name} power makes you weak in the sea! Get out fast!` : '🏊 Swimming!', save.power ? '#ff8a80' : '#80d8ff', 2.5);
+    if (leviSwim()) toast('🐋 The Leviathan LOVES the sea! Swim fast, the water does not hurt you!', '#18ffff', 2.5);
+    else toast(save.power ? `💧 Your ${POWERS[save.power].name} power makes you weak in the sea! Get out fast!` : '🏊 Swimming!', save.power ? '#ff8a80' : '#80d8ff', 2.5);
   }
-  if (p.swimming && save.power && !(p.god > 0)) {   // like in the cartoons: power users get hurt by sea water (not a god, though!)
+  if (p.swimming && save.power && !(p.god > 0) && !leviSwim()) {   // like in the cartoons: power users get hurt by sea water (not a god, though!)
     p.hp -= maxHp * 0.1 * dt; p.hurt = 0.1;
     if (p.hp <= 0) { knockedOut(); return; }
   }
@@ -1949,7 +1950,7 @@ function update(dt) {
   forgotTick();
   if (!$('shop').hidden && dist(p, shopMode === 'abil' ? teacherPos() : shopMode === 'style' ? styleShopPos() : shopMode === 'gun' ? gunShopPos() : shopMode === 'ship' ? shipSellerPos() : shopMode === 'tp' ? p : shopMode === 'osahi' ? (osahiPos() || p) : shopMode === 'osahi2' ? (osahi2Pos() || p) : shopMode === 'roda' ? (rodaPos() || p) : shopMode === 'piri' ? (piriPos() || p) : shopMode === 'fishy' ? (fishyPos() || p) : shopMode === 'hk' ? (hkPos() || p) : shopMode === 'naka' ? (nakaPos() || p) : shopMode === 'being' ? npcPos() : shopPos()) > 160) $('shop').hidden = true;
   const inFight = enemies.some(e => e.aggro && !e.dead);
-  if (!inFight && !(p.swimming && save.power)) p.hp = Math.min(maxHp, p.hp + maxHp * 0.06 * dt);
+  if (!inFight && !(p.swimming && save.power && !leviSwim())) p.hp = Math.min(maxHp, p.hp + maxHp * 0.06 * dt);
 
   // enemies
   for (const e of enemies) {
@@ -11017,6 +11018,7 @@ function myFormToggle(pw, p) {
   myHit(p.x, p.y, 260, 8, e => webbed(e, 1));
   toast(`${nm}! Press V again to turn back`, MY_COLS[pw][0], 3); floatText(pw === 'meme' ? "IT'S MEME TIME!" : pw === 'yeti' ? 'HRRRAAAWWW!' : pw === 'magnet' ? 'MAXIMUM POLARITY!' : pw === 'gas' ? 'FSSSSSHHHH...' : pw === 'kitsune' ? 'THE NINE TAILS RISE!' : pw === 'dragon' ? 'ROOOAAAARRR! 🔥' : pw === 'dragonEast' ? 'THE EAST DRAGON SOARS!' : pw === 'leviathan' ? 'LEVIATHAN SYSTEMS ONLINE!' : pw === 'tiger' ? 'RRROOOAAARRR!' : pw === 'shadow' ? 'THE DARKNESS AWAKENS!' : pw === 'venom' ? 'HISSSSS!' : pw === 'mammoth' ? 'PRRRAWWOOO!' : pw === 'dinosaur' ? 'ROOOAAR!' : pw === 'spirit' ? 'AWAKEN!' : 'SYSTEMS ONLINE!', p.x, p.y, MY_COLS[pw][0], 130); mySound(true, ['C3', 'G3', 'C4', 'G4']);
 }
+function leviSwim() { return !!(myForm && myForm.pw === 'leviathan' && save.power === 'leviathan'); }   // transformed into the Leviathan: the sea is your home (no sea damage, and you swim super fast)
 function myFormTick(o, dt) {
   const p = player, g = o.mesh, P = g.userData.parts;
   if (save.power !== o.pw || myForm !== o) { o.life = 0; scene.remove(g); if (myForm === o) myForm = null; return; }
@@ -11717,6 +11719,13 @@ function my4FormAttack(o, dt, P) {
   if (o.pw === 'dragonEast') { eastPose(P, o.t); P.jaw.rotation.x = Math.max(0, o.chomp || 0) * 0.8; o.chomp = (o.chomp || 0) - dt * 3; }
   else if (pw === 'dragon') { P.wings.forEach((w, i) => w.rotation.z = (i ? -1 : 1) * Math.sin(o.t * 4) * 0.35); P.tail.rotation.y = Math.sin(o.t * 2) * 0.4; P.jaw.rotation.x = Math.max(0, o.chomp || 0) * 0.8; o.chomp = (o.chomp || 0) - dt * 3;
     P.legs.forEach((l, i) => l.rotation.x = ((i === 0 || i === 3) ? 1 : -1) * Math.sin(o.walk) * 0.6); }
+  else if (p.swimming) {   // in the sea, the Leviathan SWIMS: its long body lies flat and waves side to side like a real sea serpent, its back sticking out of the water, with splashes
+    o.swimT = (o.swimT || 0) + dt * (p.moving ? 2.2 : 0.8); leviPose(P, o.swimT, 0); o.mesh.position.y = p.h + 6;
+    P.segs.forEach((sg, i) => { sg.position.x *= 2.2; sg.position.y = Math.sin(o.swimT * 2 - i * 0.7) * 10; });   // bigger side-to-side wave, up and down through the water
+    P.head.position.y = 14 + Math.sin(o.swimT * 2) * 6; P.head.rotation.x = -0.15;
+    if (Math.random() < dt * (p.moving ? 14 : 4)) { const i = Math.floor(rand(0, P.segs.length)), w = P.segs[i].getWorldPosition(new THREE.Vector3()); burst(w.x, w.z, ['#ffffff', '#b3e5fc', '#18ffff'], 4, 70, 0); }
+    if (p.moving && Math.random() < dt * 3) { const hp = P.head.getWorldPosition(new THREE.Vector3()); ring(hp.x, hp.z, 50, '#e1f5fe', 0.4); }
+  }
   else leviPose(P, o.t, 80);
   o.atk -= dt;
   if (o.atk <= 0) {
