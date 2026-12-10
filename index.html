@@ -227,6 +227,9 @@ const ENEMY = {
   arcticWarrior: { name: 'Arctic Warrior', hp: 440000,dmg: 2380,xp: 195000,r: 19, speed: 80, tall: true, reach: 34 },   // Frozen Castle, the 8th Second Sea island (the designer's design)
   snowLurker:    { name: 'Snow Lurker',    hp: 465000,dmg: 2440,xp: 205000,r: 20, speed: 94, tall: true, reach: 30 },
   iceAdmiral:    { name: 'The Ice Admiral', hp: 4300000,dmg: 2500,xp: 2200000,r: 66, speed: 60, boss: true, tall: true, reach: 46 },   // Frozen Castle's boss: he has AWAKENED ICE!
+  pirateBillionaire: { name: 'Pirate Billionaire', hp: 560000,dmg: 2750,xp: 260000,r: 19, speed: 82, tall: true, reach: 34 },   // Billionaire Town, the 1st Third Sea island (the designer's design)
+  pistolBillionaire: { name: 'Pistol Billionaire', hp: 585000,dmg: 2800,xp: 275000,r: 18, speed: 78, tall: true, reach: 24 },   // ...they SHOOT gold bullets
+  stone:         { name: 'Stone', hp: 5600000,dmg: 2950,xp: 2800000,r: 72, speed: 56, boss: true, tall: true, reach: 46 },   // Billionaire Town's boss: the RICHEST pirate of all
   ripCinqrat:    { name: '😈 rip_cinqrat · Raid Boss · Lv 1500', hp: 12000000,dmg: 2900,xp: 5000000,r: 85, speed: 56, tall: true, mini: true, raid: true, raidDrop: 'memeHammer', raidRespawn: 120, reach: 56 },   // Raid Island's RAID BOSS (the designer's design): he has the AWAKENED MEME scroll
   oceanSoldier:  { name: 'Ocean Soldier',  hp: 500000,dmg: 2560,xp: 215000,r: 19, speed: 80, tall: true, reach: 36 },   // Forgotten Island, the 9th Second Sea island (the designer's design)
   waterFighter:  { name: 'Water Fighter',  hp: 525000,dmg: 2620,xp: 228000,r: 18, speed: 92, tall: true, reach: 30 },
@@ -311,7 +314,7 @@ function featherMesh() {           // Flamingo's giant pink feather: a long stem
   return g;
 }
 const theName = n => /^The /.test(n) ? n : 'the ' + n;   // 'the Gorilla King', but 'The Chef' (not 'the The Chef')
-const ENEMY_COLOR = { ripCinqrat: 0x1a1a1a, oceanSoldier: 0x1565c0, waterFighter: 0x4fc3f7, tideKeeper: 0x00897b, seaBeast: 0x00695c, arcticWarrior: 0xe1f5fe, snowLurker: 0xfafafa, iceAdmiral: 0x0d47a1, shipStowaway: 0x8d6e63, shipwright: 0x6d4c41, shipSteward: 0xb9f6ca, shipGeneral: 0x1a237e, capCursebeard: 0x00e676, cursedCaptain: 0x8b1a1a, darkbeard: 0x4a148c, lavaNinja: 0x212121, magmaBandit: 0x8d6e63, magmaSage: 0xff6d00, order: 0xffd54f, labAssistant: 0xf5f5f5, spikedWarrior: 0x37474f, smokeAdmiral: 0x9e9e9e, frostTrooper: 0x4fc3f7, winterWarrior: 0x6d4c41, frostMonarch: 0x80d8ff, vampire: 0x4a0000, zombie: 0x558b2f, mrUndead: 0x00e676, oceanLieutenant: 0x0d47a1, oceanCaptain: 0x1a237e, fajita: 0x76ff03, thief: 0x4a148c, mercenary: 0x795548, gemLord: 0xaa00ff, flamingoPirate: 0xff4081, labStaff: 0xfafafa, jimothy: 0x76ff03, aeon: 0x4527a0, vesselPirate: 0x00897b, vesselLieutenant: 0x1a237e, vesselCreator: 0x00695c, scronda: 0x5c6bc0, wsker: 0x283593, royalSquad: 0x7b1fa2, royalGeneral: 0xffc107, enru: 0xfafafa, godGuard: 0xfff8e1, crab: 0xe5533d, crabKing: 0xc62828, monkey: 0x8d5a3b, gorilla: 0x555555, gorillaKing: 0x263238, robot: 0x90a4ae, cyborg: 0x546e7a, chef: 0xfafafa, frostBandit: 0x1565c0, snowman: 0xffffff, yeti: 0xeceff1, sandBandit: 0xd7b98e, sandGeneral: 0xb8860b, crocodile: 0x558b2f, sentation: 0x4a148c, armySoldier: 0x558b2f, headOfDeport: 0x33691e, skyBandit: 0x4fc3f7, skyRuler: 0xfafafa, skyMonarch: 0xffd54f, criminal: 0xff6d00, dangerCriminal: 0x212121, keeper: 0x283593, chiefKeeper: 0x1a237e, flamingo: 0xff4081, romanWarrior: 0xc62828, gladiator: 0x8d6e63, champion: 0xffc107, lavaBandit: 0xbf360c, lavaSpy: 0x212121, magmaGeneral: 0xff6d00, fishyWarrior: 0x26a69a, fishyGeneral: 0x00838f, fishymanWarlord: 0x1a237e };
+const ENEMY_COLOR = { pirateBillionaire: 0x6a1b9a, pistolBillionaire: 0xfafafa, stone: 0xb71c1c, ripCinqrat: 0x1a1a1a, oceanSoldier: 0x1565c0, waterFighter: 0x4fc3f7, tideKeeper: 0x00897b, seaBeast: 0x00695c, arcticWarrior: 0xe1f5fe, snowLurker: 0xfafafa, iceAdmiral: 0x0d47a1, shipStowaway: 0x8d6e63, shipwright: 0x6d4c41, shipSteward: 0xb9f6ca, shipGeneral: 0x1a237e, capCursebeard: 0x00e676, cursedCaptain: 0x8b1a1a, darkbeard: 0x4a148c, lavaNinja: 0x212121, magmaBandit: 0x8d6e63, magmaSage: 0xff6d00, order: 0xffd54f, labAssistant: 0xf5f5f5, spikedWarrior: 0x37474f, smokeAdmiral: 0x9e9e9e, frostTrooper: 0x4fc3f7, winterWarrior: 0x6d4c41, frostMonarch: 0x80d8ff, vampire: 0x4a0000, zombie: 0x558b2f, mrUndead: 0x00e676, oceanLieutenant: 0x0d47a1, oceanCaptain: 0x1a237e, fajita: 0x76ff03, thief: 0x4a148c, mercenary: 0x795548, gemLord: 0xaa00ff, flamingoPirate: 0xff4081, labStaff: 0xfafafa, jimothy: 0x76ff03, aeon: 0x4527a0, vesselPirate: 0x00897b, vesselLieutenant: 0x1a237e, vesselCreator: 0x00695c, scronda: 0x5c6bc0, wsker: 0x283593, royalSquad: 0x7b1fa2, royalGeneral: 0xffc107, enru: 0xfafafa, godGuard: 0xfff8e1, crab: 0xe5533d, crabKing: 0xc62828, monkey: 0x8d5a3b, gorilla: 0x555555, gorillaKing: 0x263238, robot: 0x90a4ae, cyborg: 0x546e7a, chef: 0xfafafa, frostBandit: 0x1565c0, snowman: 0xffffff, yeti: 0xeceff1, sandBandit: 0xd7b98e, sandGeneral: 0xb8860b, crocodile: 0x558b2f, sentation: 0x4a148c, armySoldier: 0x558b2f, headOfDeport: 0x33691e, skyBandit: 0x4fc3f7, skyRuler: 0xfafafa, skyMonarch: 0xffd54f, criminal: 0xff6d00, dangerCriminal: 0x212121, keeper: 0x283593, chiefKeeper: 0x1a237e, flamingo: 0xff4081, romanWarrior: 0xc62828, gladiator: 0x8d6e63, champion: 0xffc107, lavaBandit: 0xbf360c, lavaSpy: 0x212121, magmaGeneral: 0xff6d00, fishyWarrior: 0x26a69a, fishyGeneral: 0x00838f, fishymanWarlord: 0x1a237e };
 
 const ISLANDS = [
   {
@@ -815,7 +818,26 @@ const ISLANDS = [
         talk: "Welcome to RAID ISLAND, the last island of the Second Sea! 😈 In the giant arena lives the RAID BOSS rip_cinqrat. He has the AWAKENED MEME SCROLL! Watch out for the pink circles: that's his giant hammer coming down. BONK! And when he's down to half health... he turns into the MEME LORD. Beat him!" },
     ],
     boss: null,     // no island boss: the RAID BOSS is the big fight here
-    bossTalk: "rip_cinqrat comes back 2 minutes after you beat him, so you can raid him again and again! Every time you beat him you might get his GOLDEN BONK HAMMER.",
+    bossTalk: "rip_cinqrat comes back 2 minutes after you beat him, so you can raid him again and again! Every time you beat him you might get his GOLDEN BONK HAMMER. And once you beat him, a PORTAL to the THIRD SEA opens in the arena!",
+  },
+  {
+    name: 'Billionaire Town', levelToGo: 1500, seed: 389, sea: 3, billion: true, portalBack3: true,   // the designer's design: the 1st island of the THIRD SEA. A whole TOWN of rich pirates
+    theme: { sand: 0xf5e6b8, grass: 0x8bc34a },
+    minions: [{ type: 'pirateBillionaire', count: 18 }, { type: 'pistolBillionaire', count: 18 }], villages: 0, size: 2.6, trees: 0.25,
+    areas: [
+      { name: 'Billionaire Town',        x: 0, y: 0.05,     r: 560, types: [], look: 'billion', style: 'town', icon: '🏙️' },
+      { name: 'Billionaire Harbor',      x: -0.6, y: 0.35,  r: 400, types: ['pirateBillionaire'], look: 'billion', style: 'harbor', icon: '🏴‍☠️' },
+      { name: 'Mansion Hill',            x: 0.6, y: 0.35,   r: 400, types: ['pistolBillionaire'], look: 'billion', style: 'mansions', icon: '🔫' },
+      { name: "Stone's Golden Vault",    x: 0, y: -0.62,    r: 380, boss: true, look: 'billion', style: 'vault', icon: '💰' },
+    ],
+    quests: [
+      { id: 'bill1', text: 'Beat 8 Pirate Billionaires', target: 'pirateBillionaire', need: 8, level: 1500, rewardXp: 1100000,
+        talk: "Welcome to the THIRD SEA! This is BILLIONAIRE TOWN, where the richest pirates in the world live! 💰 The Pirate Billionaires hang out at their golden ship in the west harbor. Beat 8 Pirate Billionaires!" },
+      { id: 'bill2', text: 'Beat 9 Pistol Billionaires', target: 'pistolBillionaire', need: 9, level: 1525, rewardXp: 1150000,
+        talk: "The Pistol Billionaires live in the mansions on Mansion Hill in the east. Careful, they SHOOT gold bullets at you! Beat 9 Pistol Billionaires!" },
+    ],
+    boss: { type: 'stone', level: 1550, rewardXp: 1250000 },
+    bossTalk: "STONE is the RICHEST pirate of all. He guards his Golden Vault in the north. When he gets mad, he makes it RAIN MONEY! Watch for the gold circles. Reach level 1550 and beat him!",
   },
 ];
 
@@ -899,6 +921,15 @@ ISLANDS.forEach(isl => {
     isl.pyramid = { x: c.x, y: c.y - a.r * 0.62, half: 120, top: 230, rot: 0 };
     addSolid(isl, isl.pyramid, 0, 0, 115, 115, 230);
   }
+  for (const a of isl.areas || []) if (a.look === 'billion' && a.style === 'town') {   // Billionaire Town: fancy town houses around the gold fountain (you can climb up on the roofs!)
+    const c = { x: CX + a.x * RX, y: CY + a.y * RY }, colors = [0xfafafa, 0xfff8e1, 0xffecb3, 0xf5f5f5, 0xfff3e0, 0xffe0b2, 0xfafafa, 0xfff8e1];
+    [[-330, -390, 180, 130, 110, 0, -1], [0, -400, 180, 130, 140, 0, 1], [330, -390, 180, 130, 110, 0, -1],
+     [-340, 390, 180, 130, 120, Math.PI, -1], [340, 390, 180, 130, 120, Math.PI, 1],
+     [-460, 0, 170, 130, 100, Math.PI / 2, 0], [460, 0, 170, 130, 100, -Math.PI / 2, 0]].forEach(([dx, dy, w, d, top, rot, worldSide], i) => {
+      const side = rot === Math.PI ? -worldSide || 1 : worldSide || 1;
+      isl.houses.push(makeHouse(isl, { x: c.x + dx, y: c.y + dy, w, d, top, side, color: colors[i], rot }));
+    });
+  }
   for (const a of isl.areas || []) if (a.look === 'bigtown') {
     const c = { x: CX + a.x * RX, y: CY + a.y * RY };
     const colors = [0xfff3e0, 0xffccbc, 0xc5e1a5, 0xb3e5fc, 0xf8bbd0, 0xffe082, 0xd1c4e9, 0xb2dfdb, 0xffccbc, 0xc5cae9];
@@ -947,7 +978,8 @@ ISLANDS.forEach(isl => {
     if (isl.volc && lavaH(isl, x, y) > 0) continue;   // no trees on the volcano or the baseplates
     if (isl.huts.some(h => Math.hypot(h.x - x, h.y - y) < 70)) continue;
     if (Math.hypot(CX - 200 - x, CY + RY * isl.f(Math.PI / 2) * 0.8 - 120 - y) < 120) continue;   // room for Mr. I Like Haikyuu!!
-    if (isl.raidIsl && Math.hypot(x - CX, y - (CY - 0.3 * RY)) < 560) continue;   // no trees in the Meme Raid Arena
+    if (isl.raidIsl && Math.hypot(x - CX, y - (CY - 0.3 * RY)) < 560) continue;
+    if (isl.billion && Math.hypot(x - CX, y - (CY + 0.05 * RY)) < 700) continue;   // no trees in the middle of Billionaire Town   // no trees in the Meme Raid Arena
     if (isl.fishy && Math.hypot(CX + isl.fishy.x * RX - x, CY + isl.fishy.y * RY - y) < 300) continue;
     if (isl.forgot && ((x - CX) / (0.8 * RX)) ** 2 + ((y - (CY - 0.5 * RY)) / (0.57 * RY)) ** 2 < 1) continue;   // no trees under the sea
     if (isl.piri && Math.hypot(CX + isl.piri.x * RX - x, CY + isl.piri.y * RY - y) < 300) continue;
@@ -961,7 +993,7 @@ ISLANDS.forEach(isl => {
 });
 const isl = () => ISLANDS[save.island];
 // Where every island is in the big ocean (the middle of each island). You sail between them with a ship!
-const WORLD_POS = [{ x: 0, y: 0 }, { x: 7600, y: -1200 }, { x: 15200, y: 600 }, { x: 23700, y: -900 }, { x: 32100, y: 800 }, { x: 34600, y: -6900 }, { x: 42300, y: -8600 }, { x: 51200, y: -3600 }, { x: 59600, y: 2600 }, { x: 67400, y: -2200 }, { x: 75800, y: 600 }, { x: 42300, y: -8600 }, { x: 42300, y: -8600 }, { x: 84400, y: -1800 }, { x: 92600, y: 900 }, { x: 40400, y: -600 }, { x: 0, y: 400000 }, { x: -400000, y: 0 }, { x: 13000, y: 402000 }, { x: 5000, y: 411000 }, { x: 17000, y: 415000 }, { x: 9000, y: 424000 }, { x: 15000, y: 432000 }, { x: 21000, y: 440000 }, { x: 8000, y: 447000 }, { x: 17000, y: 455000 }, { x: 4000, y: 463000 }];   // (the Second Sea is very far away from the First Sea)
+const WORLD_POS = [{ x: 0, y: 0 }, { x: 7600, y: -1200 }, { x: 15200, y: 600 }, { x: 23700, y: -900 }, { x: 32100, y: 800 }, { x: 34600, y: -6900 }, { x: 42300, y: -8600 }, { x: 51200, y: -3600 }, { x: 59600, y: 2600 }, { x: 67400, y: -2200 }, { x: 75800, y: 600 }, { x: 42300, y: -8600 }, { x: 42300, y: -8600 }, { x: 84400, y: -1800 }, { x: 92600, y: 900 }, { x: 40400, y: -600 }, { x: 0, y: 400000 }, { x: -400000, y: 0 }, { x: 13000, y: 402000 }, { x: 5000, y: 411000 }, { x: 17000, y: 415000 }, { x: 9000, y: 424000 }, { x: 15000, y: 432000 }, { x: 21000, y: 440000 }, { x: 8000, y: 447000 }, { x: 17000, y: 455000 }, { x: 4000, y: 463000 }, { x: 0, y: 900000 }];   // (the Second Sea is very far away from the First Sea)
 // the middle of island j, measured from the island you're on now
 const seaOf = j => ISLANDS[j].sea || 1;   // 1 = the First Sea, 2 = the Second Sea
 function islandCenter(j) { return { x: CX + WORLD_POS[j].x - WORLD_POS[save.island].x, y: CY + WORLD_POS[j].y - WORLD_POS[save.island].y }; }
@@ -1306,30 +1338,36 @@ const TRACKS = [
     melody: ['D5','-','F5','A5','-','G5','F5','E5',  'D5','-','-','-','A4','-','D5','-',  'F5','-','A5','C6','-','A#5','A5','G5',  'A5','-','E5','-','C#5','-','-','-',
              'D6','-','C6','A5','-','F5','G5','A5',  'G5','-','F5','D5','-','A#4','D5','-',  'C5','-','E5','G5','-','A#5','A5','G5',  'A5','-','-','-',0,'C#5','E5','A5'],
     drums: { kick: 'x.x..x..', clap: '....x...', tomLow: 'x...x...', shaker: 'xxxxxxxx' } },
-  { name: 'Raid Time', bpm: 150,                  // Raid Island: a fast, heavy, exciting boss-fight song with a big organ
-    chords: ['Dm', 'Dm', 'A#', 'C', 'Dm', 'Gm', 'A', 'A'],
-    lead: 'organ', bassSteps: [0, 2, 4, 6],
-    melody: ['D5','-','D5','F5','-','E5','D5','C5',  'D5','-','A4','-','-','-','-','-',  'A#4','-','D5','F5','-','A#5','A5','G5',  'G5','-','E5','-','C5','-','E5','-',
-             'D5','F5','A5','-','D6','-','C6','A5',  'A#5','-','G5','-','D5','-','G5','-',  'A5','-','C#6','-','E6','-','D6','C#6',  'A5','-','-','-','E5','-','C#5','-'],
-    drums: { kick: 'x.x.x.x.', clap: '..x...x.', tomLow: 'x......x', shaker: 'xxxxxxxx' } },
-  { name: 'Forgotten Depths', bpm: 74,           // Forgotten Island: a slow, dreamy underwater song with a soft flute and bubbly rising notes
-    chords: ['Em', 'C', 'G', 'D', 'Em', 'Am', 'C', 'B'],
-    lead: 'flute', stab: true, bassSteps: [0, 6],
-    melody: ['E4','G4','B4','E5','-','-','D5','-',  'C5','-','B4','-','G4','-','-','-',  'D4','G4','B4','D5','-','-','F#5','-',  'E5','-','D5','-','A4','-','-','-',
-             'E4','G4','B4','E5','-','G5','F#5','E5',  'C5','-','-','A4','-','C5','E5','-',  'G5','-','E5','-','C5','-','G4','-',  'F#4','-','A4','-','D#5','-','B4','-'],
-    drums: { kick: 'x.......', clap: '........', tomLow: '......x.', shaker: '..x...x.' } },
-  { name: 'Frozen Halls', bpm: 96,               // the Frozen Castle: a cold, sparkly, royal waltz with icy bells
-    chords: ['Dm', 'Bb', 'C', 'A', 'Dm', 'Gm', 'A', 'Dm'],
-    lead: 'synth', bell: true, bassSteps: [0, 4],
-    melody: ['D5','-','F5','A5','-','G5','F5','E5',  'D5','-','-','A4','-','D5','-','-',  'C5','-','E5','G5','-','F5','E5','D5',  'C#5','-','E5','-','A4','-','-','-',
-             'D5','-','A5','-','F5','-','D5','-',  'G5','-','A#5','A5','-','G5','F5','-',  'E5','-','C#5','E5','-','G5','F5','E5',  'D5','-','-','-',0,'A4','C#5','D5'],
-    drums: { kick: 'x.......', clap: '....x...', tomLow: '........', shaker: 'x.x.x.x.' } },
   { name: 'Cursed Tides', bpm: 104,              // the Cursed Land: a spooky pirate sea-shanty with creepy bells
     chords: ['Em', 'C', 'D', 'B', 'Em', 'Am', 'B', 'Em'],
     lead: 'synth', bell: true, bassSteps: [0, 3, 4],
     melody: ['E5','-','G5','B5','-','A5','G5','F#5',  'E5','-','-','B4','-','E5','-','-',  'D5','-','F#5','A5','-','G5','F#5','E5',  'D#5','-','F#5','-','B4','-','-','-',
              'E5','-','B5','-','G5','-','E5','-',  'A5','-','C6','B5','-','A5','G5','-',  'F#5','-','D#5','F#5','-','A5','G5','F#5',  'E5','-','-','-',0,'B4','D#5','E5'],
     drums: { kick: 'x...x...', clap: '....x...', tomLow: 'x..x....', shaker: 'x.x.x.x.' } },
+  { name: 'Frozen Halls', bpm: 96,               // the Frozen Castle: a cold, sparkly, royal waltz with icy bells
+    chords: ['Dm', 'Bb', 'C', 'A', 'Dm', 'Gm', 'A', 'Dm'],
+    lead: 'synth', bell: true, bassSteps: [0, 4],
+    melody: ['D5','-','F5','A5','-','G5','F5','E5',  'D5','-','-','A4','-','D5','-','-',  'C5','-','E5','G5','-','F5','E5','D5',  'C#5','-','E5','-','A4','-','-','-',
+             'D5','-','A5','-','F5','-','D5','-',  'G5','-','A#5','A5','-','G5','F5','-',  'E5','-','C#5','E5','-','G5','F5','E5',  'D5','-','-','-',0,'A4','C#5','D5'],
+    drums: { kick: 'x.......', clap: '....x...', tomLow: '........', shaker: 'x.x.x.x.' } },
+  { name: 'Forgotten Depths', bpm: 74,           // Forgotten Island: a slow, dreamy underwater song with a soft flute and bubbly rising notes
+    chords: ['Em', 'C', 'G', 'D', 'Em', 'Am', 'C', 'B'],
+    lead: 'flute', stab: true, bassSteps: [0, 6],
+    melody: ['E4','G4','B4','E5','-','-','D5','-',  'C5','-','B4','-','G4','-','-','-',  'D4','G4','B4','D5','-','-','F#5','-',  'E5','-','D5','-','A4','-','-','-',
+             'E4','G4','B4','E5','-','G5','F#5','E5',  'C5','-','-','A4','-','C5','E5','-',  'G5','-','E5','-','C5','-','G4','-',  'F#4','-','A4','-','D#5','-','B4','-'],
+    drums: { kick: 'x.......', clap: '........', tomLow: '......x.', shaker: '..x...x.' } },
+  { name: 'Raid Time', bpm: 150,                  // Raid Island: a fast, heavy, exciting boss-fight song with a big organ
+    chords: ['Dm', 'Dm', 'A#', 'C', 'Dm', 'Gm', 'A', 'A'],
+    lead: 'organ', bassSteps: [0, 2, 4, 6],
+    melody: ['D5','-','D5','F5','-','E5','D5','C5',  'D5','-','A4','-','-','-','-','-',  'A#4','-','D5','F5','-','A#5','A5','G5',  'G5','-','E5','-','C5','-','E5','-',
+             'D5','F5','A5','-','D6','-','C6','A5',  'A#5','-','G5','-','D5','-','G5','-',  'A5','-','C#6','-','E6','-','D6','C#6',  'A5','-','-','-','E5','-','C#5','-'],
+    drums: { kick: 'x.x.x.x.', clap: '..x...x.', tomLow: 'x......x', shaker: 'xxxxxxxx' } },
+  { name: 'Money Town', bpm: 118,                 // Billionaire Town: a happy, bouncy, rich-sounding song with steel drums and a snappy beat
+    chords: ['C', 'Am', 'F', 'G', 'C', 'E', 'F', 'G'],
+    lead: 'steel', stab: true, bassSteps: [0, 3, 4, 6],
+    melody: ['E5','-','G5','E5','C5','-','D5','E5',  'C5','-','A4','-','E5','-','-','-',  'F5','-','A5','F5','C5','-','D5','E5',  'D5','-','B4','-','G4','-','-','-',
+             'E5','G5','C6','-','B5','-','G5','-',  'G#5','-','B5','-','E5','-','G#5','-',  'A5','-','F5','-','C5','-','A4','C5',  'D5','-','G5','-','B4','-','-','-'],
+    drums: { kick: 'x...x...', clap: '..x...x.', tomLow: '.......x', shaker: 'x.xxx.xx' } },
 ];
 // the song that plays when you are out on the open sea on your ship (the designer asked for an ADVENTUROUS one!)
 const SEA_SONG = { name: 'High Seas Adventure', bpm: 140,   // a brave pirate-y gallop with a trumpet synth and big drums
@@ -1542,6 +1580,8 @@ function onKill(e) {
       giveItem(d, 1); toast(`${nm}: you beat the RAID BOSS! You got ${ITEMS[d].icon} ${ITEMS[d].name.toUpperCase()}!`, '#ff5252', 5); floatText(`+1 ${ITEMS[d].icon} ${ITEMS[d].name}`, e.x, e.y, '#ff5252', e.r * 2 + 80);
       if (d === 'darkBlade') darkBladeFx(player);
     } else toast(`${nm}: you beat the RAID BOSS!`, '#ff5252', 4);
+    if (e.type === 'ripCinqrat' && !save.thirdSea) {   // the designer's rule: beat rip_cinqrat and the THIRD SEA opens!
+      save.thirdSea = true; persist(); setTimeout(() => { toast('🌀 The way to the THIRD SEA is OPEN! A portal opened in the Meme Raid Arena. Walk into it!', '#b388ff', 6); if (seaPortal) seaPortal.userData.born = clock; }, 2500); }
     if (e.type === 'darkbeard' && !save.soulHolderGot) {   // the Soul Holder: ONLY the first time you ever beat Darkbeard (the designer's rule)
       save.soulHolderGot = true; giveItem('soulHolder', 1); floatText('+1 🏺 SOUL HOLDER', e.x, e.y, '#b388ff', e.r * 2 + 140); setTimeout(() => toast('🏺 You got the SOUL HOLDER! Darkbeard only drops it ONCE, ever!', '#b388ff', 5), 2500); }
     if (Math.random() < 0.005) { giveItem('cheeseAcorn', 1); setTimeout(() => toast('🧀🌰 WOW!!! The raid boss dropped a SUPER RARE CHEESE ACORN!', '#ffeb3b', 6), 1500); floatText('+1 🧀 CHEESE ACORN!!!', e.x, e.y, '#ffeb3b', e.r * 2 + 110); }   // 0.5%!
@@ -1769,7 +1809,7 @@ function shoot(w) {
   const near = enemies.filter(e => !e.dead && dist(p, e) < w.range && Math.abs(angleDiff(Math.atan2(e.x - p.x, e.y - p.y), p.dir)) < 0.45)
     .sort((a, b) => dist(p, a) - dist(p, b))[0];
   if (near) p.dir = Math.atan2(near.x - p.x, near.y - p.y);
-  const fx = Math.sin(p.dir), fy = Math.cos(p.dir), look = { pebble: [3, 0x9e9e9e, 900], ball: [4, 0x424242, 1300], fire: [11, 0xff6d00, 700], sand: [7, 0xffca28, 1000], weird: [7, 0xe040fb, 1100] }[w.gun];
+  const fx = Math.sin(p.dir), fy = Math.cos(p.dir), look = { pebble: [3, 0x9e9e9e, 900], ball: [4, 0x424242, 1300], fire: [11, 0xff6d00, 700], sand: [7, 0xffca28, 1000], weird: [7, 0xe040fb, 1100], gold: [5, 0xffd600, 1400] }[w.gun];
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(look[0], 10, 8), w.gun === 'fire'
     ? new THREE.MeshStandardMaterial({ color: 0xffab40, emissive: 0xff3d00, emissiveIntensity: 1.6 }) : flatMat(look[1]));
   const x = p.x + fx * 26, y = p.y + fy * 26; mesh.position.set(x, 2 + p.h + 26, y); scene.add(mesh);
@@ -1795,7 +1835,8 @@ function shotTick(o, dt) {
       if (hit) attack(hit, o.dmg); if (!o.high) weirdHit(o, hit);
     } else {
       if (hit) attack(hit, o.dmg);
-      burst(o.x, o.y, o.gun === 'sand' ? ['#ffca28', '#f2d16b', '#ffe082'] : ['#bdbdbd', '#ffffff'], o.gun === 'sand' ? 14 : 6, 90, o.h);
+      if (o.gun === 'gold' && hit) floatText('KA-CHING!', o.x, o.y, '#ffd600', 50);
+      burst(o.x, o.y, o.gun === 'sand' ? ['#ffca28', '#f2d16b', '#ffe082'] : o.gun === 'gold' ? ['#ffd600', '#fff59d', '#ffffff'] : ['#bdbdbd', '#ffffff'], o.gun === 'sand' ? 14 : 6, 90, o.h);
     }
   }
 }
@@ -1925,17 +1966,18 @@ function update(dt) {
       if (dist(e, p) > 420 + (e.r > 100 ? e.r : 0)) { e.aggro = false; e.hp = e.def.hp; continue; }   // (GIANT enemies: measured from their edge)
       e.dir = Math.atan2(p.x - e.x, p.y - e.y);
       if (e.type === 'tideKeeper') tideSummon(e, dt);
-      if (e.type === 'ripCinqrat') cinqratTick(e, dt);   // BONK! and the Meme Lord   // the Tide Keeper calls up SEA BEASTS
-      if (e.type === 'headOfDeport' || e.type === 'skyMonarch' || e.type === 'flamingo' || e.type === 'champion' || e.type === 'magmaGeneral' || e.type === 'fishymanWarlord' || e.type === 'wsker' || e.type === 'enru' || e.type === 'vesselCreator' || e.type === 'aeon' || e.type === 'gemLord' || e.type === 'jimothy' || e.type === 'fajita' || e.type === 'mrUndead' || e.type === 'frostMonarch' || e.type === 'smokeAdmiral' || e.type === 'magmaSage' || e.type === 'order' || e.type === 'capCursebeard' || e.type === 'cursedCaptain' || e.type === 'darkbeard' || e.type === 'iceAdmiral' || e.type === 'tideKeeper' || e.type === 'ripCinqrat') {
+      if (e.type === 'ripCinqrat') cinqratTick(e, dt);
+      if (e.type === 'pistolBillionaire') pistolTick(e, dt);   // BANG! gold bullets   // BONK! and the Meme Lord   // the Tide Keeper calls up SEA BEASTS
+      if (e.type === 'headOfDeport' || e.type === 'skyMonarch' || e.type === 'flamingo' || e.type === 'champion' || e.type === 'magmaGeneral' || e.type === 'fishymanWarlord' || e.type === 'wsker' || e.type === 'enru' || e.type === 'vesselCreator' || e.type === 'aeon' || e.type === 'gemLord' || e.type === 'jimothy' || e.type === 'fajita' || e.type === 'mrUndead' || e.type === 'frostMonarch' || e.type === 'smokeAdmiral' || e.type === 'magmaSage' || e.type === 'order' || e.type === 'capCursebeard' || e.type === 'cursedCaptain' || e.type === 'darkbeard' || e.type === 'iceAdmiral' || e.type === 'tideKeeper' || e.type === 'ripCinqrat' || e.type === 'stone') {
         e.cannon = (e.cannon ?? 5) - dt;
         if (e.cannon <= 0) {
-          const zap = e.type === 'skyMonarch' || e.type === 'wsker' || e.type === 'enru', god = e.type === 'enru' || e.type === 'order', feather = e.type === 'flamingo', spear = e.type === 'champion', magma = e.type === 'magmaGeneral' || e.type === 'magmaSage', water = e.type === 'fishymanWarlord' || e.type === 'tideKeeper', vessel = e.type === 'vesselCreator', time = e.type === 'aeon', gem = e.type === 'gemLord', chem = e.type === 'jimothy', lime = e.type === 'fajita', ghost = e.type === 'mrUndead' || e.type === 'capCursebeard' || e.type === 'cursedCaptain' || e.type === 'darkbeard', icy = e.type === 'frostMonarch' || e.type === 'smokeAdmiral' || e.type === 'iceAdmiral', smoke = e.type === 'smokeAdmiral', meme = e.type === 'ripCinqrat';
-          e.cannon = meme ? (e.hp < e.def.hp * 0.5 ? 3 : 4) : time || chem || lime || ghost || icy ? 4.5 : gem ? 5.5 : god || vessel ? 5 : zap || feather || spear || magma || water ? 6 : 7; if (e.type === 'iceAdmiral') iceAgeFx(e); floatText(meme ? '✨ AWAKENED MEME: MEME APOCALYPSE!' : e.type === 'tideKeeper' ? 'TIDAL FURY!' : e.type === 'iceAdmiral' ? '✨ AWAKENED ICE: ICE AGE!' : e.type === 'darkbeard' ? 'DARKNESS OF THE SEVEN SEAS!' : e.type === 'cursedCaptain' ? 'CURSE OF THE DEEP!' : e.type === 'capCursebeard' ? 'CURSED CANNONADE!' : e.type === 'order' ? 'DIVINE ORDER!' : e.type === 'magmaSage' ? 'ERUPTION OF THE SAGE!' : smoke ? 'SMOKE STORM!' : icy ? 'ICICLE BLIZZARD!' : ghost ? 'RISE OF THE DEAD!' : lime ? 'SIZZLING LIME BOMBS!' : chem ? 'CHEMICAL CHAOS!' : gem ? 'GEM STORM!' : time ? 'A THOUSAND YEARS OF SAND!' : vessel ? 'VESSEL BARRAGE!' : god ? 'THUNDER GOD STRIKE!' : e.type === 'wsker' ? 'LIGHTNING CLAWS!' : water ? 'WATER SPOUTS!' : magma ? 'MAGMA RAIN!' : spear ? 'THE CROWD THROWS SPEARS!' : feather ? 'FEATHER RAIN!' : zap ? 'THUNDER FROM THE SKY!' : 'FIRE THE CANNONS!', e.x, e.y, feather ? '#ff80ab' : icy ? '#80d8ff' : ghost ? '#00e676' : lime ? '#c6ff00' : '#ffd54f', e.r * 3 + 30);
-          for (let i = 0; i < (meme ? 16 : ghost || icy ? 15 : lime ? 14 : chem ? 13 : gem ? 9 : time ? 12 : god ? 11 : vessel ? 9 : feather || spear || magma || water ? 7 : 5); i++) {
-            const sp = meme ? 200 : god || time || chem || lime || ghost || icy ? 170 : gem ? 140 : 110, x = p.x + (i ? rand(-sp, sp) : 0), y = p.y + (i ? rand(-sp, sp) : 0);
+          const zap = e.type === 'skyMonarch' || e.type === 'wsker' || e.type === 'enru', god = e.type === 'enru' || e.type === 'order', feather = e.type === 'flamingo', spear = e.type === 'champion', magma = e.type === 'magmaGeneral' || e.type === 'magmaSage', water = e.type === 'fishymanWarlord' || e.type === 'tideKeeper', vessel = e.type === 'vesselCreator', time = e.type === 'aeon', gem = e.type === 'gemLord', chem = e.type === 'jimothy', lime = e.type === 'fajita', ghost = e.type === 'mrUndead' || e.type === 'capCursebeard' || e.type === 'cursedCaptain' || e.type === 'darkbeard', icy = e.type === 'frostMonarch' || e.type === 'smokeAdmiral' || e.type === 'iceAdmiral', smoke = e.type === 'smokeAdmiral', meme = e.type === 'ripCinqrat', rich = e.type === 'stone';
+          e.cannon = meme ? (e.hp < e.def.hp * 0.5 ? 3 : 4) : rich ? 4.5 : time || chem || lime || ghost || icy ? 4.5 : gem ? 5.5 : god || vessel ? 5 : zap || feather || spear || magma || water ? 6 : 7; if (e.type === 'iceAdmiral') iceAgeFx(e); floatText(rich ? '💰 MONEY RAIN!' : meme ? '✨ AWAKENED MEME: MEME APOCALYPSE!' : e.type === 'tideKeeper' ? 'TIDAL FURY!' : e.type === 'iceAdmiral' ? '✨ AWAKENED ICE: ICE AGE!' : e.type === 'darkbeard' ? 'DARKNESS OF THE SEVEN SEAS!' : e.type === 'cursedCaptain' ? 'CURSE OF THE DEEP!' : e.type === 'capCursebeard' ? 'CURSED CANNONADE!' : e.type === 'order' ? 'DIVINE ORDER!' : e.type === 'magmaSage' ? 'ERUPTION OF THE SAGE!' : smoke ? 'SMOKE STORM!' : icy ? 'ICICLE BLIZZARD!' : ghost ? 'RISE OF THE DEAD!' : lime ? 'SIZZLING LIME BOMBS!' : chem ? 'CHEMICAL CHAOS!' : gem ? 'GEM STORM!' : time ? 'A THOUSAND YEARS OF SAND!' : vessel ? 'VESSEL BARRAGE!' : god ? 'THUNDER GOD STRIKE!' : e.type === 'wsker' ? 'LIGHTNING CLAWS!' : water ? 'WATER SPOUTS!' : magma ? 'MAGMA RAIN!' : spear ? 'THE CROWD THROWS SPEARS!' : feather ? 'FEATHER RAIN!' : zap ? 'THUNDER FROM THE SKY!' : 'FIRE THE CANNONS!', e.x, e.y, feather ? '#ff80ab' : icy ? '#80d8ff' : ghost ? '#00e676' : lime ? '#c6ff00' : '#ffd54f', e.r * 3 + 30);
+          for (let i = 0; i < (rich ? 14 : meme ? 16 : ghost || icy ? 15 : lime ? 14 : chem ? 13 : gem ? 9 : time ? 12 : god ? 11 : vessel ? 9 : feather || spear || magma || water ? 7 : 5); i++) {
+            const sp = rich ? 180 : meme ? 200 : god || time || chem || lime || ghost || icy ? 170 : gem ? 140 : 110, x = p.x + (i ? rand(-sp, sp) : 0), y = p.y + (i ? rand(-sp, sp) : 0);
             const warn = new THREE.Mesh(new THREE.RingGeometry(40, 50, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xff1744, transparent: true, opacity: 0.8, depthWrite: false }));
-            warn.position.set(x, groundAt(x, y) + 4, y); if (zap) warn.material.color.set(0xffeb3b); if (feather) warn.material.color.set(0xff4081); if (spear) warn.material.color.set(0xffc107); if (magma) warn.material.color.set(0xff6d00); if (water) warn.material.color.set(0x00b0ff); if (vessel) warn.material.color.set(0x1de9b6); if (time) warn.material.color.set(0xb388ff); if (gem) warn.material.color.set(0xe040fb); if (chem) warn.material.color.set(0x76ff03); if (lime) warn.material.color.set(0xc6ff00); if (ghost) warn.material.color.set(0x00e676); if (icy) warn.material.color.set(smoke ? 0x9e9e9e : 0x80d8ff); if (meme) warn.material.color.set(0xff4081); scene.add(warn);
-            const ball = meme ? memeJunk(i) : smoke ? smokeBall() : icy ? icicleMesh() : ghost ? skullMesh(1.7) : lime ? limeMesh(1.7) : chem ? flaskMesh(1.5) : gem ? crystalMesh(1.6, [0xe040fb, 0x00e5ff, 0xff1744, 0x00e676][i % 4]) : time ? hourglassMesh(1.6) : vessel ? vesselJar(1.4) : water ? new THREE.Mesh(new THREE.CylinderGeometry(16, 24, 260, 10), new THREE.MeshBasicMaterial({ color: 0x4fc3f7, transparent: true, opacity: 0.75 })) : spear ? spearMesh() : feather ? featherMesh() : zap ? new THREE.Mesh(new THREE.CylinderGeometry(6, 6, 400, 8), new THREE.MeshBasicMaterial({ color: 0xfff59d })) : magma ? new THREE.Mesh(new THREE.SphereGeometry(18, 10, 8), new THREE.MeshBasicMaterial({ color: 0xff6d00 })) : new THREE.Mesh(new THREE.SphereGeometry(12, 10, 8), flatMat(0x212121)); ball.visible = false; scene.add(ball); warn.userData.ball = ball;
+            warn.position.set(x, groundAt(x, y) + 4, y); if (zap) warn.material.color.set(0xffeb3b); if (feather) warn.material.color.set(0xff4081); if (spear) warn.material.color.set(0xffc107); if (magma) warn.material.color.set(0xff6d00); if (water) warn.material.color.set(0x00b0ff); if (vessel) warn.material.color.set(0x1de9b6); if (time) warn.material.color.set(0xb388ff); if (gem) warn.material.color.set(0xe040fb); if (chem) warn.material.color.set(0x76ff03); if (lime) warn.material.color.set(0xc6ff00); if (ghost) warn.material.color.set(0x00e676); if (icy) warn.material.color.set(smoke ? 0x9e9e9e : 0x80d8ff); if (meme) warn.material.color.set(0xff4081); if (rich) warn.material.color.set(0xffd600); scene.add(warn);
+            const ball = rich ? coinMesh(2.2) : meme ? memeJunk(i) : smoke ? smokeBall() : icy ? icicleMesh() : ghost ? skullMesh(1.7) : lime ? limeMesh(1.7) : chem ? flaskMesh(1.5) : gem ? crystalMesh(1.6, [0xe040fb, 0x00e5ff, 0xff1744, 0x00e676][i % 4]) : time ? hourglassMesh(1.6) : vessel ? vesselJar(1.4) : water ? new THREE.Mesh(new THREE.CylinderGeometry(16, 24, 260, 10), new THREE.MeshBasicMaterial({ color: 0x4fc3f7, transparent: true, opacity: 0.75 })) : spear ? spearMesh() : feather ? featherMesh() : zap ? new THREE.Mesh(new THREE.CylinderGeometry(6, 6, 400, 8), new THREE.MeshBasicMaterial({ color: 0xfff59d })) : magma ? new THREE.Mesh(new THREE.SphereGeometry(18, 10, 8), new THREE.MeshBasicMaterial({ color: 0xff6d00 })) : new THREE.Mesh(new THREE.SphereGeometry(12, 10, 8), flatMat(0x212121)); ball.visible = false; scene.add(ball); warn.userData.ball = ball;
             slimeFx.push({ kind: 'cball', zap, feather, spear, water, vessel, time, gem, chem, lime, ghost, icy, smoke, mesh: warn, x, y, t: 0, delay: i * 0.15, life: 1.6, dmg: Math.round(e.def.dmg * 0.7) });
           }
         }
@@ -2098,7 +2140,7 @@ function buildIsland3D() {
   bridgePlanks = []; whirls = [];
   const g = islandGroup = new THREE.Group(); scene.add(g);
   const il = isl(), th = il.theme, jungle = save.island === 1;
-  const sky = il.trial ? 0x2a0a4a : il.wreck ? 0x08231f : il.uw ? 0x0d5c8f : il.death ? 0x5e5873 : il.cursed ? 0x6f8a7e : il.frozen ? 0xbfdcf0 : il.forgot ? 0x9ec9d6 : il.raidIsl ? 0x6a5a86 : il.volc || il.hot ? 0xd9a08a : il.upper ? 0x7986cb : il.mid ? 0xa8dcff : il.sky ? 0xc6ecff : 0x8fd3ff; scene.background.set(sky); scene.fog.color.set(sky);   // Death Island has a dark, gloomy sky
+  const sky = il.trial ? 0x2a0a4a : il.wreck ? 0x08231f : il.uw ? 0x0d5c8f : il.death ? 0x5e5873 : il.cursed ? 0x6f8a7e : il.frozen ? 0xbfdcf0 : il.forgot ? 0x9ec9d6 : il.raidIsl ? 0x6a5a86 : il.billion ? 0x90caf9 : il.volc || il.hot ? 0xd9a08a : il.upper ? 0x7986cb : il.mid ? 0xa8dcff : il.sky ? 0xc6ecff : 0x8fd3ff; scene.background.set(sky); scene.fog.color.set(sky);   // Death Island has a dark, gloomy sky
 
   // shallow water, foam, beach, grass
   g.add(flatShapeMesh(1.16, 0x4fc3f7, -5.5, { transparent: true, opacity: 0.55 }));
@@ -2249,7 +2291,7 @@ function buildIsland3D() {
   // boss arena ring
   arenaRing = new THREE.Mesh(new THREE.RingGeometry(160, 170, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffd54f, transparent: true, opacity: 0.5 }));
   const bh = bossHome(); arenaRing.position.set(bh.x, 3 + platH(bh.x, bh.y), bh.y); g.add(arenaRing); arenaRing.visible = !!il.boss;
-  const AREA3D = { raid2: raidIsland3D, forgot: forgotten3D, frozen: frozenCastle3D, cursed: cursedShip3D, hotside: hotSide3D, coldhot: coldHot3D, frostmtn: frostMtn3D, wreck: wreck3D, lime: lime3D, trial: trial3D, gem: gem3D, prophet: prophet3D, well: well3D, storm: storm3D, heaven: heaven3D, reef: reef3D, lava: lava3D, roman: roman3D, prison: prison3D, cloud: cloud3D, barracks: barracks3D, fortress: fortress3D, skullrock: skullRock3D, sandcamp: sandCamp3D, fort: fort3D, oasis: oasis3D, hideout: hideout3D, valley: valley3D, icepeak: icePeak3D, camp: crabCamp3D, town: town3D, lair: kingLair3D, bigtown: bigTown3D, factory: factory3D, lab: lab3D, kitchen: kitchen3D };
+  const AREA3D = { billion: billion3D, raid2: raidIsland3D, forgot: forgotten3D, frozen: frozenCastle3D, cursed: cursedShip3D, hotside: hotSide3D, coldhot: coldHot3D, frostmtn: frostMtn3D, wreck: wreck3D, lime: lime3D, trial: trial3D, gem: gem3D, prophet: prophet3D, well: well3D, storm: storm3D, heaven: heaven3D, reef: reef3D, lava: lava3D, roman: roman3D, prison: prison3D, cloud: cloud3D, barracks: barracks3D, fortress: fortress3D, skullrock: skullRock3D, sandcamp: sandCamp3D, fort: fort3D, oasis: oasis3D, hideout: hideout3D, valley: valley3D, icepeak: icePeak3D, camp: crabCamp3D, town: town3D, lair: kingLair3D, bigtown: bigTown3D, factory: factory3D, lab: lab3D, kitchen: kitchen3D };
   for (const a of il.areas || []) g.add(AREA3D[a.look](a));
   for (const l of il.ladders || []) g.add(ladder3D(l));
   for (const h of il.houses) g.add(house3D(h));
@@ -2827,7 +2869,7 @@ function buildNpc() {
   addTo(head, new THREE.BoxGeometry(6, 1.5, 6), white, 0, 9.5, 8);                              // anchor badge
   return g;
 }
-const HELD_IDS = ['warlordTrident', 'crabKatana', 'gorillaHammer', 'waxSword', 'cyborgSpear', 'chefCutlass', 'slingshot', 'musket', 'dragonBreath', 'iceDagger', 'frostbiteBlade', 'scimitar', 'crocChomper', 'sandBlaster', 'tidebreaker', 'lightSpear', 'iceTrident', 'bayonet', 'commandSaber', 'cloudCutter', 'rulerStaff', 'monarchScepter', 'tripleKatana', 'bigento', 'ballAndChain', 'keeperBaton', 'chiefMace', 'flamingoBlade', 'gladius', 'gladiatorAxe', 'championSpear', 'magmaDagger', 'spyKnife', 'magmaSword', 'deathCane', 'darkDaggers', 'rubberFist', 'magmaSaber', 'maestroBaton', 'thunderboltBlade', 'blizzardScythe', 'silkWhip', 'heavenSpear', 'stormBlade', 'royalGreatsword', 'thunderHammer', 'pirateHook', 'lieutenantSaber', 'wellspringBlade', 'thiefDagger', 'mercAxe', 'crystalBlade', 'laserSword', 'oceanCutlass', 'captainAnchor', 'sizzleSkillet', 'sheshi', 'oneshi', 'shinzu', 'tyrantKatana', 'vampireBlade', 'zombieCleaver', 'ghostCutlass', 'yamanbagiri', 'silentSea', 'midnightBlade', 'earthHammer', 'koko', 'cdk', 'darkDagger', 'frostSpear', 'winterAxe', 'glacierBlade', 'phoenixFeather', 'gravityMace', 'fangAxe', 'doughMallet', 'spiritScythe', 'plasmaBlade', 'shockRod', 'spikedClub', 'smokeJitte', 'lavaKatana', 'magmaPistol', 'sageStaff', 'shadowBlade', 'creationLance', 'voidKatana', 'venomFang', 'mammothTusk', 'rustyCutlass', 'shipwrightHammer', 'carvingKnife', 'generalSaber', 'cursedAnchor', 'weirdoRevolver', 'darkBlade', 'tigerClaws', 'frostbiteClub', 'polarityBlade', 'smogScythe', 'foxfireFan', 'arcticSword', 'lurkerClaws', 'admiralIceBlade', 'tideSpear', 'aquaSaber', 'tideTrident', 'memeHammer'];   // every weapon that has a 3D model in your hand
+const HELD_IDS = ['warlordTrident', 'crabKatana', 'gorillaHammer', 'waxSword', 'cyborgSpear', 'chefCutlass', 'slingshot', 'musket', 'dragonBreath', 'iceDagger', 'frostbiteBlade', 'scimitar', 'crocChomper', 'sandBlaster', 'tidebreaker', 'lightSpear', 'iceTrident', 'bayonet', 'commandSaber', 'cloudCutter', 'rulerStaff', 'monarchScepter', 'tripleKatana', 'bigento', 'ballAndChain', 'keeperBaton', 'chiefMace', 'flamingoBlade', 'gladius', 'gladiatorAxe', 'championSpear', 'magmaDagger', 'spyKnife', 'magmaSword', 'deathCane', 'darkDaggers', 'rubberFist', 'magmaSaber', 'maestroBaton', 'thunderboltBlade', 'blizzardScythe', 'silkWhip', 'heavenSpear', 'stormBlade', 'royalGreatsword', 'thunderHammer', 'pirateHook', 'lieutenantSaber', 'wellspringBlade', 'thiefDagger', 'mercAxe', 'crystalBlade', 'laserSword', 'oceanCutlass', 'captainAnchor', 'sizzleSkillet', 'sheshi', 'oneshi', 'shinzu', 'tyrantKatana', 'vampireBlade', 'zombieCleaver', 'ghostCutlass', 'yamanbagiri', 'silentSea', 'midnightBlade', 'earthHammer', 'koko', 'cdk', 'darkDagger', 'frostSpear', 'winterAxe', 'glacierBlade', 'phoenixFeather', 'gravityMace', 'fangAxe', 'doughMallet', 'spiritScythe', 'plasmaBlade', 'shockRod', 'spikedClub', 'smokeJitte', 'lavaKatana', 'magmaPistol', 'sageStaff', 'shadowBlade', 'creationLance', 'voidKatana', 'venomFang', 'mammothTusk', 'rustyCutlass', 'shipwrightHammer', 'carvingKnife', 'generalSaber', 'cursedAnchor', 'weirdoRevolver', 'darkBlade', 'tigerClaws', 'frostbiteClub', 'polarityBlade', 'smogScythe', 'foxfireFan', 'arcticSword', 'lurkerClaws', 'admiralIceBlade', 'tideSpear', 'aquaSaber', 'tideTrident', 'memeHammer', 'billionCutlass', 'goldenRevolver', 'stonesSaber'];   // every weapon that has a 3D model in your hand
 function buildPlayer() {
   const g = new THREE.Group(), skin = flatMat(0xf1c27d), shirt = flatMat(0x2979ff), dark = flatMat(0x37474f), hair = flatMat(0x6d4c41);
   g.userData.legL = addTo(g, new THREE.CapsuleGeometry(3, 6, 2, 6), dark, -4, 6, 0);
@@ -2909,6 +2951,10 @@ function buildPlayer() {
   { const w = new THREE.Group(); w.position.set(0, -15, 0); g.userData.armR.add(w); g.userData.tigerClaws = w;   // Tiger Claws: a striped gauntlet with 3 long golden claws
     addTo(w, new THREE.CylinderGeometry(4, 3.4, 9, 10), flatMat(0xff8f00), 0, 2, 0); for (let i = 0; i < 3; i++) addTo(w, new THREE.TorusGeometry(3.8, 0.6, 4, 10).rotateX(Math.PI / 2), flatMat(0x1a1a1a), 0, -1 + i * 3, 0);
     for (let i = 0; i < 3; i++) { const c = addTo(w, new THREE.ConeGeometry(0.9, 18, 5).rotateX(Math.PI / 2), flatMat(0xffd54f, { metalness: 0.8, roughness: 0.2 }), (i - 1) * 2.6, -3, 10); c.rotation.x = 0.25; } }
+  kat('billionCutlass', 0xffd600, 0x6a1b9a, 0xffd600);   // Billionaire Cutlass: all gold
+  { const ss = kat('stonesSaber', 0xffd600, 0xb71c1c, 0xffe082); ss.scale.set(1.1, 1.1, 1.3); for (let i = 0; i < 3; i++) addTo(ss, new THREE.OctahedronGeometry(1.4, 0), new THREE.MeshBasicMaterial({ color: [0xff1744, 0x00e5ff, 0x76ff03][i] }), 0, 0, 10 + i * 8); }   // Stone's saber: gold with jewels
+  { const w = new THREE.Group(); w.position.set(0, -15, 0); g.userData.armR.add(w); g.userData.goldenRevolver = w;   // Golden Revolver
+    const gd = flatMat(0xffd600, { metalness: 0.85, roughness: 0.25 }); addTo(w, new THREE.BoxGeometry(3, 7, 4), flatMat(0xfff8e1), 0, -2, 2); addTo(w, new THREE.CylinderGeometry(3, 3, 5, 8).rotateX(Math.PI / 2), gd, 0, 2, 5); addTo(w, new THREE.CylinderGeometry(1.4, 1.6, 14, 8).rotateX(Math.PI / 2), gd, 0, 2.5, 11); }
   { const w = new THREE.Group(); w.position.set(0, -15, 0); g.userData.armR.add(w); g.userData.memeHammer = w;   // Golden Bonk Hammer
     const hm = bonkHammer(); hm.scale.setScalar(0.28); hm.rotation.x = Math.PI / 2; hm.position.set(0, 0, -11); hm.traverse(m => { if (m.material && m.material.color && m.material.color.getHex() === 0xffeb3b) m.material = flatMat(0xffd600, { metalness: 0.8, roughness: 0.25 }); }); w.add(hm); }
   { const w = new THREE.Group(); w.position.set(0, -15, 0); g.userData.armR.add(w); g.userData.tideSpear = w;   // Tide Spear: a long silver trident-spear
@@ -4057,6 +4103,8 @@ function buildEnemy(type) {
       addTo(jt, new THREE.CylinderGeometry(r * 0.05, r * 0.05, r * 1.3, 6).rotateX(Math.PI / 2), flatMat(0x90a4ae), 0, 0, r * 0.5);
       addTo(jt, new THREE.BoxGeometry(r * 0.05, r * 0.25, r * 0.05), flatMat(0x90a4ae), 0, r * 0.12, r * 0.2);
     }
+  } else if (type === 'pirateBillionaire' || type === 'pistolBillionaire' || type === 'stone') {
+    billionMesh(type, r, g, parts);
   } else if (type === 'ripCinqrat') {
     const R = ripMesh(r); g.add(R.g); Object.assign(parts, { body: R.parts.body, armL: R.parts.armL, armR: R.parts.armR }); g.userData.ripParts = R.parts;
   } else if (type === 'oceanSoldier' || type === 'waterFighter' || type === 'tideKeeper' || type === 'seaBeast') {
@@ -4670,7 +4718,7 @@ function buildEnemy(type) {
     if (king) addTo(g, new THREE.CylinderGeometry(r * 0.4, r * 0.45, r * 0.35, 6, 1, true), M(0xffd54f), 0, r * 2.5, r * 0.1).material.side = THREE.DoubleSide;
   }
   if (ENEMY[type].boss || ENEMY[type].mini) {
-    parts.aura = new THREE.Mesh(new THREE.SphereGeometry(r * 1.7, 16, 12), new THREE.MeshBasicMaterial({ color: type === 'ripCinqrat' ? 0xff4081 : type === 'tideKeeper' ? 0x18ffff : type === 'iceAdmiral' ? 0x40c4ff : type === 'darkbeard' ? 0x7c4dff : type === 'cursedCaptain' || type === 'capCursebeard' ? 0x76ff03 : type === 'magmaSage' ? 0xff6d00 : type === 'smokeAdmiral' ? 0xbdbdbd : type === 'frostMonarch' ? 0x80d8ff : type === 'mrUndead' ? 0x00e676 : type === 'fajita' ? 0xc6ff00 : type === 'jimothy' ? 0x76ff03 : type === 'gemLord' ? 0xe040fb : type === 'aeon' ? 0xb388ff : type === 'vesselCreator' ? 0x1de9b6 : type === 'enru' ? 0xffeb3b : type === 'wsker' ? 0x40c4ff : type === 'crabKing' ? 0xff5252 : type === 'chef' ? 0xff9100 : type === 'yeti' ? 0x40c4ff : type === 'crocodile' ? 0x76ff03 : type === 'sentation' ? 0xd500f9 : type === 'headOfDeport' ? 0xffd54f : type === 'skyMonarch' ? 0xfff59d : type === 'flamingo' ? 0xff4081 : type === 'champion' ? 0xffd54f : type === 'magmaGeneral' ? 0xff3d00 : type === 'keeper' ? 0x536dfe : type === 'chiefKeeper' ? 0xffd54f : 0x7c4dff, transparent: true, opacity: 0.18, depthWrite: false }));
+    parts.aura = new THREE.Mesh(new THREE.SphereGeometry(r * 1.7, 16, 12), new THREE.MeshBasicMaterial({ color: type === 'stone' ? 0xffd600 : type === 'ripCinqrat' ? 0xff4081 : type === 'tideKeeper' ? 0x18ffff : type === 'iceAdmiral' ? 0x40c4ff : type === 'darkbeard' ? 0x7c4dff : type === 'cursedCaptain' || type === 'capCursebeard' ? 0x76ff03 : type === 'magmaSage' ? 0xff6d00 : type === 'smokeAdmiral' ? 0xbdbdbd : type === 'frostMonarch' ? 0x80d8ff : type === 'mrUndead' ? 0x00e676 : type === 'fajita' ? 0xc6ff00 : type === 'jimothy' ? 0x76ff03 : type === 'gemLord' ? 0xe040fb : type === 'aeon' ? 0xb388ff : type === 'vesselCreator' ? 0x1de9b6 : type === 'enru' ? 0xffeb3b : type === 'wsker' ? 0x40c4ff : type === 'crabKing' ? 0xff5252 : type === 'chef' ? 0xff9100 : type === 'yeti' ? 0x40c4ff : type === 'crocodile' ? 0x76ff03 : type === 'sentation' ? 0xd500f9 : type === 'headOfDeport' ? 0xffd54f : type === 'skyMonarch' ? 0xfff59d : type === 'flamingo' ? 0xff4081 : type === 'champion' ? 0xffd54f : type === 'magmaGeneral' ? 0xff3d00 : type === 'keeper' ? 0x536dfe : type === 'chiefKeeper' ? 0xffd54f : 0x7c4dff, transparent: true, opacity: 0.18, depthWrite: false }));
     parts.aura.position.y = r; g.add(parts.aura);
   }
   g.userData.parts = parts;
@@ -4849,6 +4897,7 @@ function sync3D() {
     const lk = e.lunge > 0 ? Math.sin((1 - e.lunge / 0.2) * Math.PI) * 10 : 0;
     m.position.set(e.x + Math.sin(e.dir) * lk, 2 + hop + (e.lift || 0) + platH(e.x, e.y), e.y + Math.cos(e.dir) * lk);
     if (e.type === 'ripCinqrat') ripVisual(e);
+    if (e.type === 'stone') stoneVisual(e);
     if (e.lift) m.rotation.z = Math.sin(clock * 3 + e.x) * 0.4;
     m.visible = !e.hidden;
     m.rotation.y = e.dir;
@@ -5269,6 +5318,12 @@ const ITEMS = {
   cursedAnchor:     { name: 'Cursed Anchor',    icon: '⚓', type: 'weapon', dmg: 26, reach: 50, cd: 0.42, slam: true, desc: "Cap Cursebeard's giant glowing anchor. Every hit SLAMS the ground! Dropped by Cap Cursebeard." },
   weirdoRevolver:   { name: 'Weirdo Revolver',  icon: '🔫', type: 'weapon', gun: 'weird', dmg: 28, reach: 0, range: 700, cd: 0.45, desc: "El Rodaniel's purple revolver with a googly eye. Every shot does something WEIRD: it bounces to other enemies, explodes into rainbow goo, or freezes the enemy with a HONK!" },
   darkBlade:        { name: 'Dark Blade',       icon: '⚔️', type: 'weapon', dmg: 115, reach: 58, cd: 0.26, dblade: true, desc: "A HIGH-TECH sword with a black energy blade, glowing cyan and purple edges and spinning hologram rings. Every swing shoots an energy slash, and every 4th hit OVERCLOCKS and chains lightning! Dropped by Darkbeard, or from El Rodaniel if you show him a Cheese Acorn." },
+  goldDoubloon: { name: 'Gold Doubloon',  icon: '🪙', type: 'item',   desc: 'A shiny gold pirate coin. Dropped by Pirate Billionaires in Billionaire Town.' },
+  goldChain:    { name: 'Gold Chain',     icon: '📿', type: 'item',   desc: 'A fat gold chain. Dropped by Pistol Billionaires.' },
+  stoneMoneyBag:{ name: "Stone's Money Bag", icon: '💰', type: 'trophy', desc: "Stone's fat bag of gold coins. Proof that you beat the richest pirate of all!" },
+  billionCutlass: { name: 'Billionaire Cutlass', icon: '🗡️', type: 'weapon', dmg: 32, reach: 44, cd: 0.26, desc: 'A pure GOLD pirate cutlass. Dropped by Pirate Billionaires (rare).' },
+  goldenRevolver: { name: 'Golden Revolver', icon: '🔫', type: 'weapon', gun: 'gold', dmg: 34, reach: 0, range: 720, cd: 0.4, desc: 'A shiny gold revolver that shoots gold bullets. KA-CHING! Dropped by Pistol Billionaires (rare).' },
+  stonesSaber:  { name: "Stone's Golden Saber", icon: '⚔️', type: 'weapon', dmg: 34, reach: 50, cd: 0.28, splash: true, desc: "Stone's giant golden saber covered in jewels. Every hit SPLASHES gold on the enemies around! Stone drops it half of the time." },
   memeHammer:   { name: 'Golden Bonk Hammer', icon: '🔨', type: 'weapon', dmg: 31, reach: 48, cd: 0.3, splash: true, slam: true, desc: "rip_cinqrat's GIANT golden squeaky hammer. Every hit BONKS and slams the ground! The Raid Boss rip_cinqrat drops it." },
   sharkmanKarate: { name: 'Sharkman Karate', icon: '🦈', type: 'style', dmg: 42, reach: 34, cd: 0.22, desc: 'The ocean\'s strongest fighting style: a better Ocean Kung Fu! Fight like a GREAT WHITE SHARK. Taught by Fishynaka the Reformed on Forgotten Island: 1,000,000,000 acorns, and you must beat 500 enemies with Ocean Kung Fu first.' },
   oceanBadge:   { name: 'Ocean Badge',    icon: '🔱', type: 'item',   desc: 'A silver trident badge from an Ocean Soldier\'s armor. Dropped by Ocean Soldiers on Forgotten Island.' },
@@ -5386,6 +5441,7 @@ const DROPS = {
   crab: [['crabClaw', 0.3]], monkey: [['banana', 0.35]], gorilla: [['gorillaFur', 0.3]],
   lavaBandit: [['lavaRock', 0.3], ['magmaDagger', 0.08]], lavaSpy: [['lavaRock', 0.45], ['spyKnife', 0.06]], magmaGeneral: [['magmaBadge', 1], ['magmaSword', 0.5]],
   vampire: [['vampireFang', 0.35], ['vampireBlade', 0.08]], zombie: [['oldBone', 0.45], ['zombieCleaver', 0.06]], mrUndead: [['undeadHat', 1], ['ghostCutlass', 0.5]],
+  pirateBillionaire: [['goldDoubloon', 0.4], ['billionCutlass', 0.07]], pistolBillionaire: [['goldChain', 0.4], ['goldenRevolver', 0.06]], stone: [['stoneMoneyBag', 1], ['stonesSaber', 0.5]],
   oceanSoldier: [['oceanBadge', 0.4], ['tideSpear', 0.07]], waterFighter: [['waterBead', 0.4], ['aquaSaber', 0.06]], tideKeeper: [['keeperShell', 1], ['tideTrident', 0.5]],
   arcticWarrior: [['arcticBadge', 0.4], ['arcticSword', 0.07]], snowLurker: [['lurkerFur', 0.4], ['lurkerClaws', 0.06]], iceAdmiral: [['admiralStar', 1], ['admiralIceBlade', 0.5]],
   shipStowaway: [['stolenBread', 0.4], ['rustyCutlass', 0.07]], shipwright: [['shipNails', 0.4], ['shipwrightHammer', 0.06]], shipSteward: [['silverTray', 0.4], ['carvingKnife', 0.06]], shipGeneral: [['generalMedal', 0.4], ['generalSaber', 0.05]], capCursebeard: [['cursebeardHat', 1], ['cursedAnchor', 0.5]],
@@ -6327,6 +6383,8 @@ function slimeTick(dt) {
       karateTick(o, dt);
     } else if (o.kind === 'shot') {
       shotTick(o, dt);
+    } else if (o.kind === 'ebullet') {
+      ebulletTick(o, dt);
     } else if (o.kind === 'ripbonk') {
       ripBonkTick(o, dt);
     } else if (o.kind === 'iceage') {
@@ -6698,6 +6756,134 @@ function memeFormAttack(o, dt, P) {   // the Meme Lord attacks by himself: laugh
     for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2, f = memeFrog(); f.scale.setScalar(1.4); myShot(f, p.x, p.h + 120, p.y, e.x + Math.cos(a) * 90, e.y + Math.sin(a) * 90, { dur: 0.45, arc: 140, r: 80, dmg: 5, delay: i * 0.05, cols: MEME_COLS }); }
   }
 }
+// ================= 💰 THE THIRD SEA: Billionaire Town (the designer's design: a TOWN of rich pirates). Beat rip_cinqrat to open the way!
+function coinMesh(s = 1) {          // a big gold coin with a $ on it
+  const g = new THREE.Group(), gold = flatMat(0xffd600, { metalness: 0.85, roughness: 0.25 });
+  addTo(g, new THREE.CylinderGeometry(14, 14, 3, 20).rotateX(Math.PI / 2), gold, 0, 0, 0);
+  addTo(g, new THREE.BoxGeometry(3, 14, 1), flatMat(0xff8f00), 0, 0, 2); addTo(g, new THREE.TorusGeometry(4, 1.2, 4, 10, Math.PI * 1.3), flatMat(0xff8f00), 0, 2.5, 2); addTo(g, new THREE.TorusGeometry(4, 1.2, 4, 10, Math.PI * 1.3), flatMat(0xff8f00), 0, -2.5, 2).rotation.z = Math.PI;
+  g.scale.setScalar(s); return g;
+}
+function billion3D(a) {             // Billionaire Town's places
+  const g = new THREE.Group(), c = areaPos(a); g.position.set(c.x, 2, c.y);
+  const marble = flatMat(0xfafafa), marble2 = flatMat(0xe0e0e0), gold = flatMat(0xffd600, { metalness: 0.8, roughness: 0.25 }), wood = flatMat(0x6d4c41), road = flatMat(0x9e9e9e);
+  if (a.style === 'town') {         // the town: grey streets, lamp posts, palm trees in gold pots, and a GOLD FOUNTAIN in the middle
+    addTo(g, new THREE.CylinderGeometry(a.r * 0.95, a.r * 0.95, 3, 48), road, 0, 1.5, 0);
+    for (const [w, d] of [[a.r * 1.8, 60], [60, a.r * 1.5]]) addTo(g, new THREE.BoxGeometry(w, 1, d), flatMat(0x757575), 0, 3.4, 0);
+    addTo(g, new THREE.CylinderGeometry(110, 120, 14, 32), marble, 0, 7, 0); addTo(g, new THREE.CylinderGeometry(100, 100, 3, 32), waterMat(0x4fc3f7, 0.7), 0, 14, 0);
+    addTo(g, new THREE.CylinderGeometry(14, 22, 60, 12), gold, 0, 40, 0); addTo(g, new THREE.CylinderGeometry(50, 30, 10, 20), gold, 0, 72, 0);
+    const top = coinMesh(2.4); top.position.set(0, 110, 0); top.userData.spinY = 1.2; g.add(top);   // a giant spinning gold coin on top
+    for (let i = 0; i < 6; i++) { const an = i / 6 * Math.PI * 2; addTo(g, new THREE.CylinderGeometry(3, 6, 80, 8, 1, true), waterMat(0x81d4fa, 0.55), Math.cos(an) * 38, 50, Math.sin(an) * 38).rotation.set(Math.sin(an) * 0.6, 0, -Math.cos(an) * 0.6); }   // water jets
+    for (let i = 0; i < 12; i++) { const an = i / 12 * Math.PI * 2 + 0.26, x = Math.cos(an) * 230, z = Math.sin(an) * 230;
+      addTo(g, new THREE.CylinderGeometry(2.5, 3, 90, 6), flatMat(0x212121), x, 45, z); addTo(g, new THREE.SphereGeometry(8, 8, 6), new THREE.MeshBasicMaterial({ color: 0xfff59d }), x, 94, z); }   // lamp posts
+  } else if (a.style === 'harbor') {   // 🏴‍☠️ Billionaire Harbor: a gold dock and a HUGE golden pirate ship
+    addTo(g, new THREE.CylinderGeometry(a.r * 0.85, a.r * 0.85, 4, 40), flatMat(0xd7ccc8), 0, 2, 0);
+    addTo(g, new THREE.BoxGeometry(80, 8, 360), wood, -a.r * 0.4, 6, 0);
+    const sh = new THREE.Group(); sh.position.set(a.r * 0.25, 0, -40); sh.rotation.y = 0.4; g.add(sh);
+    addTo(sh, new THREE.BoxGeometry(110, 50, 300), flatMat(0x4e342e), 0, 30, 0); addTo(sh, new THREE.BoxGeometry(114, 8, 304), gold, 0, 56, 0);
+    for (const z of [-80, 40]) { addTo(sh, new THREE.CylinderGeometry(4, 5, 200, 8), wood, 0, 150, z); addTo(sh, new THREE.PlaneGeometry(120, 90), flatMat(0xffd600, { side: THREE.DoubleSide }), 0, 170, z).material.side = THREE.DoubleSide; }   // gold sails!
+    addTo(sh, new THREE.BoxGeometry(60, 40, 4), flatMat(0x212121, { side: THREE.DoubleSide }), 0, 270, -80); { const cn = coinMesh(1.2); cn.position.set(0, 270, -77); sh.add(cn); }
+    for (let i = 0; i < 8; i++) { const ch = new THREE.Group(); ch.position.set(rand(-a.r * 0.6, a.r * 0.6), 4, rand(a.r * 0.1, a.r * 0.6)); g.add(ch);   // treasure chests full of gold
+      addTo(ch, new THREE.BoxGeometry(34, 22, 22), wood, 0, 11, 0); addTo(ch, new THREE.BoxGeometry(36, 4, 24), gold, 0, 22, 0); addTo(ch, new THREE.SphereGeometry(16, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), gold, 0, 22, 0); }
+  } else if (a.style === 'mansions') {   // 🔫 Mansion Hill: white mansions with gold roofs, swimming pools and fancy gates
+    addTo(g, new THREE.CylinderGeometry(a.r * 0.85, a.r * 0.85, 4, 40), flatMat(0x9ccc65), 0, 2, 0);
+    for (let i = 0; i < 3; i++) { const an = i / 3 * Math.PI * 2 + 0.5, x = Math.cos(an) * a.r * 0.52, z = Math.sin(an) * a.r * 0.52, m = new THREE.Group(); m.position.set(x, 0, z); m.rotation.y = Math.atan2(-x, -z); g.add(m);
+      addTo(m, new THREE.BoxGeometry(150, 80, 90), marble, 0, 40, 0); addTo(m, new THREE.ConeGeometry(110, 50, 4), gold, 0, 105, 0).rotation.y = Math.PI / 4;
+      for (let k = 0; k < 4; k++) addTo(m, new THREE.CylinderGeometry(5, 5, 80, 8), marble2, -54 + k * 36, 40, 50);
+      addTo(m, new THREE.BoxGeometry(80, 3, 50), waterMat(0x29b6f6, 0.8), 0, 3, 95); addTo(m, new THREE.BoxGeometry(88, 4, 58), marble2, 0, 1.5, 95); }   // a swimming pool
+  } else if (a.style === 'vault') {   // 💰 STONE'S GOLDEN VAULT: a giant round vault door, mountains of gold coins and gold bars
+    addTo(g, new THREE.CylinderGeometry(a.r * 0.85, a.r * 0.85, 6, 40), flatMat(0x424242), 0, 3, 0);
+    const vb = new THREE.Group(); vb.position.set(0, 0, -a.r * 0.62); g.add(vb);
+    addTo(vb, new THREE.BoxGeometry(320, 220, 60), flatMat(0x616161), 0, 110, 0); addTo(vb, new THREE.CylinderGeometry(90, 90, 16, 32).rotateX(Math.PI / 2), flatMat(0x9e9e9e, { metalness: 0.8, roughness: 0.3 }), 0, 110, 34);
+    for (let i = 0; i < 6; i++) addTo(vb, new THREE.BoxGeometry(150, 8, 6), gold, 0, 110, 44).rotation.z = i / 6 * Math.PI;   // the vault door's wheel
+    for (let i = 0; i < 5; i++) { const x = rand(-a.r * 0.6, a.r * 0.6), z = rand(-a.r * 0.3, a.r * 0.5), h = rand(30, 70);   // piles of gold coins
+      addTo(g, new THREE.ConeGeometry(h * 1.3, h, 12), gold, x, h / 2 + 3, z); for (let k = 0; k < 4; k++) { const cn = coinMesh(1); cn.position.set(x + rand(-h, h), 6, z + rand(-h, h)); cn.rotation.set(Math.PI / 2, 0, rand(0, 6)); g.add(cn); } }
+    for (let i = 0; i < 10; i++) addTo(g, new THREE.BoxGeometry(30, 10, 14), gold, rand(-a.r * 0.6, a.r * 0.6), 8 + (i % 3) * 10, rand(-a.r * 0.2, a.r * 0.6)).rotation.y = rand(0, 3);   // gold bars
+  }
+  return g;
+}
+function billionMesh(type, r, g, parts) {   // Billionaire Town's enemies (the designer named them, Tim drew them)
+  const skin = flatMat(0xf1c27d), black = flatMat(0x1a1a1a), gold = flatMat(0xffd600, { metalness: 0.8, roughness: 0.25 }), white = flatMat(0xfafafa);
+  const legs = (mat, boot) => { for (const sx of [-1, 1]) { addTo(g, new THREE.CapsuleGeometry(r * 0.2, r * 0.6, 2, 6), mat, sx * r * 0.3, r * 0.45, 0); addTo(g, new THREE.BoxGeometry(r * 0.4, r * 0.25, r * 0.55), boot, sx * r * 0.3, r * 0.12, r * 0.06); } };
+  const arms = (mat, x = 0.78, rad = 0.17) => { parts.armL = addTo(g, new THREE.CapsuleGeometry(r * rad, r * 0.8, 2, 6), mat, -r * x, r * 1.45, 0); parts.armR = addTo(g, new THREE.CapsuleGeometry(r * rad, r * 0.8, 2, 6), mat, r * x, r * 1.45, 0); };
+  const hand = () => { const h = new THREE.Group(); h.position.set(0, -r * 0.5, 0); parts.armR.add(h); return h; };
+  const chain = (y) => { addTo(g, new THREE.TorusGeometry(r * 0.42, r * 0.05, 6, 18).rotateX(Math.PI / 2.6), gold, 0, y, r * 0.1); const cn = coinMesh(r / 40); cn.position.set(0, y - r * 0.3, r * 0.52); g.add(cn); };   // a fat gold chain with a coin
+  if (type === 'pirateBillionaire') {   // a pirate in a fancy purple coat with gold trim, a tricorn hat with a gold feather, gold chains, gold teeth and a golden cutlass
+    const coat = flatMat(0x6a1b9a);
+    parts.body = addTo(g, new THREE.CapsuleGeometry(r * 0.52, r * 0.8, 3, 8), coat, 0, r * 1.35, 0);
+    addTo(g, new THREE.CylinderGeometry(r * 0.55, r * 0.7, r * 0.7, 10, 1, true), coat, 0, r * 0.85, 0).material.side = THREE.DoubleSide;
+    for (const sx of [-1, 1]) addTo(g, new THREE.BoxGeometry(r * 0.06, r * 1.2, r * 0.04), gold, sx * r * 0.2, r * 1.2, r * 0.52);
+    chain(r * 1.85);
+    addTo(g, new THREE.SphereGeometry(r * 0.42, 12, 10), skin, 0, r * 2.42, 0);
+    addTo(g, new THREE.BoxGeometry(r * 0.3, r * 0.06, r * 0.05), gold, 0, r * 2.28, r * 0.4);   // gold teeth!
+    for (const sx of [-1, 1]) addTo(g, new THREE.SphereGeometry(r * 0.06, 6, 6), black, sx * r * 0.15, r * 2.48, r * 0.38);
+    const hat = addTo(g, new THREE.CylinderGeometry(r * 0.75, r * 0.75, r * 0.12, 3), black, 0, r * 2.8, 0); hat.rotation.y = Math.PI / 6;
+    addTo(g, new THREE.CylinderGeometry(r * 0.38, r * 0.42, r * 0.35, 12), black, 0, r * 2.95, 0); addTo(g, new THREE.TorusGeometry(r * 0.4, r * 0.04, 4, 16).rotateX(Math.PI / 2), gold, 0, r * 2.85, 0);
+    addTo(g, new THREE.ConeGeometry(r * 0.08, r * 0.8, 5), gold, r * 0.3, r * 3.2, -r * 0.1).rotation.z = -0.5;   // a gold feather
+    legs(flatMat(0x37474f), black); arms(coat);
+    const cut = hand(); addTo(cut, new THREE.BoxGeometry(r * 0.12, r * 0.08, r * 1.6), gold, 0, 0, r * 0.8); addTo(cut, new THREE.TorusGeometry(r * 0.15, r * 0.03, 4, 10), gold, 0, 0, 0);   // a golden cutlass
+  } else if (type === 'pistolBillionaire') {   // a rich guy in a white suit, a top hat, sunglasses, a gold chain and a golden pistol
+    parts.body = addTo(g, new THREE.CapsuleGeometry(r * 0.5, r * 0.8, 3, 8), white, 0, r * 1.35, 0);
+    addTo(g, new THREE.BoxGeometry(r * 0.2, r * 0.7, r * 0.05), flatMat(0xc62828), 0, r * 1.45, r * 0.5);   // a red tie
+    chain(r * 1.8);
+    addTo(g, new THREE.SphereGeometry(r * 0.42, 12, 10), skin, 0, r * 2.42, 0);
+    addTo(g, new THREE.BoxGeometry(r * 0.6, r * 0.13, r * 0.08), black, 0, r * 2.48, r * 0.38);   // sunglasses
+    addTo(g, new THREE.CylinderGeometry(r * 0.62, r * 0.62, r * 0.06, 16), black, 0, r * 2.78, 0); addTo(g, new THREE.CylinderGeometry(r * 0.36, r * 0.36, r * 0.6, 16), black, 0, r * 3.08, 0);   // a tall top hat
+    addTo(g, new THREE.CylinderGeometry(r * 0.37, r * 0.37, r * 0.1, 16), gold, 0, r * 2.86, 0);
+    legs(white, black); arms(white);
+    const gun = hand(); addTo(gun, new THREE.BoxGeometry(r * 0.12, r * 0.3, r * 0.16), gold, 0, -r * 0.1, r * 0.1); addTo(gun, new THREE.CylinderGeometry(r * 0.06, r * 0.07, r * 0.55, 8).rotateX(Math.PI / 2), gold, 0, r * 0.05, r * 0.35);   // a golden pistol
+  } else {                         // STONE: the RICHEST pirate of all. A giant red-and-gold captain's coat with fur, a huge hat with a gold crown, a grey stone beard, a gold hook, rings, and a money bag
+    const red = flatMat(0xb71c1c), fur = flatMat(0xfff8e1), grey = flatMat(0x9e9e9e);
+    parts.body = addTo(g, new THREE.CapsuleGeometry(r * 0.6, r * 0.85, 3, 10), red, 0, r * 1.4, 0);
+    addTo(g, new THREE.CylinderGeometry(r * 0.62, r * 0.85, r * 0.9, 12, 1, true), red, 0, r * 0.85, 0).material.side = THREE.DoubleSide;
+    addTo(g, new THREE.TorusGeometry(r * 0.6, r * 0.14, 8, 18).rotateX(Math.PI / 2), fur, 0, r * 1.95, 0);   // a fur collar
+    for (let i = 0; i < 5; i++) addTo(g, new THREE.SphereGeometry(r * 0.06, 6, 6), gold, 0, r * (1.0 + i * 0.18), r * 0.6);   // gold buttons
+    chain(r * 1.7); chain(r * 1.55);
+    addTo(g, new THREE.SphereGeometry(r * 0.46, 14, 12), skin, 0, r * 2.45, 0);
+    addTo(g, new THREE.ConeGeometry(r * 0.38, r * 0.8, 10).rotateX(Math.PI), grey, 0, r * 2.05, r * 0.3);   // a big grey STONE beard
+    for (const sx of [-1, 1]) addTo(g, new THREE.SphereGeometry(r * 0.07, 6, 6), black, sx * r * 0.16, r * 2.52, r * 0.42);
+    addTo(g, new THREE.BoxGeometry(r * 0.3, r * 0.05, r * 0.04), black, 0, r * 2.66, r * 0.42).rotation.z = 0.2;
+    addTo(g, new THREE.CylinderGeometry(r * 0.95, r * 0.95, r * 0.14, 3), black, 0, r * 2.88, 0).rotation.y = Math.PI / 6;   // a HUGE hat...
+    addTo(g, new THREE.CylinderGeometry(r * 0.45, r * 0.5, r * 0.45, 14), black, 0, r * 3.05, 0);
+    const cr = new THREE.Group(); cr.position.set(0, r * 3.3, 0); g.add(cr);   // ...with a gold crown on top
+    for (let i = 0; i < 7; i++) { const an = i / 7 * Math.PI * 2; addTo(cr, new THREE.ConeGeometry(r * 0.07, r * 0.3, 4), gold, Math.cos(an) * r * 0.4, 0, Math.sin(an) * r * 0.4); }
+    addTo(cr, new THREE.TorusGeometry(r * 0.42, r * 0.05, 6, 16).rotateX(Math.PI / 2), gold, 0, -r * 0.12, 0);
+    legs(flatMat(0x212121), black); arms(red, 0.88, 0.2);
+    const hk = hand(); addTo(hk, new THREE.TorusGeometry(r * 0.18, r * 0.05, 6, 12, Math.PI * 1.4), gold, 0, -r * 0.2, 0);   // a gold hook
+    const bag = new THREE.Group(); bag.position.set(0, -r * 0.6, 0); parts.armL.add(bag);   // a fat money bag
+    addTo(bag, new THREE.SphereGeometry(r * 0.32, 12, 10), flatMat(0x8d6e63), 0, 0, 0); addTo(bag, new THREE.CylinderGeometry(r * 0.08, r * 0.12, r * 0.15, 8), flatMat(0x5d4037), 0, r * 0.32, 0);
+    const dl = coinMesh(r / 60); dl.position.set(0, 0, r * 0.32); bag.add(dl);
+    parts.coins = []; for (let i = 0; i < 6; i++) { const cn = coinMesh(r / 45); g.add(cn); parts.coins.push(cn); }   // gold coins flying around him
+  }
+}
+// Pistol Billionaires SHOOT gold bullets at you
+function pistolTick(e, dt) {
+  const p = player; e.shoot = (e.shoot ?? rand(1, 2)) - dt;
+  if (e.shoot > 0 || dist(e, p) > 520 || !sameLevel(e)) return;
+  e.shoot = 2;
+  const m = new THREE.Mesh(new THREE.SphereGeometry(4, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffd600 })), d = dist(e, p) || 1;
+  m.position.set(e.x, platH(e.x, e.y) + e.r * 1.5, e.y); scene.add(m);
+  slimeFx.push({ kind: 'ebullet', mesh: m, x: e.x, y: e.y, vx: (p.x - e.x) / d * 600, vy: (p.y - e.y) / d * 600, left: 560, life: 2, dmg: Math.round(e.def.dmg * 0.6), e });
+  floatText('BANG!', e.x, e.y, '#ffd600', e.r * 3); burst(e.x, e.y, ['#ffd600', '#ffffff'], 6, 80, e.r * 1.5);
+}
+function ebulletTick(o, dt) {
+  const p = player; o.x += o.vx * dt; o.y += o.vy * dt; o.left -= Math.hypot(o.vx, o.vy) * dt; o.mesh.position.x = o.x; o.mesh.position.z = o.y;
+  if (Math.random() < 0.5) burst(o.x, o.y, ['#ffd600'], 1, 20, o.mesh.position.y);
+  if (Math.hypot(p.x - o.x, p.y - o.y) < p.r + 8 && Math.abs(p.h + 26 - o.mesh.position.y) < 50 && !(p.invis > 0) && !(p.god > 0) && !p.boat) {
+    o.life = 0; p.hp -= o.dmg; p.hurt = 0.3; floatText(`-${o.dmg}`, p.x, p.y, '#ff8a80', 50); }
+  else if (o.left <= 0) o.life = 0;
+}
+function stoneVisual(e) {           // Stone's gold coins circle around him
+  const P = e.mesh && e.mesh.userData.parts; if (!P || !P.coins) return;
+  P.coins.forEach((c, i) => { const a = clock * 2 + i / 6 * Math.PI * 2; c.position.set(Math.cos(a) * e.r * 1.3, e.r * (1.6 + 0.3 * Math.sin(clock * 3 + i)), Math.sin(a) * e.r * 1.3); c.rotation.y = clock * 4; });
+}
+function goThirdSea() {             // the portal in the Meme Raid Arena: off to the Third Sea!
+  const j = ISLANDS.findIndex(il => il.sea === 3);
+  if (save.level < ISLANDS[j].levelToGo) { standByPortal(); toast(`🔒 The Third Sea needs level ${ISLANDS[j].levelToGo}. Come back when you're stronger!`, '#ffcc80', 4); return; }
+  crossSea(j, `💰 Welcome to the THIRD SEA! This is ${ISLANDS[j].name}, a whole town of RICH pirates! Talk to ${npcName()} at the dock.`);
+}
+function goRaidIsland() {           // the portal in Billionaire Town: back to Raid Island in the Second Sea
+  crossSea(ISLANDS.findIndex(il => il.raidIsl), '😈 Back to Raid Island! The portal stays open, so you can go back to the Third Sea any time.');
+}
 // ================= 😈 RAID ISLAND (the designer's design): the LAST island of the Second Sea. The raid boss rip_cinqrat (lv 1500) has the AWAKENED MEME scroll
 // Tim made up: how he looks, his arena, his drop (the Bonk Hammer), and that he turns into the MEME LORD when he's down to half health.
 function raidIsland3D(a) {
@@ -6816,7 +7002,7 @@ function portalMove(k, p, fx, fy) {
     toast('🌌 OTHERWORLD DIMENSION!', '#e040fb', 1.5);
   } else if (k === 'c') {          // Teleport: pick any island and zoom there through a portal (normal islands first, then the Special ones)
     tpFrom = { x: p.x, y: p.y }; shopMode = 'tp'; closeTalk(); $('inv').hidden = true; $('shop').hidden = false;
-    $('shopBody').innerHTML = `<h2>🗺️ Teleport</h2><div class="mats">👑 Pick an island in the ${seaOf(save.island) === 2 ? 'Second' : 'First'} Sea. A portal takes you to its dock!</div>` +
+    $('shopBody').innerHTML = `<h2>🗺️ Teleport</h2><div class="mats">👑 Pick an island in the ${['', 'First', 'Second', 'Third'][seaOf(save.island)] || 'First'} Sea. A portal takes you to its dock!</div>` +
       tpList(false, seaOf(save.island)) + (ISLANDS.some((il, j) => il.special && seaOf(j) === seaOf(save.island)) ? `<h3 style="margin:14px 0 6px;color:#e040fb">💀 Special</h3>` + tpList(true, seaOf(save.island)) : '');   // (the designer's rule: only islands in the sea you're in)
   } else if (k === 'v') {          // Portal Blade: a giant glowing blade swings out of a portal
     const g = new THREE.Group(), pm = portalMesh(40); pm.position.set(0, 60, 40); g.add(pm);
@@ -11729,7 +11915,7 @@ function guideArrive() {
 function guideTarget() {             // where the arrow points, and a little hint for HOW to get there
   const j = save.guide; if (j == null || !ISLANDS[j] || j === save.island) return null;
   const T = ISLANDS[j], here = isl(), lower = lowerSkyIndex();
-  if (seaOf(j) !== seaOf(save.island) || here.trial) return { hint: `${T.name} is in the ${seaOf(j) === 2 ? 'Second' : 'First'} Sea` };
+  if (seaOf(j) !== seaOf(save.island) || here.trial) return { hint: `${T.name} is in the ${['', 'First', 'Second', 'Third'][seaOf(j)] || 'First'} Sea` };
   if (T.upper) { if (here.mid) return Object.assign(padPos(), { hint: 'Step on the blue Teleport Pad!' }); if (here.sky) return { hint: 'Fly UP through the clouds!' }; return Object.assign(islandCenter(lower), { hint: 'Sail to the Lower Skylands, then fly up!' }); }
   if (T.mid) { if (here.sky) return { hint: 'Fly UP through the clouds!' }; return Object.assign(islandCenter(lower), { hint: 'Sail to the Lower Skylands, then fly up!' }); }
   if (here.mid) return { hint: 'Jump off the cloud to go back down!' };
@@ -11782,7 +11968,7 @@ function hk3D() {                    // a sporty guy in a blue-and-yellow volley
   addTo(ball, new THREE.TorusGeometry(4.55, 0.9, 6, 20), yellow, 0, 0, 0); addTo(ball, new THREE.TorusGeometry(4.55, 0.9, 6, 20), blue, 0, 0, 0).rotation.y = Math.PI / 2;
   g.scale.setScalar(1.15); return g;
 }
-const hkCanGo = j => { const il = ISLANDS[j]; return !!il && !il.trial && save.level >= il.levelToGo && (seaOf(j) !== 2 || !!save.secondSea); };
+const hkCanGo = j => { const il = ISLANDS[j]; return !!il && !il.trial && save.level >= il.levelToGo && (seaOf(j) !== 2 || !!save.secondSea) && (seaOf(j) !== 3 || !!save.thirdSea); };
 function hkHome() {                 // the designer's rule: you can't go home to an island that's TOO STRONG for you. Then you go to the best island you can grind on
   if (save.home != null && hkCanGo(save.home)) return save.home;
   let best = 0; ISLANDS.forEach((il, j) => { if (hkCanGo(j) && !il.special && il.levelToGo >= ISLANDS[best].levelToGo) best = j; }); return best;
@@ -12693,6 +12879,7 @@ function prophetSecondSea(justWon) {   // you beat Aeon: you may go to the Secon
 let seaPortal = null, seaPortalCd = 0;
 window.__seaPortalPos = () => seaPortalPos();   // (for testing)
 function seaPortalPos() {             // a little way inland from the Prophet
+  if (isl().raidIsl) return { x: CX, y: CY - 0.3 * RY + 300 };   // Raid Island: in the Meme Raid Arena
   const n = npcPos(), dx = CX - n.x, dy = CY - n.y, d = Math.hypot(dx, dy) || 1;
   return { x: n.x + dx / d * 120, y: n.y + dy / d * 120 };
 }
@@ -12736,7 +12923,7 @@ function makePortal() {
   const n = npcPos(); seaPortal.rotation.y = Math.atan2(n.x - pp.x, n.y - pp.y);   // facing the Prophet
   seaPortal.userData.island = save.island; seaPortal.userData.born = -99; scene.add(seaPortal);
 }
-const portalHere = () => (isl().prophet && save.secondSea) || !!isl().portalBack;   // Prophet's Isle (once unlocked) and Gem Harbor have a sea portal
+const portalHere = () => (isl().prophet && save.secondSea) || !!isl().portalBack || (isl().raidIsl && !!save.thirdSea) || !!isl().portalBack3;   // (+ Raid Island once you beat rip_cinqrat, and Billionaire Town)   // Prophet's Isle (once unlocked) and Gem Harbor have a sea portal
 function prophetPortalTick() {     // keep the portal open, spin it, and step through it
   if (seaPortal && (seaPortal.userData.island !== save.island || !portalHere())) { scene.remove(seaPortal); seaPortal = null; }
   if (!portalHere()) return;
@@ -12752,7 +12939,7 @@ function prophetPortalTick() {     // keep the portal open, spin it, and step th
     const fl = $('scrollFlash'); fl.style.transition = 'none'; fl.style.background = 'rgba(179,136,255,.9)'; fl.style.opacity = 1;
     requestAnimationFrame(() => { fl.style.transition = 'opacity 1s'; fl.style.opacity = 0; });
     burst(player.x, player.y, ['#b388ff', '#40c4ff', '#ffffff'], 40, 220, 30);
-    if (isl().prophet) goSecondSea(); else goFirstSea();
+    if (isl().prophet) goSecondSea(); else if (isl().raidIsl) goThirdSea(); else if (isl().portalBack3) goRaidIsland(); else goFirstSea();
   }
 }
 function standByPortal() {         // put you down in front of the portal, facing the dock
@@ -12869,12 +13056,13 @@ function renderPanel() {
     const btn = here ? '<button disabled>📍 Here</button>'
       : isl().trial ? '<span class="tag lock">✨ Finish the trial first</span>'
       : it.sea === 2 && !save.secondSea ? '<span class="tag lock">🔮 Beat Aeon first</span>'
-      : ok && seaOf(i) !== seaOf(save.island) ? '<span class="tag">🌀 Through the Prophet\'s portal</span>'
+      : it.sea === 3 && !save.thirdSea ? '<span class="tag lock">😈 Beat rip_cinqrat first</span>'
+      : ok && seaOf(i) !== seaOf(save.island) ? `<span class="tag">🌀 Through ${seaOf(i) === 3 || seaOf(save.island) === 3 ? 'the Raid Island portal' : 'the Prophet\'s portal'}</span>`
       : ok && it.upper ? '<span class="tag">🔵 Teleport Pad in Middle Skylands</span>'
       : ok && it.mid ? '<span class="tag">🪂 Fly up from Lower Skylands</span>'
       : ok ? '<span class="tag">⛵ Sail there by ship</span>'
       : `<button disabled>🔒 Lv ${it.levelToGo}</button>`;
-    return (it.sea === 2 && seaOf(i - 1) !== 2 ? '<div class="row" style="background:rgba(64,196,255,.15);color:#80d8ff;font-weight:800"><span>🌊 The Second Sea</span></div>' : '') + `<div class="row ${here ? 'active' : ''}"><span>${i + 1}. ${it.name}${save.bosses[i] ? ' 👑' : ''}</span>${btn}</div>`;
+    return (it.sea === 3 && seaOf(i - 1) !== 3 ? '<div class="row" style="background:rgba(255,214,0,.15);color:#ffd600;font-weight:800"><span>💰 The Third Sea</span></div>' : '') + (it.sea === 2 && seaOf(i - 1) !== 2 ? '<div class="row" style="background:rgba(64,196,255,.15);color:#80d8ff;font-weight:800"><span>🌊 The Second Sea</span></div>' : '') + `<div class="row ${here ? 'active' : ''}"><span>${i + 1}. ${it.name}${save.bosses[i] ? ' 👑' : ''}</span>${btn}</div>`;
   }).join('') + `<div class="row" style="opacity:.5"><span>${ISLANDS.filter(it => !it.trial).length + 1}. More islands coming soon…</span><span class="tag">🔒</span></div>`);
 }
 
