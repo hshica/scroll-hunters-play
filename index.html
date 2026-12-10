@@ -1830,7 +1830,8 @@ function update(dt) {
   if (p.boat) { if (steerShip(dt, ml ? mx / ml : 0, ml ? my / ml : 0)) return; }   // true = we just arrived at a new island
   else if (ml > 0) {
     mx /= ml; my /= ml;
-    const sp = (p.flying ? (p.phx === 2 ? 480 : 380) : p.surf ? (p.surf.fire ? 580 : p.surf.kick ? 540 : p.surf.wax ? 440 : 480) : p.swimming ? 170 : hasAbil('legAura') ? 360 : 240) * dt;   // Leg Aura: run 50% faster   // swimming is a bit slower   // the glass airplane and the slime tide are faster than walking   // the glass airplane is faster than walking
+    const sp = (p.flying ? (save.power === 'meme' ? 1900 : p.phx === 2 ? 480 : 380) :   // (the Duck Ride says 23,543,668... really it's 5x faster than flying)
+                p.surf ? (p.surf.fire ? 580 : p.surf.kick ? 540 : p.surf.wax ? 440 : 480) : p.swimming ? 170 : hasAbil('legAura') ? 360 : 240) * dt;   // Leg Aura: run 50% faster   // swimming is a bit slower   // the glass airplane and the slime tide are faster than walking   // the glass airplane is faster than walking
     // you can walk somewhere if it's on the island and not a wall that is too high to step up
     // you can swim (or fly) out into the sea, but not forever: far out the sea is too rough (sail with the Islands list instead)
     // riding your power (flying or surfing), you can cross the whole sea to the next island!
@@ -5560,6 +5561,13 @@ const POWERS = {
     v: { name: '1 2 3 Baboom',      icon: '💥', cd: 9 },
     y: { name: 'Combo Wombo',       icon: '🌀', cd: 35 },
   } },
+  meme: { name: 'Meme', icon: '🤪', admin: true, moves: {   // 👑 an ADMIN scroll (the designer's idea, Tim made up the moves)
+    z: { name: 'Bonk Hammer',       icon: '🔨', cd: 6 },
+    x: { name: 'Frog Party',        icon: '🐸', cd: 9 },
+    c: { name: 'Duck Ride',         icon: '🦆', cd: 1 },    // the designer: ride a duck at speed 23,543,668!
+    v: { name: 'Meme Lord Form',    icon: '👑', cd: 3 },    // the designer: an OVERPOWERED transformation (V again = back to normal)
+    y: { name: 'Meme Storm',        icon: '🌪️', cd: 25 },
+  } },
   portal: { name: 'Portal', icon: '🌀', admin: true, moves: {   // 👑 an ADMIN scroll: only admins know about it
     z: { name: 'Gravital Levitation',  icon: '🪐', cd: 10 },
     x: { name: 'Otherworld Dimension', icon: '🌌', cd: 14 },
@@ -5785,6 +5793,7 @@ const AWAKEN = {
   wax:     { z: 'Candle Prison',          x: 'Molten Wax Meteors',       c: 'Wax Hyper Cycle',       v: 'Hallelujah Inferno',  y: 'Wax Cathedral' },
   coal:    { z: 'Supervolcano of Coal',   x: 'Coal Titan',               c: 'Coal Express',          v: 'Black Diamond Thunder', y: 'Everest of Coal' },
   karate:  { z: 'Mountain Mega Chop',     x: 'Ultra Hyper Beam',         c: 'Meteor Kick',           v: '1 2 3 4 5 MEGA Baboom', y: 'Combo Wombo Supremo' },
+  meme:    { z: 'MEGA BONK of Doom',      x: 'Frog Disco Party',         c: 'Golden Duck Ride',      v: 'Supreme Meme Lord',       y: 'Meme Apocalypse' },
   portal:  { z: 'Black Hole Levitation',  x: 'Infinite Dimension',       c: 'Warp Gate',             v: 'Dimension Slicer',    y: 'God of the Universe' },
   rocket:  { z: 'Planet Crash Landing',   x: 'Galaxy Maneuver',          c: '4 Rocket Deport',       v: 'Supernova Rocket',    y: 'Rocket Armada' },
   flame:   { z: 'Phoenix Bullets',        x: 'Inferno Haven',            c: 'Phoenix Dive',          v: 'Sun Bomb',            y: 'Phoenix Rebirth Blaze' },
@@ -5824,7 +5833,7 @@ const awakened = (pw, k) => !!((save.awk || {})[pw] || {})[k];
 const moveName = (pw, k) => awakened(pw, k) && AWAKEN[pw] ? AWAKEN[pw][k] : POWERS[pw].moves[k].name;
 const awkTag = pw => { const n = MOVE_KEYS.filter(k => awakened(pw, k)).length; return n ? ` <span style="color:#ffd54f;font-weight:800;font-size:12px;text-shadow:0 0 6px #ffab00">✨ AWAKENED${n < 5 ? ` (${n}/5)` : ''}</span>` : ''; };   // the gold tag in the Perm Shop
 const awkPrice = pw => AWK_PRICE[rarityOf(pw) || 'Common'] || 20000;
-const SCROLL_POWERS = { Common: ['glass', 'slime', 'wax', 'coal', 'karate', 'rocket'], Rare: ['flame', 'light', 'ice', 'gem', 'iron', 'dark', 'rubber'], Legendary: ['magma', 'music', 'thunder', 'blizzard', 'bug', 'quake', 'phoenix'], Mythical: ['gravity', 'dinosaur', 'dough', 'spirit', 'tech', 'shadow', 'creation', 'void', 'venom', 'mammoth', 'tiger', 'yeti', 'magnet', 'gas', 'kitsune'], Admin: ['portal'] };   // which powers each kind of scroll can give
+const SCROLL_POWERS = { Common: ['glass', 'slime', 'wax', 'coal', 'karate', 'rocket'], Rare: ['flame', 'light', 'ice', 'gem', 'iron', 'dark', 'rubber'], Legendary: ['magma', 'music', 'thunder', 'blizzard', 'bug', 'quake', 'phoenix'], Mythical: ['gravity', 'dinosaur', 'dough', 'spirit', 'tech', 'shadow', 'creation', 'void', 'venom', 'mammoth', 'tiger', 'yeti', 'magnet', 'gas', 'kitsune'], Admin: ['portal', 'meme'] };   // which powers each kind of scroll can give
 const MOVE_KEYS = ['z', 'x', 'c', 'v', 'y'];
 const moveCd = {};                 // seconds left before each move can be used again
 let glassFx = [], shards = [], glassGround = null;
@@ -5846,7 +5855,7 @@ function readScroll(id) {
 // ---- the scroll-reading animation ----
 // 1) a big scroll floats out in front of you and unrolls, 2) you touch it with your finger and it starts to glow,
 // 3) BLAST! a column of light in your new power's color, a flash, and the power's name in giant letters.
-const POWER_COLOR = { glass: '#80deea', slime: '#76ff03', wax: '#ffe0b2', coal: '#ff6d00', karate: '#ffd54f', rocket: '#ff9100', portal: '#00e5ff', flame: '#ff6d00', light: '#fff59d', ice: '#80d8ff', gem: '#e040fb', iron: '#b0bec5', dark: '#7c4dff', rubber: '#ff7043', magma: '#ff3d00', music: '#e040fb', thunder: '#ffeb3b', blizzard: '#b3e5fc', bug: '#e1bee7', quake: '#a1887f', phoenix: '#ff6d00', gravity: '#7c4dff', dinosaur: '#66bb6a', dough: '#ffcc80', spirit: '#84ffff', tech: '#00e676', shadow: '#7c4dff', creation: '#ffd54f', void: '#e040fb', venom: '#76ff03', mammoth: '#a1887f', tiger: '#ff9100', yeti: '#80d8ff', magnet: '#ff1744', gas: '#9ccc65', kitsune: '#448aff' };
+const POWER_COLOR = { glass: '#80deea', slime: '#76ff03', wax: '#ffe0b2', coal: '#ff6d00', karate: '#ffd54f', rocket: '#ff9100', portal: '#00e5ff', meme: '#ffeb3b', flame: '#ff6d00', light: '#fff59d', ice: '#80d8ff', gem: '#e040fb', iron: '#b0bec5', dark: '#7c4dff', rubber: '#ff7043', magma: '#ff3d00', music: '#e040fb', thunder: '#ffeb3b', blizzard: '#b3e5fc', bug: '#e1bee7', quake: '#a1887f', phoenix: '#ff6d00', gravity: '#7c4dff', dinosaur: '#66bb6a', dough: '#ffcc80', spirit: '#84ffff', tech: '#00e676', shadow: '#7c4dff', creation: '#ffd54f', void: '#e040fb', venom: '#76ff03', mammoth: '#a1887f', tiger: '#ff9100', yeti: '#80d8ff', magnet: '#ff1744', gas: '#9ccc65', kitsune: '#448aff' };
 let scrollAnim = null;
 function startScrollAnim(pw, paperGlow) {
   if (scrollAnim) { scene.remove(scrollAnim.mesh); scene.remove(scrollAnim.beam); }
@@ -5907,7 +5916,7 @@ function setPower(pw) {            // switch to a power (from a scroll, or a per
   save.equipped = 'power';                                                          // hold your new power (slot 2)
   persist(); renderHotbar();
   toast(`✨ You learned the ${POWERS[pw].icon} ${POWERS[pw].name} power! Use Z X C V Y`, '#80deea', 4.5);
-  const cols = pw === 'slime' ? SLIME_COLORS : pw === 'wax' ? WAX_COLORS : pw === 'coal' ? COAL_COLORS : pw === 'karate' ? KARATE_COLORS : pw === 'rocket' ? ROCKET_COLORS : pw === 'portal' ? PORTAL_COLORS : pw === 'flame' ? FLAME_COLORS : pw === 'light' ? LIGHT_COLORS : pw === 'ice' ? ICE_COLORS : pw === 'gem' ? GEM_COLORS : pw === 'iron' ? IRON_COLORS : pw === 'dark' ? DARK_COLORS : pw === 'magma' ? MAGMA_COLORS : pw === 'music' ? MUSIC_COLORS : pw === 'thunder' ? THUNDER_COLORS : pw === 'blizzard' ? BLIZ_COLORS : pw === 'quake' ? QUAKE_COLORS : MY_COLS[pw] ? MY_COLS[pw] : pw === 'phoenix' ? PHX_COLORS : pw === 'bug' ? BUG_COLORS : pw === 'rubber' ? RUBBER_COLORS : GLASS_COLORS;
+  const cols = pw === 'slime' ? SLIME_COLORS : pw === 'wax' ? WAX_COLORS : pw === 'coal' ? COAL_COLORS : pw === 'karate' ? KARATE_COLORS : pw === 'rocket' ? ROCKET_COLORS : pw === 'portal' ? PORTAL_COLORS : pw === 'meme' ? MEME_COLS : pw === 'flame' ? FLAME_COLORS : pw === 'light' ? LIGHT_COLORS : pw === 'ice' ? ICE_COLORS : pw === 'gem' ? GEM_COLORS : pw === 'iron' ? IRON_COLORS : pw === 'dark' ? DARK_COLORS : pw === 'magma' ? MAGMA_COLORS : pw === 'music' ? MUSIC_COLORS : pw === 'thunder' ? THUNDER_COLORS : pw === 'blizzard' ? BLIZ_COLORS : pw === 'quake' ? QUAKE_COLORS : MY_COLS[pw] ? MY_COLS[pw] : pw === 'phoenix' ? PHX_COLORS : pw === 'bug' ? BUG_COLORS : pw === 'rubber' ? RUBBER_COLORS : GLASS_COLORS;
   burst(player.x, player.y, cols, 40, 180, 40); ring(player.x, player.y, 70, cols[1], 0.7);
 }
 // ================= Perm Shop =================
@@ -6061,6 +6070,7 @@ function powerMove(k) {            // do move k of your power (usePower checks t
   if (save.power === 'karate') { karateMove(k, p, fx, fy); return; }
   if (save.power === 'rocket') { rocketMove(k, p, fx, fy); return; }
   if (save.power === 'portal') { portalMove(k, p, fx, fy); return; }
+  if (save.power === 'meme') { memeMove(k, p, fx, fy); return; }
   if (save.power === 'flame') { flameMove(k, p, fx, fy); return; }
   if (save.power === 'light') { lightMove(k, p, fx, fy); return; }
   if (save.power === 'ice') { iceMove(k, p, fx, fy); return; }
@@ -6583,6 +6593,101 @@ function coalTick(o, dt) {
 }
 // ---------------- the Karate power ----------------
 // ================= 👑 Portal power (Admin Scroll) =================
+// ================= 🤪 the MEME scroll (an ADMIN scroll, the designer's idea, Tim made up the moves). All the memes are our own silly made-up ones!
+const MEME_COLS = ['#ffeb3b', '#ff4081', '#00e5ff', '#76ff03', '#ffffff', '#ff9100'];
+function bonkHammer() {             // a GIANT squeaky cartoon hammer: a pink handle and a big yellow-and-red head
+  const g = new THREE.Group(), h = new THREE.Group(); h.position.y = 40; g.add(h);
+  addTo(h, new THREE.CylinderGeometry(7, 7, 150, 10), flatMat(0xff4081), 0, 75, 0);
+  addTo(h, new THREE.CylinderGeometry(42, 42, 120, 16).rotateZ(Math.PI / 2), flatMat(0xffeb3b), 0, 160, 0);
+  for (const sx of [-1, 1]) addTo(h, new THREE.CylinderGeometry(44, 44, 14, 16).rotateZ(Math.PI / 2), flatMat(0xff1744), sx * 56, 160, 0);
+  return g;
+}
+function memeFrog() {               // a happy little frog in cool black sunglasses
+  const g = new THREE.Group(), gr = flatMat(0x76ff03), bk = flatMat(0x111111);
+  addTo(g, new THREE.SphereGeometry(14, 12, 10), gr, 0, 0, 0).scale.set(1.2, 0.85, 1.1);
+  for (const sx of [-1, 1]) { addTo(g, new THREE.SphereGeometry(6, 8, 6), gr, sx * 7, 10, 6); addTo(g, new THREE.BoxGeometry(9, 5, 2), bk, sx * 7, 11, 11.5); addTo(g, new THREE.SphereGeometry(5, 8, 6), gr, sx * 10, -9, 6).scale.y = 0.5; }
+  addTo(g, new THREE.BoxGeometry(6, 1.4, 2), bk, 0, 11, 11.5);
+  addTo(g, new THREE.TorusGeometry(6, 1, 4, 10, Math.PI), flatMat(0xd50000), 0, 2, 13).rotation.z = Math.PI;   // a big smile
+  return g;
+}
+function bigDuck(s = 1) {           // a GIANT rubber duck
+  const g = new THREE.Group(), y = flatMat(0xffeb3b), o = flatMat(0xff9100);
+  addTo(g, new THREE.SphereGeometry(40, 14, 12), y, 0, 40, 0).scale.set(1, 0.8, 1.3);
+  addTo(g, new THREE.SphereGeometry(26, 12, 10), y, 0, 85, 22);
+  addTo(g, new THREE.SphereGeometry(12, 10, 8), o, 0, 80, 48).scale.set(1.3, 0.5, 1);
+  for (const sx of [-1, 1]) addTo(g, new THREE.SphereGeometry(4.5, 8, 6), flatMat(0x111111), sx * 11, 93, 42);
+  addTo(g, new THREE.ConeGeometry(10, 22, 4).rotateX(-Math.PI / 2.4), y, 0, 60, -50);
+  g.scale.setScalar(s); return g;
+}
+function laughFace(s = 1) {         // a giant laughing face: a yellow ball with squeezed-shut eyes, a huge open mouth and happy tears
+  const g = new THREE.Group(), bk = flatMat(0x3e2723);
+  addTo(g, new THREE.SphereGeometry(40, 16, 12), flatMat(0xffd600), 0, 0, 0);
+  for (const sx of [-1, 1]) { addTo(g, new THREE.TorusGeometry(8, 2.2, 4, 10, Math.PI), bk, sx * 14, 12, 36); addTo(g, new THREE.SphereGeometry(6, 8, 6), new THREE.MeshBasicMaterial({ color: 0x40c4ff }), sx * 30, 4, 26).scale.set(0.7, 1.4, 0.7); }   // ^ ^ eyes and tears
+  const m = addTo(g, new THREE.SphereGeometry(22, 14, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), bk, 0, -2, 28); m.scale.set(1, 0.9, 0.5);   // a big laughing mouth
+  addTo(g, new THREE.BoxGeometry(34, 6, 4), flatMat(0xffffff), 0, -4, 38);
+  g.scale.setScalar(s); return g;
+}
+function memeJunk(i) {              // things that rain down in the MEME STORM: ducks, frogs, banana peels and pizza slices
+  const t = i % 4;
+  if (t === 0) return bigDuck(0.6);
+  if (t === 1) { const f = memeFrog(); f.scale.setScalar(2.4); return f; }
+  const g = new THREE.Group();
+  if (t === 2) { for (let k = 0; k < 4; k++) addTo(g, new THREE.CapsuleGeometry(7, 34, 2, 6), flatMat(0xffeb3b), Math.sin(k * 1.57) * 14, 10, Math.cos(k * 1.57) * 14).rotation.set(Math.cos(k * 1.57) * 1.1, 0, -Math.sin(k * 1.57) * 1.1); }   // a banana peel
+  else { addTo(g, new THREE.CylinderGeometry(50, 50, 6, 3, 1, false, 0, 0.9), flatMat(0xffc107), 0, 0, 0); for (let k = 0; k < 4; k++) addTo(g, new THREE.CylinderGeometry(5, 5, 7, 10), flatMat(0xd32f2f), 10 + k * 7, 1, 8 + (k % 2) * 6); }   // a pizza slice
+  return g;
+}
+function memeLordMesh() {           // 👑 the MEME LORD: a GIANT guy in a purple suit with a rainbow cape, a laughing-face head in sunglasses, a gold crown, and frogs flying around him
+  const g = new THREE.Group(), parts = {}, suit = flatMat(0x6a1b9a), gold = flatMat(0xffd600, { metalness: 0.8, roughness: 0.25 }), bk = flatMat(0x111111);
+  parts.legs = [-1, 1].map(sx => { const l = new THREE.Group(); l.position.set(sx * 14, 50, 0); g.add(l); addTo(l, new THREE.CapsuleGeometry(9, 36, 2, 8), suit, 0, -24, 0); addTo(l, new THREE.BoxGeometry(18, 10, 26), bk, 0, -48, 5); return l; });
+  addTo(g, new THREE.CapsuleGeometry(26, 40, 3, 12), suit, 0, 90, 0);
+  addTo(g, new THREE.BoxGeometry(10, 40, 2), flatMat(0xffffff), 0, 95, 25); addTo(g, new THREE.ConeGeometry(5, 26, 4).rotateX(Math.PI), flatMat(0xff1744), 0, 98, 27);   // a white shirt and a red tie
+  ['#ff1744', '#ff9100', '#ffeb3b', '#76ff03', '#00e5ff', '#d500f9'].forEach((c, i) => addTo(g, new THREE.BoxGeometry(9, 90, 2), flatMat(new THREE.Color(c).getHex(), { side: THREE.DoubleSide }), -22.5 + i * 9, 72, -27).rotation.x = 0.15);   // a RAINBOW cape
+  parts.arms = [-1, 1].map(sx => { const a = new THREE.Group(); a.position.set(sx * 34, 118, 0); g.add(a); addTo(a, new THREE.CapsuleGeometry(8, 36, 2, 8), suit, 0, -22, 0); addTo(a, new THREE.SphereGeometry(10, 10, 8), flatMat(0xffffff), 0, -46, 0); return a; });   // white cartoon gloves
+  const head = laughFace(1.15); head.position.set(0, 160, 0); g.add(head); parts.head = head;
+  addTo(head, new THREE.BoxGeometry(52, 12, 4), bk, 0, 12, 40); addTo(head, new THREE.BoxGeometry(70, 3, 3), bk, 0, 15, 40);   // cool sunglasses
+  const cr = new THREE.Group(); cr.position.set(0, 42, 0); head.add(cr);
+  addTo(cr, new THREE.CylinderGeometry(24, 24, 10, 16, 1, true), gold, 0, 0, 0).material.side = THREE.DoubleSide;
+  for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; addTo(cr, new THREE.ConeGeometry(5, 16, 4), gold, Math.cos(a) * 22, 12, Math.sin(a) * 22); addTo(cr, new THREE.SphereGeometry(3, 6, 5), new THREE.MeshBasicMaterial({ color: [0xff1744, 0x00e5ff, 0x76ff03][i % 3] }), Math.cos(a) * 22, 2, Math.sin(a) * 22 + 1); }
+  parts.orbs = []; for (let i = 0; i < 4; i++) { const f = memeFrog(); f.scale.setScalar(1.4); g.add(f); parts.orbs.push(f); }
+  g.userData.parts = parts; g.scale.setScalar(1.25); return g;
+}
+function memeFormAttack(o, dt, P) {   // the Meme Lord attacks by himself: laughing faces at everyone close, and a GIANT BONK every 2 seconds
+  const p = player;
+  P.orbs.forEach((f, i) => { const a = o.t * 2.2 + i / 4 * Math.PI * 2; f.position.set(Math.cos(a) * 80, 120 + Math.abs(Math.sin(o.t * 6 + i)) * 30, Math.sin(a) * 80); f.rotation.y = -a; });
+  P.head.rotation.z = Math.sin(o.t * 9) * 0.12;   // he can't stop laughing
+  o.atk -= dt;
+  if (o.atk <= 0) { o.atk = 0.4;
+    for (const e of nearest(p.x, p.y, 4, 560)) myShot(laughFace(0.45), p.x, p.h + 190, p.y, e.x, e.y, { target: e, dur: 0.35, arc: 70, r: 60, dmg: 7, cols: MEME_COLS }); }
+  o.big -= dt;
+  if (o.big <= 0) { o.big = 2;
+    const e = nearest(p.x, p.y, 1, 600)[0]; if (!e) return;
+    const hm = bonkHammer(); hm.scale.setScalar(1.8); hm.rotation.y = rand(0, 6.28);
+    mySlam(hm, e.x, e.y, { R: 280, dmg: 16, stun: 1.5, dur: 0.3, h0: 600, cols: MEME_COLS }); floatText('MEGA BONK!', e.x, e.y, '#ffeb3b', 200);
+    for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2, f = memeFrog(); f.scale.setScalar(1.4); myShot(f, p.x, p.h + 120, p.y, e.x + Math.cos(a) * 90, e.y + Math.sin(a) * 90, { dur: 0.45, arc: 140, r: 80, dmg: 5, delay: i * 0.05, cols: MEME_COLS }); }
+  }
+}
+function memeMove(k, p, fx, fy) {
+  if (k === 'z') {                  // Bonk Hammer: a giant squeaky hammer falls out of the sky... BONK! Everyone gets dizzy
+    const x = p.x + fx * 130, y = p.y + fy * 130, hm = bonkHammer(); hm.rotation.y = p.dir;
+    mySlam(hm, x, y, { R: 170, dmg: 9, stun: 1.5, dur: 0.35, cols: MEME_COLS });
+    floatText('BONK!', x, y, '#ffeb3b', 160); toast('🔨 BONK HAMMER!', '#ffeb3b', 1.4);
+    musicSound((ac, out, t) => { tone(ac, out, t + 0.33, 900, 0.25, { vol: 0.18, slideTo: 300 }); });
+  } else if (k === 'x') {           // Frog Party: 6 frogs in sunglasses dance around you, then hop onto your enemies and POP into confetti
+    const list = nearest(p.x, p.y, 6, 520);
+    for (let i = 0; i < 6; i++) { const e = list[i % Math.max(1, list.length)], a = i / 6 * Math.PI * 2;
+      const tx = e ? e.x : p.x + Math.cos(a) * 220, ty = e ? e.y : p.y + Math.sin(a) * 220, f = memeFrog(); f.scale.setScalar(1.6);
+      myShot(f, p.x + Math.cos(a) * 60, p.h + 10, p.y + Math.sin(a) * 60, tx, ty, { target: e, dur: 0.5, arc: 160, r: 70, dmg: 4, delay: 0.1 + i * 0.12, cols: MEME_COLS }); }
+    toast('🐸 FROG PARTY!', '#76ff03', 1.4); burst(p.x, p.y, MEME_COLS, 30, 160, 30);
+  } else if (k === 'c') {           // Duck Ride: hop on a giant rubber duck and fly at speed 23,543,668! (C again = land)
+    mythRide('meme', p); musicSound((ac, out, t) => { for (let i = 0; i < 3; i++) tone(ac, out, t + i * 0.15, 1200, 0.1, { vol: 0.12, slideTo: 1700 }); });
+  } else if (k === 'v') {           // Meme Lord Form: become the GIANT, OVERPOWERED Meme Lord (V again = back to normal)
+    myFormToggle('meme', p);
+  } else if (k === 'y') {           // MEME STORM: ducks, frogs, banana peels and pizza rain from the sky all around you
+    for (let i = 0; i < 22; i++) { const a = rand(0, Math.PI * 2), r = rand(40, 340), x = p.x + Math.cos(a) * r, y = p.y + Math.sin(a) * r, m = memeJunk(i); m.rotation.y = rand(0, 6.28);
+      mySlam(m, x, y, { R: 120, dmg: 9, delay: i * 0.12, dur: 0.45, h0: 520, cols: MEME_COLS }); }
+    toast('🌪️ MEME STORM!!!', '#ff4081', 2.5); shake = Math.max(shake, 8);
+  }
+}
 const PORTAL_COLORS = ['#7c4dff', '#00e5ff', '#e040fb', '#ffffff'];
 function tpList(special, sea = 1) {
   return ISLANDS.map((il, j) => !il.special === !special && seaOf(j) === sea ? `<div class="item"><div class="ic">${il.special ? '💀' : '🏝️'}</div><div class="info"><b>${j + 1}. ${il.name}</b><div class="mvs">Level ${il.levelToGo}+</div></div>` +
@@ -10326,7 +10431,7 @@ function renderMoves() {           // the move buttons in the bottom-left corner
 
 // ================= 🌟 The 5 MYTHICAL scrolls (the designer's idea: each one is better than the one before) =================
 // Gravity < Dinosaur < Dough < Spirit < Tech. the designer picked the names; Tim made the moves and the M1s (the designer can rename them!)
-const MY_TIER = { gravity: 1, dinosaur: 1.15, dough: 1.32, spirit: 1.52, tech: 1.75, shadow: 2.0, creation: 2.25, void: 2.5, venom: 2.8, mammoth: 3.1, tiger: 3.45, yeti: 3.8, magnet: 4.2, gas: 4.6, kitsune: 5.0 };   // how much harder each one hits
+const MY_TIER = { gravity: 1, dinosaur: 1.15, dough: 1.32, spirit: 1.52, tech: 1.75, shadow: 2.0, creation: 2.25, void: 2.5, venom: 2.8, mammoth: 3.1, tiger: 3.45, yeti: 3.8, magnet: 4.2, gas: 4.6, kitsune: 5.0, meme: 5.5 };   // how much harder each one hits
 const MY_COLS = {
   gravity:  ['#7c4dff', '#311b92', '#b388ff', '#e1bee7', '#000000'],
   dinosaur: ['#66bb6a', '#2e7d32', '#a1887f', '#ffd54f', '#ffffff'],
@@ -10342,10 +10447,11 @@ const MY_COLS = {
   yeti:     ['#80d8ff', '#ffffff', '#e1f5fe', '#40c4ff', '#b3e5fc'],
   magnet:   ['#ff1744', '#2979ff', '#b0bec5', '#ffffff', '#ff8a80'],
   gas:      ['#9ccc65', '#8e24aa', '#c5e1a5', '#ce93d8', '#ffeb3b'],
+  meme:     ['#ffeb3b', '#ff4081', '#00e5ff', '#76ff03', '#ffffff'],
   kitsune:  ['#448aff', '#ffffff', '#82b1ff', '#ff1744', '#ffd600'],
 };
 const MY_FORMS = ['dinosaur', 'spirit', 'tech', 'shadow', 'venom', 'mammoth', 'tiger', 'yeti', 'magnet', 'gas', 'kitsune'];   // these have a forever transformation on V
-const myT = () => (MY_TIER[save.power] || 1) * (myForm ? 1.35 : 1);   // transformed = everything hits 35% harder
+const myT = () => (MY_TIER[save.power] || 1) * (myForm ? (myForm.pw === 'meme' ? 3 : 1.35) : 1);   // (the Meme Lord is OVERPOWERED: 3x)   // transformed = everything hits 35% harder
 const myGlow = (c, o = 0.85) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, side: THREE.DoubleSide });
 function myHit(x, y, R, m, fx) { let n = 0; for (const e of enemies) if (!e.dead && Math.hypot(e.x - x, e.y - y) < R + e.r) { attack(e, m * myT()); if (fx) fx(e); n++; } return n; }
 function mySound(big, notes = ['C4', 'G4', 'C5']) { musicSound((ac, out, t) => { hiss(ac, out, t, big ? 1.0 : 0.4, big ? 0.24 : 0.12, 'lowpass', big ? 300 : 700); notes.forEach((nn, i) => INSTR.bell(ac, out, t + i * 0.07, freq(nn))); }); }
@@ -10528,6 +10634,7 @@ function mythMove(pw, k, p, fx, fy) {
 // ---- V for Dinosaur, Spirit and Tech: a TRANSFORMATION that lasts forever (the designer's idea). V again = back to normal ----
 let myForm = null;                 // the transformation you are in right now (or null)
 function formMesh(pw) {
+  if (pw === 'meme') return memeLordMesh();
   if (MY2.includes(pw)) return formMesh2(pw);
   const g = new THREE.Group(), parts = {};
   if (pw === 'dinosaur') {         // a GIANT T-rex
@@ -10562,7 +10669,7 @@ function formMesh(pw) {
   g.userData.parts = parts; return g;
 }
 function myFormToggle(pw, p) {
-  const nm = { dinosaur: '🦖 PRIMAL TRANSFORMATION', spirit: '👻 SPIRIT TRANSFORMATION', tech: '🤖 MECH TRANSFORMATION', shadow: '😈 SHADOW TRANSFORMATION', venom: '🐍 VENOM TRANSFORMATION', mammoth: '🦣 MAMMOTH TRANSFORMATION', tiger: '🐯 TIGER TRANSFORMATION', yeti: '🦍 YETI TRANSFORMATION', magnet: '🦾 IRON TITAN TRANSFORMATION', gas: '☁️ GAS GIANT TRANSFORMATION', kitsune: '🦊 KITSUNE TRANSFORMATION' }[pw];
+  const nm = { meme: '👑 MEME LORD TRANSFORMATION', dinosaur: '🦖 PRIMAL TRANSFORMATION', spirit: '👻 SPIRIT TRANSFORMATION', tech: '🤖 MECH TRANSFORMATION', shadow: '😈 SHADOW TRANSFORMATION', venom: '🐍 VENOM TRANSFORMATION', mammoth: '🦣 MAMMOTH TRANSFORMATION', tiger: '🐯 TIGER TRANSFORMATION', yeti: '🦍 YETI TRANSFORMATION', magnet: '🦾 IRON TITAN TRANSFORMATION', gas: '☁️ GAS GIANT TRANSFORMATION', kitsune: '🦊 KITSUNE TRANSFORMATION' }[pw];
   if (myForm) { myForm.life = 0; scene.remove(myForm.mesh); myForm = null; toast('You turn back to normal', '#cfd8dc', 1.5); burst(p.x, p.y, MY_COLS[pw], 40, 200, p.h + 40); ring(p.x, p.y, 120, MY_COLS[pw][0], 0.5); return; }
   const g = formMesh(pw); scene.add(g);
   myForm = { kind: 'myform', pw, mesh: g, t: 0, atk: 0.5, big: 2, lx: p.x, ly: p.y, walk: 0, life: 1e9 };
@@ -10570,7 +10677,7 @@ function myFormToggle(pw, p) {
   ring(p.x, p.y, 260, MY_COLS[pw][0], 0.8); ring(p.x, p.y, 160, '#ffffff', 0.6); burst(p.x, p.y, MY_COLS[pw], 80, 320, p.h + 60); shake = Math.max(shake, 12);
   const pillar = new THREE.Mesh(new THREE.CylinderGeometry(60, 70, 600, 20, 1, true), myGlow(new THREE.Color(MY_COLS[pw][0]).getHex(), 0.5)); pillar.position.set(p.x, p.h + 300, p.y); scene.add(pillar); slimeFx.push({ kind: 'tflash', mesh: pillar, t: 0, life: 0.8 });
   myHit(p.x, p.y, 260, 8, e => webbed(e, 1));
-  toast(`${nm}! Press V again to turn back`, MY_COLS[pw][0], 3); floatText(pw === 'yeti' ? 'HRRRAAAWWW!' : pw === 'magnet' ? 'MAXIMUM POLARITY!' : pw === 'gas' ? 'FSSSSSHHHH...' : pw === 'kitsune' ? 'THE NINE TAILS RISE!' : pw === 'tiger' ? 'RRROOOAAARRR!' : pw === 'shadow' ? 'THE DARKNESS AWAKENS!' : pw === 'venom' ? 'HISSSSS!' : pw === 'mammoth' ? 'PRRRAWWOOO!' : pw === 'dinosaur' ? 'ROOOAAR!' : pw === 'spirit' ? 'AWAKEN!' : 'SYSTEMS ONLINE!', p.x, p.y, MY_COLS[pw][0], 130); mySound(true, ['C3', 'G3', 'C4', 'G4']);
+  toast(`${nm}! Press V again to turn back`, MY_COLS[pw][0], 3); floatText(pw === 'meme' ? "IT'S MEME TIME!" : pw === 'yeti' ? 'HRRRAAAWWW!' : pw === 'magnet' ? 'MAXIMUM POLARITY!' : pw === 'gas' ? 'FSSSSSHHHH...' : pw === 'kitsune' ? 'THE NINE TAILS RISE!' : pw === 'tiger' ? 'RRROOOAAARRR!' : pw === 'shadow' ? 'THE DARKNESS AWAKENS!' : pw === 'venom' ? 'HISSSSS!' : pw === 'mammoth' ? 'PRRRAWWOOO!' : pw === 'dinosaur' ? 'ROOOAAR!' : pw === 'spirit' ? 'AWAKEN!' : 'SYSTEMS ONLINE!', p.x, p.y, MY_COLS[pw][0], 130); mySound(true, ['C3', 'G3', 'C4', 'G4']);
 }
 function myFormTick(o, dt) {
   const p = player, g = o.mesh, P = g.userData.parts;
@@ -10588,6 +10695,7 @@ function myFormTick(o, dt) {
   if (o.pw === 'spirit') { const mh = playerMaxHp(save.level); p.hp = Math.min(mh, p.hp + mh * 0.02 * dt); }   // the spirit heals you all the time
   if (P.head && o.pw === 'dinosaur') P.head.userData.jaw.rotation.x = Math.max(0, o.chomp || 0) * 0.9;
   o.chomp = (o.chomp || 0) - dt * 4;
+  if (o.pw === 'meme') { memeFormAttack(o, dt, P); return; }
   if (MY2.includes(o.pw)) { form2Attack(o, dt, P); return; }
   o.atk -= dt;                     // the form attacks enemies around you by itself
   if (o.atk <= 0) {
@@ -11157,6 +11265,7 @@ function mythRide(pw, p) {          // C: fly! Each Mythical scroll has its own 
   else if (pw === 'dough') { name = '🍩 Donut Ride'; const d = donutMesh(32); d.position.y = -20; g.add(d); }
   else if (pw === 'spirit') { name = '👻 Spirit Form'; addTo(g, new THREE.SphereGeometry(34, 14, 10), myGlow(0x84ffff, 0.22), 0, 22, 0);
     for (let i = 0; i < 3; i++) { const o = soulFlame(); o.scale.setScalar(0.6); g.add(o); parts.push(o); } }
+  else if (pw === 'meme') { name = '🦆 Duck Ride: SPEED 23,543,668'; const d = bigDuck(0.75); d.position.y = -64; g.add(d); parts.push(d); }   // sit on a giant rubber duck
   else if (MY2.includes(pw)) name = rideMesh2(pw, g, parts);
   else { name = '🚀 Jetpack'; addTo(g, new THREE.BoxGeometry(18, 24, 8), flatMat(0x90a4ae), 0, 24, -10);
     for (const sx of [-1, 1]) { addTo(g, new THREE.CylinderGeometry(4, 5, 20, 8), flatMat(0xeceff1), sx * 8, 20, -14); const fl = addTo(g, new THREE.ConeGeometry(5, 22, 8).rotateX(Math.PI), new THREE.MeshBasicMaterial({ color: 0x18ffff }), sx * 8, 2, -14); parts.push(fl); } }
@@ -11266,12 +11375,13 @@ function mythTick(o, dt) {
     else if (o.pw === 'dinosaur') o.parts.forEach((w, i) => { w.rotation.z = (i ? -1 : 1) * Math.sin(o.t * 8) * 0.4; });
     else if (o.pw === 'dough') o.mesh.children[0].rotation.y += dt * 2;
     else if (o.pw === 'spirit') o.parts.forEach((r, i) => { const a = o.t * 2 + i / 3 * Math.PI * 2; r.position.set(Math.cos(a) * 40, 30 + Math.sin(o.t * 4 + i) * 6, Math.sin(a) * 40); });
+    else if (o.pw === 'meme') { o.parts[0].rotation.z = Math.sin(o.t * 10) * 0.08; if (Math.random() < 0.5) burst(p.x, p.y, MEME_COLS, 2, 60, p.h - 30); }
     else if (MY2.includes(o.pw)) rideAnim2(o, dt);
     else o.parts.forEach(f => f.scale.set(1, 0.7 + Math.random() * 0.6, 1));
     o.shoot -= dt;
     if (o.shoot <= 0) { o.shoot = 0.6;
       for (const e of enemies.filter(e => !e.dead && dist(e, p) < 230 + e.r).slice(0, 3)) {
-        const m = MY2.includes(o.pw) ? rideShot2(o.pw) : o.pw === 'gravity' ? rockBall(8) : o.pw === 'dinosaur' ? new THREE.Mesh(new THREE.TorusGeometry(12, 3, 6, 16), myGlow(0x66bb6a, 0.8)) : o.pw === 'dough' ? new THREE.Mesh(new THREE.BoxGeometry(8, 3, 3), new THREE.MeshBasicMaterial({ color: [0xffeb3b, 0x40c4ff, 0xe040fb][Math.floor(rand(0, 3))] })) : o.pw === 'spirit' ? soulFlame() : missileMesh();
+        const m = o.pw === 'meme' ? memeFrog() : MY2.includes(o.pw) ? rideShot2(o.pw) : o.pw === 'gravity' ? rockBall(8) : o.pw === 'dinosaur' ? new THREE.Mesh(new THREE.TorusGeometry(12, 3, 6, 16), myGlow(0x66bb6a, 0.8)) : o.pw === 'dough' ? new THREE.Mesh(new THREE.BoxGeometry(8, 3, 3), new THREE.MeshBasicMaterial({ color: [0xffeb3b, 0x40c4ff, 0xe040fb][Math.floor(rand(0, 3))] })) : o.pw === 'spirit' ? soulFlame() : missileMesh();
         myShot(m, p.x, p.h + 10, p.y, e.x, e.y, { target: e, dur: 0.3, r: 40, dmg: 3.2, cols: MY_COLS[o.pw], stick: o.pw === 'dough', poison: o.pw === 'venom', point: o.pw === 'tech' || o.pw === 'creation' }); }
     }
   }
