@@ -1707,7 +1707,8 @@ function swing() {
   if (w.venom && hits.length) poisonE(hits, 3, w.dmg * 0.15, true);   // Venom Fang: poison!
   if (w.tusk && hits.length) for (const e of hits) if (!e.dead && !e.def.boss) { const d = dist(e, p) || 1, nx = e.x + (e.x - p.x) / d * 90, ny = e.y + (e.y - p.y) / d * 90; if (insideIsland(nx, ny)) { e.x = nx; e.y = ny; e.lx = e.x; e.ly = e.y; } }   // Mammoth Tusk: knocked flying
   if (w.dblade) darkBladeHit(p, w, hits);   // Dark Blade
-  if (w.yclub || w.mpull || w.gcloud || w.kfire) my3Swing(p, w, hits);   // the M1s of Yeti, Magnet, Gas and Kitsune
+  if (w.yclub || w.mpull || w.gcloud || w.kfire) my3Swing(p, w, hits);
+  if (w.dtal || w.crod || w.ltri) my4Swing(p, w, hits);   // the M1s of Dragon, Control and Leviathan   // the M1s of Yeti, Magnet, Gas and Kitsune
   if (w.tclaw && hits.length) { const fx = Math.sin(p.dir), fy = Math.cos(p.dir); clawMarks(p, fx, fy, ['#ff9100', '#ffffff', '#ffd54f'], 1, 45); for (const e of hits) attack(e, w.dmg * 0.4); poisonE(hits, 2, w.dmg * 0.12, true); }   // Tiger Claws: 3 slashes, and they bleed
   if (w.grav && hits.length) {     // Gravity Mace: everyone close gets PULLED into the enemy you hit
     const e = hits[0]; ring(e.x, e.y, 200, '#7c4dff', 0.4); burst(e.x, e.y, MY_COLS.gravity, 10, 140, 20);
@@ -2869,7 +2870,7 @@ function buildNpc() {
   addTo(head, new THREE.BoxGeometry(6, 1.5, 6), white, 0, 9.5, 8);                              // anchor badge
   return g;
 }
-const HELD_IDS = ['warlordTrident', 'crabKatana', 'gorillaHammer', 'waxSword', 'cyborgSpear', 'chefCutlass', 'slingshot', 'musket', 'dragonBreath', 'iceDagger', 'frostbiteBlade', 'scimitar', 'crocChomper', 'sandBlaster', 'tidebreaker', 'lightSpear', 'iceTrident', 'bayonet', 'commandSaber', 'cloudCutter', 'rulerStaff', 'monarchScepter', 'tripleKatana', 'bigento', 'ballAndChain', 'keeperBaton', 'chiefMace', 'flamingoBlade', 'gladius', 'gladiatorAxe', 'championSpear', 'magmaDagger', 'spyKnife', 'magmaSword', 'deathCane', 'darkDaggers', 'rubberFist', 'magmaSaber', 'maestroBaton', 'thunderboltBlade', 'blizzardScythe', 'silkWhip', 'heavenSpear', 'stormBlade', 'royalGreatsword', 'thunderHammer', 'pirateHook', 'lieutenantSaber', 'wellspringBlade', 'thiefDagger', 'mercAxe', 'crystalBlade', 'laserSword', 'oceanCutlass', 'captainAnchor', 'sizzleSkillet', 'sheshi', 'oneshi', 'shinzu', 'tyrantKatana', 'vampireBlade', 'zombieCleaver', 'ghostCutlass', 'yamanbagiri', 'silentSea', 'midnightBlade', 'earthHammer', 'koko', 'cdk', 'darkDagger', 'frostSpear', 'winterAxe', 'glacierBlade', 'phoenixFeather', 'gravityMace', 'fangAxe', 'doughMallet', 'spiritScythe', 'plasmaBlade', 'shockRod', 'spikedClub', 'smokeJitte', 'lavaKatana', 'magmaPistol', 'sageStaff', 'shadowBlade', 'creationLance', 'voidKatana', 'venomFang', 'mammothTusk', 'rustyCutlass', 'shipwrightHammer', 'carvingKnife', 'generalSaber', 'cursedAnchor', 'weirdoRevolver', 'darkBlade', 'tigerClaws', 'frostbiteClub', 'polarityBlade', 'smogScythe', 'foxfireFan', 'arcticSword', 'lurkerClaws', 'admiralIceBlade', 'tideSpear', 'aquaSaber', 'tideTrident', 'memeHammer', 'billionCutlass', 'goldenRevolver', 'stonesSaber'];   // every weapon that has a 3D model in your hand
+const HELD_IDS = ['dragonTalon', 'controlRod', 'abyssTrident', 'warlordTrident', 'crabKatana', 'gorillaHammer', 'waxSword', 'cyborgSpear', 'chefCutlass', 'slingshot', 'musket', 'dragonBreath', 'iceDagger', 'frostbiteBlade', 'scimitar', 'crocChomper', 'sandBlaster', 'tidebreaker', 'lightSpear', 'iceTrident', 'bayonet', 'commandSaber', 'cloudCutter', 'rulerStaff', 'monarchScepter', 'tripleKatana', 'bigento', 'ballAndChain', 'keeperBaton', 'chiefMace', 'flamingoBlade', 'gladius', 'gladiatorAxe', 'championSpear', 'magmaDagger', 'spyKnife', 'magmaSword', 'deathCane', 'darkDaggers', 'rubberFist', 'magmaSaber', 'maestroBaton', 'thunderboltBlade', 'blizzardScythe', 'silkWhip', 'heavenSpear', 'stormBlade', 'royalGreatsword', 'thunderHammer', 'pirateHook', 'lieutenantSaber', 'wellspringBlade', 'thiefDagger', 'mercAxe', 'crystalBlade', 'laserSword', 'oceanCutlass', 'captainAnchor', 'sizzleSkillet', 'sheshi', 'oneshi', 'shinzu', 'tyrantKatana', 'vampireBlade', 'zombieCleaver', 'ghostCutlass', 'yamanbagiri', 'silentSea', 'midnightBlade', 'earthHammer', 'koko', 'cdk', 'darkDagger', 'frostSpear', 'winterAxe', 'glacierBlade', 'phoenixFeather', 'gravityMace', 'fangAxe', 'doughMallet', 'spiritScythe', 'plasmaBlade', 'shockRod', 'spikedClub', 'smokeJitte', 'lavaKatana', 'magmaPistol', 'sageStaff', 'shadowBlade', 'creationLance', 'voidKatana', 'venomFang', 'mammothTusk', 'rustyCutlass', 'shipwrightHammer', 'carvingKnife', 'generalSaber', 'cursedAnchor', 'weirdoRevolver', 'darkBlade', 'tigerClaws', 'frostbiteClub', 'polarityBlade', 'smogScythe', 'foxfireFan', 'arcticSword', 'lurkerClaws', 'admiralIceBlade', 'tideSpear', 'aquaSaber', 'tideTrident', 'memeHammer', 'billionCutlass', 'goldenRevolver', 'stonesSaber'];   // every weapon that has a 3D model in your hand
 function buildPlayer() {
   const g = new THREE.Group(), skin = flatMat(0xf1c27d), shirt = flatMat(0x2979ff), dark = flatMat(0x37474f), hair = flatMat(0x6d4c41);
   g.userData.legL = addTo(g, new THREE.CapsuleGeometry(3, 6, 2, 6), dark, -4, 6, 0);
@@ -2948,6 +2949,15 @@ function buildPlayer() {
   { const w = new THREE.Group(); w.position.set(0, -15, 0); g.userData.armR.add(w); g.userData.foxfireFan = w;   // Foxfire Fan: a white folding fan with red tips and a blue foxfire on top
     for (let i = 0; i < 9; i++) { const sp = new THREE.Group(); sp.rotation.y = (i - 4) * 0.17; w.add(sp); addTo(sp, new THREE.BoxGeometry(3.4, 0.6, 22), flatMat(0xfafafa), 0, 0, 12); addTo(sp, new THREE.BoxGeometry(3.4, 0.7, 4), flatMat(0xff1744), 0, 0, 22); }
     addTo(w, new THREE.SphereGeometry(4, 8, 6), new THREE.MeshBasicMaterial({ color: 0x448aff, transparent: true, opacity: 0.8 }), 0, 0, 28); addTo(w, new THREE.SphereGeometry(6, 8, 6), new THREE.MeshBasicMaterial({ color: 0x82b1ff, transparent: true, opacity: 0.3, depthWrite: false }), 0, 0, 28); }
+  { const w = new THREE.Group(); w.position.set(0, -15, 0); g.userData.armR.add(w); g.userData.dragonTalon = w;   // Dragon Talon: a red dragon-scale sword with a gold guard and a fire-orange edge
+    addTo(w, new THREE.CylinderGeometry(1.6, 1.6, 12, 6).rotateX(Math.PI / 2), flatMat(0x4e342e), 0, 0, 2); addTo(w, new THREE.BoxGeometry(16, 3, 4), flatMat(0xffb300), 0, 0, 9); addTo(w, new THREE.BoxGeometry(4.5, 1.6, 38), flatMat(0xc62828), 0, 0, 29);
+    addTo(w, new THREE.BoxGeometry(1.2, 2, 38), new THREE.MeshBasicMaterial({ color: 0xff9100 }), 2.6, 0, 29); addTo(w, new THREE.ConeGeometry(3.2, 9, 4).rotateX(Math.PI / 2), flatMat(0xc62828), 0, 0, 52); }
+  { const w = new THREE.Group(); w.position.set(0, -15, 0); g.userData.controlRod = w;  g.userData.armR.add(w);   // Control Rod: a white rod with teal glowing rings and a floating cube on top
+    addTo(w, new THREE.CylinderGeometry(1.5, 1.5, 44, 8).rotateX(Math.PI / 2), flatMat(0xeceff1), 0, 0, 16); for (let i = 0; i < 3; i++) addTo(w, new THREE.TorusGeometry(2.6, 0.6, 4, 12), new THREE.MeshBasicMaterial({ color: 0x1de9b6 }), 0, 0, 4 + i * 10);
+    const c = controlCube(0.3); c.position.set(0, 0, 44); c.rotation.set(0.6, 0.6, 0); w.add(c); }
+  { const w = new THREE.Group(); w.position.set(0, -15, 0); g.userData.armR.add(w); g.userData.abyssTrident = w;   // Abyss Trident: a chrome trident with glowing cyan prongs
+    addTo(w, new THREE.CylinderGeometry(1.5, 1.5, 54, 8).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x546e7a, metalness: 0.95, roughness: 0.2 }), 0, 0, 18); addTo(w, new THREE.BoxGeometry(14, 2, 2), flatMat(0x102027), 0, 0, 44);
+    for (const x of [-6, 0, 6]) addTo(w, new THREE.ConeGeometry(1.6, x ? 12 : 16, 5).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x18ffff }), x, 0, x ? 51 : 53); addTo(w, new THREE.TorusGeometry(3, 0.7, 4, 12), new THREE.MeshBasicMaterial({ color: 0xd500f9 }), 0, 0, 36); }
   { const w = new THREE.Group(); w.position.set(0, -15, 0); g.userData.armR.add(w); g.userData.tigerClaws = w;   // Tiger Claws: a striped gauntlet with 3 long golden claws
     addTo(w, new THREE.CylinderGeometry(4, 3.4, 9, 10), flatMat(0xff8f00), 0, 2, 0); for (let i = 0; i < 3; i++) addTo(w, new THREE.TorusGeometry(3.8, 0.6, 4, 10).rotateX(Math.PI / 2), flatMat(0x1a1a1a), 0, -1 + i * 3, 0);
     for (let i = 0; i < 3; i++) { const c = addTo(w, new THREE.ConeGeometry(0.9, 18, 5).rotateX(Math.PI / 2), flatMat(0xffd54f, { metalness: 0.8, roughness: 0.2 }), (i - 1) * 2.6, -3, 10); c.rotation.x = 0.25; } }
@@ -5355,6 +5365,9 @@ const ITEMS = {
   frostbiteClub: { name: 'Frostbite Club', icon: '🏏', type: 'weapon', dmg: 55, reach: 46, cd: 0.34, yclub: true, desc: 'A giant club of frozen ice with icicle spikes! Every hit FREEZES the enemy. Comes with the Yeti scroll.' },
   polarityBlade: { name: 'Polarity Blade', icon: '🧲', type: 'weapon', dmg: 60, reach: 46, cd: 0.28, mpull: true, desc: 'A sword that is half RED and half BLUE, like a magnet! Every hit pulls the other enemies close by right into your blade. Comes with the Magnet scroll.' },
   smogScythe:    { name: 'Smog Scythe',    icon: '☠️', type: 'weapon', dmg: 66, reach: 52, cd: 0.3, gcloud: true, desc: 'A scythe with a blade made of glowing green gas! Every hit POISONS the enemy. Comes with the Gas scroll.' },
+  dragonTalon:   { name: 'Dragon Talon',   icon: '🐉', type: 'weapon', dmg: 76, reach: 48, cd: 0.26, dtal: true, desc: 'A sword made of red dragon scales with a fire edge! Every hit BURNS the enemy and makes a little fire blast. Comes with the Dragon scroll.' },
+  controlRod:    { name: 'Control Rod',    icon: '🎮', type: 'weapon', dmg: 80, reach: 50, cd: 0.26, crod: true, desc: 'A white rod with a glowing cube on top! Every hit LIFTS the enemy into the air and holds it there. Comes with the Control scroll.' },
+  abyssTrident:  { name: 'Abyss Trident',  icon: '🔱', type: 'weapon', dmg: 86, reach: 56, cd: 0.24, ltri: true, desc: 'A high-tech chrome trident with glowing laser prongs! Every hit shoots a laser that jumps to 2 more enemies. Comes with the Leviathan scroll.' },
   foxfireFan:    { name: 'Foxfire Fan',    icon: '🪭', type: 'weapon', dmg: 72, reach: 42, cd: 0.24, kfire: true, desc: 'A magic white fan with blue foxfire on top! Every hit BURNS the enemy, and a foxfire jumps to another enemy. Comes with the Kitsune scroll.' },
   tigerClaws:   { name: 'Tiger Claws',    icon: '🐾', type: 'weapon', dmg: 50, reach: 40, cd: 0.22, tclaw: true, desc: 'Orange tiger-striped gauntlets with three long golden claws! Every hit rips 3 claw slashes through the enemy, and they bleed. Comes with the Tiger scroll.' },
   shadowBlade:  { name: 'Shadow Blade',   icon: '🌑', type: 'weapon', dmg: 30, reach: 44, cd: 0.3, shade: true, desc: 'A sword made of pure shadow! Every hit makes a shadow hand grab ANOTHER enemy close by. Comes with the Shadow scroll.' },
@@ -5468,7 +5481,7 @@ function bestTag(id) {
   const g = weaponGroup(id), top = Math.max(...Object.keys(ITEMS).filter(i => ITEMS[i].type === 'weapon' && !ITEMS[i].admin && weaponGroup(i) === g).map(i => ITEMS[i].dmg));
   return it.dmg === top ? ` <b style="color:#ffd54f">⭐ The strongest ${g} in the game!</b>` : '';
 }
-const POWER_WEAPON = { wax: 'waxSword', light: 'lightSpear', ice: 'iceTrident', dark: 'darkDaggers', rubber: 'rubberFist', magma: 'magmaSaber', music: 'maestroBaton', thunder: 'thunderboltBlade', blizzard: 'blizzardScythe', bug: 'silkWhip', quake: 'earthHammer', phoenix: 'phoenixFeather', gravity: 'gravityMace', dinosaur: 'fangAxe', dough: 'doughMallet', spirit: 'spiritScythe', tech: 'plasmaBlade', shadow: 'shadowBlade', creation: 'creationLance', void: 'voidKatana', venom: 'venomFang', mammoth: 'mammothTusk', tiger: 'tigerClaws', yeti: 'frostbiteClub', magnet: 'polarityBlade', gas: 'smogScythe', kitsune: 'foxfireFan' };   // the weapon that comes with each scroll
+const POWER_WEAPON = { wax: 'waxSword', light: 'lightSpear', ice: 'iceTrident', dark: 'darkDaggers', rubber: 'rubberFist', magma: 'magmaSaber', music: 'maestroBaton', thunder: 'thunderboltBlade', blizzard: 'blizzardScythe', bug: 'silkWhip', quake: 'earthHammer', phoenix: 'phoenixFeather', gravity: 'gravityMace', dinosaur: 'fangAxe', dough: 'doughMallet', spirit: 'spiritScythe', tech: 'plasmaBlade', shadow: 'shadowBlade', creation: 'creationLance', void: 'voidKatana', venom: 'venomFang', mammoth: 'mammothTusk', tiger: 'tigerClaws', yeti: 'frostbiteClub', magnet: 'polarityBlade', gas: 'smogScythe', kitsune: 'foxfireFan', dragon: 'dragonTalon', dragonEast: 'dragonTalon', control: 'controlRod', leviathan: 'abyssTrident' };   // the weapon that comes with each scroll
 const isScrollWpn = id => Object.values(POWER_WEAPON).includes(id);
 const scrollWeapon = () => save.power && POWER_WEAPON[save.power] && save.inv[POWER_WEAPON[save.power]] ? POWER_WEAPON[save.power] : null;
 const heldWeaponId = () => save.equipped === 'power' ? scrollWeapon() : save.equipped;   // the weapon you can see in your hand
@@ -5801,6 +5814,34 @@ const POWERS = {
     v: { name: 'Gas Giant Transformation', icon: '😶‍🌫️', cd: 1 },
     y: { name: 'Ignition',             icon: '🔥', cd: 40 },
   } },
+  dragon: { name: 'Dragon', icon: '🐉', moves: {   // the 16th MYTHICAL scroll (the designer's idea, Tim made the moves). Comes with the Dragon Talon (M1)
+    z: { name: 'Dragon Breath',        icon: '🔥', cd: 5 },
+    x: { name: 'Dragon Claw Rush',     icon: '🐾', cd: 8 },
+    c: { name: 'Dragon Flight',        icon: '🐉', cd: 1 },
+    v: { name: 'Dragon Transformation', icon: '🐲', cd: 1 },
+    y: { name: "Dragon King's Meteor", icon: '☄️', cd: 40 },
+  } },
+  dragonEast: { name: 'East Dragon', icon: '🐉', moves: {   // the designer's idea: the SAME as the Dragon scroll, but V turns you into an EAST DRAGON (a Chinese dragon). Comes with the Dragon Talon (M1)
+    z: { name: 'Dragon Breath',        icon: '🔥', cd: 5 },
+    x: { name: 'Dragon Claw Rush',     icon: '🐾', cd: 8 },
+    c: { name: 'Dragon Flight',        icon: '🐉', cd: 1 },
+    v: { name: 'East Dragon Transformation', icon: '🐲', cd: 1 },
+    y: { name: "Dragon King's Meteor", icon: '☄️', cd: 40 },
+  } },
+  control: { name: 'Control', icon: '🎮', moves: {   // the 17th MYTHICAL scroll (the designer's idea, Tim made the moves). Comes with the Control Rod (M1)
+    z: { name: 'Lift & Slam',          icon: '🫳', cd: 5 },
+    x: { name: 'Control Cube',         icon: '🧊', cd: 7 },
+    c: { name: 'Control Platform',     icon: '🛸', cd: 1 },
+    v: { name: 'Control Room',         icon: '🟩', cd: 18 },
+    y: { name: 'Total Control',        icon: '🌀', cd: 40 },
+  } },
+  leviathan: { name: 'Leviathan', icon: '🐋', moves: {   // the 18th and BEST MYTHICAL scroll (the designer's idea: the coolest one, HIGH-TECH; Tim made the moves). Comes with the Abyss Trident (M1)
+    z: { name: 'Hydro Laser',          icon: '🔷', cd: 5 },
+    x: { name: 'Torpedo Swarm',        icon: '🚀', cd: 8 },
+    c: { name: 'Leviathan Ride',       icon: '🐋', cd: 1 },
+    v: { name: 'Leviathan Transformation', icon: '🤖', cd: 1 },
+    y: { name: 'Abyssal Overdrive',    icon: '💥', cd: 40 },
+  } },
   kitsune: { name: 'Kitsune', icon: '🦊', moves: {   // the 15th and BEST MYTHICAL scroll (the designer's idea, Tim made the moves). Comes with the Foxfire Fan (M1)
     z: { name: 'Foxfire Orbs',         icon: '🔵', cd: 5 },
     x: { name: 'Spirit Dash',          icon: '🦊', cd: 8 },
@@ -5896,6 +5937,10 @@ const AWAKEN = {
   yeti:     { z: 'Glacier Punch',     x: 'Snowball Avalanche', c: 'Whiteout Ride',     v: 'Ancient Yeti Form',  y: 'The Endless Winter' },
   magnet:   { z: 'Black Hole Pull',   x: 'Junkyard Tornado',  c: 'Railgun Surf',      v: 'Mega Titan Form',    y: 'Planet Magnet' },
   gas:      { z: 'Plague Cloud',      x: 'Mega Gas Bomb',     c: 'Storm Cloud Rider', v: 'Toxic Planet Form',  y: 'Supernova Ignition' },
+  dragonEast: { z: 'Inferno Breath',    x: 'Dragon Lord Rush',  c: 'Sky Emperor Flight', v: 'Celestial East Dragon Form', y: 'Meteor of the Dragon Gods' },
+  dragon:   { z: 'Inferno Breath',    x: 'Dragon Lord Rush',  c: 'Sky Emperor Flight', v: 'Elder Dragon Form', y: 'Meteor of the Dragon Gods' },
+  control:  { z: 'Gravity Grip',      x: 'Mega Cube',         c: 'Command Platform', v: 'Master Control Room', y: 'Absolute Control' },
+  leviathan:{ z: 'Plasma Hydro Laser', x: 'Hyper Torpedo Swarm', c: 'Abyss Cruiser',  v: 'Omega Leviathan Form', y: 'Abyssal Overdrive MAX' },
   kitsune:  { z: 'Ninefold Foxfire',  x: 'Phantom Fox Dash',  c: 'Moonlight Flight',  v: 'Celestial Fox Form', y: 'Foxfire of the Gods' },
   tiger:    { z: 'Shredding Claws',   x: 'King Pounce',       c: 'Storm Tiger',       v: 'Tiger King Form',    y: 'Ten Thousand Tigers' },
   mammoth:  { z: 'Mega Tusk Rampage', x: 'World Stomp',       c: 'Iceberg Throne',    v: 'Ancient Titan Form', y: 'Absolute Zero' },
@@ -5919,7 +5964,7 @@ const awakened = (pw, k) => !!((save.awk || {})[pw] || {})[k];
 const moveName = (pw, k) => awakened(pw, k) && AWAKEN[pw] ? AWAKEN[pw][k] : POWERS[pw].moves[k].name;
 const awkTag = pw => { const n = MOVE_KEYS.filter(k => awakened(pw, k)).length; return n ? ` <span style="color:#ffd54f;font-weight:800;font-size:12px;text-shadow:0 0 6px #ffab00">✨ AWAKENED${n < 5 ? ` (${n}/5)` : ''}</span>` : ''; };   // the gold tag in the Perm Shop
 const awkPrice = pw => AWK_PRICE[rarityOf(pw) || 'Common'] || 20000;
-const SCROLL_POWERS = { Common: ['glass', 'slime', 'wax', 'coal', 'karate', 'rocket'], Rare: ['flame', 'light', 'ice', 'gem', 'iron', 'dark', 'rubber'], Legendary: ['magma', 'music', 'thunder', 'blizzard', 'bug', 'quake', 'phoenix'], Mythical: ['gravity', 'dinosaur', 'dough', 'spirit', 'tech', 'shadow', 'creation', 'void', 'venom', 'mammoth', 'tiger', 'yeti', 'magnet', 'gas', 'kitsune'], Admin: ['portal', 'meme'] };   // which powers each kind of scroll can give
+const SCROLL_POWERS = { Common: ['glass', 'slime', 'wax', 'coal', 'karate', 'rocket'], Rare: ['flame', 'light', 'ice', 'gem', 'iron', 'dark', 'rubber'], Legendary: ['magma', 'music', 'thunder', 'blizzard', 'bug', 'quake', 'phoenix'], Mythical: ['gravity', 'dinosaur', 'dough', 'spirit', 'tech', 'shadow', 'creation', 'void', 'venom', 'mammoth', 'tiger', 'yeti', 'magnet', 'gas', 'kitsune', 'dragon', 'dragonEast', 'control', 'leviathan'], Admin: ['portal', 'meme'] };   // which powers each kind of scroll can give
 const MOVE_KEYS = ['z', 'x', 'c', 'v', 'y'];
 const moveCd = {};                 // seconds left before each move can be used again
 let glassFx = [], shards = [], glassGround = null;
@@ -5932,7 +5977,7 @@ function readScroll(id) {
   if (!choices.length) { toast(`You already have the ${POWERS[list[0]].name} power!`, '#cfd8dc', 2.5); return; }
   let pw = choices[Math.floor(Math.random() * choices.length)];
   if (it.rarity === 'Mythical') {   // the better Mythical scrolls are rarer: Gravity is the most common, Tech is the rarest
-    const W = { gravity: 30, dinosaur: 22, dough: 16, spirit: 11, tech: 7, shadow: 5, creation: 4, void: 3, venom: 1.5, mammoth: 0.5, tiger: 0.3, yeti: 0.25, magnet: 0.2, gas: 0.15, kitsune: 0.1 }, tot = choices.reduce((a, c) => a + (W[c] || 10), 0); let r = Math.random() * tot;
+    const W = { gravity: 30, dinosaur: 22, dough: 16, spirit: 11, tech: 7, shadow: 5, creation: 4, void: 3, venom: 1.5, mammoth: 0.5, tiger: 0.3, yeti: 0.25, magnet: 0.2, gas: 0.15, kitsune: 0.1, dragon: 0.08, dragonEast: 0.08, control: 0.06, leviathan: 0.04 }, tot = choices.reduce((a, c) => a + (W[c] || 10), 0); let r = Math.random() * tot;
     for (const c of choices) { r -= W[c] || 10; if (r <= 0) { pw = c; break; } }
   }
   save.inv[id]--; renderInv();
@@ -5941,7 +5986,7 @@ function readScroll(id) {
 // ---- the scroll-reading animation ----
 // 1) a big scroll floats out in front of you and unrolls, 2) you touch it with your finger and it starts to glow,
 // 3) BLAST! a column of light in your new power's color, a flash, and the power's name in giant letters.
-const POWER_COLOR = { glass: '#80deea', slime: '#76ff03', wax: '#ffe0b2', coal: '#ff6d00', karate: '#ffd54f', rocket: '#ff9100', portal: '#00e5ff', meme: '#ffeb3b', flame: '#ff6d00', light: '#fff59d', ice: '#80d8ff', gem: '#e040fb', iron: '#b0bec5', dark: '#7c4dff', rubber: '#ff7043', magma: '#ff3d00', music: '#e040fb', thunder: '#ffeb3b', blizzard: '#b3e5fc', bug: '#e1bee7', quake: '#a1887f', phoenix: '#ff6d00', gravity: '#7c4dff', dinosaur: '#66bb6a', dough: '#ffcc80', spirit: '#84ffff', tech: '#00e676', shadow: '#7c4dff', creation: '#ffd54f', void: '#e040fb', venom: '#76ff03', mammoth: '#a1887f', tiger: '#ff9100', yeti: '#80d8ff', magnet: '#ff1744', gas: '#9ccc65', kitsune: '#448aff' };
+const POWER_COLOR = { dragon: '#ff3d00', dragonEast: '#00c853', control: '#1de9b6', leviathan: '#18ffff', glass: '#80deea', slime: '#76ff03', wax: '#ffe0b2', coal: '#ff6d00', karate: '#ffd54f', rocket: '#ff9100', portal: '#00e5ff', meme: '#ffeb3b', flame: '#ff6d00', light: '#fff59d', ice: '#80d8ff', gem: '#e040fb', iron: '#b0bec5', dark: '#7c4dff', rubber: '#ff7043', magma: '#ff3d00', music: '#e040fb', thunder: '#ffeb3b', blizzard: '#b3e5fc', bug: '#e1bee7', quake: '#a1887f', phoenix: '#ff6d00', gravity: '#7c4dff', dinosaur: '#66bb6a', dough: '#ffcc80', spirit: '#84ffff', tech: '#00e676', shadow: '#7c4dff', creation: '#ffd54f', void: '#e040fb', venom: '#76ff03', mammoth: '#a1887f', tiger: '#ff9100', yeti: '#80d8ff', magnet: '#ff1744', gas: '#9ccc65', kitsune: '#448aff' };
 let scrollAnim = null;
 function startScrollAnim(pw, paperGlow) {
   if (scrollAnim) { scene.remove(scrollAnim.mesh); scene.remove(scrollAnim.beam); }
@@ -6008,9 +6053,9 @@ function setPower(pw) {            // switch to a power (from a scroll, or a per
 // ================= Perm Shop =================
 // Perm (permanent) scrolls are yours forever: switch between your perm powers any time, for free.
 // Listed from worst to best. Each costs 30 materials (any mix: Crab Claws, Gorilla Fur...).
-const PERM_SHOP = ['glass', 'slime', 'wax', 'coal', 'karate', 'rocket', 'flame', 'light', 'ice', 'gem', 'iron', 'dark', 'rubber', 'magma', 'music', 'thunder', 'blizzard', 'bug', 'quake', 'phoenix', 'gravity', 'dinosaur', 'dough', 'spirit', 'tech', 'shadow', 'creation', 'void', 'venom', 'mammoth', 'tiger', 'yeti', 'magnet', 'gas', 'kitsune'];
+const PERM_SHOP = ['glass', 'slime', 'wax', 'coal', 'karate', 'rocket', 'flame', 'light', 'ice', 'gem', 'iron', 'dark', 'rubber', 'magma', 'music', 'thunder', 'blizzard', 'bug', 'quake', 'phoenix', 'gravity', 'dinosaur', 'dough', 'spirit', 'tech', 'shadow', 'creation', 'void', 'venom', 'mammoth', 'tiger', 'yeti', 'magnet', 'gas', 'kitsune', 'dragon', 'dragonEast', 'control', 'leviathan'];
 const rarityOf = pw => Object.keys(SCROLL_POWERS).find(r => SCROLL_POWERS[r].includes(pw));
-const PERM_PRICE = { Common: 30, Rare: 60, Legendary: 120 };   // Rare perms cost double, Legendary cost 4 times as much
+const PERM_PRICE = { Common: 30, Rare: 60, Legendary: 120, Mythical: 240 };   // each rarity costs double the one before (Mythical was missing and cost only 30 by mistake)
 const permPrice = pw => save.admin ? 0 : PERM_PRICE[rarityOf(pw)] || 30;   // Admin mode: every perm scroll is free!
 const shopPos = () => { if (isl().trial) return { x: -1e5, y: -1e5 }; const d = dockPoint(); return { x: d.x + 90, y: d.y - 70 }; };
 const materials = () => Object.keys(ITEMS).filter(id => ITEMS[id].type === 'item');
@@ -6361,7 +6406,7 @@ function slimeTick(dt) {
       phoenixTick(o, dt);
     } else if (['myproj', 'myslam', 'myrush', 'myhole', 'mytail', 'myrex', 'mysticky', 'mylantern', 'myclap', 'mybeam', 'mydrones', 'myorbit', 'myride'].includes(o.kind)) {
       mythTick(o, dt);
-    } else if (['mypoison', 'myrise', 'myeclipse', 'mygenesis', 'myvoid', 'mypool', 'myiceage', 'tgclaw', 'tgpounce', 'tgroar', 'g3cloud', 'g3ignite', 'k3sky'].includes(o.kind)) {
+    } else if (['mypoison', 'myrise', 'myeclipse', 'mygenesis', 'myvoid', 'mypool', 'myiceage', 'tgclaw', 'tgpounce', 'tgroar', 'g3cloud', 'g3ignite', 'k3sky', 'c4lift', 'c4room', 'c4total', 'l4sky'].includes(o.kind)) {
       mythTick2(o, dt);
     } else if (o.kind === 'osahirun') {
       osahiRunTick(o, dt);
@@ -10720,7 +10765,7 @@ function renderMoves() {           // the move buttons in the bottom-left corner
 
 // ================= 🌟 The 5 MYTHICAL scrolls (the designer's idea: each one is better than the one before) =================
 // Gravity < Dinosaur < Dough < Spirit < Tech. the designer picked the names; Tim made the moves and the M1s (the designer can rename them!)
-const MY_TIER = { gravity: 1, dinosaur: 1.15, dough: 1.32, spirit: 1.52, tech: 1.75, shadow: 2.0, creation: 2.25, void: 2.5, venom: 2.8, mammoth: 3.1, tiger: 3.45, yeti: 3.8, magnet: 4.2, gas: 4.6, kitsune: 5.0, meme: 5.5 };   // how much harder each one hits
+const MY_TIER = { gravity: 1, dinosaur: 1.15, dough: 1.32, spirit: 1.52, tech: 1.75, shadow: 2.0, creation: 2.25, void: 2.5, venom: 2.8, mammoth: 3.1, tiger: 3.45, yeti: 3.8, magnet: 4.2, gas: 4.6, kitsune: 5.0, meme: 5.5, dragon: 5.4, dragonEast: 5.4, control: 5.9, leviathan: 6.5 };   // how much harder each one hits
 const MY_COLS = {
   gravity:  ['#7c4dff', '#311b92', '#b388ff', '#e1bee7', '#000000'],
   dinosaur: ['#66bb6a', '#2e7d32', '#a1887f', '#ffd54f', '#ffffff'],
@@ -10738,8 +10783,12 @@ const MY_COLS = {
   gas:      ['#9ccc65', '#8e24aa', '#c5e1a5', '#ce93d8', '#ffeb3b'],
   meme:     ['#ffeb3b', '#ff4081', '#00e5ff', '#76ff03', '#ffffff'],
   kitsune:  ['#448aff', '#ffffff', '#82b1ff', '#ff1744', '#ffd600'],
+  dragon:   ['#ff3d00', '#ffd54f', '#d50000', '#ff9100', '#ffffff'],
+  dragonEast: ['#00c853', '#ffd54f', '#d50000', '#ff6d00', '#fff9c4'],
+  control:  ['#1de9b6', '#ffffff', '#a7ffeb', '#64ffda', '#00bfa5'],
+  leviathan:['#18ffff', '#d500f9', '#ffffff', '#00e5ff', '#546e7a'],
 };
-const MY_FORMS = ['dinosaur', 'spirit', 'tech', 'shadow', 'venom', 'mammoth', 'tiger', 'yeti', 'magnet', 'gas', 'kitsune'];   // these have a forever transformation on V
+const MY_FORMS = ['dinosaur', 'spirit', 'tech', 'shadow', 'venom', 'mammoth', 'tiger', 'yeti', 'magnet', 'gas', 'kitsune', 'dragon', 'dragonEast', 'leviathan'];   // these have a forever transformation on V
 const myT = () => (MY_TIER[save.power] || 1) * (myForm ? (myForm.pw === 'meme' ? 3 : 1.35) : 1);   // (the Meme Lord is OVERPOWERED: 3x)   // transformed = everything hits 35% harder
 const myGlow = (c, o = 0.85) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, side: THREE.DoubleSide });
 function myHit(x, y, R, m, fx) { let n = 0; for (const e of enemies) if (!e.dead && Math.hypot(e.x - x, e.y - y) < R + e.r) { attack(e, m * myT()); if (fx) fx(e); n++; } return n; }
@@ -10958,7 +11007,7 @@ function formMesh(pw) {
   g.userData.parts = parts; return g;
 }
 function myFormToggle(pw, p) {
-  const nm = { meme: '👑 MEME LORD TRANSFORMATION', dinosaur: '🦖 PRIMAL TRANSFORMATION', spirit: '👻 SPIRIT TRANSFORMATION', tech: '🤖 MECH TRANSFORMATION', shadow: '😈 SHADOW TRANSFORMATION', venom: '🐍 VENOM TRANSFORMATION', mammoth: '🦣 MAMMOTH TRANSFORMATION', tiger: '🐯 TIGER TRANSFORMATION', yeti: '🦍 YETI TRANSFORMATION', magnet: '🦾 IRON TITAN TRANSFORMATION', gas: '☁️ GAS GIANT TRANSFORMATION', kitsune: '🦊 KITSUNE TRANSFORMATION' }[pw];
+  const nm = { meme: '👑 MEME LORD TRANSFORMATION', dinosaur: '🦖 PRIMAL TRANSFORMATION', spirit: '👻 SPIRIT TRANSFORMATION', tech: '🤖 MECH TRANSFORMATION', shadow: '😈 SHADOW TRANSFORMATION', venom: '🐍 VENOM TRANSFORMATION', mammoth: '🦣 MAMMOTH TRANSFORMATION', tiger: '🐯 TIGER TRANSFORMATION', yeti: '🦍 YETI TRANSFORMATION', magnet: '🦾 IRON TITAN TRANSFORMATION', gas: '☁️ GAS GIANT TRANSFORMATION', kitsune: '🦊 KITSUNE TRANSFORMATION', dragon: '🐲 DRAGON TRANSFORMATION', dragonEast: '🐉 EAST DRAGON TRANSFORMATION', leviathan: '🤖 HIGH-TECH LEVIATHAN TRANSFORMATION' }[pw];
   if (myForm) { myForm.life = 0; scene.remove(myForm.mesh); myForm = null; toast('You turn back to normal', '#cfd8dc', 1.5); burst(p.x, p.y, MY_COLS[pw], 40, 200, p.h + 40); ring(p.x, p.y, 120, MY_COLS[pw][0], 0.5); return; }
   const g = formMesh(pw); scene.add(g);
   myForm = { kind: 'myform', pw, mesh: g, t: 0, atk: 0.5, big: 2, lx: p.x, ly: p.y, walk: 0, life: 1e9 };
@@ -10966,7 +11015,7 @@ function myFormToggle(pw, p) {
   ring(p.x, p.y, 260, MY_COLS[pw][0], 0.8); ring(p.x, p.y, 160, '#ffffff', 0.6); burst(p.x, p.y, MY_COLS[pw], 80, 320, p.h + 60); shake = Math.max(shake, 12);
   const pillar = new THREE.Mesh(new THREE.CylinderGeometry(60, 70, 600, 20, 1, true), myGlow(new THREE.Color(MY_COLS[pw][0]).getHex(), 0.5)); pillar.position.set(p.x, p.h + 300, p.y); scene.add(pillar); slimeFx.push({ kind: 'tflash', mesh: pillar, t: 0, life: 0.8 });
   myHit(p.x, p.y, 260, 8, e => webbed(e, 1));
-  toast(`${nm}! Press V again to turn back`, MY_COLS[pw][0], 3); floatText(pw === 'meme' ? "IT'S MEME TIME!" : pw === 'yeti' ? 'HRRRAAAWWW!' : pw === 'magnet' ? 'MAXIMUM POLARITY!' : pw === 'gas' ? 'FSSSSSHHHH...' : pw === 'kitsune' ? 'THE NINE TAILS RISE!' : pw === 'tiger' ? 'RRROOOAAARRR!' : pw === 'shadow' ? 'THE DARKNESS AWAKENS!' : pw === 'venom' ? 'HISSSSS!' : pw === 'mammoth' ? 'PRRRAWWOOO!' : pw === 'dinosaur' ? 'ROOOAAR!' : pw === 'spirit' ? 'AWAKEN!' : 'SYSTEMS ONLINE!', p.x, p.y, MY_COLS[pw][0], 130); mySound(true, ['C3', 'G3', 'C4', 'G4']);
+  toast(`${nm}! Press V again to turn back`, MY_COLS[pw][0], 3); floatText(pw === 'meme' ? "IT'S MEME TIME!" : pw === 'yeti' ? 'HRRRAAAWWW!' : pw === 'magnet' ? 'MAXIMUM POLARITY!' : pw === 'gas' ? 'FSSSSSHHHH...' : pw === 'kitsune' ? 'THE NINE TAILS RISE!' : pw === 'dragon' ? 'ROOOAAAARRR! 🔥' : pw === 'dragonEast' ? 'THE EAST DRAGON SOARS!' : pw === 'leviathan' ? 'LEVIATHAN SYSTEMS ONLINE!' : pw === 'tiger' ? 'RRROOOAAARRR!' : pw === 'shadow' ? 'THE DARKNESS AWAKENS!' : pw === 'venom' ? 'HISSSSS!' : pw === 'mammoth' ? 'PRRRAWWOOO!' : pw === 'dinosaur' ? 'ROOOAAR!' : pw === 'spirit' ? 'AWAKEN!' : 'SYSTEMS ONLINE!', p.x, p.y, MY_COLS[pw][0], 130); mySound(true, ['C3', 'G3', 'C4', 'G4']);
 }
 function myFormTick(o, dt) {
   const p = player, g = o.mesh, P = g.userData.parts;
@@ -11003,7 +11052,7 @@ function myFormTick(o, dt) {
 }
 // ================= 🌟 Mythical scrolls 6-10: Shadow < Creation < Void < Venom < Mammoth (the designer's names; Tim made the moves and M1s) =================
 // Shadow, Venom and Mammoth have a forever TRANSFORMATION on V (the designer's idea)
-const MY2 = ['shadow', 'creation', 'void', 'venom', 'mammoth', 'tiger', 'yeti', 'magnet', 'gas', 'kitsune'];
+const MY2 = ['shadow', 'creation', 'void', 'venom', 'mammoth', 'tiger', 'yeti', 'magnet', 'gas', 'kitsune', 'dragon', 'dragonEast', 'control', 'leviathan'];
 function poisonE(list, secs, m, raw) {   // POISON: green bubbles, and it keeps hurting every half second
   const l = list.filter(e => e && !e.dead); if (!l.length) return;
   slimeFx.push({ kind: 'mypoison', mesh: null, list: l, m: raw ? m : m * myT(), tick: 0.5, life: secs });
@@ -11025,6 +11074,7 @@ function furFoot(s = 1) { const g = new THREE.Group(), fur = flatMat(0x6d4c41); 
 function mythMove2(pw, k, p, fx, fy) {
   if (pw === 'tiger') return tigerMove(k, p, fx, fy);
   if (MY3.includes(pw)) return my3Move(pw, k, p, fx, fy);
+  if (MY4.includes(pw)) return my4Move(pw, k, p, fx, fy);
   const C = MY_COLS[pw], ax = p.x + fx * 220, ay = p.y + fy * 220;
   const rise = (mesh, x, y, life = 0.9) => { mesh.position.set(x, groundAt(x, y) - 110, y); scene.add(mesh); slimeFx.push({ kind: 'myrise', mesh, x, y, t: 0, life }); };
   if (pw === 'shadow') {
@@ -11138,6 +11188,7 @@ function mythTick2(o, dt) {
   const p = player; o.t += dt;
   if (o.kind === 'tgclaw' || o.kind === 'tgpounce' || o.kind === 'tgroar') return tigerTick(o, dt);
   if (o.kind === 'g3cloud' || o.kind === 'g3ignite' || o.kind === 'k3sky') return my3Tick(o, dt);
+  if (['c4lift', 'c4room', 'c4total', 'l4sky'].includes(o.kind)) return my4Tick(o, dt);
   if (o.kind === 'mypoison') {
     o.tick -= dt; if (o.tick <= 0) { o.tick = 0.5; for (const e of o.list) if (!e.dead) { attack(e, o.m); burst(e.x, e.y, ['#76ff03', '#aa00ff', '#ccff90'], 4, 60, e.r * 2); } }
   } else if (o.kind === 'myrise') {   // something rising out of the ground... and sinking back
@@ -11179,6 +11230,7 @@ function mythTick2(o, dt) {
 // ---- the 3 new transformations ----
 function formMesh2(pw) {
   if (pw === 'tiger') return tigerMesh(1.35);   // a GIANT tiger
+  if (MY4.includes(pw)) return my4FormMesh(pw);
   if (pw === 'yeti') return yetiMesh(1.25); if (pw === 'magnet') return magnetMesh(1.2); if (pw === 'gas') return gasMesh(1.3); if (pw === 'kitsune') return foxMesh(1.7);
   const g = new THREE.Group(), parts = {};
   if (pw === 'shadow') {            // a tall SHADOW DEMON: a body of black smoke, curved horns, glowing purple eyes and wispy shadow claws
@@ -11223,6 +11275,7 @@ function formMesh2(pw) {
 function form2Attack(o, dt, P) {
   if (o.pw === 'tiger') return tigerFormAttack(o, dt, P);
   if (MY3.includes(o.pw)) return my3FormAttack(o, dt, P);
+  if (MY4.includes(o.pw)) return my4FormAttack(o, dt, P);
   const p = player;
   if (P.orbs && o.pw === 'shadow') P.orbs.forEach((r, i) => { const a = o.t * 1.5 + i / 5 * Math.PI * 2; r.position.set(Math.cos(a) * 70, 40 + Math.sin(o.t * 3 + i) * 30, Math.sin(a) * 70); });
   if (P.heads) P.heads.forEach((n, i) => { n.rotation.x = Math.sin(o.t * 2 + i * 2) * 0.25; n.rotation.z = -(i - 1) * 0.3 + Math.sin(o.t * 1.6 + i) * 0.15; });
@@ -11246,6 +11299,7 @@ function form2Attack(o, dt, P) {
 // ---- the C rides ----
 function rideMesh2(pw, g, parts) {
   if (MY3.includes(pw)) return my3Ride(pw, g, parts);
+  if (MY4.includes(pw)) return my4Ride(pw, g, parts);
   if (pw === 'tiger') { const t = tigerMesh(0.85, true); t.position.y = -62; g.add(t); parts.push(t); return '🐯 Flying Tiger'; }   // you ride a flying spirit tiger
   if (pw === 'shadow') { addTo(g, new THREE.SphereGeometry(32, 12, 8), myGlow(0x12001a, 0.8), 0, -18, 0).scale.set(1.4, 0.45, 1.4);   // a cloud of shadow with glowing eyes in it
     for (let i = 0; i < 4; i++) { const e = addTo(g, new THREE.SphereGeometry(3, 6, 5), new THREE.MeshBasicMaterial({ color: 0xd500f9 }), Math.cos(i * 1.6) * 24, -14, Math.sin(i * 1.6) * 24); parts.push(e); } return '🌑 Shadow Glide'; }
@@ -11260,6 +11314,7 @@ function rideMesh2(pw, g, parts) {
 }
 function rideAnim2(o, dt) {
   if (MY3.includes(o.pw)) return my3RideAnim(o, dt);
+  if (MY4.includes(o.pw)) return my4RideAnim(o, dt);
   if (o.pw === 'tiger') { const P = o.parts[0].userData.parts; P.legs.forEach((l, i) => l.rotation.x = (i % 2 ? 1 : -1) * Math.sin(o.t * 8) * 0.7); P.tail.rotation.y = Math.sin(o.t * 4) * 0.5; if (Math.random() < 0.4) burst(player.x, player.y, MY_COLS.tiger, 1, 40, player.h - 30); return; }
   if (o.pw === 'creation' || o.pw === 'void') o.parts.forEach(r => r.rotation.z += dt * 3);
   else if (o.pw === 'venom') o.parts.forEach((w, i) => w.rotation.y = (i ? -1 : 1) * (0.4 + Math.sin(o.t * 10) * 0.5));
@@ -11267,7 +11322,7 @@ function rideAnim2(o, dt) {
   if (o.pw === 'shadow' && Math.random() < 0.5) burst(player.x, player.y, MY_COLS.shadow, 1, 30, player.h - 10);
   if (o.pw === 'mammoth' && Math.random() < 0.4) burst(player.x, player.y, ['#ffffff', '#e1f5fe'], 1, 40, player.h - 20);
 }
-function rideShot2(pw) { return MY3.includes(pw) ? my3RideShot(pw) : pw === 'tiger' ? clawShot() : pw === 'shadow' ? shadowHand(0.25) : pw === 'creation' ? goldSpear() : pw === 'void' ? voidOrb() : pw === 'venom' ? venomBlob(0.7) : icicleMesh(0.8); }
+function rideShot2(pw) { return MY3.includes(pw) ? my3RideShot(pw) : MY4.includes(pw) ? my4RideShot(pw) : pw === 'tiger' ? clawShot() : pw === 'shadow' ? shadowHand(0.25) : pw === 'creation' ? goldSpear() : pw === 'void' ? voidOrb() : pw === 'venom' ? venomBlob(0.7) : icicleMesh(0.8); }
 // ================= 🦍 YETI, 🧲 MAGNET, ☁️ GAS and 🦊 KITSUNE: Mythical scrolls 12-15 (the designer's idea, Tim made the moves and the M1s) =================
 // Each one is better than the one before: Yeti < Magnet < Gas < Kitsune (the new BEST scroll). They all have a forever transformation on V.
 const MY3 = ['yeti', 'magnet', 'gas', 'kitsune'];
@@ -11463,6 +11518,241 @@ function my3Swing(p, w, hits) {
   if (w.kfire) { for (const e of hits) { attack(e, w.dmg * 0.5); burnE(e, 2); } const o = enemies.filter(e => !e.dead && !hits.includes(e) && dist(e, p) < 300).sort((a, b) => dist(a, p) - dist(b, p))[0];   // Foxfire Fan: burns, and a foxfire jumps to another enemy
     if (o) { zigBolt(hits[0].x, groundAt(hits[0].x, hits[0].y) + 20, hits[0].y, o.x, groundAt(o.x, o.y) + o.r, o.y, 0x448aff, 3, 0.2); attack(o, w.dmg * 0.5); burnE(o, 2); burst(o.x, o.y, MY_COLS.kitsune, 10, 140, 30); } }
   void fx; void fy;
+}
+// ================= 🐉🎮🐋 Mythical scrolls 16-18: Dragon < Control < Leviathan (the designer's names; Dragon and Leviathan transform; Leviathan is the coolest, HIGH-TECH one). Tim made the moves and M1s =================
+const MY4 = ['dragon', 'dragonEast', 'control', 'leviathan'];
+function dragonMesh(s = 1, spirit = false) {   // a DRAGON: red scales, a gold belly, horns, big bat wings, four legs, a spiky tail and glowing eyes
+  const g = new THREE.Group(), P = {}, red = spirit ? myGlow(0xd50000, 0.6) : flatMat(0xc62828), dk = spirit ? myGlow(0x7f0000, 0.6) : flatMat(0x7f0000), gold = spirit ? myGlow(0xffd54f, 0.6) : flatMat(0xffb300), eye = new THREE.MeshBasicMaterial({ color: 0xffea00 });
+  addTo(g, new THREE.SphereGeometry(30, 14, 10), red, 0, 50, 0).scale.set(0.85, 0.8, 1.6);
+  addTo(g, new THREE.SphereGeometry(26, 12, 8), gold, 0, 42, 6).scale.set(0.7, 0.6, 1.4);
+  const neck = addTo(g, new THREE.CylinderGeometry(10, 15, 46, 10), red, 0, 74, 40); neck.rotation.x = 0.7;
+  const head = new THREE.Group(); head.position.set(0, 96, 62); g.add(head); P.head = head;
+  addTo(head, new THREE.BoxGeometry(24, 18, 30), red, 0, 0, 0); addTo(head, new THREE.BoxGeometry(18, 10, 22), red, 0, -4, 22);
+  for (const sx of [-1, 1]) { addTo(head, new THREE.SphereGeometry(3, 8, 6), eye, sx * 9, 5, 12); addTo(head, new THREE.ConeGeometry(3.5, 22, 6), gold, sx * 8, 14, -8).rotation.x = -0.9; addTo(head, new THREE.SphereGeometry(1.5, 6, 5), new THREE.MeshBasicMaterial({ color: 0x111111 }), sx * 5, -2, 34); }
+  const jaw = new THREE.Group(); jaw.position.set(0, -8, 4); head.add(jaw); P.jaw = jaw; addTo(jaw, new THREE.BoxGeometry(16, 5, 26), dk, 0, -2, 16);
+  for (let i = 0; i < 5; i++) addTo(head, new THREE.ConeGeometry(1.4, 5, 4).rotateX(Math.PI), new THREE.MeshBasicMaterial({ color: 0xffffff }), -6 + i * 3, -10, 28);
+  P.wings = [-1, 1].map(sx => { const w = new THREE.Group(); w.position.set(sx * 18, 70, 4); g.add(w);   // big bat wings
+    const m = new THREE.Mesh(new THREE.ConeGeometry(40, 120, 3).rotateZ(sx * Math.PI / 2), spirit ? myGlow(0xff5252, 0.45) : flatMat(0xb71c1c, { side: THREE.DoubleSide })); m.scale.z = 0.12; m.position.x = sx * 58; w.add(m);
+    for (let k = 0; k < 3; k++) addTo(w, new THREE.CylinderGeometry(1.6, 1.6, 120, 5).rotateZ(Math.PI / 2), dk, sx * 58, 6 - k * 14, 0).rotation.y = (k - 1) * 0.25 * sx; return w; });
+  P.legs = [[-16, 26], [16, 26], [-16, -26], [16, -26]].map(([x, z]) => { const l = new THREE.Group(); l.position.set(x, 40, z); g.add(l); addTo(l, new THREE.CapsuleGeometry(7, 22, 2, 6), red, 0, -18, 0); addTo(l, new THREE.BoxGeometry(14, 6, 16), dk, 0, -36, 4); return l; });
+  const tail = new THREE.Group(); tail.position.set(0, 50, -44); g.add(tail); P.tail = tail;
+  for (let i = 0; i < 6; i++) { addTo(tail, new THREE.SphereGeometry(13 - i * 1.8, 8, 6), red, 0, -i * 3, -i * 16); addTo(tail, new THREE.ConeGeometry(4, 10, 4), gold, 0, 10 - i * 3, -i * 16); }
+  addTo(tail, new THREE.ConeGeometry(9, 22, 4).rotateX(-Math.PI / 2), gold, 0, -18, -104);
+  for (let i = 0; i < 6; i++) addTo(g, new THREE.ConeGeometry(4, 12, 4), gold, 0, 76 - i * 2, 24 - i * 12);   // spikes on the back
+  g.userData.parts = P; g.scale.setScalar(s); return g;
+}
+function leviMesh(s = 1, n = 14) {  // the LEVIATHAN: a HIGH-TECH sea serpent of chrome armor plates with glowing cyan lights, a visor of eyes, energy fins and a laser-cannon mouth
+  const g = new THREE.Group(), P = {}, chrome = new THREE.MeshStandardMaterial({ color: 0xcfd8dc, metalness: 0.25, roughness: 0.3 }), dark = new THREE.MeshStandardMaterial({ color: 0x455a64, metalness: 0.25, roughness: 0.4 });
+  const neon = new THREE.MeshBasicMaterial({ color: 0x18ffff }), neon2 = new THREE.MeshBasicMaterial({ color: 0xd500f9 }), fin = myGlow(0x00e5ff, 0.45);
+  P.segs = [];
+  for (let i = 0; i < n; i++) { const R = 22 * (1 - i / n * 0.6), sg = new THREE.Group(); g.add(sg); P.segs.push(sg);
+    addTo(sg, new THREE.CylinderGeometry(R, R * 0.92, 30, 10).rotateX(Math.PI / 2), i % 2 ? dark : chrome, 0, 0, 0);
+    addTo(sg, new THREE.TorusGeometry(R * 1.02, 1.6, 4, 16), i % 3 === 0 ? neon2 : neon, 0, 0, 10);   // glowing light rings
+    if (i % 2 === 0) { const f = addTo(sg, new THREE.ConeGeometry(R * 0.5, R * 1.4, 3), fin, 0, R * 1.2, 0); f.scale.z = 0.2; }   // energy fins
+    for (const sx of [-1, 1]) addTo(sg, new THREE.BoxGeometry(2, 2, 18), neon, sx * R * 0.95, 0, 0); }
+  const head = new THREE.Group(); g.add(head); P.head = head;
+  addTo(head, new THREE.BoxGeometry(44, 26, 50), chrome, 0, 0, 0); addTo(head, new THREE.BoxGeometry(40, 14, 30), dark, 0, -4, 34);
+  addTo(head, new THREE.BoxGeometry(46, 6, 4), neon, 0, 8, 25);   // a glowing visor of eyes
+  for (const sx of [-1, 1]) { addTo(head, new THREE.ConeGeometry(5, 40, 4), chrome, sx * 16, 18, -14).rotation.x = -1.1; addTo(head, new THREE.ConeGeometry(2, 30, 4), neon2, sx * 24, 6, -10).rotation.z = -sx * 1.2; }   // horns and antennas
+  const jaw = new THREE.Group(); jaw.position.set(0, -12, 10); head.add(jaw); P.jaw = jaw; addTo(jaw, new THREE.BoxGeometry(36, 6, 40), dark, 0, 0, 16);
+  const core = addTo(head, new THREE.SphereGeometry(7, 10, 8), neon, 0, -4, 50); P.core = core;   // the laser cannon in its mouth
+  addTo(head, new THREE.TorusGeometry(10, 1.5, 4, 16), neon2, 0, -4, 50);
+  const halo = new THREE.Mesh(new THREE.TorusGeometry(46, 1.2, 4, 40), myGlow(0x18ffff, 0.6)); halo.rotation.x = Math.PI / 2; head.add(halo); P.halo = halo;   // a hologram ring
+  g.userData.parts = P; g.scale.setScalar(s); return g;
+}
+function leviPose(P, t, coil = 0) {   // make the leviathan's body wave like a sea serpent (coil > 0 = coiled on the ground with its neck rising up high)
+  const n = P.segs.length, h = Math.floor(n / 2);
+  P.segs.forEach((sg, i) => {
+    if (!coil) { sg.position.set(Math.sin(t * 3 - i * 0.6) * 18, Math.sin(t * 2 - i * 0.5) * 8, -i * 26); sg.rotation.set(0, Math.cos(t * 3 - i * 0.6) * 0.3, 0); return; }
+    if (i >= h) { const a = (i - h) / (n - h) * Math.PI * 1.7 + Math.PI / 2; sg.position.set(Math.cos(a) * coil, 22, Math.sin(a) * coil - 20); sg.rotation.set(0, -a, 0); }   // the coil on the ground
+    else { const k = i / h; sg.position.set(Math.sin(t * 2 + i * 0.5) * 12 * (1 - k), 22 + (1 - k) * 150, (coil - 20) * k + 30 * (1 - k)); sg.rotation.set(-Math.PI / 2 + k * 0.5, 0, 0); }   // the neck rising up (k = 0 at the head, 1 at the bottom)
+  });
+  if (coil) { P.head.position.set(Math.sin(t * 2) * 6, 190 + Math.sin(t * 2.5) * 8, 40); P.head.rotation.set(0.2, 0, 0); }
+  else { P.head.position.set(0, 4, 34); P.head.rotation.set(0, 0, 0); }
+  P.jaw.rotation.x = 0.15 + Math.abs(Math.sin(t * 2)) * 0.25; P.halo.rotation.z = t * 2; P.core.scale.setScalar(1 + Math.sin(t * 10) * 0.25);
+}
+function controlCube(s = 1) {       // a glowing control cube: a white box with teal glowing edges and a hologram symbol
+  const g = new THREE.Group(); addTo(g, new THREE.BoxGeometry(30, 30, 30), flatMat(0xeceff1), 0, 0, 0);
+  for (const [x, y, z, w, h, d] of [[0, 15, 15, 32, 2, 2], [0, -15, 15, 32, 2, 2], [0, 15, -15, 32, 2, 2], [0, -15, -15, 32, 2, 2], [15, 0, 15, 2, 32, 2], [-15, 0, 15, 2, 32, 2], [15, 0, -15, 2, 32, 2], [-15, 0, -15, 2, 32, 2], [15, 15, 0, 2, 2, 32], [-15, 15, 0, 2, 2, 32], [15, -15, 0, 2, 2, 32], [-15, -15, 0, 2, 2, 32]])
+    addTo(g, new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ color: 0x1de9b6 }), x, y, z);
+  addTo(g, new THREE.TorusGeometry(8, 1.5, 4, 16), new THREE.MeshBasicMaterial({ color: 0x1de9b6 }), 0, 0, 15.5);
+  g.scale.setScalar(s); return g;
+}
+function torpedoMesh() {            // a sleek high-tech torpedo with a glowing cyan tip
+  const g = new THREE.Group(); addTo(g, new THREE.CylinderGeometry(4, 4, 26, 10).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x90a4ae, metalness: 0.9, roughness: 0.2 }), 0, 0, 0);
+  addTo(g, new THREE.SphereGeometry(4.2, 8, 6), new THREE.MeshBasicMaterial({ color: 0x18ffff }), 0, 0, 13); for (let i = 0; i < 4; i++) addTo(g, new THREE.BoxGeometry(1, 8, 6), new THREE.MeshBasicMaterial({ color: 0xd500f9 }), 0, 0, -12).rotation.z = i * Math.PI / 4; return g;
+}
+function dragonFire(s = 1) { const g = new THREE.Group(); addTo(g, new THREE.SphereGeometry(10, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffd54f }), 0, 0, 0); addTo(g, new THREE.SphereGeometry(15, 10, 8), myGlow(0xff6d00, 0.6), 0, 0, 0); addTo(g, new THREE.SphereGeometry(20, 10, 8), myGlow(0xd50000, 0.3), 0, 0, 0); g.scale.setScalar(s); return g; }
+function laserBeam(x1, h1, y1, x2, h2, y2, col = 0x18ffff, w = 10, life = 0.35) {   // a straight glowing laser beam
+  const a = new THREE.Vector3(x1, h1, y1), b = new THREE.Vector3(x2, h2, y2), d = b.clone().sub(a), g = new THREE.Group();
+  addTo(g, new THREE.CylinderGeometry(w * 0.35, w * 0.35, 1, 8), new THREE.MeshBasicMaterial({ color: 0xffffff }), 0, 0, 0); addTo(g, new THREE.CylinderGeometry(w, w, 1, 10), myGlow(col, 0.55), 0, 0, 0);
+  g.scale.y = d.length(); g.position.copy(a.clone().add(b).multiplyScalar(0.5)); g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); scene.add(g);
+  slimeFx.push({ kind: 'eqfade', mesh: g, t: 0, life });
+}
+function eastDragonMesh(s = 1) {   // an EAST DRAGON (Chinese dragon): a long flying jade-green serpent body with a gold belly, a flowing red mane, deer antlers, long whiskers, 4 little clawed legs and a glowing pearl
+  const g = new THREE.Group(), P = {}, jade = flatMat(0x00a86b), dk = flatMat(0x00695c), gold = flatMat(0xffc107), red = flatMat(0xd50000), wht = new THREE.MeshBasicMaterial({ color: 0xffffff }), eye = new THREE.MeshBasicMaterial({ color: 0xffea00 });
+  P.segs = [];
+  for (let i = 0; i < 18; i++) { const R = 15 * (1 - i / 18 * 0.65), sg = new THREE.Group(); g.add(sg); P.segs.push(sg);
+    addTo(sg, new THREE.SphereGeometry(R, 10, 8), i % 2 ? dk : jade, 0, 0, 0).scale.set(1, 1, 1.5);
+    addTo(sg, new THREE.SphereGeometry(R * 0.8, 8, 6), gold, 0, -R * 0.35, 0).scale.set(0.9, 0.6, 1.4);   // gold belly
+    addTo(sg, new THREE.ConeGeometry(R * 0.35, R * 1.1, 4), red, 0, R * 0.95, 0).rotation.x = -0.5;          // red fins down its back
+    if (i === 3 || i === 10) for (const sx of [-1, 1]) { const l = addTo(sg, new THREE.CapsuleGeometry(3, 12, 2, 6), jade, sx * R, -R * 0.6, 0); l.rotation.z = sx * 0.6; for (let c = 0; c < 3; c++) addTo(sg, new THREE.ConeGeometry(1, 5, 4), gold, sx * (R + 5) + (c - 1) * 2, -R - 6, 2).rotation.x = Math.PI; } }
+  const tail = addTo(P.segs[17], new THREE.ConeGeometry(10, 26, 4).rotateX(-Math.PI / 2), red, 0, 0, -14); tail.scale.x = 0.25;   // a red tail fin
+  const head = new THREE.Group(); g.add(head); P.head = head;
+  addTo(head, new THREE.BoxGeometry(26, 18, 26), jade, 0, 0, 0); addTo(head, new THREE.BoxGeometry(20, 10, 22), jade, 0, -2, 20);   // head + long snout
+  addTo(head, new THREE.SphereGeometry(5, 8, 6), gold, 0, 2, 31);                                                                   // a gold nose
+  for (const sx of [-1, 1]) {
+    addTo(head, new THREE.SphereGeometry(4, 8, 6), wht, sx * 11, 7, 10); addTo(head, new THREE.SphereGeometry(2.4, 8, 6), eye, sx * 12, 7, 12);   // big eyes
+    addTo(head, new THREE.SphereGeometry(4, 8, 6), wht, sx * 6, 13, 8).scale.set(1.4, 0.5, 1);                                                  // bushy white eyebrows
+    const ant = new THREE.Group(); ant.position.set(sx * 8, 10, -6); ant.rotation.set(-0.7, 0, sx * -0.4); head.add(ant);                       // deer antlers
+    addTo(ant, new THREE.CylinderGeometry(1.4, 2, 26, 6), gold, 0, 13, 0); addTo(ant, new THREE.CylinderGeometry(1, 1.4, 12, 6), gold, sx * 4, 16, 0).rotation.z = -sx * 0.8; addTo(ant, new THREE.CylinderGeometry(1, 1.4, 10, 6), gold, sx * -3, 22, 0).rotation.z = sx * 0.7;
+    const wh = new THREE.Group(); wh.position.set(sx * 8, -1, 28); head.add(wh); (P.whiskers = P.whiskers || []).push(wh);                         // long whiskers
+    for (let k = 0; k < 6; k++) addTo(wh, new THREE.SphereGeometry(1.2, 5, 4), gold, sx * k * 6, -k * 2, -k * 3);
+    for (let k = 0; k < 5; k++) addTo(head, new THREE.ConeGeometry(4, 18, 4), red, sx * 10, 4 - k * 3, -10 - k * 3).rotation.set(-1.2, 0, sx * 0.9);   // the flowing red mane
+  }
+  const jaw = new THREE.Group(); jaw.position.set(0, -8, 6); head.add(jaw); P.jaw = jaw; addTo(jaw, new THREE.BoxGeometry(16, 4, 24), dk, 0, -2, 12);
+  for (let i = 0; i < 5; i++) addTo(head, new THREE.ConeGeometry(1.3, 5, 4).rotateX(Math.PI), wht, -6 + i * 3, -8, 28);
+  const pearl = new THREE.Group(); g.add(pearl); P.pearl = pearl; addTo(pearl, new THREE.SphereGeometry(9, 12, 10), new THREE.MeshBasicMaterial({ color: 0xfff9c4 }), 0, 0, 0); addTo(pearl, new THREE.SphereGeometry(15, 12, 10), myGlow(0xffd54f, 0.35), 0, 0, 0);   // the magic pearl it chases
+  g.userData.parts = P; eastPose(P, 0); g.scale.setScalar(s); return g;
+}
+function eastPose(P, t) {   // the east dragon swims through the air in a big S-wave
+  P.segs.forEach((sg, i) => { const ph = t * 3 - i * 0.5; sg.position.set(Math.sin(t * 2 - i * 0.4) * 16, 110 + Math.sin(ph) * 26, 10 - i * 20); sg.rotation.set(-Math.cos(ph) * 0.4, 0, 0); });
+  P.head.position.set(Math.sin(t * 2 + 0.4) * 16, 110 + Math.sin(t * 3 + 0.5) * 26, 36); P.head.rotation.set(-Math.cos(t * 3 + 0.5) * 0.25, 0, 0);
+  if (P.whiskers) P.whiskers.forEach((w, i) => w.rotation.y = (i ? -1 : 1) * (0.2 + Math.sin(t * 4) * 0.2));
+  P.pearl.position.set(Math.sin(t * 1.5) * 30, 150 + Math.sin(t * 2.5) * 15, 100); P.pearl.rotation.y = t;
+}
+function my4Move(pw, k, p, fx, fy) {
+  if (pw === 'dragonEast') pw = 'dragon';   // the East Dragon has the SAME moves as the Dragon (only the V transformation is different)
+  const C = MY_COLS[pw], ax = p.x + fx * 220, ay = p.y + fy * 220;
+  const targets = (n, R = 650) => { const l = nearest(p.x, p.y, n, R); return l.length ? l : [{ x: ax, y: ay, dummy: true }]; };
+  if (pw === 'dragon') {
+    if (k === 'z') {               // Dragon Breath: a huge cone of FIRE pours out in front of you
+      for (let i = 0; i < 12; i++) { const a = p.dir + rand(-0.35, 0.35), d = rand(60, 420); myShot(dragonFire(rand(0.8, 1.3)), p.x + fx * 30, p.h + 40, p.y + fy * 30, p.x + Math.sin(a) * d, p.y + Math.cos(a) * d, { dur: 0.3, arc: 10, r: 80, dmg: 5.5, delay: i * 0.04, cols: C }); }
+      for (const e of inFront(p, fx, fy, 440, 170)) { attack(e, 22 * myT()); burnE(e, 3); }
+      toast('🔥 DRAGON BREATH!', '#ff6d00', 1.2); mySound(false, ['D3', 'A3']);
+    } else if (k === 'x') {        // Dragon Claw Rush: dash forward and RIP through enemies with burning dragon claws
+      for (const e of styleDash(p, fx, fy, 440, 30 * myT(), C)) burnE(e, 3);
+      clawMarks(p, fx, fy, ['#ff6d00', '#ffd54f', '#d50000'], 4, 40); toast('🐉 DRAGON CLAW RUSH!', '#ff3d00', 1.2);
+    } else if (k === 'y') {        // Dragon King's Meteor: fireballs rain from the sky... then a GIANT burning dragon dives down and EXPLODES
+      for (let i = 0; i < 14; i++) { const a = rand(0, 6.28), d = rand(60, 420); mySlam(dragonFire(2.2), ax + Math.cos(a) * d, ay + Math.sin(a) * d, { delay: i * 0.08, dur: 0.35, R: 110, dmg: 11, cols: C }); }
+      const dg = dragonMesh(4, true); dg.rotation.x = 1.1; dg.rotation.y = p.dir; mySlam(dg, ax, ay, { delay: 1.3, dur: 0.55, h0: 900, R: 560, dmg: 118, stun: 1.5, big: true, cols: C });
+      setTimeout(() => { for (const e of enemies) if (!e.dead && dist(e, { x: ax, y: ay }) < 560) burnE(e, 4); }, 1900);
+      toast("☄️ DRAGON KING'S METEOR!", '#ff3d00', 2.5); floatText('THE DRAGON KING DESCENDS!', p.x, p.y, '#ffd54f', 130); mySound(true, ['D2', 'A2', 'D3']);
+    }
+  } else if (pw === 'control') {
+    if (k === 'z') {               // Lift & Slam: grab every enemy in front of you with your mind, LIFT them up... and SLAM them down
+      const list = inFront(p, fx, fy, 480, 170).slice(0, 10);
+      for (const e of list) { e.aggro = true; webbed(e, 1.2); }
+      slimeFx.push({ kind: 'c4lift', mesh: null, list, t: 0, life: 1.1, H: 160, dmg: 26, done: false });
+      toast('🎮 LIFT & SLAM!', '#1de9b6', 1.2); mySound(false, ['E4', 'B4']);
+    } else if (k === 'x') {        // Control Cube: rip a giant glowing cube out of the ground and THROW it
+      const e = targets(1)[0], cb = controlCube(2.4); myShot(cb, p.x + fx * 40, p.h + 80, p.y + fy * 40, e.x, e.y, { target: e.dummy ? null : e, dur: 0.5, arc: 120, r: 200, dmg: 34, boom: true, stick: true, cols: C });
+      const cr = crackMesh(80); cr.position.set(p.x + fx * 40, groundAt(p.x, p.y) + 1, p.y + fy * 40); scene.add(cr); slimeFx.push({ kind: 'eqfade', mesh: cr, t: 0, life: 0.8 });
+      toast('🧊 CONTROL CUBE!', '#1de9b6', 1.2);
+    } else if (k === 'v') {        // Control Room: a glowing dome where YOU are in control: enemies inside get stuck and keep getting hit
+      const d = new THREE.Group(); d.add(new THREE.Mesh(new THREE.SphereGeometry(300, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2), myGlow(0x1de9b6, 0.18)));
+      const grid = new THREE.Mesh(new THREE.SphereGeometry(302, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x1de9b6, wireframe: true, transparent: true, opacity: 0.5 })); d.add(grid);
+      d.position.set(p.x, groundAt(p.x, p.y), p.y); scene.add(d);
+      slimeFx.push({ kind: 'c4room', mesh: d, x: p.x, y: p.y, R: 300, tick: 0, t: 0, life: 6 });
+      toast('🟩 CONTROL ROOM! Everything in here is under YOUR control!', '#1de9b6', 2.5); mySound(false, ['C4', 'G4', 'C5']);
+    } else if (k === 'y') {        // TOTAL CONTROL: lift EVERYTHING around you sky-high, spin it around... then SLAM it all down at once
+      const list = enemies.filter(e => !e.dead && dist(e, p) < 600 + e.r);
+      for (const e of list) { e.aggro = true; webbed(e, 2.8); }
+      const cubes = []; for (let i = 0; i < 10; i++) { const c = controlCube(1.4); scene.add(c); cubes.push(c); }
+      slimeFx.push({ kind: 'c4total', mesh: null, cubes, list, x: p.x, y: p.y, t: 0, life: 3, done: false });
+      toast('🌀 TOTAL CONTROL!', '#1de9b6', 2.5); floatText('EVERYTHING IS UNDER MY CONTROL!', p.x, p.y, '#a7ffeb', 130); mySound(true, ['E2', 'B2', 'E3']);
+    }
+  } else {
+    if (k === 'z') {               // Hydro Laser: a HIGH-TECH laser beam blasts out of your hand and hits everything in a line
+      const L = 620; laserBeam(p.x + fx * 20, p.h + 30, p.y + fy * 20, p.x + fx * L, p.h + 30, p.y + fy * L, 0x18ffff, 14, 0.4);
+      for (const e of inFront(p, fx, fy, L, 60)) { attack(e, 30 * myT()); burst(e.x, e.y, C, 12, 160, 30); }
+      for (let i = 1; i <= 5; i++) ring(p.x + fx * i * 110, p.y + fy * i * 110, 50, '#18ffff', 0.3);
+      toast('🔷 HYDRO LASER!', '#18ffff', 1.2); mySound(false, ['A4', 'E5']);
+    } else if (k === 'x') {        // Torpedo Swarm: launch 10 high-tech torpedoes that chase your enemies
+      const T = targets(10); for (let i = 0; i < 10; i++) { const e = T[i % T.length], a = p.dir + (i - 4.5) * 0.3; myShot(torpedoMesh(), p.x + Math.sin(a) * 40, p.h + 60, p.y + Math.cos(a) * 40, e.x + (e.dummy ? rand(-100, 100) : 0), e.y + (e.dummy ? rand(-100, 100) : 0), { target: e.dummy ? null : e, dur: 0.55, arc: 160, r: 90, dmg: 6.5, boom: true, point: true, delay: i * 0.06, cols: C }); }
+      toast('🚀 TORPEDO SWARM!', '#18ffff', 1.2);
+    } else if (k === 'y') {        // ABYSSAL OVERDRIVE: a GIANT high-tech leviathan rises out of the ground, charges its cannon... and fires a MEGA LASER
+      const big = leviMesh(3.2); big.position.set(ax + fx * 260, groundAt(ax, ay) - 300, ay + fy * 260); big.rotation.y = p.dir + Math.PI; scene.add(big);
+      slimeFx.push({ kind: 'l4sky', mesh: big, x: ax, y: ay, t: 0, zap: 0, boom: false, life: 3.4 });
+      toast('🐋 ABYSSAL OVERDRIVE!', '#18ffff', 2.5); floatText('THE LEVIATHAN AWAKENS!', p.x, p.y, '#18ffff', 130); mySound(true, ['A1', 'E2', 'A2']);
+    }
+  }
+}
+function my4Tick(o, dt) {
+  const p = player; void p;
+  if (o.kind === 'c4lift') {
+    const k = Math.min(1, o.t / 0.6);
+    for (const e of o.list) if (!e.dead) { e.lift = o.t < 0.8 ? o.H * Math.sin(k * Math.PI / 2) : Math.max(0, o.H * (1 - (o.t - 0.8) / 0.12)); if (Math.random() < 0.3) burst(e.x, e.y, MY_COLS.control, 1, 30, e.lift + 20); }
+    if (!o.done && o.t >= 0.92) { o.done = true; for (const e of o.list) if (!e.dead) { e.lift = 0; attack(e, o.dmg * myT()); ring(e.x, e.y, 70, '#1de9b6', 0.4); burst(e.x, e.y, MY_COLS.control, 14, 160, 10); } shake = Math.max(shake, 8); }
+    if (o.life <= 0) for (const e of o.list) e.lift = 0;
+  } else if (o.kind === 'c4room') {
+    o.mesh.rotation.y += dt * 0.4; o.mesh.scale.setScalar(Math.min(1, o.t * 4, o.life * 3));
+    o.tick -= dt; if (o.tick <= 0 && o.life > 0.3) { o.tick = 0.5; const l = enemies.filter(e => !e.dead && Math.hypot(e.x - o.x, e.y - o.y) < o.R + e.r);
+      for (const e of l) { attack(e, 4.5 * myT()); webbed(e, 0.6); zigBolt(o.x, groundAt(o.x, o.y) + 250, o.y, e.x, groundAt(e.x, e.y) + e.r, e.y, 0x1de9b6, 2, 0.15); } }
+  } else if (o.kind === 'c4total') {
+    const up = Math.min(1, o.t / 0.7);
+    o.cubes.forEach((c, i) => { const a = o.t * 3 + i / 10 * Math.PI * 2; c.position.set(o.x + Math.cos(a) * 260, groundAt(o.x, o.y) + 60 + up * 200 + Math.sin(o.t * 4 + i) * 20, o.y + Math.sin(a) * 260); c.rotation.set(o.t * 2, o.t * 3, 0); });
+    o.list.forEach((e, i) => { if (e.dead) return; if (o.t < 2.4) { e.lift = up * 260 + Math.sin(o.t * 5 + i) * 20; if (!e.def.boss) { const a = 0.8 * dt, dx = e.x - o.x, dy = e.y - o.y; e.x = o.x + dx * Math.cos(a) - dy * Math.sin(a); e.y = o.y + dx * Math.sin(a) + dy * Math.cos(a); } } else e.lift = Math.max(0, 260 * (1 - (o.t - 2.4) / 0.15)); });
+    if (!o.done && o.t >= 2.55) { o.done = true;
+      for (const e of o.list) if (!e.dead) { e.lift = 0; attack(e, 115 * myT()); webbed(e, 1.5); }
+      ring(o.x, o.y, 600, '#1de9b6', 1); ring(o.x, o.y, 400, '#ffffff', 0.7); burst(o.x, o.y, MY_COLS.control, 130, 480, 30); shake = Math.max(shake, 22); floatText('🌀 TOTAL CONTROL!!!', o.x, o.y, '#a7ffeb', 170);
+      o.cubes.forEach(c => { const cr = crackMesh(120); cr.position.set(c.position.x, groundAt(c.position.x, c.position.z) + 1, c.position.z); scene.add(cr); slimeFx.push({ kind: 'eqfade', mesh: cr, t: 0, life: 1 }); }); }
+    if (o.life <= 0) { o.cubes.forEach(c => scene.remove(c)); for (const e of o.list) e.lift = 0; }
+  } else if (o.kind === 'l4sky') {
+    const P = o.mesh.userData.parts, gh = groundAt(o.x, o.y), rise = Math.min(1, o.t / 0.8);
+    o.mesh.position.y = gh - 300 + rise * 420; leviPose(P, o.t, 0); P.segs.forEach((sg, i) => { sg.position.y -= i * 14; });
+    o.mesh.rotation.x = -0.35;
+    if (o.t > 0.8 && o.t < 2.4) { P.core.scale.setScalar(1 + (o.t - 0.8) * 3); o.zap -= dt; if (o.zap <= 0) { o.zap = 0.12; const e = nearest(o.x, o.y, 6, 650)[Math.floor(rand(0, 6))]; if (e) { const hp = P.head.getWorldPosition(new THREE.Vector3()); zigBolt(hp.x, hp.y, hp.z, e.x, groundAt(e.x, e.y) + e.r, e.y, 0x18ffff, 3, 0.15); attack(e, 3.5 * myT()); } } }
+    if (!o.boom && o.t >= 2.5) { o.boom = true; o.life = 0.7; const hp = P.head.getWorldPosition(new THREE.Vector3());
+      laserBeam(hp.x, hp.y, hp.z, o.x, gh, o.y, 0x18ffff, 60, 0.6);
+      myHit(o.x, o.y, 600, 125, e => webbed(e, 1.5)); ring(o.x, o.y, 600, '#18ffff', 1); ring(o.x, o.y, 420, '#d500f9', 0.8); ring(o.x, o.y, 220, '#ffffff', 0.6);
+      burst(o.x, o.y, MY_COLS.leviathan, 150, 520, 40); shake = Math.max(shake, 24); floatText('🐋 ABYSSAL OVERDRIVE!!!', o.x, o.y, '#18ffff', 170); }
+    if (o.boom) o.mesh.position.y -= dt * 600;
+  }
+}
+// ---------- V: the transformations (Dragon and Leviathan) ----------
+function my4FormMesh(pw) { if (pw === 'dragonEast') return eastDragonMesh(1.5); if (pw === 'dragon') return dragonMesh(1.7); const g = leviMesh(1.25, 20); g.userData.coil = true; return g; }
+function my4FormAttack(o, dt, P) {
+  const p = player, pw = o.pw === 'dragonEast' ? 'dragon' : o.pw, C = MY_COLS[o.pw];
+  if (o.pw === 'dragonEast') { eastPose(P, o.t); P.jaw.rotation.x = Math.max(0, o.chomp || 0) * 0.8; o.chomp = (o.chomp || 0) - dt * 3; }
+  else if (pw === 'dragon') { P.wings.forEach((w, i) => w.rotation.z = (i ? -1 : 1) * Math.sin(o.t * 4) * 0.35); P.tail.rotation.y = Math.sin(o.t * 2) * 0.4; P.jaw.rotation.x = Math.max(0, o.chomp || 0) * 0.8; o.chomp = (o.chomp || 0) - dt * 3;
+    P.legs.forEach((l, i) => l.rotation.x = ((i === 0 || i === 3) ? 1 : -1) * Math.sin(o.walk) * 0.6); }
+  else leviPose(P, o.t, 80);
+  o.atk -= dt;
+  if (o.atk <= 0) {
+    if (pw === 'dragon') { o.atk = 0.45; o.chomp = 1; const hp = P.head.getWorldPosition(new THREE.Vector3()); for (const e of nearest(p.x, p.y, 3, 520)) myShot(dragonFire(1), hp.x, hp.y - groundAt(p.x, p.y), hp.z, e.x, e.y, { target: e, dur: 0.35, arc: 30, r: 70, dmg: 5.5, cols: C }); }
+    else { o.atk = 0.35; const hp = P.head.getWorldPosition(new THREE.Vector3()); for (const e of nearest(p.x, p.y, 3, 600)) { laserBeam(hp.x, hp.y, hp.z, e.x, groundAt(e.x, e.y) + e.r, e.y, 0x18ffff, 5, 0.15); attack(e, 5.5 * myT()); burst(e.x, e.y, C, 6, 100, 30); } }
+  }
+  o.big -= dt;
+  if (o.big <= 0) {
+    o.big = 2.5; if (!nearest(p.x, p.y, 1, 380).length) return;
+    if (pw === 'dragon') { myHit(p.x, p.y, 360, 12, e => burnE(e, 3)); ring(p.x, p.y, 360, '#ff6d00', 0.8); ring(p.x, p.y, 240, '#ffd54f', 0.6); burst(p.x, p.y, C, 60, 300, 40); shake = Math.max(shake, 12); floatText('WING STORM!', p.x, p.y, '#ffd54f', 120); }
+    else { for (const e of nearest(p.x, p.y, 5, 650)) myShot(torpedoMesh(), p.x, p.h + 200, p.y, e.x, e.y, { target: e, dur: 0.5, arc: 160, r: 90, dmg: 8, boom: true, point: true, cols: C });
+      myHit(p.x, p.y, 340, 10, e => webbed(e, 0.8)); ring(p.x, p.y, 340, '#18ffff', 0.8); ring(p.x, p.y, 220, '#d500f9', 0.6); burst(p.x, p.y, C, 50, 280, 60); floatText('SONAR SHOCKWAVE!', p.x, p.y, '#18ffff', 120); }
+  }
+}
+// ---------- C: the rides ----------
+function my4Ride(pw, g, parts) {
+  if (pw === 'dragonEast') pw = 'dragon';
+  if (pw === 'dragon') { const d = dragonMesh(0.75); d.position.y = -50; g.add(d); parts.push(d); return '🐉 Dragon Flight'; }
+  if (pw === 'control') { const c = controlCube(2.6); c.position.y = -42; g.add(c); parts.push(c); return '🧊 Control Platform'; }
+  const l = leviMesh(0.6, 10); l.position.y = -30; g.add(l); parts.push(l); return '🐋 Leviathan Ride';
+}
+function my4RideAnim(o, dt) {
+  const m = o.parts[0];
+  if (o.pw === 'dragon' || o.pw === 'dragonEast') { const P = m.userData.parts; P.wings.forEach((w, i) => w.rotation.z = (i ? -1 : 1) * Math.sin(o.t * 6) * 0.5); P.tail.rotation.y = Math.sin(o.t * 3) * 0.4; }
+  else if (o.pw === 'control') { m.rotation.y += dt * 1.5; m.position.y = -42 + Math.sin(o.t * 3) * 4; }
+  else leviPose(m.userData.parts, o.t, 0);
+  if (Math.random() < 0.4) burst(player.x, player.y, MY_COLS[o.pw], 1, 40, player.h - 20);
+}
+function my4RideShot(pw) { return pw === 'dragon' || pw === 'dragonEast' ? dragonFire(0.6) : pw === 'control' ? controlCube(0.4) : torpedoMesh(); }
+// ---------- the M1 weapons ----------
+function my4Swing(p, w, hits) {
+  if (!hits.length) return;
+  if (w.dtal) { for (const e of hits) { attack(e, w.dmg * 0.5); burnE(e, 2.5); } ring(hits[0].x, hits[0].y, 90, '#ff6d00', 0.35); myHit(hits[0].x, hits[0].y, 90, 3); burst(hits[0].x, hits[0].y, MY_COLS.dragon, 14, 160, 30); }   // Dragon Talon: burns + a little fire blast
+  if (w.crod) { for (const e of hits) { attack(e, w.dmg * 0.5); webbed(e, 0.6); if (!e.def.boss) { e.lift = 60; setTimeout(() => { e.lift = 0; }, 350); } } burst(hits[0].x, hits[0].y, MY_COLS.control, 12, 140, 40); }   // Control Rod: lifts them up
+  if (w.ltri) { const h = hits[0]; for (const e of hits) attack(e, w.dmg * 0.45); let from = h;   // Abyss Trident: a laser jumps to 2 more enemies
+    for (const o of enemies.filter(e => !e.dead && !hits.includes(e) && dist(e, h) < 320).slice(0, 2)) { laserBeam(from.x, groundAt(from.x, from.y) + 20, from.y, o.x, groundAt(o.x, o.y) + o.r, o.y, 0x18ffff, 4, 0.18); attack(o, w.dmg * 0.5); from = o; } }
 }
 // ================= 🐯 the TIGER scroll: the 11th and BEST Mythical scroll (the designer's idea, Tim made the moves and the M1). V = a forever transformation =================
 function tigerMesh(s = 1, spirit = false) {   // a tiger: orange with black stripes, a white muzzle and belly, ears, a long striped tail
