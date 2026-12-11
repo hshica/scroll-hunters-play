@@ -371,7 +371,7 @@ const ISLANDS = [
     bossTalk: 'The Gorilla King rules the middle of the jungle. Reach level 40 to take him on!',
   },
   {
-    name: 'Big Town', levelToGo: 50, seed: 33,
+    name: 'Big Town', levelToGo: 50, seed: 33, swordDealer: { x: -0.17, y: 0.19, side: 'west' },   // the Sword Dealer of the West, inside the west gate
     theme: { sand: 0xe6d3a3, grass: 0x8bc34a },
     minions: [{ type: 'robot', count: 26 }, { type: 'cyborg', count: 16 }], villages: 0, size: 2.6, trees: 0.35,
     areas: [
@@ -390,7 +390,7 @@ const ISLANDS = [
     bossTalk: "The Chef has taken over the kitchen in the north, and he swings a giant cutlass! Reach level 70 to stop him.",
   },
   {
-    name: 'Frost Island', levelToGo: 80, seed: 47, snow: true,
+    name: 'Frost Island', levelToGo: 80, seed: 47, snow: true, swordDealer: { x: 0.22, y: 0.32, side: 'east' },   // the Sword Dealer of the East
     theme: { sand: 0xe1f5fe, grass: 0xf7fbff },
     minions: [{ type: 'frostBandit', count: 24 }, { type: 'snowman', count: 18 }], villages: 0, size: 2.4, trees: 0.7,
     areas: [
@@ -1100,6 +1100,7 @@ ISLANDS.forEach(isl => {
     if (isl.fishy && Math.hypot(CX + isl.fishy.x * RX - x, CY + isl.fishy.y * RY - y) < 300) continue;
     if (isl.forgot && ((x - CX) / (0.8 * RX)) ** 2 + ((y - (CY - 0.5 * RY)) / (0.57 * RY)) ** 2 < 1) continue;   // no trees under the sea
     if (isl.piri && Math.hypot(CX + isl.piri.x * RX - x, CY + isl.piri.y * RY - y) < 300) continue;
+    if (isl.swordDealer && Math.hypot(CX + isl.swordDealer.x * RX - x, CY + isl.swordDealer.y * RY - y) < 220) continue;   // room for the Sword Dealer's stall
     if (isl.roda && Math.hypot(CX + isl.roda.x * RX - x, CY + isl.roda.y * RY - y) < 300) continue;
     if (isl.osahi2 && Math.hypot(CX + isl.osahi2.x * RX - x, CY + isl.osahi2.y * RY - y) < 300) continue;
     if (isl.osahi && Math.hypot(CX + isl.osahi.x * RX - x, CY + isl.osahi.y * RY - y) < 300) continue;
@@ -1793,6 +1794,12 @@ function swing() {
     }
     for (const e of hits) if (!e.dead) { attack(e, w.dmg * 0.25); attack(e, w.dmg * 0.25); }   // 2 more small slashes on each enemy
   }
+  if (w.twin) for (const e of hits) if (!e.dead) { attack(e, w.dmg * 0.6); burst(e.x, e.y, ['#ffffff', '#90caf9'], 6, 110, 24); }   // Dual Katana: the 2nd katana hits too
+  if (w.bomb && hits.length) {     // Bombomclad: a bomb goes BOOM where you hit
+    const e = hits[0]; hitAll(e.x, e.y, 90, w.dmg * 0.5);
+    ring(e.x, e.y, 90, '#ff6d00', 0.4); burst(e.x, e.y, ['#ff6d00', '#ffd54f', '#424242', '#ffffff'], 24, 230, 20); floatText('BOOM!', e.x, e.y, '#ff9100', 70); shake = Math.max(shake, 6);
+  }
+  if (w.fire) for (const e of hits) if (!e.dead) { burnE(e, 3); burst(e.x, e.y, ['#ff3d00', '#ff9100', '#ffd54f'], 10, 140, 24); }   // Fire Pipe: they catch fire
   if (w.gem && hits.length) {      // Crystal Blade: the hit SHATTERS into gem shards that fly into everyone around
     const e = hits[0];
     hitAll(e.x, e.y, 80, w.dmg * 0.3); ring(e.x, e.y, 80, '#e040fb', 0.4); burst(e.x, e.y, ['#e040fb', '#00e5ff', '#ff1744', '#00e676', '#ffea00'], 22, 220, 30);
@@ -2101,7 +2108,7 @@ function update(dt) {
   if (here !== p.area) { p.area = here; if (here) toast((here.icon || (here.boss ? '👑' : '🦀')) + ' ' + here.name, here.boss ? '#ffd54f' : '#ffccbc', 2); }
   if (!$('talk').hidden && dist(p, npcPos()) > 140 && !(npc2Pos() && dist(p, npc2Pos()) <= 140)) closeTalk();   // (Hydra Island has a 2nd O'll Jim Bob)
   forgotTick();
-  if (!$('shop').hidden && dist(p, shopMode === 'abil' ? teacherPos() : shopMode === 'style' ? (styleShopPos() || p) : shopMode === 'gun' ? (gunShopPos() || p) : shopMode === 'ship' ? shipSellerPos() : shopMode === 'tp' ? p : shopMode === 'osahi' ? (osahiPos() || p) : shopMode === 'osahi2' ? (osahi2Pos() || p) : shopMode === 'bastion' ? (bastionPos(bastionWho) || p) : shopMode === 'roda' ? (rodaPos() || p) : shopMode === 'rodaw' ? (fddHidePos() || p) : shopMode === 'piri' ? (piriPos() || p) : shopMode === 'fishy' ? (fishyPos() || p) : shopMode === 'uxon' ? (uxonPos() || p) : shopMode === 'barista' || shopMode === 'mix' ? (baristaPos() || p) : shopMode === 'hk' ? (hkPos() || p) : shopMode === 'naka' ? (nakaPos() || p) : shopMode === 'being' ? npcPos() : shopPos()) > 160) $('shop').hidden = true;
+  if (!$('shop').hidden && dist(p, shopMode === 'abil' ? teacherPos() : shopMode === 'style' ? (styleShopPos() || p) : shopMode === 'gun' ? (gunShopPos() || p) : shopMode === 'ship' ? shipSellerPos() : shopMode === 'tp' ? p : shopMode === 'osahi' ? (osahiPos() || p) : shopMode === 'osahi2' ? (osahi2Pos() || p) : shopMode === 'bastion' ? (bastionPos(bastionWho) || p) : shopMode === 'dealer' ? (dealerPos() || p) : shopMode === 'roda' ? (rodaPos() || p) : shopMode === 'rodaw' ? (fddHidePos() || p) : shopMode === 'piri' ? (piriPos() || p) : shopMode === 'fishy' ? (fishyPos() || p) : shopMode === 'uxon' ? (uxonPos() || p) : shopMode === 'barista' || shopMode === 'mix' ? (baristaPos() || p) : shopMode === 'hk' ? (hkPos() || p) : shopMode === 'naka' ? (nakaPos() || p) : shopMode === 'being' ? npcPos() : shopPos()) > 160) $('shop').hidden = true;
   const inFight = enemies.some(e => e.aggro && !e.dead);
   if (!inFight && !(p.swimming && save.power && !leviSwim())) p.hp = Math.min(maxHp, p.hp + maxHp * 0.06 * dt);
 
@@ -2468,7 +2475,8 @@ function buildIsland3D() {
   piriMesh = null; if (piriPos()) { const op = piriPos(); piriMesh = piri3D(); piriMesh.position.set(op.x, 2, op.y); piriMesh.rotation.y = op.rot + Math.PI; g.add(piriMesh); }   // Pirishima at the Frozen Gate
   rodaMesh = null; if (rodaPos()) { const op = rodaPos(); rodaMesh = roda3D(); rodaMesh.position.set(op.x, 2, op.y); rodaMesh.rotation.y = op.rot + Math.PI; g.add(rodaMesh); }
   fddIsland(g);
-  bastionNpcs(g);   // the teachers of Bastion on the Sea   // El Rodaniel's hiding spot in the Haunted Shipwreck   // El Rodaniel at the Cursed Docks
+  bastionNpcs(g);
+  if (dealerPos()) { const dp = dealerPos(), m = dealer3D(isl().swordDealer.side); m.position.set(dp.x, 2 + groundAt(dp.x, dp.y), dp.y); m.rotation.y = dp.rot; g.add(m); }   // the Sword Dealer's stall   // the teachers of Bastion on the Sea   // El Rodaniel's hiding spot in the Haunted Shipwreck   // El Rodaniel at the Cursed Docks
   osahi2Mesh = null; if (osahi2Pos()) { const op = osahi2Pos(); osahi2Mesh = osahi3D(); osahi2Mesh.position.set(op.x, 2, op.y); osahi2Mesh.rotation.y = op.rot + Math.PI; g.add(osahi2Mesh); }   // Osahi, back again on the Hot Side
   osahiMesh = null; if (osahiPos() && !save.osahiRan) { const op = osahiPos(); osahiMesh = osahi3D(); osahiMesh.position.set(op.x, 2, op.y); osahiMesh.rotation.y = op.rot + Math.PI; g.add(osahiMesh); }   // Osahi (until he runs away)
   if (styleShopPos()) { const ss = styleShopPos(); styleKiosk = ss.cave ? caveShop3D() : ss.secret ? secretShop3D() : styleKiosk3D(); styleKiosk.position.set(ss.x, 2 + ss.h, ss.y - 4); styleKiosk.rotation.y = ss.rot || 0; g.add(styleKiosk); }
@@ -3032,7 +3040,7 @@ function buildNpc() {
   addTo(head, new THREE.BoxGeometry(6, 1.5, 6), white, 0, 9.5, 8);                              // anchor badge
   return g;
 }
-const HELD_IDS = ['tripleDarkBlade', 'elephantAxe', 'raiderHarpoon', 'roseRapier', 'commodoreCutlass', 'pdsAnchor', 'crewGlaive', 'empressFan', 'refinedSlingshot', 'refinedMusket', 'dualFlintlock', 'cannonGun', 'venomBow', 'dragonTalon', 'controlRod', 'abyssTrident', 'warlordTrident', 'crabKatana', 'gorillaHammer', 'waxSword', 'cyborgSpear', 'chefCutlass', 'slingshot', 'musket', 'dragonBreath', 'iceDagger', 'frostbiteBlade', 'scimitar', 'crocChomper', 'sandBlaster', 'tidebreaker', 'lightSpear', 'iceTrident', 'bayonet', 'commandSaber', 'cloudCutter', 'rulerStaff', 'monarchScepter', 'tripleKatana', 'bigento', 'ballAndChain', 'keeperBaton', 'chiefMace', 'flamingoBlade', 'gladius', 'gladiatorAxe', 'championSpear', 'magmaDagger', 'spyKnife', 'magmaSword', 'deathCane', 'darkDaggers', 'rubberFist', 'magmaSaber', 'maestroBaton', 'thunderboltBlade', 'blizzardScythe', 'silkWhip', 'heavenSpear', 'stormBlade', 'royalGreatsword', 'thunderHammer', 'pirateHook', 'lieutenantSaber', 'wellspringBlade', 'thiefDagger', 'mercAxe', 'crystalBlade', 'laserSword', 'oceanCutlass', 'captainAnchor', 'sizzleSkillet', 'sheshi', 'oneshi', 'shinzu', 'tyrantKatana', 'vampireBlade', 'zombieCleaver', 'ghostCutlass', 'yamanbagiri', 'silentSea', 'midnightBlade', 'earthHammer', 'koko', 'cdk', 'darkDagger', 'frostSpear', 'winterAxe', 'glacierBlade', 'phoenixFeather', 'gravityMace', 'fangAxe', 'doughMallet', 'spiritScythe', 'plasmaBlade', 'shockRod', 'spikedClub', 'smokeJitte', 'lavaKatana', 'magmaPistol', 'sageStaff', 'shadowBlade', 'creationLance', 'voidKatana', 'venomFang', 'mammothTusk', 'rustyCutlass', 'shipwrightHammer', 'carvingKnife', 'generalSaber', 'cursedAnchor', 'weirdoRevolver', 'darkBlade', 'tigerClaws', 'frostbiteClub', 'polarityBlade', 'smogScythe', 'foxfireFan', 'arcticSword', 'lurkerClaws', 'admiralIceBlade', 'tideSpear', 'aquaSaber', 'tideTrident', 'memeHammer', 'billionCutlass', 'goldenRevolver', 'stonesSaber'];   // every weapon that has a 3D model in your hand
+const HELD_IDS = ['dualKatana', 'mace', 'bombomclad', 'firePipe', 'tripleDarkBlade', 'elephantAxe', 'raiderHarpoon', 'roseRapier', 'commodoreCutlass', 'pdsAnchor', 'crewGlaive', 'empressFan', 'refinedSlingshot', 'refinedMusket', 'dualFlintlock', 'cannonGun', 'venomBow', 'dragonTalon', 'controlRod', 'abyssTrident', 'warlordTrident', 'crabKatana', 'gorillaHammer', 'waxSword', 'cyborgSpear', 'chefCutlass', 'slingshot', 'musket', 'dragonBreath', 'iceDagger', 'frostbiteBlade', 'scimitar', 'crocChomper', 'sandBlaster', 'tidebreaker', 'lightSpear', 'iceTrident', 'bayonet', 'commandSaber', 'cloudCutter', 'rulerStaff', 'monarchScepter', 'tripleKatana', 'bigento', 'ballAndChain', 'keeperBaton', 'chiefMace', 'flamingoBlade', 'gladius', 'gladiatorAxe', 'championSpear', 'magmaDagger', 'spyKnife', 'magmaSword', 'deathCane', 'darkDaggers', 'rubberFist', 'magmaSaber', 'maestroBaton', 'thunderboltBlade', 'blizzardScythe', 'silkWhip', 'heavenSpear', 'stormBlade', 'royalGreatsword', 'thunderHammer', 'pirateHook', 'lieutenantSaber', 'wellspringBlade', 'thiefDagger', 'mercAxe', 'crystalBlade', 'laserSword', 'oceanCutlass', 'captainAnchor', 'sizzleSkillet', 'sheshi', 'oneshi', 'shinzu', 'tyrantKatana', 'vampireBlade', 'zombieCleaver', 'ghostCutlass', 'yamanbagiri', 'silentSea', 'midnightBlade', 'earthHammer', 'koko', 'cdk', 'darkDagger', 'frostSpear', 'winterAxe', 'glacierBlade', 'phoenixFeather', 'gravityMace', 'fangAxe', 'doughMallet', 'spiritScythe', 'plasmaBlade', 'shockRod', 'spikedClub', 'smokeJitte', 'lavaKatana', 'magmaPistol', 'sageStaff', 'shadowBlade', 'creationLance', 'voidKatana', 'venomFang', 'mammothTusk', 'rustyCutlass', 'shipwrightHammer', 'carvingKnife', 'generalSaber', 'cursedAnchor', 'weirdoRevolver', 'darkBlade', 'tigerClaws', 'frostbiteClub', 'polarityBlade', 'smogScythe', 'foxfireFan', 'arcticSword', 'lurkerClaws', 'admiralIceBlade', 'tideSpear', 'aquaSaber', 'tideTrident', 'memeHammer', 'billionCutlass', 'goldenRevolver', 'stonesSaber'];   // every weapon that has a 3D model in your hand
 function buildPlayer() {
   const g = new THREE.Group(), skin = flatMat(0xf1c27d), shirt = flatMat(0x2979ff), dark = flatMat(0x37474f), hair = flatMat(0x6d4c41);
   g.userData.legL = addTo(g, new THREE.CapsuleGeometry(3, 6, 2, 6), dark, -4, 6, 0);
@@ -3131,6 +3139,24 @@ function buildPlayer() {
   { const w = new THREE.Group(); w.position.set(0, -15, 0); g.userData.armR.add(w); g.userData.elephantAxe = w;   // Elephant Tusk Axe: a thick red handle and a curved ivory tusk blade
     addTo(w, new THREE.CylinderGeometry(1.6, 1.6, 44, 6).rotateX(Math.PI / 2), flatMat(0xc62828), 0, 0, 16); addTo(w, new THREE.TorusGeometry(2, 0.6, 4, 8), flatMat(0xffc107), 0, 0, 30);
     const bl = new THREE.Mesh(new THREE.TorusGeometry(9, 2.6, 6, 12, Math.PI * 0.9), flatMat(0xfff8e1)); bl.position.set(0, 4, 34); bl.rotation.set(0, Math.PI / 2, 0.3); w.add(bl); }
+  { const k = katanaMesh(0xb0bec5, 0x1a237e); g.userData.armR.add(k); g.userData.dualKatana = k;     // Dual Katana: one in each hand (navy handles)
+    const k2 = katanaMesh(0xb0bec5, 0x1a237e); g.userData.armL.add(k2); g.userData.dualKL = k2; k2.visible = false; }
+  { const w = new THREE.Group(); w.position.set(0, -15, 0); g.userData.armR.add(w); g.userData.mace = w;   // Mace: a wooden handle and a spiky iron ball
+    const iron = flatMat(0x607d8b, { metalness: 0.7, roughness: 0.35 });
+    addTo(w, new THREE.CylinderGeometry(1.5, 1.8, 30, 6).rotateX(Math.PI / 2), flatMat(0x6d4c41), 0, 0, 10); addTo(w, new THREE.SphereGeometry(6.5, 10, 8), iron, 0, 0, 29);
+    for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2, b = i % 2 ? 0.5 : -0.5, v = new THREE.Vector3(Math.cos(a) * Math.cos(b), Math.sin(b), Math.sin(a) * Math.cos(b)); const c = addTo(w, new THREE.ConeGeometry(1.6, 6, 5), flatMat(0xcfd8dc, { metalness: 0.8 }), v.x * 7, v.y * 7, 29 + v.z * 7); c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v); }
+    addTo(w, new THREE.ConeGeometry(1.6, 7, 5).rotateX(Math.PI / 2), flatMat(0xcfd8dc, { metalness: 0.8 }), 0, 0, 37); }
+  { const w = new THREE.Group(); w.position.set(0, -15, 0); g.userData.armR.add(w); g.userData.bombomclad = w;   // Bombomclad: a fat wooden club with little black bombs stuck all over it
+    addTo(w, new THREE.CylinderGeometry(5, 2, 40, 8).rotateX(Math.PI / 2), flatMat(0x8d6e63), 0, 0, 18); addTo(w, new THREE.TorusGeometry(2.4, 0.7, 4, 10), flatMat(0x3e2723), 0, 0, 2);
+    for (let i = 0; i < 6; i++) { const a = i * 2.1, z = 22 + (i % 3) * 7, r = 4.3 + (z - 22) * 0.1, bx = Math.cos(a) * r, by = Math.sin(a) * r;
+      addTo(w, new THREE.SphereGeometry(3, 8, 6), flatMat(0x212121), bx, by, z); addTo(w, new THREE.CylinderGeometry(0.4, 0.4, 3, 4), flatMat(0xd7ccc8), bx * 1.6, by * 1.6, z);
+      addTo(w, new THREE.SphereGeometry(0.9, 5, 4), new THREE.MeshBasicMaterial({ color: 0xffab00 }), bx * 1.9, by * 1.9, z); } }   // the fuses spark
+  { const w = new THREE.Group(); w.position.set(0, -15, 0); g.userData.armR.add(w); g.userData.firePipe = w;   // Fire Pipe: a metal pipe with fire blasting out of the end
+    const metal = flatMat(0x78909c, { metalness: 0.8, roughness: 0.3 });
+    addTo(w, new THREE.CylinderGeometry(2.2, 2.2, 40, 10).rotateX(Math.PI / 2), metal, 0, 0, 14); for (const z of [0, 16, 32]) addTo(w, new THREE.CylinderGeometry(2.9, 2.9, 3, 10).rotateX(Math.PI / 2), flatMat(0x455a64, { metalness: 0.8 }), 0, 0, z);
+    addTo(w, new THREE.CylinderGeometry(1.5, 1.5, 1, 10).rotateX(Math.PI / 2), flatMat(0x111111), 0, 0, 34.1);
+    const fl = new THREE.Group(); fl.position.z = 35; w.add(fl); w.userData.flame = fl;
+    [[3.2, 14, 0xff3d00, 0.85], [2.2, 11, 0xff9100, 0.9], [1.2, 8, 0xffea00, 0.95]].forEach(([r, h, c, o]) => addTo(fl, new THREE.ConeGeometry(r, h, 8).translate(0, h / 2, 0).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false }), 0, 0, 0)); }
   { const w = new THREE.Group(); w.position.set(0, -15, 0); g.userData.armR.add(w); g.userData.raiderHarpoon = w;   // Raider Harpoon: a long pole with 3 steel prongs
     const st = flatMat(0xcfd8dc, { metalness: 0.8, roughness: 0.25 }); addTo(w, new THREE.CylinderGeometry(1.2, 1.2, 60, 6).rotateX(Math.PI / 2), flatMat(0x6d4c41), 0, 0, 20); addTo(w, new THREE.BoxGeometry(12, 1.5, 1.5), st, 0, 0, 49);
     for (const x of [-5, 0, 5]) addTo(w, new THREE.ConeGeometry(1.4, 10, 4).rotateX(Math.PI / 2), st, x, 0, 55); }
@@ -5005,7 +5031,9 @@ function sync3D() {
   if (u.darkBlade.visible) u.darkBlade.userData.rings.forEach((r, i) => { r.rotation.z += (i ? -0.08 : 0.06); r.scale.setScalar(1 + Math.sin(clock * 6 + i) * 0.08); });
   u.tyrantL.visible = u.tyrantM.visible = heldWeaponId() === 'tyrantKatana';
   u.tripleL.visible = u.tripleM.visible = heldWeaponId() === 'tripleKatana';
-  u.tdbL.visible = u.tdbM.visible = heldWeaponId() === 'tripleDarkBlade';   // Triple Dark Blade: one in each hand AND one in your mouth (like the Triple Katana)
+  u.tdbL.visible = u.tdbM.visible = heldWeaponId() === 'tripleDarkBlade';
+  u.dualKL.visible = heldWeaponId() === 'dualKatana';   // Dual Katana: the 2nd katana in your left hand
+  if (u.firePipe.visible) u.firePipe.userData.flame.scale.set(0.8 + Math.random() * 0.4, 0.8 + Math.random() * 0.4, 0.7 + Math.random() * 0.7);   // Triple Dark Blade: one in each hand AND one in your mouth (like the Triple Katana)
   if (u.tdbL.visible) for (const k of [u.tripleDarkBlade, u.tdbL, u.tdbM]) k.userData.rings.forEach((r, i) => { r.rotation.z += (i ? -0.08 : 0.06); r.scale.setScalar(1 + Math.sin(clock * 6 + i) * 0.08); });   // Triple Katana: one in each hand AND one in your mouth!
   u.darkDaggerL.visible = heldWeaponId() === 'darkDaggers';
   u.cdkL.visible = heldWeaponId() === 'cdk';                                    // the Corrupted Dual Katana's red blade, in your left hand                      // the second Dark Dagger, in your left hand
@@ -5030,7 +5058,7 @@ function sync3D() {
         u.armL.rotation.set(-2.7 + e * 2.4, 0, -0.15 - 0.3 * Math.sin(kl * Math.PI));
       }
     }
-    if (wpn.triple) {                                           // Triple Katana: ALL 3 swords move!
+    if (wpn.triple || wpn.twin) {                               // Triple Katana (and Dual Katana): ALL the swords move!
       u.armL.rotation.set(-0.35, 0, -0.15);                     // left sword held out too
       u.tripleM.rotation.set(0, Math.PI / 2, 0); u.tyrantM.rotation.set(0, Math.PI / 2, 0); u.tdbM.rotation.set(0, Math.PI / 2, 0);
       if (p.swing > 0) {
@@ -5055,7 +5083,7 @@ function sync3D() {
     const reach = Math.min(1, Math.max(0, (scrollAnim.t - 0.35) / 0.35));
     u.armR.rotation.set(-0.2 - reach * 1.35, 0, 0.15 - reach * 0.3);
     for (const id of HELD_IDS) u[id].visible = false;
-    u.tripleL.visible = u.tripleM.visible = u.tyrantL.visible = u.tyrantM.visible = u.tdbL.visible = u.tdbM.visible = false; u.darkDaggerL.visible = false; u.cdkL.visible = false;
+    u.tripleL.visible = u.tripleM.visible = u.tyrantL.visible = u.tyrantM.visible = u.tdbL.visible = u.tdbM.visible = u.dualKL.visible = false; u.darkDaggerL.visible = false; u.cdkL.visible = false;
   }
   pm.rotation.order = 'YXZ';
   pm.rotation.x = p.swimming ? (p.moving ? 1.0 : 0.2) : 0;
@@ -5279,7 +5307,7 @@ function drawHUD() {
   if (npc2Pos()) { const np = npc2Pos(), d = dist(player, np), q = d < 1200 && proj(np.x, np.y, 66);
     if (q) { const st = npcState(2), hop = Math.abs(Math.sin(clock * 4)) * 5; if (st === 'new') label('!', q.x, q.y - 22 - hop, 30, '#ffd54f', 900, 5); else if (st === 'busy') label('?', q.x, q.y - 22, 24, '#cfd8dc', 900, 4);
       label(npc2Name(), q.x, q.y, 13, '#ffe082', 800, 3); if (d < 90 && $('talk').hidden) label('Press E to talk', q.x, q.y + 18, 14, '#ffffff', 800, 4); } }
-  bastionLabels();
+  bastionLabels(); dealerLabel();
   { const op = piriPos(); if (op) { const d = dist(player, op), q = d < 1400 && proj(op.x, op.y, 90);
     if (q) { label('🌌 Pirishima the Reformed', q.x, q.y, 15, '#b388ff', 900, 4); if (d < 80 && $('shop').hidden) label('Press E to talk', q.x, q.y + 18, 14, '#ffffff', 800, 4); } } }
   { const op = rodaPos(); if (op && !fddGone()) { const d = dist(player, op), q = d < 1400 && proj(op.x, op.y, 90);
@@ -5396,7 +5424,7 @@ window.addEventListener('keydown', e => {
   if (k === 'e') {
     if (player.boat) leaveShip();
     else if (nearShip()) boardShip();
-    else if (!openChest() && !openLift() && !openShop() && !openNaka() && !openOsahi() && !openOsahi2() && !openFddHide() && !openRoda() && !openPiri() && !openFishy() && !openUxon() && !openBarista() && !openHk() && !summonDarkbeard() && !openBastion() && !openStyleShop() && !openGunShop() && !openShipShop() && !openTeacher()) talk();
+    else if (!openChest() && !openLift() && !openShop() && !openNaka() && !openOsahi() && !openOsahi2() && !openFddHide() && !openRoda() && !openPiri() && !openFishy() && !openUxon() && !openBarista() && !openHk() && !summonDarkbeard() && !openBastion() && !openDealer() && !openStyleShop() && !openGunShop() && !openShipShop() && !openTeacher()) talk();
   }
   if (['z', 'x', 'c', 'v', 'y'].includes(k) && !e.repeat) {
     if (save.equipped === 'power') usePower(k);
@@ -5480,6 +5508,10 @@ $('btnReset').addEventListener('click', () => {
 const ITEMS = {
   voidStep:    { name: 'Void Step',       icon: '🦵', type: 'style',  dmg: 2.2, reach: 30, cd: 0.26, kick: true, desc: 'A fighting style that uses your legs and the power of the void! Bought at the Fighting Style Shop on top of the Big Town Tower. (Combat is gone once you have it.)' },
   combat:      { name: 'Combat',          icon: '🥊', type: 'style',  dmg: 1, reach: 0, cd: 0.3, desc: 'Fight with your fists. Everyone starts with Combat.' },
+  dualKatana:  { name: 'Dual Katana',      icon: '⚔️', type: 'weapon', dmg: 2.4, reach: 22, cd: 0.3, twin: true, desc: 'TWO katanas, one in each hand! Every swing hits twice. Sold by the Sword Dealer of the West in Big Town.' },
+  mace:        { name: 'Mace',             icon: '🔨', type: 'weapon', dmg: 3.6, reach: 22, cd: 0.55, slam: true, desc: 'A heavy iron ball covered in spikes! Every hit SLAMS the ground. Sold by the Sword Dealer of the West in Big Town.' },
+  bombomclad:  { name: 'Bombomclad',       icon: '💣', type: 'weapon', dmg: 4.4, reach: 24, cd: 0.5, bomb: true, desc: 'A big wooden club covered in little bombs! Every hit makes an EXPLOSION that hurts everyone close by. Sold by the Sword Dealer of the East on Frost Island.' },
+  firePipe:    { name: 'Fire Pipe',        icon: '🔥', type: 'weapon', dmg: 7.5, reach: 26, cd: 0.34, fire: true, desc: 'A metal pipe with FIRE blasting out of the end! Every hit sets enemies on fire. Sold by the Sword Dealer of the East on Frost Island.' },
   crabKatana:  { name: 'Crab Katana',     icon: '🗡️', type: 'weapon', dmg: 1.6, reach: 16, cd: 0.38, desc: 'A sharp red katana with a crab-claw guard. Dropped by the Crab Bandit King (50% chance).' },
   gorillaHammer:{ name: 'Gorilla Hammer', icon: '🔨', type: 'weapon', dmg: 2.5, reach: 12, cd: 0.75, slam: true, desc: 'A huge stone hammer. Slow, but it hits really hard and makes a shockwave! Dropped by the Gorilla King (50% chance).' },
   waxSword:    { name: 'Wax Sword',       icon: '🕯️', type: 'weapon', dmg: 1.8, reach: 18, cd: 0.4, desc: 'A white sword made of candle wax, with a little flame on the tip! Comes with the Wax Scroll power.' },
@@ -6367,6 +6399,7 @@ $('shop').addEventListener('click', e => {
   const ab = e.target.closest('[data-abil-buy]'); if (ab) { learnAbility(ab.dataset.abilBuy); return; }
   const sb = e.target.closest('[data-style-buy]'); if (sb) { buyStyle(sb.dataset.styleBuy); return; }
   const bb = e.target.closest('[data-bastion]'); if (bb) { bastionBuy(bb.dataset.bastion); return; }
+  const db = e.target.closest('[data-dealer]'); if (db) { buyDealer(db.dataset.dealer); return; }
   if (e.target.closest('[data-osahi-pay]')) { payOsahi(); return; }
   if (e.target.closest('[data-osahi-learn]')) { learnSuper(); return; }
   if (e.target.closest('[data-piri-learn]')) { learnUniverse(); return; }
@@ -14421,6 +14454,63 @@ const OCEAN_KF = { name: 'Ocean Kung Fu', icon: '🌊', moves: {
 } };
 // ================= 🏰 BASTION ON THE SEA: a special Third Sea island (the designer's design) =================
 // A big castle with NO enemies. The fighting style teachers live here, each in their own room. Tim made the room colors, the looks and the new moves.
+// ================= ⚔️ The Sword Dealers (the designer's idea): the Sword Dealer of the West (Big Town) and of the East (Frost Island) =================
+function dealerShop(side) { return side === 'west' ? [{ id: 'dualKatana', price: 12000 }, { id: 'mace', price: 25000 }] : [{ id: 'bombomclad', price: 60000 }, { id: 'firePipe', price: 1000000 }]; }
+function dealerName(side) { return side === 'west' ? '⚔️ Sword Dealer of the West' : '⚔️ Sword Dealer of the East'; }
+function dealerPos() {
+  const I = isl(); if (!I.swordDealer) return null;
+  const x = CX + I.swordDealer.x * RX, y = CY + I.swordDealer.y * RY;
+  return { x, y, h: 0, rot: Math.atan2(CX - x, CY - y) };   // the stall faces the middle of the island
+}
+function dealer3D(side) {          // a weapon stall with a striped roof, a rack of swords and the dealer behind the counter (Tim made the looks)
+  const g = new THREE.Group(), wood = flatMat(0x8d6e63), dark = flatMat(0x5d4037), west = side === 'west';
+  const c1 = flatMat(west ? 0xc62828 : 0x1565c0), c2 = flatMat(0xfafafa), steel = flatMat(0xcfd8dc, { metalness: 0.8, roughness: 0.25 });
+  addTo(g, new THREE.BoxGeometry(56, 20, 14), wood, 0, 10, 12); addTo(g, new THREE.BoxGeometry(60, 3, 18), dark, 0, 21.5, 12);   // the counter
+  for (const sx of [-1, 1]) for (const z of [-18, 18]) addTo(g, new THREE.CylinderGeometry(1.6, 1.6, 66, 6), dark, sx * 28, 33, z);   // 4 posts
+  for (let i = 0; i < 6; i++) addTo(g, new THREE.BoxGeometry(10, 2.5, 44), i % 2 ? c2 : c1, -25 + i * 10, 67, 0).rotation.x = 0.12;   // the striped roof
+  if (!west) addTo(g, new THREE.BoxGeometry(62, 2, 46), flatMat(0xffffff), 0, 69.5, 0).rotation.x = 0.12;   // snow on the roof
+  addTo(g, new THREE.BoxGeometry(54, 30, 2), dark, 0, 40, -18);                                         // the sword rack at the back
+  for (let i = 0; i < 5; i++) { const x = -20 + i * 10; addTo(g, new THREE.BoxGeometry(1.6, 26, 0.8), steel, x, 42, -16.6); addTo(g, new THREE.BoxGeometry(6, 1.4, 1.4), flatMat(0xffc107), x, 30, -16.5); addTo(g, new THREE.CylinderGeometry(0.9, 0.9, 6, 5), flatMat(0x3e2723), x, 26, -16.5); }
+  addTo(g, new THREE.SphereGeometry(4, 8, 6), flatMat(0x607d8b), 18, 26, 14); addTo(g, new THREE.SphereGeometry(3, 8, 6), flatMat(0x212121), -18, 25, 14);   // a mace ball and a bomb on the counter
+  const t = new THREE.Group(); t.position.z = -4; g.add(t);                                             // the dealer
+  const skin = flatMat(0xe0ac69), shirt = flatMat(west ? 0xffb74d : 0x4fc3f7);
+  addTo(t, new THREE.CapsuleGeometry(8, 12, 3, 8), shirt, 0, 27, 0); addTo(t, new THREE.BoxGeometry(14, 16, 1.5), flatMat(0x795548), 0, 25, 8);   // shirt and a leather apron
+  for (const sx of [-1, 1]) addTo(t, new THREE.CapsuleGeometry(2.8, 9, 2, 6), shirt, sx * 11, 29, 2).rotation.z = sx * 0.3;
+  addTo(t, new THREE.SphereGeometry(7.5, 12, 10), skin, 0, 44, 0);
+  for (const sx of [-1, 1]) addTo(t, new THREE.SphereGeometry(1.2, 6, 6), flatMat(0x1a1a1a), sx * 2.6, 45, 6.8);
+  addTo(t, new THREE.BoxGeometry(9, 2, 2), flatMat(0x4e342e), 0, 41.5, 7);                              // a big mustache
+  if (west) { addTo(t, new THREE.CylinderGeometry(14, 14, 1.2, 16), flatMat(0x6d4c41), 0, 50, 0); addTo(t, new THREE.CylinderGeometry(6.5, 7.5, 8, 12), flatMat(0x6d4c41), 0, 55, 0); addTo(t, new THREE.TorusGeometry(7.4, 0.8, 4, 14).rotateX(Math.PI / 2), flatMat(0xc62828), 0, 52, 0); }   // a cowboy hat
+  else { addTo(t, new THREE.CylinderGeometry(8.5, 8.5, 9, 12), flatMat(0xefebe9), 0, 53, 0); addTo(t, new THREE.TorusGeometry(8.4, 1.6, 6, 14).rotateX(Math.PI / 2), flatMat(0xbcaaa4), 0, 49, 0); }   // a fluffy fur hat
+  return g;
+}
+function dealerLabel() {
+  const dp = dealerPos(); if (!dp) return;
+  const d = dist(player, dp), q = d < 1400 && proj(dp.x, dp.y, 95);
+  if (q) { label(dealerName(isl().swordDealer.side), q.x, q.y, 15, '#ffcc80', 900, 4); if (d < 90 && $('shop').hidden) label('Press E to talk', q.x, q.y + 18, 14, '#ffffff', 800, 4); }
+}
+function openDealer() {
+  const dp = dealerPos();
+  if (!dp || sailing || dist(player, dp) > 90 || Math.abs(player.h - dp.h) > 40) return false;
+  shopMode = 'dealer'; closeTalk(); $('inv').hidden = true; $('shop').hidden = false; renderDealer(); return true;
+}
+function renderDealer() {
+  const side = isl().swordDealer.side, money = save.infAcorns ? '∞' : (save.acorns || 0).toLocaleString();
+  const say = side === 'west' ? "Howdy, partner! 🤠 Finest blades in the whole WEST! Take a look." : "Brrr! ❄️ Welcome, traveler! I sell weapons that go BOOM and weapons that BURN. Perfect for warming up!";
+  $('shopBody').innerHTML = `<h2>${dealerName(side)}</h2><div class="mats">"${say}" Your acorns: 🪙 <b>${money}</b></div>` +
+    dealerShop(side).map(({ id, price }) => {
+      const it = ITEMS[id], owned = !!save.inv[id], can = save.infAcorns || (save.acorns || 0) >= price;
+      const btn = owned ? '<button disabled>✔ Owned</button>' : can ? `<button data-dealer="${id}">Buy 🪙${price.toLocaleString()}</button>` : `<button disabled>Need 🪙${(price - (save.acorns || 0)).toLocaleString()} more</button>`;
+      return `<div class="item"><div class="ic">${it.icon}</div><div class="info"><b>${it.name}</b> <span style="color:#ffcc80;font-size:12px">· damage ×${it.dmg}</span><div class="mvs">${it.desc}</div></div>${btn}</div>`;
+    }).join('');
+}
+function buyDealer(id) {
+  const I = isl(); if (!I.swordDealer) return;
+  const g = dealerShop(I.swordDealer.side).find(x => x.id === id);
+  if (!g || save.inv[id] || !(save.infAcorns || (save.acorns || 0) >= g.price)) return;
+  if (!save.infAcorns) save.acorns -= g.price;
+  save.inv[id] = 1; persist(); equip(id); renderHotbar(); renderDealer();
+  toast(`${ITEMS[id].icon} You bought the ${ITEMS[id].name}!`, '#ffcc80', 3);
+}
 function bastionRooms() {
   return [
     { id: 'combat',      name: '🥊 Combat Teacher',        col: 0xc62828, css: '#ff8a80' },
