@@ -111,7 +111,7 @@
       <div class="inv admin" id="admin" hidden><button class="close" id="adminClose">✕</button>
         <h2>👑 Admin Panel</h2>
         <div class="sub">Special powers for the game's boss. Press P to open or close.</div>
-        <div class="abtns"><button id="btnLv">⬆️ +5 levels</button><button id="btnScroll">📜 +1 Common Scroll</button><button id="btnRare" style="background:#0d47a1;border-color:#42a5f5">📜 +1 Rare Scroll</button><button id="btnLegend" style="background:#8d6e00;border-color:#ffd54f">📜 +1 Legendary Scroll</button><button id="btnAdminScroll" style="background:#006064;border-color:#00e5ff">👑 +1 Admin Scroll</button><button id="btnBosses" style="background:#4a148c;border-color:#e040fb">👹 Respawn all bosses</button><button id="btnVoidKills" style="background:#311b92;border-color:#7c4dff">🦵 +150 Void Step kills</button><button id="btnOkfKills" style="background:#01579b;border-color:#4fc3f7">🌊 +500 Ocean Kung Fu kills</button><button id="btnDracoKills" style="background:#bf360c;border-color:#ff6d00">🐉 +600 Draco Breath kills</button><button id="btnBerries5" style="background:#ad1457;border-color:#ff80ab">🍓 +5 of every berry</button><button data-berry-spawn="berryBlue" style="background:#37474f;border-color:#40c4ff">🫐 Blue Icicle</button><button data-berry-spawn="berryGreen" style="background:#37474f;border-color:#64dd17">🐸 Green Toad</button><button data-berry-spawn="berryOrange" style="background:#37474f;border-color:#ff9100">🍊 Orange</button><button data-berry-spawn="berryPink" style="background:#37474f;border-color:#ff80ab">🐷 Pink Pig</button><button data-berry-spawn="berryPurple" style="background:#37474f;border-color:#b388ff">🍇 Purple Jelly</button><button data-berry-spawn="berryRed" style="background:#37474f;border-color:#ff1744">🍒 Red Cherry</button><button data-berry-spawn="berryWhite" style="background:#37474f;border-color:#ffffff">☁️ White Cloud</button><button data-berry-spawn="berryYellow" style="background:#37474f;border-color:#ffea00">⭐ Yellow Star</button><button id="btnSerenity" style="background:#0277bd;border-color:#ffd54f">🛥️ Get Serenity</button><button id="btnMats">🦀 +30 Crab Claws</button><button id="btnAdmin">👑 Free perms: OFF</button><button id="btnInf">∞ Infinite acorns: OFF</button><button id="btnReset">🗑️ Reset progress</button><div style="grid-column:1/-1;display:flex;gap:8px"><input id="lvInput" type="number" min="0" step="1" placeholder="Type a level, like 699" style="flex:1;font-size:15px;padding:10px;border-radius:10px;border:2px solid #ffd54f;background:#1c2b3a;color:#fff"><button id="btnSetLv" style="background:#8d6e00;border-color:#ffd54f">🎯 Set level</button></div></div>
+        <div class="abtns"><button id="btnLv">⬆️ +5 levels</button><button id="btnScroll">📜 +1 Common Scroll</button><button id="btnRare" style="background:#0d47a1;border-color:#42a5f5">📜 +1 Rare Scroll</button><button id="btnLegend" style="background:#8d6e00;border-color:#ffd54f">📜 +1 Legendary Scroll</button><button id="btnAdminScroll" style="background:#006064;border-color:#00e5ff">👑 +1 Admin Scroll</button><button id="btnBosses" style="background:#4a148c;border-color:#e040fb">👹 Respawn all bosses</button><button id="btnVoidKills" style="background:#311b92;border-color:#7c4dff">🦵 +150 Void Step kills</button><button id="btnOkfKills" style="background:#01579b;border-color:#4fc3f7">🌊 +500 Ocean Kung Fu kills</button><button id="btnDracoKills" style="background:#bf360c;border-color:#ff6d00">🐉 +600 Draco Breath kills</button><button id="btnDrops" style="background:#006064;border-color:#84ffff">💧 +500 Mystic Drops of Heaven</button><button id="btnBerries5" style="background:#ad1457;border-color:#ff80ab">🍓 +5 of every berry</button><button data-berry-spawn="berryBlue" style="background:#37474f;border-color:#40c4ff">🫐 Blue Icicle</button><button data-berry-spawn="berryGreen" style="background:#37474f;border-color:#64dd17">🐸 Green Toad</button><button data-berry-spawn="berryOrange" style="background:#37474f;border-color:#ff9100">🍊 Orange</button><button data-berry-spawn="berryPink" style="background:#37474f;border-color:#ff80ab">🐷 Pink Pig</button><button data-berry-spawn="berryPurple" style="background:#37474f;border-color:#b388ff">🍇 Purple Jelly</button><button data-berry-spawn="berryRed" style="background:#37474f;border-color:#ff1744">🍒 Red Cherry</button><button data-berry-spawn="berryWhite" style="background:#37474f;border-color:#ffffff">☁️ White Cloud</button><button data-berry-spawn="berryYellow" style="background:#37474f;border-color:#ffea00">⭐ Yellow Star</button><button id="btnSerenity" style="background:#0277bd;border-color:#ffd54f">🛥️ Get Serenity</button><button id="btnMats">🦀 +30 Crab Claws</button><button id="btnAdmin">👑 Free perms: OFF</button><button id="btnInf">∞ Infinite acorns: OFF</button><button id="btnReset">🗑️ Reset progress</button><div style="grid-column:1/-1;display:flex;gap:8px"><input id="lvInput" type="number" min="0" step="1" placeholder="Type a level, like 699" style="flex:1;font-size:15px;padding:10px;border-radius:10px;border:2px solid #ffd54f;background:#1c2b3a;color:#fff"><button id="btnSetLv" style="background:#8d6e00;border-color:#ffd54f">🎯 Set level</button></div></div>
       </div>
       <div class="hotbar" id="hotbar"></div>
       <div class="moves" id="moves"></div>
@@ -246,6 +246,14 @@ const ENEMY = {
   junglePirate:      { name: 'Jungle Pirate',       hp: 800000,dmg: 3780,xp: 415000,r: 19, speed: 90, tall: true, reach: 42 },
   musketeerPirate:   { name: 'Musketeer Pirate',    hp: 820000,dmg: 3840,xp: 425000,r: 20, speed: 80, tall: true, reach: 26 },   // ...they SHOOT muskets
   beautifulPirate:   { name: 'The Beautiful Pirate', hp: 8400000,dmg: 3980,xp: 4200000,r: 70, speed: 60, boss: true, tall: true, reach: 50 },   // Drifting Turtle's boss: a storm of hearts
+  kuroBoard:     { name: 'Wooden Board',        hp: 1, dmg: 0, xp: 1, r: 22, speed: 0, tall: true, reach: 0 },   // Sensei Kuro's Big Dojo (their health and damage are set for YOUR level)
+  kuroNinja:     { name: 'Ninja Student',       hp: 1, dmg: 1, xp: 1, r: 18, speed: 100, tall: true, reach: 30 },
+  kuroDummy:     { name: '🪆 The Giant Dummy',  hp: 1, dmg: 1, xp: 1, r: 60, speed: 0, tall: true, mini: true, reach: 60 },
+  shadowClone:   { name: '🌑 Your Shadow Clone', hp: 1, dmg: 1, xp: 1, r: 20, speed: 115, tall: true, mini: true, reach: 32 },
+  dragonSpirit:  { name: '🐉 The Dragon Spirit', hp: 1, dmg: 1, xp: 1, r: 50, speed: 70, tall: true, mini: true, reach: 60 },
+  kuroMaster:    { name: 'Kuro Master',         hp: 1, dmg: 1, xp: 1, r: 22, speed: 95, tall: true, mini: true, reach: 40 },
+  kuroBoss:      { name: '⛩️ SENSEI KURO',      hp: 1, dmg: 1, xp: 1, r: 30, speed: 105, tall: true, mini: true, reach: 44 },
+  rodanielBoss:  { name: '🎩 EL RODANIEL · Lv 3500', hp: 42000000,dmg: 6000,xp: 16000000,r: 60, speed: 62, tall: true, mini: true, reach: 56 },   // with the FIST OF DRAGON DARKNESS (the designer's design)
   ripCinqrat:    { name: '😈 rip_cinqrat · Raid Boss · Lv 1500', hp: 12000000,dmg: 2900,xp: 5000000,r: 85, speed: 56, tall: true, mini: true, raid: true, raidDrop: 'memeHammer', raidRespawn: 120, reach: 56 },   // Raid Island's RAID BOSS (the designer's design): he has the AWAKENED MEME scroll
   oceanSoldier:  { name: 'Ocean Soldier',  hp: 500000,dmg: 2560,xp: 215000,r: 19, speed: 80, tall: true, reach: 36 },   // Forgotten Island, the 9th Second Sea island (the designer's design)
   waterFighter:  { name: 'Water Fighter',  hp: 525000,dmg: 2620,xp: 228000,r: 18, speed: 92, tall: true, reach: 30 },
@@ -330,7 +338,7 @@ function featherMesh() {           // Flamingo's giant pink feather: a long stem
   return g;
 }
 const theName = n => /^The /.test(n) ? n : 'the ' + n;   // 'the Gorilla King', but 'The Chef' (not 'the The Chef')
-const ENEMY_COLOR = { fishymanRaider: 0x26a69a, fishymanCaptain: 0xff7043, forestPirate: 0x33691e, captainElephant: 0x9e9e9e, junglePirate: 0xff6f00, musketeerPirate: 0x1565c0, beautifulPirate: 0xf48fb1, marineCommodore: 0xfafafa, marineRearAdmiral: 0x1a237e, pdsAdmiral: 0x1565c0, dragonCrewWarrior: 0xc62828, dragonCrewArcher: 0x455a64, trainingDummy: 0xd7b46a, femaleIslander: 0x00897b, giantIslander: 0xa1662f, islandEmpress: 0x00a86b, pirateBillionaire: 0x6a1b9a, pistolBillionaire: 0xfafafa, stone: 0xb71c1c, ripCinqrat: 0x1a1a1a, oceanSoldier: 0x1565c0, waterFighter: 0x4fc3f7, tideKeeper: 0x00897b, seaBeast: 0x00695c, arcticWarrior: 0xe1f5fe, snowLurker: 0xfafafa, iceAdmiral: 0x0d47a1, shipStowaway: 0x8d6e63, shipwright: 0x6d4c41, shipSteward: 0xb9f6ca, shipGeneral: 0x1a237e, capCursebeard: 0x00e676, cursedCaptain: 0x8b1a1a, darkbeard: 0x4a148c, lavaNinja: 0x212121, magmaBandit: 0x8d6e63, magmaSage: 0xff6d00, order: 0xffd54f, labAssistant: 0xf5f5f5, spikedWarrior: 0x37474f, smokeAdmiral: 0x9e9e9e, frostTrooper: 0x4fc3f7, winterWarrior: 0x6d4c41, frostMonarch: 0x80d8ff, vampire: 0x4a0000, zombie: 0x558b2f, mrUndead: 0x00e676, oceanLieutenant: 0x0d47a1, oceanCaptain: 0x1a237e, fajita: 0x76ff03, thief: 0x4a148c, mercenary: 0x795548, gemLord: 0xaa00ff, flamingoPirate: 0xff4081, labStaff: 0xfafafa, jimothy: 0x76ff03, aeon: 0x4527a0, vesselPirate: 0x00897b, vesselLieutenant: 0x1a237e, vesselCreator: 0x00695c, scronda: 0x5c6bc0, wsker: 0x283593, royalSquad: 0x7b1fa2, royalGeneral: 0xffc107, enru: 0xfafafa, godGuard: 0xfff8e1, crab: 0xe5533d, crabKing: 0xc62828, monkey: 0x8d5a3b, gorilla: 0x555555, gorillaKing: 0x263238, robot: 0x90a4ae, cyborg: 0x546e7a, chef: 0xfafafa, frostBandit: 0x1565c0, snowman: 0xffffff, yeti: 0xeceff1, sandBandit: 0xd7b98e, sandGeneral: 0xb8860b, crocodile: 0x558b2f, sentation: 0x4a148c, armySoldier: 0x558b2f, headOfDeport: 0x33691e, skyBandit: 0x4fc3f7, skyRuler: 0xfafafa, skyMonarch: 0xffd54f, criminal: 0xff6d00, dangerCriminal: 0x212121, keeper: 0x283593, chiefKeeper: 0x1a237e, flamingo: 0xff4081, romanWarrior: 0xc62828, gladiator: 0x8d6e63, champion: 0xffc107, lavaBandit: 0xbf360c, lavaSpy: 0x212121, magmaGeneral: 0xff6d00, fishyWarrior: 0x26a69a, fishyGeneral: 0x00838f, fishymanWarlord: 0x1a237e };
+const ENEMY_COLOR = { kuroBoard: 0xd7a86e, kuroNinja: 0x212121, kuroDummy: 0xd7b46a, shadowClone: 0x4a148c, dragonSpirit: 0xff6d00, kuroMaster: 0xfafafa, kuroBoss: 0x263238, rodanielBoss: 0x7c4dff, fishymanRaider: 0x26a69a, fishymanCaptain: 0xff7043, forestPirate: 0x33691e, captainElephant: 0x9e9e9e, junglePirate: 0xff6f00, musketeerPirate: 0x1565c0, beautifulPirate: 0xf48fb1, marineCommodore: 0xfafafa, marineRearAdmiral: 0x1a237e, pdsAdmiral: 0x1565c0, dragonCrewWarrior: 0xc62828, dragonCrewArcher: 0x455a64, trainingDummy: 0xd7b46a, femaleIslander: 0x00897b, giantIslander: 0xa1662f, islandEmpress: 0x00a86b, pirateBillionaire: 0x6a1b9a, pistolBillionaire: 0xfafafa, stone: 0xb71c1c, ripCinqrat: 0x1a1a1a, oceanSoldier: 0x1565c0, waterFighter: 0x4fc3f7, tideKeeper: 0x00897b, seaBeast: 0x00695c, arcticWarrior: 0xe1f5fe, snowLurker: 0xfafafa, iceAdmiral: 0x0d47a1, shipStowaway: 0x8d6e63, shipwright: 0x6d4c41, shipSteward: 0xb9f6ca, shipGeneral: 0x1a237e, capCursebeard: 0x00e676, cursedCaptain: 0x8b1a1a, darkbeard: 0x4a148c, lavaNinja: 0x212121, magmaBandit: 0x8d6e63, magmaSage: 0xff6d00, order: 0xffd54f, labAssistant: 0xf5f5f5, spikedWarrior: 0x37474f, smokeAdmiral: 0x9e9e9e, frostTrooper: 0x4fc3f7, winterWarrior: 0x6d4c41, frostMonarch: 0x80d8ff, vampire: 0x4a0000, zombie: 0x558b2f, mrUndead: 0x00e676, oceanLieutenant: 0x0d47a1, oceanCaptain: 0x1a237e, fajita: 0x76ff03, thief: 0x4a148c, mercenary: 0x795548, gemLord: 0xaa00ff, flamingoPirate: 0xff4081, labStaff: 0xfafafa, jimothy: 0x76ff03, aeon: 0x4527a0, vesselPirate: 0x00897b, vesselLieutenant: 0x1a237e, vesselCreator: 0x00695c, scronda: 0x5c6bc0, wsker: 0x283593, royalSquad: 0x7b1fa2, royalGeneral: 0xffc107, enru: 0xfafafa, godGuard: 0xfff8e1, crab: 0xe5533d, crabKing: 0xc62828, monkey: 0x8d5a3b, gorilla: 0x555555, gorillaKing: 0x263238, robot: 0x90a4ae, cyborg: 0x546e7a, chef: 0xfafafa, frostBandit: 0x1565c0, snowman: 0xffffff, yeti: 0xeceff1, sandBandit: 0xd7b98e, sandGeneral: 0xb8860b, crocodile: 0x558b2f, sentation: 0x4a148c, armySoldier: 0x558b2f, headOfDeport: 0x33691e, skyBandit: 0x4fc3f7, skyRuler: 0xfafafa, skyMonarch: 0xffd54f, criminal: 0xff6d00, dangerCriminal: 0x212121, keeper: 0x283593, chiefKeeper: 0x1a237e, flamingo: 0xff4081, romanWarrior: 0xc62828, gladiator: 0x8d6e63, champion: 0xffc107, lavaBandit: 0xbf360c, lavaSpy: 0x212121, magmaGeneral: 0xff6d00, fishyWarrior: 0x26a69a, fishyGeneral: 0x00838f, fishymanWarlord: 0x1a237e };
 
 const ISLANDS = [
   {
@@ -1674,6 +1682,7 @@ function gainXp(n) {
 }
 function onKill(e) {
   save.kills++;
+  if (e.type === 'rodanielBoss') rodaBeaten(e);   // the Triple Dark Blade quest: he turns back to normal
   if (save.equipped === 'voidStep') save.voidKills = (save.voidKills || 0) + 1;
   if (save.equipped === 'oceanKungFu') save.okfKills = (save.okfKills || 0) + 1;
   if (save.equipped === 'dracoBreath') save.dracoKills = (save.dracoKills || 0) + 1;   // Uxon wants you to beat 600 enemies with Draco Breath   // Fishynaka wants you to beat 500 enemies with Ocean Kung Fu   // Pirishima wants you to beat 150 enemies with Void Step
@@ -1824,7 +1833,7 @@ function swing() {
     const r = new THREE.Mesh(new THREE.BoxGeometry(3, 50, 280), myGlow(0xe040fb, 0.7)); r.position.set(p.x + fx * 140, p.h + 25, p.y + fy * 140); r.rotation.y = p.dir; scene.add(r); slimeFx.push({ kind: 'eqfade', mesh: r, t: 0, life: 0.3 }); }
   if (w.venom && hits.length) poisonE(hits, 3, w.dmg * 0.15, true);   // Venom Fang: poison!
   if (w.tusk && hits.length) for (const e of hits) if (!e.dead && !e.def.boss) { const d = dist(e, p) || 1, nx = e.x + (e.x - p.x) / d * 90, ny = e.y + (e.y - p.y) / d * 90; if (insideIsland(nx, ny)) { e.x = nx; e.y = ny; e.lx = e.x; e.ly = e.y; } }   // Mammoth Tusk: knocked flying
-  if (w.dblade) darkBladeHit(p, w, hits);   // Dark Blade
+  if (w.dblade) { darkBladeHit(p, w, hits); if (w.triple) for (const off of [-0.4, 0.4]) { const d0 = p.dir; p.dir += off; darkBladeHit(p, w, hits); p.dir = d0; } }   // Dark Blade (the Triple Dark Blade shoots 3 slashes)
   if (w.yclub || w.mpull || w.gcloud || w.kfire) my3Swing(p, w, hits);
   if (w.dtal || w.crod || w.ltri) my4Swing(p, w, hits);   // the M1s of Dragon, Control and Leviathan   // the M1s of Yeti, Magnet, Gas and Kitsune
   if (w.tclaw && hits.length) { const fx = Math.sin(p.dir), fy = Math.cos(p.dir); clawMarks(p, fx, fy, ['#ff9100', '#ffffff', '#ffd54f'], 1, 45); for (const e of hits) attack(e, w.dmg * 0.4); poisonE(hits, 2, w.dmg * 0.12, true); }   // Tiger Claws: 3 slashes, and they bleed
@@ -1985,6 +1994,7 @@ const SEA_LIMIT = 2.2;   // how far out into the sea you can swim or fly (2.2 ×
 const SWIM_H = -18;      // how low you float when swimming (the water comes up to your belly)   // if you're higher than this, enemies on the ground can't hit you, and you can't hit them
 const angleDiff = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 function knockedOut() {
+  if (isl().trial && trial && trial.kind === 'kuro') { kuroFail(trial.task ? 'You were knocked out! The task failed.' : 'You were knocked out!'); return; }   // in the Big Dojo you just try again
   if (isl().trial) { player.hp = playerMaxHp(save.level); toast(`💫 You were knocked out! The trial failed... Talk to ${trial && trial.kind === 'tyrant' ? 'Tsuchiro Jr.' : trial && trial.kind === 'cdk' ? 'Sensei Kuro' : 'Nakashima'} to try again.`, '#ff8a80', 4.5); leaveTrial(); return; }
   if (hkPos() || hkHome() !== save.island) { player.hp = playerMaxHp(save.level); player.flying = false; player.surf = null; player.h = 0; for (const e of enemies) { e.aggro = false; if (!e.dead) e.hp = e.def.hp; } hkGoHome = true; return; }   // wake up next to Mr. I Like Haikyuu!! (on the next frame)
   toast('💫 You were knocked out! Back to the dock.', '#ff8a80', 2.5);
@@ -2063,7 +2073,7 @@ function update(dt) {
     if (p.hp <= 0) { knockedOut(); return; }
   }
   if (p.swimming && p.moving && Math.random() < dt * 6) burst(p.x, p.y, ['#ffffff', '#b3e5fc'], 3, 60, 0);
-  hydraTick(dt); holyTick(dt); berryTick(dt); turtleTick(dt);   // splashing through Hydra Island's river
+  hydraTick(dt); holyTick(dt); berryTick(dt); turtleTick(dt); fddTick(dt); fallTick(dt);   // splashing through Hydra Island's river
   const floor = p.boat ? p.h : p.swimming ? SWIM_H : groundAt(p.x, p.y, p.r, p.h);
   if (p.boat) p.vh = 0;
   else if (p.flying) {               // on the glass airplane: no gravity, Space = up, Shift = down
@@ -2080,7 +2090,7 @@ function update(dt) {
   if (here !== p.area) { p.area = here; if (here) toast((here.icon || (here.boss ? '👑' : '🦀')) + ' ' + here.name, here.boss ? '#ffd54f' : '#ffccbc', 2); }
   if (!$('talk').hidden && dist(p, npcPos()) > 140 && !(npc2Pos() && dist(p, npc2Pos()) <= 140)) closeTalk();   // (Hydra Island has a 2nd O'll Jim Bob)
   forgotTick();
-  if (!$('shop').hidden && dist(p, shopMode === 'abil' ? teacherPos() : shopMode === 'style' ? styleShopPos() : shopMode === 'gun' ? gunShopPos() : shopMode === 'ship' ? shipSellerPos() : shopMode === 'tp' ? p : shopMode === 'osahi' ? (osahiPos() || p) : shopMode === 'osahi2' ? (osahi2Pos() || p) : shopMode === 'roda' ? (rodaPos() || p) : shopMode === 'piri' ? (piriPos() || p) : shopMode === 'fishy' ? (fishyPos() || p) : shopMode === 'uxon' ? (uxonPos() || p) : shopMode === 'barista' || shopMode === 'mix' ? (baristaPos() || p) : shopMode === 'hk' ? (hkPos() || p) : shopMode === 'naka' ? (nakaPos() || p) : shopMode === 'being' ? npcPos() : shopPos()) > 160) $('shop').hidden = true;
+  if (!$('shop').hidden && dist(p, shopMode === 'abil' ? teacherPos() : shopMode === 'style' ? (styleShopPos() || p) : shopMode === 'gun' ? (gunShopPos() || p) : shopMode === 'ship' ? shipSellerPos() : shopMode === 'tp' ? p : shopMode === 'osahi' ? (osahiPos() || p) : shopMode === 'osahi2' ? (osahi2Pos() || p) : shopMode === 'roda' ? (rodaPos() || p) : shopMode === 'rodaw' ? (fddHidePos() || p) : shopMode === 'piri' ? (piriPos() || p) : shopMode === 'fishy' ? (fishyPos() || p) : shopMode === 'uxon' ? (uxonPos() || p) : shopMode === 'barista' || shopMode === 'mix' ? (baristaPos() || p) : shopMode === 'hk' ? (hkPos() || p) : shopMode === 'naka' ? (nakaPos() || p) : shopMode === 'being' ? npcPos() : shopPos()) > 160) $('shop').hidden = true;
   const inFight = enemies.some(e => e.aggro && !e.dead);
   if (!inFight && !(p.swimming && save.power && !leviSwim())) p.hp = Math.min(maxHp, p.hp + maxHp * 0.06 * dt);
 
@@ -2102,7 +2112,8 @@ function update(dt) {
       if (e.type === 'tideKeeper') tideSummon(e, dt);
       if (e.type === 'ripCinqrat') cinqratTick(e, dt);
       if (e.type === 'pistolBillionaire' || e.type === 'marineRearAdmiral' || e.type === 'musketeerPirate') pistolTick(e, dt);
-      if (e.type === 'captainElephant') turtleFoeTick(e, dt);   // STOMP! and the AWAKENED MAMMOTH
+      if (e.type === 'captainElephant') turtleFoeTick(e, dt);
+      if (e.type === 'rodanielBoss') rodaBossTick(e, dt);   // DARK DRAGON FISTS   // STOMP! and the AWAKENED MAMMOTH
       if (e.type === 'dragonCrewArcher') archerTick(e, dt);   // TWANG! arrows
       if (e.type === 'trainingDummy' || e.type === 'giantIslander') hydraFoeTick(e, dt);   // SPIN! and STOMP!   // BANG! gold bullets   // BONK! and the Meme Lord   // the Tide Keeper calls up SEA BEASTS
       if (e.type === 'headOfDeport' || e.type === 'skyMonarch' || e.type === 'flamingo' || e.type === 'champion' || e.type === 'magmaGeneral' || e.type === 'fishymanWarlord' || e.type === 'wsker' || e.type === 'enru' || e.type === 'vesselCreator' || e.type === 'aeon' || e.type === 'gemLord' || e.type === 'jimothy' || e.type === 'fajita' || e.type === 'mrUndead' || e.type === 'frostMonarch' || e.type === 'smokeAdmiral' || e.type === 'magmaSage' || e.type === 'order' || e.type === 'capCursebeard' || e.type === 'cursedCaptain' || e.type === 'darkbeard' || e.type === 'iceAdmiral' || e.type === 'tideKeeper' || e.type === 'ripCinqrat' || e.type === 'stone' || e.type === 'islandEmpress' || e.type === 'pdsAdmiral' || e.type === 'beautifulPirate') {
@@ -2277,7 +2288,7 @@ function buildIsland3D() {
   bridgePlanks = []; whirls = [];
   const g = islandGroup = new THREE.Group(); scene.add(g);
   const il = isl(), th = il.theme, jungle = save.island === 1;
-  const sky = il.trial ? 0x2a0a4a : il.wreck ? 0x08231f : il.uw ? 0x0d5c8f : il.death ? 0x5e5873 : il.cursed ? 0x6f8a7e : il.frozen ? 0xbfdcf0 : il.forgot ? 0x9ec9d6 : il.raidIsl ? 0x6a5a86 : il.turtle ? 0x80deea : il.holyTree ? 0xb3e5fc : il.hydra ? 0x81d4fa : il.billion ? 0x90caf9 : il.volc || il.hot ? 0xd9a08a : il.upper ? 0x7986cb : il.mid ? 0xa8dcff : il.sky ? 0xc6ecff : 0x8fd3ff; scene.background.set(sky); scene.fog.color.set(sky);   // Death Island has a dark, gloomy sky
+  const sky = il.trial ? (trial && trial.kind === 'kuro' ? 0xffe0b2 : 0x2a0a4a) : il.wreck ? 0x08231f : il.uw ? 0x0d5c8f : il.death ? 0x5e5873 : il.cursed ? 0x6f8a7e : il.frozen ? 0xbfdcf0 : il.forgot ? 0x9ec9d6 : il.raidIsl ? 0x6a5a86 : il.turtle ? 0x80deea : il.holyTree ? 0xb3e5fc : il.hydra ? 0x81d4fa : il.billion ? 0x90caf9 : il.volc || il.hot ? 0xd9a08a : il.upper ? 0x7986cb : il.mid ? 0xa8dcff : il.sky ? 0xc6ecff : 0x8fd3ff; scene.background.set(sky); scene.fog.color.set(sky);   // Death Island has a dark, gloomy sky
 
   // shallow water, foam, beach, grass
   g.add(flatShapeMesh(1.16, 0x4fc3f7, -5.5, { transparent: true, opacity: 0.55 }));
@@ -2285,7 +2296,7 @@ function buildIsland3D() {
   const sand = new THREE.Mesh(new THREE.ExtrudeGeometry(islandShape(1), { depth: 12, bevelEnabled: false, curveSegments: 1 }).rotateX(-Math.PI / 2), mat(th.sand));
   sand.position.set(CX, -10, CY); sand.receiveShadow = true; g.add(sand);
   const grass = flatShapeMesh(0.86, th.grass, 2.2); grass.receiveShadow = true; g.add(grass);
-  ocean.material.color.set(il.trial ? 0x311b92 : il.wreck ? 0x5d5345 : il.uw ? 0xbfae86 : il.upper ? 0x9fa8da : il.mid ? 0xffffff : 0x1e88e5);   // under the sea, the "ocean" around you is the sandy sea floor (and way up in the sky it's a sea of clouds far below)
+  ocean.material.color.set(il.trial ? (trial && trial.kind === 'kuro' ? 0x4fc3f7 : 0x311b92) : il.wreck ? 0x5d5345 : il.uw ? 0xbfae86 : il.upper ? 0x9fa8da : il.mid ? 0xffffff : 0x1e88e5);   // under the sea, the "ocean" around you is the sandy sea floor (and way up in the sky it's a sea of clouds far below)
   ocean.position.y = il.mid ? -1200 : -6;
   if (il.mid) {                     // Middle Skylands: the whole island is one big cloud, with a fluffy bottom and clouds far below
     foam.visible = false; g.children[0].visible = false;
@@ -2444,7 +2455,8 @@ function buildIsland3D() {
   fishyMesh = null; if (fishyPos()) { const op = fishyPos(); fishyMesh = fishy3D(); fishyMesh.position.set(op.x, 2, op.y); fishyMesh.rotation.y = op.rot + Math.PI; g.add(fishyMesh); }   // Fishynaka in the Forgotten Plaza
   hkMesh = null; if (hkPos()) { const op = hkPos(); hkMesh = hk3D(); hkMesh.position.set(op.x, groundAt(op.x, op.y) + 2, op.y); hkMesh.rotation.y = op.rot; g.add(hkMesh); }   // Mr. I Like Haikyuu!! on every island
   piriMesh = null; if (piriPos()) { const op = piriPos(); piriMesh = piri3D(); piriMesh.position.set(op.x, 2, op.y); piriMesh.rotation.y = op.rot + Math.PI; g.add(piriMesh); }   // Pirishima at the Frozen Gate
-  rodaMesh = null; if (rodaPos()) { const op = rodaPos(); rodaMesh = roda3D(); rodaMesh.position.set(op.x, 2, op.y); rodaMesh.rotation.y = op.rot + Math.PI; g.add(rodaMesh); }   // El Rodaniel at the Cursed Docks
+  rodaMesh = null; if (rodaPos()) { const op = rodaPos(); rodaMesh = roda3D(); rodaMesh.position.set(op.x, 2, op.y); rodaMesh.rotation.y = op.rot + Math.PI; g.add(rodaMesh); }
+  fddIsland(g);   // El Rodaniel's hiding spot in the Haunted Shipwreck   // El Rodaniel at the Cursed Docks
   osahi2Mesh = null; if (osahi2Pos()) { const op = osahi2Pos(); osahi2Mesh = osahi3D(); osahi2Mesh.position.set(op.x, 2, op.y); osahi2Mesh.rotation.y = op.rot + Math.PI; g.add(osahi2Mesh); }   // Osahi, back again on the Hot Side
   osahiMesh = null; if (osahiPos() && !save.osahiRan) { const op = osahiPos(); osahiMesh = osahi3D(); osahiMesh.position.set(op.x, 2, op.y); osahiMesh.rotation.y = op.rot + Math.PI; g.add(osahiMesh); }   // Osahi (until he runs away)
   if (styleShopPos()) { const ss = styleShopPos(); styleKiosk = ss.cave ? caveShop3D() : ss.secret ? secretShop3D() : styleKiosk3D(); styleKiosk.position.set(ss.x, 2 + ss.h, ss.y - 4); styleKiosk.rotation.y = ss.rot || 0; g.add(styleKiosk); }
@@ -2989,7 +3001,7 @@ function buildProphet() {          // the Prophet: a hooded purple robe with gol
 }
 function buildNpc() {
   if (isl().prophet) return buildProphet();
-  if (isl().trial) return trial && trial.kind === 'tyrant' ? buildTyrantStone() : trial && trial.kind === 'cdk' ? buildCdkAltar() : buildBeing();
+  if (isl().trial) return trial && trial.kind === 'kuro' ? kuroSensei3D() : trial && trial.kind === 'tyrant' ? buildTyrantStone() : trial && trial.kind === 'cdk' ? buildCdkAltar() : buildBeing();
   const g = new THREE.Group(), skin = flatMat(0xe0ac69), coat = flatMat(0x5d4037), navy = flatMat(0x1a237e), white = flatMat(0xf5f5f5);
   addTo(g, new THREE.CapsuleGeometry(3, 6, 2, 6), flatMat(0x263238), -4, 6, 0);
   addTo(g, new THREE.CapsuleGeometry(3, 6, 2, 6), flatMat(0x263238), 4, 6, 0);
@@ -3008,7 +3020,7 @@ function buildNpc() {
   addTo(head, new THREE.BoxGeometry(6, 1.5, 6), white, 0, 9.5, 8);                              // anchor badge
   return g;
 }
-const HELD_IDS = ['elephantAxe', 'raiderHarpoon', 'roseRapier', 'commodoreCutlass', 'pdsAnchor', 'crewGlaive', 'empressFan', 'refinedSlingshot', 'refinedMusket', 'dualFlintlock', 'cannonGun', 'venomBow', 'dragonTalon', 'controlRod', 'abyssTrident', 'warlordTrident', 'crabKatana', 'gorillaHammer', 'waxSword', 'cyborgSpear', 'chefCutlass', 'slingshot', 'musket', 'dragonBreath', 'iceDagger', 'frostbiteBlade', 'scimitar', 'crocChomper', 'sandBlaster', 'tidebreaker', 'lightSpear', 'iceTrident', 'bayonet', 'commandSaber', 'cloudCutter', 'rulerStaff', 'monarchScepter', 'tripleKatana', 'bigento', 'ballAndChain', 'keeperBaton', 'chiefMace', 'flamingoBlade', 'gladius', 'gladiatorAxe', 'championSpear', 'magmaDagger', 'spyKnife', 'magmaSword', 'deathCane', 'darkDaggers', 'rubberFist', 'magmaSaber', 'maestroBaton', 'thunderboltBlade', 'blizzardScythe', 'silkWhip', 'heavenSpear', 'stormBlade', 'royalGreatsword', 'thunderHammer', 'pirateHook', 'lieutenantSaber', 'wellspringBlade', 'thiefDagger', 'mercAxe', 'crystalBlade', 'laserSword', 'oceanCutlass', 'captainAnchor', 'sizzleSkillet', 'sheshi', 'oneshi', 'shinzu', 'tyrantKatana', 'vampireBlade', 'zombieCleaver', 'ghostCutlass', 'yamanbagiri', 'silentSea', 'midnightBlade', 'earthHammer', 'koko', 'cdk', 'darkDagger', 'frostSpear', 'winterAxe', 'glacierBlade', 'phoenixFeather', 'gravityMace', 'fangAxe', 'doughMallet', 'spiritScythe', 'plasmaBlade', 'shockRod', 'spikedClub', 'smokeJitte', 'lavaKatana', 'magmaPistol', 'sageStaff', 'shadowBlade', 'creationLance', 'voidKatana', 'venomFang', 'mammothTusk', 'rustyCutlass', 'shipwrightHammer', 'carvingKnife', 'generalSaber', 'cursedAnchor', 'weirdoRevolver', 'darkBlade', 'tigerClaws', 'frostbiteClub', 'polarityBlade', 'smogScythe', 'foxfireFan', 'arcticSword', 'lurkerClaws', 'admiralIceBlade', 'tideSpear', 'aquaSaber', 'tideTrident', 'memeHammer', 'billionCutlass', 'goldenRevolver', 'stonesSaber'];   // every weapon that has a 3D model in your hand
+const HELD_IDS = ['tripleDarkBlade', 'elephantAxe', 'raiderHarpoon', 'roseRapier', 'commodoreCutlass', 'pdsAnchor', 'crewGlaive', 'empressFan', 'refinedSlingshot', 'refinedMusket', 'dualFlintlock', 'cannonGun', 'venomBow', 'dragonTalon', 'controlRod', 'abyssTrident', 'warlordTrident', 'crabKatana', 'gorillaHammer', 'waxSword', 'cyborgSpear', 'chefCutlass', 'slingshot', 'musket', 'dragonBreath', 'iceDagger', 'frostbiteBlade', 'scimitar', 'crocChomper', 'sandBlaster', 'tidebreaker', 'lightSpear', 'iceTrident', 'bayonet', 'commandSaber', 'cloudCutter', 'rulerStaff', 'monarchScepter', 'tripleKatana', 'bigento', 'ballAndChain', 'keeperBaton', 'chiefMace', 'flamingoBlade', 'gladius', 'gladiatorAxe', 'championSpear', 'magmaDagger', 'spyKnife', 'magmaSword', 'deathCane', 'darkDaggers', 'rubberFist', 'magmaSaber', 'maestroBaton', 'thunderboltBlade', 'blizzardScythe', 'silkWhip', 'heavenSpear', 'stormBlade', 'royalGreatsword', 'thunderHammer', 'pirateHook', 'lieutenantSaber', 'wellspringBlade', 'thiefDagger', 'mercAxe', 'crystalBlade', 'laserSword', 'oceanCutlass', 'captainAnchor', 'sizzleSkillet', 'sheshi', 'oneshi', 'shinzu', 'tyrantKatana', 'vampireBlade', 'zombieCleaver', 'ghostCutlass', 'yamanbagiri', 'silentSea', 'midnightBlade', 'earthHammer', 'koko', 'cdk', 'darkDagger', 'frostSpear', 'winterAxe', 'glacierBlade', 'phoenixFeather', 'gravityMace', 'fangAxe', 'doughMallet', 'spiritScythe', 'plasmaBlade', 'shockRod', 'spikedClub', 'smokeJitte', 'lavaKatana', 'magmaPistol', 'sageStaff', 'shadowBlade', 'creationLance', 'voidKatana', 'venomFang', 'mammothTusk', 'rustyCutlass', 'shipwrightHammer', 'carvingKnife', 'generalSaber', 'cursedAnchor', 'weirdoRevolver', 'darkBlade', 'tigerClaws', 'frostbiteClub', 'polarityBlade', 'smogScythe', 'foxfireFan', 'arcticSword', 'lurkerClaws', 'admiralIceBlade', 'tideSpear', 'aquaSaber', 'tideTrident', 'memeHammer', 'billionCutlass', 'goldenRevolver', 'stonesSaber'];   // every weapon that has a 3D model in your hand
 function buildPlayer() {
   const g = new THREE.Group(), skin = flatMat(0xf1c27d), shirt = flatMat(0x2979ff), dark = flatMat(0x37474f), hair = flatMat(0x6d4c41);
   g.userData.legL = addTo(g, new THREE.CapsuleGeometry(3, 6, 2, 6), dark, -4, 6, 0);
@@ -3087,6 +3099,23 @@ function buildPlayer() {
   { const w = new THREE.Group(); w.position.set(0, -15, 0); g.userData.armR.add(w); g.userData.foxfireFan = w;   // Foxfire Fan: a white folding fan with red tips and a blue foxfire on top
     for (let i = 0; i < 9; i++) { const sp = new THREE.Group(); sp.rotation.y = (i - 4) * 0.17; w.add(sp); addTo(sp, new THREE.BoxGeometry(3.4, 0.6, 22), flatMat(0xfafafa), 0, 0, 12); addTo(sp, new THREE.BoxGeometry(3.4, 0.7, 4), flatMat(0xff1744), 0, 0, 22); }
     addTo(w, new THREE.SphereGeometry(4, 8, 6), new THREE.MeshBasicMaterial({ color: 0x448aff, transparent: true, opacity: 0.8 }), 0, 0, 28); addTo(w, new THREE.SphereGeometry(6, 8, 6), new THREE.MeshBasicMaterial({ color: 0x82b1ff, transparent: true, opacity: 0.3, depthWrite: false }), 0, 0, 28); }
+  const techKatana = (core) => {   // TRIPLE DARK BLADE: a high-tech energy katana. A black grip with glowing rings, a hexagon guard, a curved black blade with cyan + purple edges, circuit lines, a glowing core and spinning hologram rings
+    const k = new THREE.Group(), cy = new THREE.MeshBasicMaterial({ color: 0x18ffff }), pu = new THREE.MeshBasicMaterial({ color: 0xb388ff }), co = new THREE.MeshBasicMaterial({ color: core }), blk = flatMat(0x0d0d12, { metalness: 0.9, roughness: 0.15 });
+    addTo(k, new THREE.CylinderGeometry(1.4, 1.6, 11, 8).rotateX(Math.PI / 2), blk, 0, 0, 0); for (let i = 0; i < 4; i++) addTo(k, new THREE.TorusGeometry(1.7, 0.3, 5, 12), cy, 0, 0, -4 + i * 2.6);
+    addTo(k, new THREE.CylinderGeometry(4.6, 4.6, 1.4, 6).rotateX(Math.PI / 2), blk, 0, 0, 6.5); addTo(k, new THREE.TorusGeometry(4.6, 0.45, 4, 6), cy, 0, 0, 6.5);   // a hexagon guard with a glowing edge
+    addTo(k, new THREE.SphereGeometry(2, 10, 8), co, 0, 0, 7.8);                                                                    // the energy core
+    const bl = new THREE.Group(); bl.position.z = 8; k.add(bl);
+    for (let i = 0; i < 6; i++) { const z = 3.5 + i * 7, bend = i * i * 0.045;   // the blade, in 6 pieces that curve up like a katana
+      addTo(bl, new THREE.BoxGeometry(1.4, 3.6, 7.2), blk, 0, bend, z); addTo(bl, new THREE.BoxGeometry(0.5, 0.55, 7.2), cy, 0, bend + 2, z); addTo(bl, new THREE.BoxGeometry(0.5, 0.55, 7.2), pu, 0, bend - 2, z);
+      if (i % 2 === 0) addTo(bl, new THREE.BoxGeometry(0.3, 2, 0.5), cy, 0.8, bend, z); }   // circuit lines
+    addTo(bl, new THREE.ConeGeometry(1.8, 6, 4).rotateX(Math.PI / 2), blk, 0, 1.6, 45); addTo(bl, new THREE.SphereGeometry(0.9, 6, 5), co, 0, 1.6, 48);   // a sharp glowing tip
+    addTo(bl, new THREE.BoxGeometry(3.2, 6, 44), new THREE.MeshBasicMaterial({ color: core, transparent: true, opacity: 0.16, depthWrite: false }), 0, 0.8, 23);   // an energy glow
+    k.userData.rings = [0, 1].map(i => { const r = new THREE.Mesh(new THREE.TorusGeometry(4.6 + i * 1.4, 0.28, 4, 6), i ? pu : cy); r.position.z = 22 + i * 16; bl.add(r); return r; });   // spinning hexagon hologram rings
+    return k;
+  };
+  { const k = techKatana(0x18ffff); k.position.set(0, -15, 0); g.userData.armR.add(k); g.userData.tripleDarkBlade = k; }   // right hand (cyan core)
+  { const k = techKatana(0xd500f9); k.position.set(0, -15, 0); g.userData.armL.add(k); g.userData.tdbL = k; k.visible = false; }   // left hand (purple core)
+  { const k = techKatana(0xffffff); k.position.set(0, 33, 8.5); k.rotation.y = Math.PI / 2; k.scale.setScalar(0.85); g.add(k); g.userData.tdbM = k; k.visible = false; }   // in your mouth (white core)
   { const w = new THREE.Group(); w.position.set(0, -15, 0); g.userData.armR.add(w); g.userData.elephantAxe = w;   // Elephant Tusk Axe: a thick red handle and a curved ivory tusk blade
     addTo(w, new THREE.CylinderGeometry(1.6, 1.6, 44, 6).rotateX(Math.PI / 2), flatMat(0xc62828), 0, 0, 16); addTo(w, new THREE.TorusGeometry(2, 0.6, 4, 8), flatMat(0xffc107), 0, 0, 30);
     const bl = new THREE.Mesh(new THREE.TorusGeometry(9, 2.6, 6, 12, Math.PI * 0.9), flatMat(0xfff8e1)); bl.position.set(0, 4, 34); bl.rotation.set(0, Math.PI / 2, 0.3); w.add(bl); }
@@ -4281,6 +4310,8 @@ function buildEnemy(type) {
     }
   } else if (['dragonCrewWarrior', 'dragonCrewArcher', 'trainingDummy', 'femaleIslander', 'giantIslander', 'islandEmpress'].includes(type)) {
     hydraMesh(type, r, g, parts);
+  } else if (['kuroBoard', 'kuroNinja', 'kuroDummy', 'shadowClone', 'dragonSpirit', 'kuroMaster', 'kuroBoss', 'rodanielBoss'].includes(type)) {
+    kuroMesh(type, r, g, parts);
   } else if (['fishymanRaider', 'fishymanCaptain', 'forestPirate', 'captainElephant', 'junglePirate', 'musketeerPirate', 'beautifulPirate'].includes(type)) {
     turtleMesh(type, r, g, parts);
   } else if (['marineCommodore', 'marineRearAdmiral', 'pdsAdmiral'].includes(type)) {
@@ -4961,7 +4992,9 @@ function sync3D() {
   for (const id of HELD_IDS) u[id].visible = heldWeaponId() === id;
   if (u.darkBlade.visible) u.darkBlade.userData.rings.forEach((r, i) => { r.rotation.z += (i ? -0.08 : 0.06); r.scale.setScalar(1 + Math.sin(clock * 6 + i) * 0.08); });
   u.tyrantL.visible = u.tyrantM.visible = heldWeaponId() === 'tyrantKatana';
-  u.tripleL.visible = u.tripleM.visible = heldWeaponId() === 'tripleKatana';   // Triple Katana: one in each hand AND one in your mouth!
+  u.tripleL.visible = u.tripleM.visible = heldWeaponId() === 'tripleKatana';
+  u.tdbL.visible = u.tdbM.visible = heldWeaponId() === 'tripleDarkBlade';   // Triple Dark Blade: one in each hand AND one in your mouth (like the Triple Katana)
+  if (u.tdbL.visible) for (const k of [u.tripleDarkBlade, u.tdbL, u.tdbM]) k.userData.rings.forEach((r, i) => { r.rotation.z += (i ? -0.08 : 0.06); r.scale.setScalar(1 + Math.sin(clock * 6 + i) * 0.08); });   // Triple Katana: one in each hand AND one in your mouth!
   u.darkDaggerL.visible = heldWeaponId() === 'darkDaggers';
   u.cdkL.visible = heldWeaponId() === 'cdk';                                    // the Corrupted Dual Katana's red blade, in your left hand                      // the second Dark Dagger, in your left hand
   if (wpn.gun) {
@@ -4987,11 +5020,11 @@ function sync3D() {
     }
     if (wpn.triple) {                                           // Triple Katana: ALL 3 swords move!
       u.armL.rotation.set(-0.35, 0, -0.15);                     // left sword held out too
-      u.tripleM.rotation.set(0, Math.PI / 2, 0); u.tyrantM.rotation.set(0, Math.PI / 2, 0);
+      u.tripleM.rotation.set(0, Math.PI / 2, 0); u.tyrantM.rotation.set(0, Math.PI / 2, 0); u.tdbM.rotation.set(0, Math.PI / 2, 0);
       if (p.swing > 0) {
         const k = 1 - p.swing / p.swingMax, s2 = Math.sin(k * Math.PI);
         u.armL.rotation.set(-1.5, 0, 1.3 - 2.6 * k);            // left sword: a big sideways slash across your front
-        u.tripleM.rotation.set(0, Math.PI / 2 - 0.9 * s2, 0.5 * s2); u.tyrantM.rotation.copy(u.tripleM.rotation);   // mouth sword: whips round with your head
+        u.tripleM.rotation.set(0, Math.PI / 2 - 0.9 * s2, 0.5 * s2); u.tyrantM.rotation.copy(u.tripleM.rotation); u.tdbM.rotation.copy(u.tripleM.rotation);   // mouth sword: whips round with your head
         pm.rotation.y = p.dir + Math.sin(k * Math.PI * 2) * 0.45;      // your whole body twists into the 3 slashes
       }
     }
@@ -5010,7 +5043,7 @@ function sync3D() {
     const reach = Math.min(1, Math.max(0, (scrollAnim.t - 0.35) / 0.35));
     u.armR.rotation.set(-0.2 - reach * 1.35, 0, 0.15 - reach * 0.3);
     for (const id of HELD_IDS) u[id].visible = false;
-    u.tripleL.visible = u.tripleM.visible = u.tyrantL.visible = u.tyrantM.visible = false; u.darkDaggerL.visible = false; u.cdkL.visible = false;
+    u.tripleL.visible = u.tripleM.visible = u.tyrantL.visible = u.tyrantM.visible = u.tdbL.visible = u.tdbM.visible = false; u.darkDaggerL.visible = false; u.cdkL.visible = false;
   }
   pm.rotation.order = 'YXZ';
   pm.rotation.x = p.swimming ? (p.moving ? 1.0 : 0.2) : 0;
@@ -5230,13 +5263,13 @@ function drawHUD() {
     if (q) { label('🦈 Fishynaka the Reformed', q.x, q.y, 15, '#4fc3f7', 900, 4); if (d < 80 && $('shop').hidden) label('Press E to talk', q.x, q.y + 18, 14, '#ffffff', 800, 4); } } }
   if (uxonPos()) { const op = uxonPos(), d = dist(player, op), q = d < 1200 && proj(op.x, op.y, 74);
     if (q) { label('🐲 Uxon · Dragon Master', q.x, q.y, 15, '#ffd54f', 900, 4); if (d < 80 && $('shop').hidden) label('Press E to talk', q.x, q.y + 18, 14, '#ffffff', 800, 4); } }
-  holyLabels();   // the Barista and berries
+  holyLabels(); fddLabels();   // the Barista and berries
   if (npc2Pos()) { const np = npc2Pos(), d = dist(player, np), q = d < 1200 && proj(np.x, np.y, 66);
     if (q) { const st = npcState(2), hop = Math.abs(Math.sin(clock * 4)) * 5; if (st === 'new') label('!', q.x, q.y - 22 - hop, 30, '#ffd54f', 900, 5); else if (st === 'busy') label('?', q.x, q.y - 22, 24, '#cfd8dc', 900, 4);
       label(npc2Name(), q.x, q.y, 13, '#ffe082', 800, 3); if (d < 90 && $('talk').hidden) label('Press E to talk', q.x, q.y + 18, 14, '#ffffff', 800, 4); } }
   { const op = piriPos(); if (op) { const d = dist(player, op), q = d < 1400 && proj(op.x, op.y, 90);
     if (q) { label('🌌 Pirishima the Reformed', q.x, q.y, 15, '#b388ff', 900, 4); if (d < 80 && $('shop').hidden) label('Press E to talk', q.x, q.y + 18, 14, '#ffffff', 800, 4); } } }
-  { const op = rodaPos(); if (op) { const d = dist(player, op), q = d < 1400 && proj(op.x, op.y, 90);
+  { const op = rodaPos(); if (op && !fddGone()) { const d = dist(player, op), q = d < 1400 && proj(op.x, op.y, 90);
     if (q) { label('🎩 El Rodaniel', q.x, q.y, 15, '#e040fb', 900, 4); if (d < 80 && $('shop').hidden) label('Press E to talk', q.x, q.y + 18, 14, '#ffffff', 800, 4); } } }
   { const ap = altarPos(); if (ap) { const d = dist(player, ap), q = d < 1400 && proj(ap.x, ap.y, 80);
     if (q) { const cc = enemies.find(e => e.type === 'cursedCaptain'), t = cc && cc.dead ? Math.max(0, Math.ceil(cc.respawn)) : 0;
@@ -5350,7 +5383,7 @@ window.addEventListener('keydown', e => {
   if (k === 'e') {
     if (player.boat) leaveShip();
     else if (nearShip()) boardShip();
-    else if (!openChest() && !openLift() && !openShop() && !openNaka() && !openOsahi() && !openOsahi2() && !openRoda() && !openPiri() && !openFishy() && !openUxon() && !openBarista() && !openHk() && !summonDarkbeard() && !openStyleShop() && !openGunShop() && !openShipShop() && !openTeacher()) talk();
+    else if (!openChest() && !openLift() && !openShop() && !openNaka() && !openOsahi() && !openOsahi2() && !openFddHide() && !openRoda() && !openPiri() && !openFishy() && !openUxon() && !openBarista() && !openHk() && !summonDarkbeard() && !openStyleShop() && !openGunShop() && !openShipShop() && !openTeacher()) talk();
   }
   if (['z', 'x', 'c', 'v', 'y'].includes(k) && !e.repeat) {
     if (save.equipped === 'power') usePower(k);
@@ -5393,6 +5426,7 @@ $('btnSerenity').addEventListener('click', () => {   // the admin boat
 $('btnLegend').addEventListener('click', () => giveItem('legendaryScroll', 1));
 $('btnAdminScroll').addEventListener('click', () => giveItem('adminScroll', 1));
 $('btnBosses').addEventListener('click', respawnBosses);
+$('btnDrops').addEventListener('click', () => { giveItem('mysticDrop', 500); if (shopMode === 'uxon' && !$('shop').hidden) renderUxon(); });
 $('btnDracoKills').addEventListener('click', () => { save.dracoKills = (save.dracoKills || 0) + 600; persist(); toast(`🐉 Draco Breath kills: ${save.dracoKills}`, '#ff6d00', 2); if (shopMode === 'uxon' && !$('shop').hidden) renderUxon(); });
 $('btnOkfKills').addEventListener('click', () => { save.okfKills = (save.okfKills || 0) + 500; persist(); toast(`🌊 Ocean Kung Fu kills: ${save.okfKills}`, '#4fc3f7', 2); });
 $('btnVoidKills').addEventListener('click', () => { save.voidKills = (save.voidKills || 0) + 150; persist(); toast(`🦵 Void Step kills: ${save.voidKills}`, '#b388ff', 2); });
@@ -5530,6 +5564,10 @@ const ITEMS = {
   musketPlume:  { name: 'Musketeer Plume', icon: '🪶', type: 'item',  desc: "A big white feather from a musketeer's hat. Dropped by Musketeer Pirates." },
   elephantHat:  { name: "Captain Elephant's Hat", icon: '🐘', type: 'trophy', desc: "Captain Elephant's huge tricorn hat. Proof that you beat him, even in his Mammoth form!" },
   beautyMirror: { name: "The Beautiful Pirate's Mirror", icon: '🪞', type: 'trophy', desc: "The Beautiful Pirate's golden hand mirror. Proof that you beat her!" },
+  dragonClaw:   { name: 'Dragon Claw',    icon: '🐾', type: 'item',   desc: 'A huge black dragon claw. Extremely rare! The Sky Cave seller gave it to you. Uxon wants it.' },
+  mysticDrop:   { name: 'Mystic Drop of Heaven', icon: '💧', type: 'item', desc: 'A glowing drop of water from the sky. You get 50 for every NEW aura color you mix at the Barista. Uxon wants 500 of them.' },
+  fistDragonDarkness: { name: 'Fist of Dragon Darkness', icon: '👊', type: 'item', desc: 'A PRICELESS, one-of-a-kind artifact made long ago by Sensei Kuro. A black dragon fist with a purple glow. El Rodaniel wants it...' },
+  tripleDarkBlade: { name: 'Triple Dark Blade', icon: '⚔️', type: 'weapon', dmg: 345, reach: 64, cd: 0.26, dblade: true, triple: true, desc: "The Dark Blade times THREE! Three high-tech energy katanas at once: one in each hand and one in your mouth, like the Triple Katana! Every swing shoots THREE energy slashes, and the hits chain lightning. From El Rodaniel, the humble thief, at the end of the Triple Dark Blade quest." },
   elephantAxe:  { name: 'Elephant Tusk Axe', icon: '🪓', type: 'weapon', dmg: 48, reach: 50, cd: 0.32, tusk: true, slam: true, desc: "Captain Elephant's giant axe with a blade made from an elephant tusk. Every hit knocks enemies flying and shakes the ground! Dropped by Captain Elephant (rare)." },
   raiderHarpoon: { name: 'Raider Harpoon', icon: '🔱', type: 'weapon', dmg: 46, reach: 56, cd: 0.26, desc: 'A long 3-pronged harpoon from the Fishyman Raiders. It reaches really far! Dropped by Fishyman Raiders (rare).' },
   roseRapier:   { name: 'Rose Rapier',    icon: '🌹', type: 'weapon', dmg: 50, reach: 52, cd: 0.2, splash: true, desc: "The Beautiful Pirate's thin golden sword with a rose on it. SUPER fast, and every hit bursts into rose petals that hit the enemies around! Dropped by the Beautiful Pirate (half of the time)." },
@@ -6321,6 +6359,7 @@ $('shop').addEventListener('click', e => {
   if (e.target.closest('[data-hk-home]')) { hkSetHome(); return; }
   { const b = e.target.closest('[data-hk-tp]'); if (b) { hkTeleport(+b.dataset.hkTp); return; } }
   { const rb = e.target.closest('[data-roda-buy]'); if (rb) { rodaBuy(rb.dataset.rodaBuy); return; } }
+  { const b = e.target.closest('[data-fdd]'); if (b) { fddAct(b.dataset.fdd); return; } }   // the Triple Dark Blade quest
   const gb = e.target.closest('[data-gun-buy]'); if (gb) { buyGun(gb.dataset.gunBuy); return; }
   const shb = e.target.closest('[data-ship-buy]'); if (shb) { buyShip(shb.dataset.shipBuy); return; }
   const tp = e.target.closest('[data-tp]'); if (tp) { teleportTo(+tp.dataset.tp); return; }
@@ -7222,7 +7261,8 @@ function openUxon() {
   if (!op || sailing || dist(player, op) > 80) return false;
   shopMode = 'uxon'; closeTalk(); $('inv').hidden = true; $('shop').hidden = false; renderUxon(); return true;
 }
-function renderUxon() {
+function renderUxon() { renderUxon0(); fddAppend('uxon'); }   // + the Triple Dark Blade quest
+function renderUxon0() {
   const have = !!save.inv.dracoWhisker, hasDraco = !!save.inv.dracoBreath, kills = Math.min(UXON_KILLS, save.dracoKills || 0), can = save.infAcorns || (save.acorns || 0) >= UXON_PRICE;
   const ready = hasDraco && kills >= UXON_KILLS;
   const talk = have ? `"The dragon inside you is fully AWAKE. Fight well, young dragon. 🐲"`
@@ -7570,6 +7610,7 @@ function mixAura(id) {
   for (const [b, n] of Object.entries(A.recipe)) { save.inv[b] -= n; if (save.inv[b] <= 0) delete save.inv[b]; }
   if (!save.infAcorns) save.acorns -= AURA_PRICE;
   save.auras = Object.assign({}, save.auras, { [id]: true }); save.auraId = id; persist(); renderPanel();
+  giveItem('mysticDrop', 50); toast('💧 A NEW aura color! +50 Mystic Drops of Heaven', '#84ffff', 3);   // (the designer's rule)
   const p = player; ring(p.x, p.y, 120, A.fx[0], 0.7); burst(p.x, p.y, A.fx, 50, 220, p.h + 30);
   if (A.god) {   // 🌈 RAINBOW GOD: the biggest show in the game
     for (let i = 0; i < 6; i++) setTimeout(() => { ring(p.x, p.y, 100 + i * 60, A.fx[i], 1); burst(p.x, p.y, A.fx, 60, 420, p.h + 40); }, i * 120);
@@ -7859,6 +7900,360 @@ function turtleNoTree(isl, x, y) {
   for (const a of isl.areas || []) if (a.style !== 'gap' && Math.hypot(x - (CX + a.x * RX), y - (CY + a.y * RY)) < a.r * 0.9) return true;
   if (isl.npc2 && Math.hypot(x - (CX + isl.npc2.x * RX), y - (CY + isl.npc2.y * RY)) < 160) return true;
   return false;
+}
+// ================= ⚔️⚔️⚔️ THE TRIPLE DARK BLADE QUEST (the designer's design, Tim built it) =================
+// Soul Holder -> El Rodaniel offers a trade for the FIST OF DRAGON DARKNESS -> the Sky Cave seller (a Dragon Claw) -> Uxon (1 Dragon Claw + 500 Mystic Drops of Heaven)
+// -> Sensei Kuro (he MADE the Fist!) -> his Big Dojo: 10 tasks, 10 belts, White to GOD -> the Fist -> El Rodaniel TRICKS you and runs away to the Haunted Shipwreck
+// -> find him (he hides really well) -> he turns into a BOSS (lv 3500) -> he says sorry and gives you the TRIPLE DARK BLADE.
+// save.tdb = how far you are: 0 not started, 1 deal made, 2 got the Dragon Claw, 3 Uxon helped, 4 training in the Big Dojo, 5 got the Fist, 6 he ran away, 8 you beat him, 9 done
+const FDD_LV = 3500;
+const tdb = () => save.tdb || 0;
+let fddLine = {};                   // which part of the talk you are at, with each person
+const BELTS = [
+  { name: 'White Belt',  col: '#fafafa' }, { name: 'Yellow Belt', col: '#ffeb3b' }, { name: 'Orange Belt', col: '#ff9800' }, { name: 'Green Belt',  col: '#4caf50' },
+  { name: 'Blue Belt',   col: '#2196f3' }, { name: 'Purple Belt', col: '#9c27b0' }, { name: 'Brown Belt',  col: '#795548' }, { name: 'Black Belt',  col: '#212121' },
+  { name: 'Red Belt',    col: '#f44336' }, { name: 'Purple-Gold Belt', col: '#ce93d8' }, { name: '✨ GOD BELT', col: '#ffd54f' },
+];
+const KURO_TASKS = [   // Tim picked the 10 tasks (the designer said "u choose")
+  { icon: '🪵', name: 'Board Breaker',   desc: 'Smash all 20 wooden boards in 40 seconds!' },
+  { icon: '🥷', name: 'Shadow Students', desc: "Beat 3 waves of Sensei Kuro's ninja students." },
+  { icon: '🔥', name: 'Fire Rain',       desc: 'Survive 30 seconds of fire falling from the sky. Watch the orange circles!' },
+  { icon: '🎯', name: 'Arrow Storm',     desc: 'Survive 35 seconds of arrows flying at you from EVERY side.' },
+  { icon: '🔔', name: 'Gong Run',        desc: 'Ring all 8 golden gongs around the dojo in 45 seconds!' },
+  { icon: '🪆', name: 'The Giant Dummy', desc: 'Beat a HUGE training dummy that spins its arms and hits back hard.' },
+  { icon: '🌑', name: 'Shadow Clone',    desc: 'Beat a dark copy of YOURSELF.' },
+  { icon: '🐉', name: 'Dragon Spirit',   desc: 'Beat the flying Dragon Spirit. It rains fire on you!' },
+  { icon: '👥', name: "Kuro's Masters",  desc: 'Beat 4 master fighters at the SAME time.' },
+  { icon: '⛩️', name: 'Sensei Kuro',     desc: 'The final test: beat Sensei Kuro himself!' },
+];
+const fddBox = (icon, title, text, btns) => `<div class="item" style="border:2px solid #7c4dff;border-radius:8px"><div class="ic">${icon}</div><div class="info"><b>${title}</b><div class="mvs" style="font-size:13px">${text}</div></div><div style="display:flex;flex-direction:column;gap:4px">${btns}</div></div>`;
+const fddBtn = (act, label, off) => off ? `<button disabled>${label}</button>` : `<button data-fdd="${act}">${label}</button>`;
+const nDrops = () => save.inv.mysticDrop || 0;
+function fddAppend(who) { const h = fddOffer(who); if (h) $('shopBody').innerHTML += h; }
+function fddOffer(who) {
+  const s = tdb(), L = fddLine[who] || 0, T = '👊 The Fist of Dragon Darkness';
+  if (who === 'roda') {
+    if (s >= 9) return fddBox('🎩', 'El Rodaniel', '"You forgave me, my friend. I will never forget it! (I am still a little bit of a thief, though... hehe.)"', '');
+    if (save.level < FDD_LV || !save.inv.soulHolder && s === 0) return '';
+    if (s === 0) {
+      if (L === 0) return fddBox('🏺', 'Show him the Soul Holder', 'El Rodaniel is staring at your Soul Holder...', fddBtn('roda1', '💬 Talk'));
+      return fddBox('🏺', 'A TRADE?', `"Ooh! A <b>SOUL HOLDER</b>! With it I can make the <b>⚔️⚔️⚔️ TRIPLE DARK BLADE</b>: the Dark Blade times THREE! I offer you a trade. Do we have a deal?"`, fddBtn('roda2', '✅ Yes, deal!') + fddBtn('rodaNo', '❌ No'));
+    }
+    if (s < 5) return fddBox('🎩', T, `"For the Triple Dark Blade, bring me the <b>FIST OF DRAGON DARKNESS</b>. Nobody knows where it is... but the dragon people might. Start at the <b>🕳️ Sky Cave Fighting Style Shop</b> on the bottom level of the Lower Skylands."`, '');
+    if (s === 5) return fddBox('👊', T, '"Do you have it? Do you have the FIST OF DRAGON DARKNESS?!"', fddBtn('roda5', '👊 Give him the Fist'));
+    return '';
+  }
+  if (save.level < FDD_LV) return '';
+  if (who === 'cave') {
+    if (s < 1) return '';
+    if (s > 1) return fddBox('🕳️', T, '"Did you find Uxon yet? The Dragon Dojo is on Hydra Island, in the Third Sea."', '');
+    if (L === 0) return fddBox('💬', 'Talk about the Fist of Dragon Darkness', 'Ask him about it...', fddBtn('cave1', '💬 Talk'));
+    if (L === 1) return fddBox('🕳️', T, '"The Fist of Dragon Darkness?! That is a <b>PRICELESS artifact</b>... and it is <b>currently lost to mankind</b>."', fddBtn('cave2', '🗺️ Where should I look?'));
+    return fddBox('🕳️', T, '"Go to the place where they teach <b>DRACO WHISKER</b>: Uxon, at the Dragon Dojo on <b>Hydra Island</b>. And wait! Before you leave... take this. It\'s a <b>🐾 DRAGON CLAW</b>. Extremely rare."', fddBtn('cave3', '🐾 Take the Dragon Claw'));
+  }
+  if (who === 'uxon') {
+    if (s < 2) return '';
+    if (s > 2) return fddBox('🐲', T, '"Go to <b>SENSEI KURO</b>, at his dojo on <b>Frost Mountain</b> in the Second Sea. He knows more about the Fist than anyone alive..."', '');
+    if (L === 0) return fddBox('💬', 'Talk about the Fist of Dragon Darkness', 'Ask Uxon about it...', fddBtn('ux1', '💬 Talk'));
+    if (L === 1) return fddBox('🐲', T, '"Ahh... the Fist of Dragon Darkness. It is a <b>one-of-a-kind artifact</b> that can be used for <b>many</b> things."', fddBtn('ux2', '🙏 Can you help me get it?'));
+    const claw = save.inv.dragonClaw || 0, ok = claw >= 1 && nDrops() >= 500;
+    return fddBox('🐲', T, `"I will help you... but only if you give me <b>1 🐾 Dragon Claw</b> and <b>500 💧 Mystic Drops of Heaven</b>." <br>You have: 🐾 ${claw} / 1 · 💧 ${nDrops()} / 500<br><i>(You get 50 💧 for every NEW aura color you mix at the Barista on the Holy Tree.)</i>`, fddBtn('ux3', ok ? '🎁 Give them to Uxon' : '🔒 Not enough yet', !ok));
+  }
+  if (who === 'kuro') {
+    if (s < 3) return '';
+    if (s === 4) return fddBox('⛩️', 'Your training', `"Your belt: <b style="color:${BELTS[save.belt || 0].col}">${BELTS[save.belt || 0].name}</b>. Are you ready to keep training?"`, fddBtn('kuroGo', '⛩️ Go to the Big Dojo'));
+    if (s > 4) return fddBox('⛩️', T, '"You earned the GOD BELT. I hope you use my Fist wisely..."', '');
+    if (L === 0) return fddBox('💬', 'Talk about the Fist of Dragon Darkness', 'Ask Sensei Kuro about it...', fddBtn('ku1', '💬 Talk'));
+    if (L === 1) return fddBox('⛩️', T, '"The Fist of Dragon Darkness... is lost. And it will <b>REMAIN</b> lost."', fddBtn('ku2', '🤔 How do you know it\'s lost forever?'));
+    if (L === 2) return fddBox('⛩️', T, '"Because... I am the one who <b>MADE</b> it. Long, long ago."', fddBtn('ku3', '🙏 Can I have it?'));
+    return fddBox('⛩️', T, '"Hmm. <b>I will see if you are worthy.</b> Will you come with me... to a place?"', fddBtn('kuroGo', '✅ Yes') + fddBtn('kuNo', '❌ Not now'));
+  }
+  return '';
+}
+function fddRefresh() { if (shopMode === 'roda') renderRoda(); else if (shopMode === 'style') renderStyleShop(); else if (shopMode === 'uxon') renderUxon(); else if (shopMode === 'gun') renderGunShop(); }
+function fddAct(a) {
+  const p = player, step = (who, n) => { fddLine[who] = n; fddRefresh(); };
+  if (a === 'roda1') return step('roda', 1);
+  if (a === 'rodaNo') { fddLine.roda = 0; $('shop').hidden = true; return; }
+  if (a === 'roda2') { save.tdb = 1; persist(); toast('🤝 Deal! Find the FIST OF DRAGON DARKNESS. Start at the Sky Cave shop in the Lower Skylands.', '#b388ff', 5); return fddRefresh(); }
+  if (a === 'cave1') return step('cave', 1);
+  if (a === 'cave2') return step('cave', 2);
+  if (a === 'cave3') { if (tdb() !== 1) return; giveItem('dragonClaw', 1); save.tdb = 2; persist(); ring(p.x, p.y, 90, '#ff6d00', 0.6); burst(p.x, p.y, ['#ff6d00', '#212121', '#ffd54f'], 30, 180, p.h + 30); toast('🐾 You got a DRAGON CLAW! Now go see Uxon on Hydra Island.', '#ff6d00', 5); return fddRefresh(); }
+  if (a === 'ux1') return step('uxon', 1);
+  if (a === 'ux2') return step('uxon', 2);
+  if (a === 'ux3') { if (tdb() !== 2 || !(save.inv.dragonClaw >= 1) || nDrops() < 500) return;
+    save.inv.dragonClaw -= 1; if (!save.inv.dragonClaw) delete save.inv.dragonClaw; save.inv.mysticDrop -= 500; if (!save.inv.mysticDrop) delete save.inv.mysticDrop;
+    save.tdb = 3; persist(); burst(p.x, p.y, ['#84ffff', '#ffffff', '#ff6d00'], 50, 220, p.h + 30); toast('🐲 Uxon: "Go to SENSEI KURO on Frost Mountain. He knows the secret of the Fist..."', '#ffd54f', 6); return fddRefresh(); }
+  if (a === 'ku1') return step('kuro', 1);
+  if (a === 'ku2') return step('kuro', 2);
+  if (a === 'ku3') return step('kuro', 3);
+  if (a === 'kuNo') { fddLine.kuro = 0; $('shop').hidden = true; return; }
+  if (a === 'kuroGo') { if (tdb() < 3 || tdb() > 4) return; if (tdb() === 3) { save.tdb = 4; save.belt = save.belt || 0; persist(); } startKuroDojo(); return; }
+  if (a === 'roda5') { if (tdb() !== 5 || !save.inv.fistDragonDarkness) return; rodaRunsAway(); return; }
+  if (a === 'task') { kuroStartTask(); return; }
+  if (a === 'fist') { if (tdb() !== 4 || (save.belt || 0) < 10) return; giveItem('fistDragonDarkness', 1); save.tdb = 5; persist(); fistFx(p);
+    toast('👊 Sensei Kuro gave you the FIST OF DRAGON DARKNESS! Bring it to El Rodaniel at the Cursed Docks.', '#7c4dff', 6); renderKuroDojo(); return; }
+  if (a === 'leave') { leaveTrial(); return; }
+  if (a === 'forgive') { if (tdb() !== 8) return; giveItem('tripleDarkBlade', 1); save.tdb = 9; persist(); $('shop').hidden = true; tripleFx(p); return; }
+}
+function fistFx(p) { ring(p.x, p.y, 200, '#7c4dff', 0.9); ring(p.x, p.y, 130, '#000000', 0.8); burst(p.x, p.y, ['#7c4dff', '#212121', '#e040fb', '#ffffff'], 90, 320, p.h + 40); shake = Math.max(shake, 10);
+  musicSound((ac, out, t) => ['C4', 'G4', 'C5', 'D#5', 'G5'].forEach((nn, i) => INSTR.bell(ac, out, t + i * 0.12, freq(nn)))); }
+function tripleFx(p) {
+  toast('⚔️⚔️⚔️ You got the TRIPLE DARK BLADE! Three Dark Blades at once!', '#18ffff', 6);
+  for (let i = 0; i < 3; i++) setTimeout(() => { ring(p.x, p.y, 180 + i * 80, ['#18ffff', '#7c4dff', '#ffffff'][i], 1); burst(p.x, p.y, ['#18ffff', '#7c4dff', '#ffffff', '#00e5ff'], 80, 380, p.h + 40); }, i * 200);
+  shake = Math.max(shake, 16); musicSound((ac, out, t) => ['E4', 'B4', 'E5', 'G5', 'B5', 'E6'].forEach((nn, i) => INSTR.bell(ac, out, t + i * 0.1, freq(nn))));
+}
+// ---- 🎩 El Rodaniel TRICKS you: "Hehe, thanks for giving me a priceless artifact..." and RUNS AWAY ----
+function rodaRunsAway() {
+  delete save.inv.fistDragonDarkness; save.tdb = 6; persist(); $('shop').hidden = true;
+  const op = rodaPos(); if (!op) return;
+  floatText('"Hehe... thanks for giving me a PRICELESS artifact..."', op.x, op.y, '#e040fb', 130);
+  toast('🎩 El Rodaniel: "Hehe... thanks for giving me a PRICELESS artifact..."', '#e040fb', 4);
+  setTimeout(() => { const o = rodaPos(); if (!o) return; burst(o.x, o.y, ['#4a148c', '#e040fb', '#9e9e9e'], 70, 260, 40); ring(o.x, o.y, 120, '#e040fb', 0.7);
+    if (rodaMesh) slimeFx.push({ kind: 'rodaRun', mesh: rodaMesh, t: 0, life: 1.4, x: o.x, y: o.y, dir: o.rot });
+    toast('💨 El Rodaniel RAN AWAY with the Fist! He left a note behind... Find the island where he went!', '#ff8a80', 6); }, 1800);
+}
+const fddGone = () => tdb() >= 6 && tdb() < 9;   // he is not at the Cursed Docks
+const FDD_HIDE = { x: 0.71, y: -0.4 };            // his hiding spot in the Haunted Shipwreck: a dark corner behind crates and barrels
+const fddHidePos = () => { const I = isl(); if (!I.wreck) return null; return { x: CX + FDD_HIDE.x * RX, y: CY + FDD_HIDE.y * RY, h: 0 }; };
+let fddHideMesh = null;
+function fddIsland(g) {             // build his hiding spot (and him, sitting very still)
+  fddHideMesh = null; const hp = fddHidePos(); if (!hp) return;
+  const h = new THREE.Group(); h.position.set(hp.x, 2, hp.y); g.add(h); const wood = flatMat(0x4e342e), dk = flatMat(0x3e2723);
+  for (let i = 0; i < 7; i++) { const an = -0.6 + i * 0.35; addTo(h, new THREE.BoxGeometry(46, 46, 46), i % 2 ? wood : dk, Math.sin(an) * 75, 23 + (i % 3 === 0 ? 46 : 0), Math.cos(an) * 75 + 30).rotation.y = an; }
+  for (let i = 0; i < 5; i++) addTo(h, new THREE.CylinderGeometry(16, 16, 40, 10), flatMat(0x5d4037), -70 + i * 35, 20, -60);
+  addTo(h, new THREE.PlaneGeometry(200, 120), new THREE.MeshBasicMaterial({ color: 0x0a0a0a, transparent: true, opacity: 0.45, side: THREE.DoubleSide }), 0, 60, -80);
+  const r = roda3D(); r.position.set(0, 0, 0); r.rotation.y = Math.PI; h.add(r); fddHideMesh = r;
+}
+function fddTick(dt) {
+  if (rodaMesh) rodaMesh.visible = !fddGone() || slimeFx.some(o => o.kind === 'rodaRun' && o.life > 0);   // gone from the Cursed Docks while he hides
+  if (fddHideMesh) { const show = tdb() === 6 || tdb() === 8; fddHideMesh.visible = show && !enemies.some(e => e.type === 'rodanielBoss' && !e.dead); fddHideMesh.scale.setScalar(1.15); }
+  for (const o of slimeFx) if (o.kind === 'rodaRun') { o.t += dt; const k = o.t * 500; o.mesh.position.set(o.x + Math.sin(o.dir) * k, 2 + Math.abs(Math.sin(o.t * 18)) * 8, o.y + Math.cos(o.dir) * k); if (Math.random() < 0.5) burst(o.mesh.position.x, o.mesh.position.z, ['#9e9e9e', '#e040fb'], 2, 60, 10); if (o.life - dt <= 0) { o.mesh.visible = false; const op = rodaPos(); if (op) o.mesh.position.set(op.x, 2, op.y); } }
+}
+function fddLabels() {
+  const hp = fddHidePos();
+  if (hp && (tdb() === 6 || tdb() === 8) && !enemies.some(e => e.type === 'rodanielBoss' && !e.dead)) { const d = dist(player, hp); const q = d < 260 && proj(hp.x, hp.y, 90);
+    if (q) { label(tdb() === 8 ? '🎩 El Rodaniel (he looks sorry...)' : '🎩 ...?!', q.x, q.y, 15, '#e040fb', 900, 4); if (d < 100 && $('shop').hidden) label('Press E', q.x, q.y + 18, 14, '#ffffff', 800, 4); } }
+  const op = rodaPos(); if (op && fddGone()) { const d = dist(player, op), q = d < 600 && proj(op.x, op.y, 20); if (q) { label('📜 A note', q.x, q.y, 14, '#ffe082', 800, 3); if (d < 80 && $('shop').hidden) label('Press E to read', q.x, q.y + 18, 14, '#ffffff', 800, 4); } }
+}
+function openFddHide() {            // E at his hiding spot
+  const hp = fddHidePos(); if (!hp || sailing || dist(player, hp) > 100) return false;
+  if (tdb() === 6) { if (enemies.some(e => e.type === 'rodanielBoss' && !e.dead)) return false; rodaBoss(hp); return true; }
+  if (tdb() === 8) { shopMode = 'rodaw'; closeTalk(); $('inv').hidden = true; $('shop').hidden = false;
+    $('shopBody').innerHTML = `<h2>🎩 El Rodaniel</h2><div class="mats">"Ow, ow, OW! Okay, okay, you win! 😭<br><b>I'm sorry!</b> I will give you the <b>⚔️⚔️⚔️ TRIPLE DARK BLADE</b>... but please, <b>forgive me</b>. I'm just a humble thief!"</div>` +
+      fddBox('⚔️', 'The Triple Dark Blade', ITEMS.tripleDarkBlade.desc, fddBtn('forgive', '😊 I forgive you')); return true; }
+  return false;
+}
+function rodaBoss(hp) {             // FOUND HIM! He turns into a BOSS
+  const b = makeEnemy('rodanielBoss', { x: hp.x, y: hp.y + 40 }); b.trial = true; b.aggro = true; enemies.push(b);
+  ring(hp.x, hp.y, 260, '#e040fb', 1); ring(hp.x, hp.y, 170, '#000000', 0.9); burst(hp.x, hp.y, ['#4a148c', '#e040fb', '#212121', '#7c4dff'], 120, 400, 40); shake = Math.max(shake, 18);
+  floatText('"YOU FOUND ME?! Then feel the power of the FIST!"', hp.x, hp.y, '#e040fb', 150);
+  toast('👊 You found El Rodaniel! He used the FIST OF DRAGON DARKNESS and turned into a BOSS!', '#e040fb', 5);
+  musicSound((ac, out, t) => ['C3', 'C#3', 'G2', 'C2'].forEach((nn, i) => INSTR.bell(ac, out, t + i * 0.25, freq(nn))));
+}
+function rodaBossTick(e, dt) {      // DARK DRAGON FISTS: giant black-and-purple fists slam down around you (watch the purple circles!)
+  e.fistCd = (e.fistCd ?? 3) - dt;
+  if (e.fistCd <= 0 && dist(e, player) < 800) { e.fistCd = e.hp < e.def.hp * 0.5 ? 3.2 : 4.5; floatText('👊 DARK DRAGON FISTS!', e.x, e.y, '#e040fb', e.r * 3.4);
+    for (let i = 0; i < (e.hp < e.def.hp * 0.5 ? 10 : 7); i++) { const x = player.x + (i ? rand(-180, 180) : 0), y = player.y + (i ? rand(-180, 180) : 0); fallHit(x, y, 'fist', Math.round(e.def.dmg * 0.7), i * 0.12); } }
+}
+function rodaBeaten(e) {            // he turns back to normal
+  save.tdb = 8; persist();
+  setTimeout(() => { toast('🎩 El Rodaniel turned back to normal... He wants to say something. Go talk to him!', '#e040fb', 6); }, 1500);
+}
+// ---- falling things (fire for the Dragon Spirit and Fire Rain, dark fists for El Rodaniel) ----
+let fallers = [];
+function fallHit(x, y, kind, dmg, delay = 0) {
+  const gh = groundAt(x, y), col = kind === 'fist' ? 0xd500f9 : 0xff6d00;
+  const warn = new THREE.Mesh(new THREE.RingGeometry(46, 56, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.85, depthWrite: false })); warn.position.set(x, gh + 4, y); scene.add(warn);
+  let m; if (kind === 'fist') { m = new THREE.Group(); addTo(m, new THREE.BoxGeometry(44, 36, 44), flatMat(0x212121), 0, 0, 0); for (let i = 0; i < 4; i++) addTo(m, new THREE.BoxGeometry(9, 12, 12), flatMat(0x4a148c), -15 + i * 10, -20, 18); addTo(m, new THREE.SphereGeometry(30, 10, 8), new THREE.MeshBasicMaterial({ color: 0xd500f9, transparent: true, opacity: 0.3, depthWrite: false }), 0, 0, 0); }
+  else { m = new THREE.Group(); addTo(m, new THREE.SphereGeometry(20, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffd54f }), 0, 0, 0); addTo(m, new THREE.ConeGeometry(18, 60, 8), new THREE.MeshBasicMaterial({ color: 0xff3d00, transparent: true, opacity: 0.8 }), 0, 34, 0); }
+  m.visible = false; scene.add(m); fallers.push({ x, y, gh, warn, m, t: -delay, dmg, kind });
+}
+function fallTick(dt) {
+  for (const o of fallers) {
+    o.t += dt; if (o.t < 0) continue;
+    const k = o.t / 0.9, p = player; o.m.visible = true; o.m.position.set(o.x, o.gh + 420 * Math.max(0, 1 - k) + 20, o.y); o.warn.material.opacity = 0.5 + Math.sin(o.t * 20) * 0.35;
+    if (k >= 1 && !o.done) { o.done = true; burst(o.x, o.y, o.kind === 'fist' ? ['#d500f9', '#212121', '#ffffff'] : ['#ff6d00', '#ffd54f', '#ff3d00'], 18, 200, o.gh + 10); ring(o.x, o.y, 56, o.kind === 'fist' ? '#d500f9' : '#ff6d00', 0.4);
+      if (Math.hypot(p.x - o.x, p.y - o.y) < 56 + p.r && Math.abs(p.h - o.gh) < 60 && !(p.god > 0)) { p.hp -= o.dmg; p.hurt = 0.3; floatText(`-${o.dmg}`, p.x, p.y, '#ff8a80', 50); } }
+    if (o.t > 1.3) { scene.remove(o.warn); scene.remove(o.m); o.gone = true; }
+  }
+  if (fallers.length) fallers = fallers.filter(o => !o.gone);
+}
+// ================= ⛩️ SENSEI KURO'S BIG DOJO: 10 tasks, 10 belts (it uses the Awakening Trial's place, but looks like a giant dojo) =================
+const isKuroDojo = () => !!(isl().trial && trial && trial.kind === 'kuro');
+function trialNames(kuro) {        // the trial place gets new names while it is Sensei Kuro's Big Dojo
+  const I = ISLANDS[trialIndex()]; I.name = kuro ? "Sensei Kuro's Big Dojo" : 'Awakening Trial';
+  for (const a of I.areas) { if (a.style === 'plate') { a.name = kuro ? 'The Training Floor' : 'The Baseplate'; a.icon = kuro ? '🥋' : '⚔️'; } else { a.name = kuro ? "Kuro's Hall" : 'The Throne Room'; a.icon = kuro ? '⛩️' : '👁️'; } }
+}
+function startKuroDojo() {
+  $('shop').hidden = true; fddLine.kuro = 0;
+  if (player.boat) leaveShip(true);
+  trialShip = ship ? ship.type : null; if (ship) { scene.remove(ship.mesh); ship = null; }
+  const from = save.island; save.trialFrom = from;
+  trial = { kind: 'kuro', wave: 0, from, done: true, next: 0, lv: save.level, types: [], task: null }; trialNames(true);
+  save.island = trialIndex(); persist(); setupIsland();
+  const n = npcPos(); player.x = n.x; player.y = n.y + 180; player.h = 0; player.dir = Math.PI; camState.yaw = Math.PI; updateCamera(0, true);
+  const fl = $('scrollFlash'); fl.style.transition = 'none'; fl.style.background = 'rgba(255,171,64,.85)'; fl.style.opacity = 1;
+  requestAnimationFrame(() => { fl.style.transition = 'opacity 1.4s'; fl.style.opacity = 0; });
+  toast('⛩️ WHOOSH! Sensei Kuro took you to his BIG DOJO. Talk to him to start your training!', '#ffab40', 6);
+  musicSound((ac, out, t) => ['A4', 'C5', 'E5', 'A5'].forEach((nn, i) => INSTR.bell(ac, out, t + i * 0.2, freq(nn))));
+}
+function renderKuroDojo() {
+  const b = save.belt || 0, T = trial && trial.task;
+  $('shopBody').innerHTML = `<h2>⛩️ Sensei Kuro's Big Dojo</h2><div class="mats">"${b >= 10 ? 'You did it. You are WORTHY. You earned the GOD BELT.' : b === 0 ? 'Here you must finish TEN extremely hard tasks. Every task you finish gives you a new belt. You start with the White Belt... and only the worthy reach the GOD BELT.' : 'Good. Keep going. Your next task is waiting.'}"<br>
+    Your belt: <b style="color:${BELTS[b].col};text-shadow:0 0 3px #000">${BELTS[b].name}</b> (${b} / 10 tasks)</div>` +
+    `<div style="display:flex;gap:3px;margin:6px 0">${BELTS.map((B, i) => `<div title="${B.name}" style="flex:1;height:12px;border-radius:3px;background:${B.col};opacity:${i <= b ? 1 : 0.2};border:1px solid #000"></div>`).join('')}</div>` +
+    (b < 10 ? fddBox(KURO_TASKS[b].icon, `Task ${b + 1}: ${KURO_TASKS[b].name}`, KURO_TASKS[b].desc + ` <br>Win it to get the <b style="color:${BELTS[b + 1].col};text-shadow:0 0 3px #000">${BELTS[b + 1].name}</b>.`, T ? '<button disabled>⏳ Doing it now...</button>' : fddBtn('task', '⚔️ Start the task'))
+      : tdb() === 4 ? fddBox('👊', 'The Fist of Dragon Darkness', '"As I promised. The Fist I made, long ago... it is yours now."', fddBtn('fist', '👊 Receive the Fist')) : '') +
+    fddBox('🚪', 'Go back to Frost Mountain', 'Your belt stays! You can come back any time.', fddBtn('leave', 'Leave'));
+}
+const DOJO_R = 400, DOJO_WALL = 390, DOJO_TOP = 70;   // the barrier: how far out and how high you can go during a task
+function kuroLv(e, hpMul = 1, dmgMul = 1) { trialLevelUp(e, save.level); e.def.hp = e.hp = Math.round(e.hp * hpMul); e.def.dmg = Math.round(e.def.dmg * dmgMul); e.def.xp = Math.round(e.def.xp * 2); e.trial = true; e.kuro = true; e.aggro = true; return e; }
+function kuroSpawn(type, x, y, hpMul, dmgMul) { const e = kuroLv(makeEnemy(type, { x, y }), hpMul, dmgMul); enemies.push(e); return e; }
+function kuroClear() { if (trial && trial.wall) { scene.remove(trial.wall); trial.wall = null; } for (const e of enemies) if (e.kuro) removeEnemyMesh(e); enemies = enemies.filter(e => !e.kuro); for (const g of (trial && trial.gongs) || []) scene.remove(g.m); if (trial) trial.gongs = null; }
+function kuroStartTask() {
+  if (!isKuroDojo() || trial.task || (save.belt || 0) >= 10) return;
+  $('shop').hidden = true; const i = save.belt || 0, c = platePos(), p = player;
+  trial.task = { i, t: 0, wave: 0, hit: 0 }; p.hp = playerMaxHp(save.level); p.x = c.x; p.y = c.y + 150; p.h = 0;
+  { const w = new THREE.Group(), glow = new THREE.MeshBasicMaterial({ color: 0xffab40, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false });   // the designer's rule: a BARRIER, so you can't run out of the dojo or fly up high to dodge
+    addTo(w, new THREE.CylinderGeometry(DOJO_WALL, DOJO_WALL, DOJO_TOP + 40, 48, 1, true), glow, 0, (DOJO_TOP + 40) / 2, 0);
+    addTo(w, new THREE.CircleGeometry(DOJO_WALL, 48).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffab40, transparent: true, opacity: 0.08, side: THREE.DoubleSide, depthWrite: false }), 0, DOJO_TOP + 40, 0);   // the ceiling
+    for (const y of [4, DOJO_TOP + 40]) addTo(w, new THREE.TorusGeometry(DOJO_WALL, 2.5, 4, 64).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xff6d00 }), 0, y, 0);
+    w.position.set(c.x, 2, c.y); scene.add(w); trial.wall = w; }
+  const T = trial.task, at = (a, r) => ({ x: c.x + Math.cos(a) * r, y: c.y + Math.sin(a) * r });
+  if (i === 0) { T.limit = 40; for (let k = 0; k < 20; k++) { const q = at(k / 20 * Math.PI * 2 + rand(-0.1, 0.1), rand(120, 340)); const e = kuroSpawn('kuroBoard', q.x, q.y, 0.01, 0); e.def.dmg = 0; } }
+  else if (i === 2) T.limit = 30;
+  else if (i === 3) T.limit = 35;
+  else if (i === 4) { T.limit = 45; trial.gongs = []; for (let k = 0; k < 8; k++) { const q = at(k / 8 * Math.PI * 2 + 0.2, k % 2 ? 340 : 230); const g = new THREE.Group(); g.position.set(q.x, 2, q.y);
+      for (const sx of [-1, 1]) addTo(g, new THREE.CylinderGeometry(2.5, 2.5, 70, 6), flatMat(0xb71c1c), sx * 26, 35, 0); addTo(g, new THREE.BoxGeometry(60, 4, 4), flatMat(0xb71c1c), 0, 68, 0);
+      const disc = addTo(g, new THREE.CylinderGeometry(20, 20, 3, 20).rotateX(Math.PI / 2), flatMat(0xffc107, { metalness: 0.7, roughness: 0.3 }), 0, 42, 0); g.rotation.y = -(k / 8 * Math.PI * 2 + 0.2) + Math.PI / 2; scene.add(g); trial.gongs.push({ x: q.x, y: q.y, m: g, disc, rung: false }); } }
+  else if (i === 5) kuroSpawn('kuroDummy', c.x, c.y - 150, 8, 1.2);
+  else if (i === 6) kuroSpawn('shadowClone', c.x, c.y - 200, 6, 1.5);
+  else if (i === 7) { const e = kuroSpawn('dragonSpirit', c.x, c.y - 200, 10, 1.3); e.lift = 40; }
+  else if (i === 8) for (let k = 0; k < 4; k++) { const q = at(k / 4 * Math.PI * 2 - Math.PI / 4, 260); kuroSpawn('kuroMaster', q.x, q.y, 4, 1.2); }
+  else if (i === 9) kuroSpawn('kuroBoss', c.x, c.y - 220, 16, 1.6);
+  toast(`${KURO_TASKS[i].icon} TASK ${i + 1}: ${KURO_TASKS[i].name.toUpperCase()}! ${KURO_TASKS[i].desc}`, '#ffab40', 5);
+  ring(c.x, c.y, DOJO_R, '#ffab40', 0.8); burst(c.x, c.y, ['#ffab40', '#ffffff', '#b71c1c'], 40, 300, 20);
+}
+function kuroFail(why) { kuroClear(); trial.task = null; toast(`❌ ${why} Talk to Sensei Kuro to try again.`, '#ff8a80', 4.5); const n = npcPos(); player.x = n.x; player.y = n.y + 180; player.h = 0; player.hp = playerMaxHp(save.level); }
+function kuroWin() {
+  const i = trial.task.i; kuroClear(); trial.task = null; save.belt = Math.max(save.belt || 0, i + 1); persist();
+  const p = player, B = BELTS[save.belt]; ring(p.x, p.y, 160, B.col, 0.9); burst(p.x, p.y, [B.col, '#ffffff', '#ffd54f'], 80, 320, p.h + 30); shake = Math.max(shake, 8);
+  musicSound((ac, out, t) => ['C5', 'E5', 'G5', 'C6', 'E6'].forEach((nn, k) => INSTR.bell(ac, out, t + k * 0.1, freq(nn))));
+  toast(save.belt >= 10 ? '✨✨✨ YOU EARNED THE GOD BELT!!! Talk to Sensei Kuro!' : `🥋 Task done! You earned the ${B.name}! Talk to Sensei Kuro for the next task.`, B.col, 6);
+  floatText(B.name.toUpperCase() + '!', p.x, p.y, B.col, 110);
+}
+function kuroTick(dt) {
+  const T = trial && trial.task; if (!T) return;
+  const p = player, c = platePos(); T.t += dt;
+  { const dx = p.x - c.x, dy = p.y - c.y, d = Math.hypot(dx, dy), R = DOJO_WALL - p.r;   // 🧱 the BARRIER: stay inside, and stay low (no flying or transforming up out of reach)
+    let bonk = false; if (d > R) { p.x = c.x + dx / d * R; p.y = c.y + dy / d * R; bonk = true; }
+    if (p.h > DOJO_TOP) { p.h = DOJO_TOP; if (p.vh > 0) p.vh = 0; bonk = true; }
+    if (bonk && !(clock - (T.bonk || -9) < 1.2)) { T.bonk = clock; floatText('🧱 BARRIER!', p.x, p.y, '#ffab40', 80); burst(p.x, p.y, ['#ffab40', '#ffffff'], 12, 120, p.h + 30); }
+    if (trial.wall) trial.wall.children[0].material.opacity = 0.12 + Math.sin(clock * 3) * 0.05; }
+  if (T.limit) { const left = Math.ceil(T.limit - T.t); if (left !== T.shown) { T.shown = left; if (left <= 10 || left % 5 === 0) floatText(`⏳ ${left}`, p.x, p.y, '#ffab40', 90); } }
+  const alive = enemies.filter(e => e.kuro && !e.dead);
+  if (T.i === 0) { if (!alive.length) return kuroWin(); if (T.t >= T.limit) return kuroFail('Too slow! The boards were not all broken.'); }
+  else if (T.i === 1) { if (!alive.length) { if (T.wave >= 3) return kuroWin(); T.wave++; const n = [6, 8, 10][T.wave - 1]; for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2; kuroSpawn('kuroNinja', c.x + Math.cos(a) * 300, c.y + Math.sin(a) * 300, 1, 1); } toast(`🥷 WAVE ${T.wave} / 3!`, '#ffab40', 2); } }
+  else if (T.i === 2) { T.cd = (T.cd ?? 0.5) - dt; if (T.cd <= 0) { T.cd = 1.1; for (let k = 0; k < 5; k++) fallHit(p.x + (k ? rand(-200, 200) : 0), p.y + (k ? rand(-200, 200) : 0), 'fire', Math.round(playerMaxHp(save.level) * 0.09), k * 0.1); } if (T.t >= T.limit) return kuroWin(); }
+  else if (T.i === 3) { T.cd = (T.cd ?? 0.6) - dt; if (T.cd <= 0) { T.cd = 0.32; const a = rand(0, Math.PI * 2), x = p.x + Math.cos(a) * 520, y = p.y + Math.sin(a) * 520, d = Math.hypot(p.x - x, p.y - y) || 1, vx = (p.x - x) / d * 620, vy = (p.y - y) / d * 620, m = new THREE.Group();
+      addTo(m, new THREE.CylinderGeometry(0.8, 0.8, 34, 5).rotateX(Math.PI / 2), flatMat(0x6d4c41), 0, 0, 0); addTo(m, new THREE.ConeGeometry(2.5, 7, 4).rotateX(Math.PI / 2), flatMat(0xeceff1), 0, 0, 19); addTo(m, new THREE.BoxGeometry(5, 0.5, 6), flatMat(0xffab40), 0, 0, -15);
+      m.rotation.y = Math.atan2(vx, vy); m.position.set(x, p.h + 26, y); scene.add(m); slimeFx.push({ kind: 'ebullet', mesh: m, x, y, vx, vy, left: 1100, life: 2.2, dmg: Math.round(playerMaxHp(save.level) * 0.06) }); }
+    if (T.t >= T.limit) return kuroWin(); }
+  else if (T.i === 4) { for (const g of trial.gongs) { if (!g.rung && Math.hypot(p.x - g.x, p.y - g.y) < 60) { g.rung = true; g.disc.material = new THREE.MeshBasicMaterial({ color: 0xfff59d }); ring(g.x, g.y, 80, '#ffd54f', 0.6); burst(g.x, g.y, ['#ffd54f', '#ffffff'], 20, 160, 42);
+        musicSound((ac, out, t) => INSTR.bell(ac, out, t, freq(['C5', 'D5', 'E5', 'G5', 'A5', 'C6', 'D6', 'E6'][trial.gongs.filter(q => q.rung).length - 1]))); floatText(`🔔 ${trial.gongs.filter(q => q.rung).length} / 8`, g.x, g.y, '#ffd54f', 90); } }
+      if (trial.gongs.every(g => g.rung)) return kuroWin(); if (T.t >= T.limit) return kuroFail('Too slow! Not all the gongs rang.'); }
+  else { if (T.t > 1 && !alive.length) return kuroWin(); }
+  for (const e of alive) kuroFoeTick(e, dt);
+}
+function kuroFoeTick(e, dt) {       // the special moves of the dojo fighters
+  const p = player, P = e.mesh && e.mesh.userData.parts, hurt = (R, mul, col) => { if (dist(e, p) < R + p.r && !(p.god > 0)) { const dm = Math.round(e.def.dmg * mul); p.hp -= dm; p.hurt = 0.3; floatText(`-${dm}`, p.x, p.y, col, 50); } };
+  if (e.type === 'kuroBoard') { e.aggro = false; return; }   // boards just stand there
+  if (e.type === 'kuroDummy') { if (P && P.spin) P.spin.rotation.y += dt * (e.spinT > 0 ? 18 : 1.5); e.spinCd = (e.spinCd ?? 2.5) - dt;
+    if (e.spinCd <= 0 && dist(e, p) < 320) { e.spinCd = 3; e.spinT = 0.7; ring(e.x, e.y, 230, '#ff9100', 0.6); floatText('SPIN!', e.x, e.y, '#ffcc80', e.r * 3.2); }
+    if (e.spinT > 0) { e.spinT -= dt; if (e.spinT <= 0) hurt(230, 0.9, '#ffcc80'); } }
+  if (e.type === 'dragonSpirit') { e.lift = 40 + Math.sin(clock * 2) * 15; e.fireCd = (e.fireCd ?? 2) - dt;
+    if (e.fireCd <= 0) { e.fireCd = 3.2; floatText('🔥 DRAGON FIRE RAIN!', e.x, e.y, '#ff6d00', e.r * 3); for (let k = 0; k < 7; k++) fallHit(p.x + (k ? rand(-190, 190) : 0), p.y + (k ? rand(-190, 190) : 0), 'fire', Math.round(e.def.dmg * 0.6), k * 0.12); }
+    if (P && P.body) P.body.rotation.y = clock; }
+  if (e.type === 'kuroBoss' || e.type === 'shadowClone') { e.stepCd = (e.stepCd ?? 3) - dt;   // SHADOW STEP: vanish... and appear right behind you with a slash
+    if (e.stepCd <= 0 && dist(e, p) < 600) { e.stepCd = e.type === 'kuroBoss' ? 3.5 : 4.5; burst(e.x, e.y, ['#212121', '#7c4dff'], 25, 160, 30);
+      e.x = p.x - Math.sin(p.dir) * 70; e.y = p.y - Math.cos(p.dir) * 70; e.lx = e.x; e.ly = e.y; burst(e.x, e.y, ['#212121', '#7c4dff'], 25, 160, 30);
+      e.slashT = 0.45; ring(e.x, e.y, 120, '#7c4dff', 0.5); floatText(e.type === 'kuroBoss' ? '⛩️ SHADOW STEP!' : '🌑 SHADOW STEP!', e.x, e.y, '#b388ff', e.r * 3.2); }
+    if (e.slashT > 0) { e.slashT -= dt; if (e.slashT <= 0) { hurt(120, e.type === 'kuroBoss' ? 1.0 : 0.8, '#b388ff'); styleArcAt(e); } } }
+}
+function styleArcAt(e) { const m = new THREE.Mesh(new THREE.TorusGeometry(70, 3, 6, 24, Math.PI), new THREE.MeshBasicMaterial({ color: 0xb388ff, transparent: true })); m.rotation.x = -Math.PI / 2; m.position.set(e.x, groundAt(e.x, e.y) + 26, e.y); m.rotation.z = rand(0, 6); scene.add(m); slimeFx.push({ kind: 'eqfade', mesh: m, t: 0, life: 0.35 }); }
+// ---- the dojo's 3D: a giant wooden training floor with red pillars, lanterns and gongs, and Kuro's hall with a big belt display ----
+function kuroDojo3D(a) {
+  const g = new THREE.Group(), c = areaPos(a); g.position.set(c.x, 2, c.y);
+  const wood = flatMat(0xbc8a5f), dk = flatMat(0x5d4037), red = flatMat(0xb71c1c), paper = flatMat(0xfff8e1), blk = flatMat(0x1a1a1a), gold = flatMat(0xffc107, { metalness: 0.6, roughness: 0.3 });
+  const R = a.r;
+  if (a.style === 'plate') {         // the training floor: wooden planks, a red ring, pillars, lanterns and a big roof frame
+    addTo(g, new THREE.BoxGeometry(R * 2, 6, R * 2), wood, 0, 1, 0);
+    for (let x = -R + 40; x < R; x += 80) addTo(g, new THREE.BoxGeometry(2, 0.6, R * 2), dk, x, 4.4, 0);
+    addTo(g, new THREE.TorusGeometry(R * 0.8, 6, 4, 48).rotateX(Math.PI / 2), red, 0, 4.5, 0);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) { addTo(g, new THREE.CylinderGeometry(14, 16, 220, 10), red, sx * R, 110, sz * R); addTo(g, new THREE.SphereGeometry(16, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffab40 }), sx * R, 236, sz * R).scale.y = 1.3; }
+    for (const s of [-1, 1]) { addTo(g, new THREE.BoxGeometry(R * 2 + 60, 14, 20), blk, 0, 226, s * R); addTo(g, new THREE.BoxGeometry(20, 14, R * 2 + 60), blk, s * R, 226, 0); }   // the roof frame
+    for (let i = 0; i < 10; i++) { const x = -R * 0.9 + i * R * 0.2; addTo(g, new THREE.BoxGeometry(30, 50, 2), new THREE.MeshBasicMaterial({ color: new THREE.Color(BELTS[i + 1].col) }), x, 190, -R); }   // the 10 belt banners
+  } else {                           // Kuro's hall: a big wooden temple with a snowy black roof
+    addTo(g, new THREE.BoxGeometry(R * 2, 6, R * 2), dk, 0, 1, 0);
+    addTo(g, new THREE.BoxGeometry(R * 2, 150, 12), paper, 0, 75, -R); for (const sx of [-1, 1]) addTo(g, new THREE.BoxGeometry(12, 150, R * 2), paper, sx * R, 75, 0);
+    for (const [x, z] of [[-R, -R], [R, -R], [-R, R], [R, R]]) addTo(g, new THREE.CylinderGeometry(9, 9, 160, 8), red, x, 80, z);
+    addTo(g, new THREE.CylinderGeometry(20, R * 1.75, 90, 4), blk, 0, 200, 0).rotation.y = Math.PI / 4; addTo(g, new THREE.CylinderGeometry(18, R * 1.6, 70, 4), flatMat(0xffffff), 0, 214, 0).rotation.y = Math.PI / 4;
+    addTo(g, new THREE.BoxGeometry(160, 60, 6), red, 0, 120, -R + 8); addTo(g, new THREE.BoxGeometry(60, 30, 8), gold, 0, 120, -R + 9);   // a big red sign with a gold crest
+    const sw = new THREE.Group(); sw.position.set(0, 60, -R + 14); g.add(sw); addTo(sw, new THREE.BoxGeometry(120, 4, 6), dk, 0, 0, 0);
+    for (let i = 0; i < 3; i++) addTo(sw, new THREE.BoxGeometry(80, 3, 2), i === 1 ? flatMat(0x18ffff) : blk, 0, 10 + i * 10, 2);   // a sword rack (one glows)
+    addTo(g, new THREE.CylinderGeometry(30, 30, 3, 16), red, 0, 5, -R * 0.2);
+  }
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  return g;
+}
+function kuroSensei3D() {          // Sensei Kuro standing up (he usually sits in his little dojo)
+  const g = new THREE.Group(), kim = flatMat(0x263238), skin = flatMat(0xf1c27d), white = flatMat(0xf5f5f5), red = flatMat(0xb71c1c), blk = flatMat(0x111111);
+  for (const sx of [-4, 4]) addTo(g, new THREE.CapsuleGeometry(3, 10, 2, 6), kim, sx, 7, 0);
+  addTo(g, new THREE.CapsuleGeometry(9, 14, 3, 8), kim, 0, 27, 0); addTo(g, new THREE.BoxGeometry(20, 3, 20), red, 0, 22, 0);
+  for (const sx of [-1, 1]) addTo(g, new THREE.CapsuleGeometry(3, 12, 2, 6), kim, sx * 11.5, 28, 0).rotation.z = sx * 0.25;
+  g.userData.head = addTo(g, new THREE.SphereGeometry(8, 12, 10), skin, 0, 45, 0); addTo(g, new THREE.SphereGeometry(8.3, 12, 8, 0, Math.PI * 2, Math.PI / 3, Math.PI / 3), white, 0, 45, -0.5);   // (the game tilts the head)
+  addTo(g, new THREE.SphereGeometry(3, 8, 6), white, 0, 54, -3); addTo(g, new THREE.ConeGeometry(6, 18, 8).rotateX(Math.PI), white, 0, 35, 6);
+  for (const sx of [-1, 1]) { addTo(g, new THREE.BoxGeometry(3, 0.8, 1), blk, sx * 3, 45.5, 7.6); addTo(g, new THREE.BoxGeometry(4, 1.2, 1.4), white, sx * 3.2, 47.5, 7.4).rotation.z = sx * -0.25; }
+  const sw = new THREE.Group(); sw.position.set(-10, 22, 4); sw.rotation.set(0, 0.2, 0.3); g.add(sw); addTo(sw, new THREE.BoxGeometry(2, 2, 34), blk, 0, 0, 0); addTo(sw, new THREE.BoxGeometry(5, 5, 1), flatMat(0xffd54f), 0, 0, 10);
+  g.scale.setScalar(1.6); return g;
+}
+function kuroMesh(type, r, g, parts) {   // the dojo fighters (Tim drew them)
+  const skin = flatMat(0xf1c27d), blk = flatMat(0x1a1a1a), white = flatMat(0xffffff), red = flatMat(0xb71c1c);
+  const legs = (mat) => { for (const sx of [-1, 1]) addTo(g, new THREE.CapsuleGeometry(r * 0.2, r * 0.6, 2, 6), mat, sx * r * 0.3, r * 0.45, 0); };
+  const arms = (mat) => { parts.armL = addTo(g, new THREE.CapsuleGeometry(r * 0.17, r * 0.8, 2, 6), mat, -r * 0.78, r * 1.45, 0); parts.armR = addTo(g, new THREE.CapsuleGeometry(r * 0.17, r * 0.8, 2, 6), mat, r * 0.78, r * 1.45, 0); };
+  const hand = () => { const h = new THREE.Group(); h.position.set(0, -r * 0.5, 0); parts.armR.add(h); return h; };
+  const person = (gi, belt, headMat, mask) => { parts.body = addTo(g, new THREE.CapsuleGeometry(r * 0.48, r * 0.8, 3, 8), gi, 0, r * 1.35, 0); addTo(g, new THREE.TorusGeometry(r * 0.5, r * 0.07, 6, 16).rotateX(Math.PI / 2), belt, 0, r * 1.15, 0);
+    addTo(g, new THREE.SphereGeometry(r * 0.4, 12, 10), headMat, 0, r * 2.4, 0); if (mask) addTo(g, new THREE.CylinderGeometry(r * 0.41, r * 0.41, r * 0.25, 12), mask, 0, r * 2.3, 0);
+    for (const sx of [-1, 1]) addTo(g, new THREE.SphereGeometry(r * 0.06, 6, 6), mask ? white : blk, sx * r * 0.15, r * 2.45, r * 0.37); legs(gi); arms(gi); };
+  if (type === 'kuroBoard') {        // a wooden board on a stand
+    addTo(g, new THREE.BoxGeometry(r * 0.2, r * 1.2, r * 0.2), flatMat(0x5d4037), 0, r * 0.6, 0); parts.body = addTo(g, new THREE.BoxGeometry(r * 1.6, r * 1.0, r * 0.15), flatMat(0xd7a86e), 0, r * 1.5, 0);
+    for (let i = 0; i < 3; i++) addTo(g, new THREE.BoxGeometry(r * 1.5, r * 0.03, r * 0.17), flatMat(0xa1764a), 0, r * (1.2 + i * 0.3), 0);
+  } else if (type === 'kuroNinja') { person(blk, red, blk, blk); const k = hand(); addTo(k, new THREE.BoxGeometry(r * 0.05, r * 0.1, r * 1.3), flatMat(0xcfd8dc, { metalness: 0.8, roughness: 0.25 }), 0, 0, r * 0.7);
+  } else if (type === 'kuroMaster') { person(flatMat(0xfafafa), blk, skin, null); addTo(g, new THREE.BoxGeometry(r * 0.9, r * 0.12, r * 0.1), red, 0, r * 2.62, 0);   // a white gi, a black belt and a red headband
+    const k = hand(); addTo(k, new THREE.CylinderGeometry(r * 0.05, r * 0.05, r * 2.4, 6).rotateX(Math.PI / 2), flatMat(0x6d4c41), 0, 0, r * 0.6);   // a long bo staff
+  } else if (type === 'shadowClone') {  // a dark copy of YOU: pitch black with glowing purple eyes and a shadow sword
+    const sh = new THREE.MeshBasicMaterial({ color: 0x0b0014 }); parts.body = addTo(g, new THREE.CapsuleGeometry(r * 0.48, r * 0.8, 3, 8), sh, 0, r * 1.35, 0); addTo(g, new THREE.SphereGeometry(r * 0.42, 12, 10), sh, 0, r * 2.4, 0);
+    for (const sx of [-1, 1]) addTo(g, new THREE.SphereGeometry(r * 0.08, 6, 6), new THREE.MeshBasicMaterial({ color: 0xd500f9 }), sx * r * 0.15, r * 2.45, r * 0.37); legs(sh); arms(sh);
+    const k = hand(); addTo(k, new THREE.BoxGeometry(r * 0.06, r * 0.16, r * 1.6), new THREE.MeshBasicMaterial({ color: 0x7c4dff }), 0, 0, r * 0.9);
+    addTo(g, new THREE.SphereGeometry(r * 1.1, 12, 8), new THREE.MeshBasicMaterial({ color: 0x4a148c, transparent: true, opacity: 0.18, depthWrite: false }), 0, r * 1.5, 0);
+  } else if (type === 'kuroBoss') {   // Sensei Kuro, ready to fight
+    const k = kuroSensei3D(); k.scale.setScalar(r / 14); g.add(k); parts.body = k; parts.armL = k.children[4]; parts.armR = k.children[5];
+  } else if (type === 'kuroDummy') { hydraMesh('trainingDummy', r, g, parts);
+  } else if (type === 'dragonSpirit') {   // a glowing ghost dragon: a long body of orange-and-black spheres curling around, with horns and glowing eyes
+    const sp = new THREE.Group(); g.add(sp); parts.body = sp; const fire = new THREE.MeshBasicMaterial({ color: 0xff6d00, transparent: true, opacity: 0.85 }), dark = new THREE.MeshBasicMaterial({ color: 0x3e2723 });
+    for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 1.6; addTo(sp, new THREE.SphereGeometry(r * (0.4 - i * 0.02), 10, 8), i % 2 ? fire : dark, Math.cos(a) * r * 0.9, r * (1.4 + Math.sin(i * 0.7) * 0.3), Math.sin(a) * r * 0.9); }
+    const hd = new THREE.Group(); hd.position.set(r * 0.9, r * 1.6, 0); sp.add(hd); addTo(hd, new THREE.BoxGeometry(r * 0.6, r * 0.45, r * 0.8), dark, 0, 0, 0);
+    for (const sx of [-1, 1]) { addTo(hd, new THREE.ConeGeometry(r * 0.08, r * 0.5, 5), flatMat(0xffd54f), sx * r * 0.2, r * 0.4, -r * 0.2).rotation.x = -0.6; addTo(hd, new THREE.SphereGeometry(r * 0.07, 6, 6), new THREE.MeshBasicMaterial({ color: 0xffeb3b }), sx * r * 0.18, r * 0.1, r * 0.4); }
+    addTo(g, new THREE.SphereGeometry(r * 1.4, 12, 8), new THREE.MeshBasicMaterial({ color: 0xff6d00, transparent: true, opacity: 0.12, depthWrite: false }), 0, r * 1.5, 0);
+    parts.armL = new THREE.Group(); parts.armR = new THREE.Group(); g.add(parts.armL, parts.armR);
+  } else if (type === 'rodanielBoss') {   // EL RODANIEL with the FIST OF DRAGON DARKNESS: huge, a dark purple aura, and a giant black dragon fist on his arm
+    const k = roda3D(); k.scale.setScalar(r / 26); g.add(k); parts.body = k; parts.armL = new THREE.Group(); parts.armR = new THREE.Group(); g.add(parts.armL, parts.armR);
+    const fist = new THREE.Group(); fist.position.set(r * 0.8, r * 1.3, r * 0.3); g.add(fist); addTo(fist, new THREE.BoxGeometry(r * 0.6, r * 0.5, r * 0.6), flatMat(0x212121), 0, 0, 0);
+    for (let i = 0; i < 4; i++) addTo(fist, new THREE.ConeGeometry(r * 0.06, r * 0.3, 4), flatMat(0x7c4dff), -r * 0.2 + i * r * 0.13, r * 0.3, r * 0.25);
+    addTo(fist, new THREE.SphereGeometry(r * 0.5, 10, 8), new THREE.MeshBasicMaterial({ color: 0xd500f9, transparent: true, opacity: 0.25, depthWrite: false }), 0, 0, 0);
+    addTo(g, new THREE.SphereGeometry(r * 1.3, 14, 10), new THREE.MeshBasicMaterial({ color: 0x4a148c, transparent: true, opacity: 0.15, depthWrite: false }), 0, r * 1.3, 0);
+  }
 }
 // ================= 💰 THE THIRD SEA: Billionaire Town (the designer's design: a TOWN of rich pirates). Beat rip_cinqrat to open the way!
 function coinMesh(s = 1) {          // a big gold coin with a $ on it
@@ -10484,6 +10879,7 @@ function buildBeing() {            // the Mysterious Being: a tall floating figu
   return g;
 }
 function trial3D(a) {              // the Baseplate and the Throne Room
+  if (trial && trial.kind === 'kuro') return kuroDojo3D(a);   // ...or Sensei Kuro's Big Dojo
   const g = new THREE.Group(), c = areaPos(a); g.position.set(c.x, 2, c.y);
   const glowP = new THREE.MeshBasicMaterial({ color: 0xe040fb }), gold = new THREE.MeshStandardMaterial({ color: 0xffc107, metalness: 0.75, roughness: 0.25 });
   if (a.style === 'plate') {         // a giant grey baseplate with a grid of studs, glowing purple edges and 4 pillars
@@ -10559,6 +10955,7 @@ function startTrial(pw) {
   toast(`⚔️ THE AWAKENING TRIAL for your ${POWERS[pw].name} Scroll! Beat 3 waves of level ${trial.lv} enemies!`, '#e040fb', 5);
 }
 function trialTick(dt) {           // send the waves, one after another
+  if (trial && trial.kind === 'kuro') { if (isl().trial) kuroTick(dt); return; }   // Sensei Kuro's Big Dojo has its own tasks
   if (!isl().trial || !trial || trial.done) return;
   if (enemies.some(e => e.trial && !e.dead)) return;
   trial.next -= dt; if (trial.next > 0) return;
@@ -10585,6 +10982,7 @@ function enterThrone() {           // you beat all the waves: WHOOSH, into the t
     : '✨ You beat all 3 waves! You were pulled into a strange throne room... Talk to the Mysterious Being.', trial && trial.kind === 'cdk' ? '#d500f9' : trial && trial.kind === 'tyrant' ? '#ff5252' : '#e040fb', 6);
 }
 function beingTalk() {
+  if (trial && trial.kind === 'kuro') { shopMode = 'being'; closeTalk(); $('inv').hidden = true; $('shop').hidden = false; renderKuroDojo(); return; }
   if (trial && trial.kind === 'cdk') { if (!trial.done) toast('☯️ Beat the waves first!', '#d500f9', 3); else { shopMode = 'being'; closeTalk(); $('inv').hidden = true; $('shop').hidden = false; renderCdk(); } return; }
   if (trial && trial.kind === 'tyrant') { if (!trial.done) toast('👑 Beat the waves first!', '#ff5252', 3); else { shopMode = 'being'; closeTalk(); $('inv').hidden = true; $('shop').hidden = false; renderTyrant(); } return; }
   if (!trial || !trial.done) { toast('👁️ "Beat the waves first, little hero..."', '#e040fb', 3); return; }
@@ -10614,7 +11012,8 @@ function awakenMoves(ks) {
   renderBeing();
 }
 function leaveTrial() {            // back to the island you came from (your ship is waiting at the dock)
-  const from = trial ? trial.from : (save.trialFrom ?? 0), ty = trial && (trial.kind === 'tyrant' || trial.kind === 'cdk');
+  if (trial && trial.kind === 'kuro') { kuroClear(); trialNames(false); }
+  const from = trial ? trial.from : (save.trialFrom ?? 0), ty = trial && (trial.kind === 'tyrant' || trial.kind === 'cdk' || trial.kind === 'kuro');
   for (const e of enemies) if (e.trial) removeEnemyMesh(e);
   enemies = enemies.filter(e => !e.trial); trial = null;
   save.island = from; persist(); setupIsland();
@@ -11493,7 +11892,7 @@ function renderGunShop() {
         : can ? `<button data-gun-buy="${id}">Buy 🪙${price.toLocaleString()}</button>` : `<button disabled>Need 🪙${(price - (save.acorns || 0)).toLocaleString()} more</button>`;
       return `<div class="item"><div class="ic">${it.icon}</div><div class="info"><b>${it.name}</b> <span style="color:#ffcc80;font-size:12px">· damage ×${it.dmg}${level ? ` · level ${level}+` : ''}</span>
         <div class="mvs">${it.desc}${bestTag(id)}</div></div>${btn}</div>`;
-    }).join('') + (isJr() ? tyrantOffer() : isKuro() ? cdkOffer() : '');
+    }).join('') + (isJr() ? tyrantOffer() : isKuro() ? cdkOffer() + fddOffer('kuro') : '');
 }
 function tyrantOffer() {           // the designer's design: once you own Sheshi, Oneshi AND Shinzu, Tsuchiro Jr. asks if you want the quest of the Tyrant Triple Katana
   if (save.inv.tyrantKatana) return `<div class="item"><div class="ic">👑</div><div class="info"><b>The Tyrant Triple Katana</b><div class="mvs">"WOW, you pulled it out! You're the real tyrant of swords now!"</div></div><button disabled>✔ Yours</button></div>`;
@@ -11669,6 +12068,7 @@ function renderStyleShop() {
       return `<div class="item"><div class="ic">${it.icon}</div><div class="info"><b>${it.name}</b> <span style="color:#b388ff;font-size:12px">· Fighting style · damage ×${it.dmg}</span>
         <div class="mvs">${['z', 'x', 'c', 'v'].map(k => `${k.toUpperCase()} ${STYLE_MOVES[id].moves[k].name}`).join(' · ')}</div></div>${btn}</div>`;
     }).join('');
+  if (styleShopPos().cave) fddAppend('cave');   // the Triple Dark Blade quest
 }
 function buyStyle(id) {
   const item = STYLE_SHOP.find(s => s.id === id);
@@ -13525,12 +13925,14 @@ function openRoda() {
 }
 const RODA_REV = 75000000;
 function renderRoda() {
+  if (fddGone()) { $('shopBody').innerHTML = `<h2>📜 A note</h2><div class="mats">El Rodaniel is gone! He left a little note:<br><br><i>"Hehe! Thank you for the Fist, my friend! Don't try to find me. I went DOWN, deep under the sea... to the old ship where the dead sleep. You will NEVER find me there! - R"</i></div>`; return; }   // he ran away (Triple Dark Blade quest)
   const haveRev = !!save.inv.weirdoRevolver, haveBlade = !!save.inv.darkBlade, cheese = !!save.inv.cheeseAcorn, can = save.infAcorns || (save.acorns || 0) >= RODA_REV;
   const row = (id, extra, btn) => `<div class="item"><div class="ic">${ITEMS[id].icon}</div><div class="info"><b>${ITEMS[id].name}</b> <span style="color:#ffd54f;font-size:12px">· ${extra}</span><div class="mvs">${ITEMS[id].desc}</div></div>${btn}</div>`;
   $('shopBody').innerHTML = `<h2>🎩 El Rodaniel</h2><div class="mats">"Ahh, welcome, welcome, my friend! I am <b>El Rodaniel</b>, collector of very... <i>unusual</i> things. 🧐<br>
     My <b>Weirdo Revolver</b> costs <b>🪙 75,000,000 acorns</b>. And my <b>Dark Blade</b>? Oh, that is not for sale for acorns. Only someone who can <b>SHOW me a 🧀 Cheese Acorn</b> may have it. (Don't worry, you keep the acorn!)"</div>` +
     row('weirdoRevolver', `gun · damage ×${ITEMS.weirdoRevolver.dmg}`, haveRev ? '<button disabled>✔ Owned</button>' : can ? `<button data-roda-buy="weirdoRevolver">Buy 🪙${RODA_REV.toLocaleString()}</button>` : `<button disabled>Need 🪙${(RODA_REV - (save.acorns || 0)).toLocaleString()} more</button>`) +
     row('darkBlade', `sword · damage ×${ITEMS.darkBlade.dmg}`, haveBlade ? '<button disabled>✔ Owned</button>' : cheese ? '<button data-roda-buy="darkBlade">🧀 Show Cheese Acorn</button>' : '<button disabled>🔒 You need a 🧀 Cheese Acorn</button>');
+  fddAppend('roda');
 }
 function rodaBuy(id) {
   if (save.inv[id]) return; const p = player;
@@ -14224,7 +14626,7 @@ function okfTick0(o, dt, S) {
 
 // ================= Talking to the Quest Giver =================
 // the designer named the Quest Givers: O'll Jim Bob on Starter Island, then O'll Jim Bob 1, O'll Jim Bob 2... on the next islands
-const npcName = (j = save.island) => ISLANDS[j].trial ? (trial && trial.kind === 'cdk' ? '☯️ The Corruption Altar' : trial && trial.kind === 'tyrant' ? '👑 The Tyrant Triple Katana' : 'The Mysterious Being') : ISLANDS[j].prophet ? 'The Prophet' : j === 0 ? "O'll Jim Bob" : `O'll Jim Bob ${j}`;
+const npcName = (j = save.island) => ISLANDS[j].trial ? (trial && trial.kind === 'kuro' ? '⛩️ Sensei Kuro' : trial && trial.kind === 'cdk' ? '☯️ The Corruption Altar' : trial && trial.kind === 'tyrant' ? '👑 The Tyrant Triple Katana' : 'The Mysterious Being') : ISLANDS[j].prophet ? 'The Prophet' : j === 0 ? "O'll Jim Bob" : `O'll Jim Bob ${j}`;
 const halfView = (half) => { const il = isl(); return il.npc2 ? Object.assign({}, il, { quests: il.quests.filter(q => (q.half || 1) === half) }) : il; };   // Hydra Island: the quests of one O'll Jim Bob
 const halfReady = (half) => { const il = isl(); if (!il.npc2 || half === 1) return true; return il.quests.filter(q => (q.half || 1) === 1).every(everDone); };   // the east Jim Bob waits until the west quests are done
 function npcState(half = 1) {        // 'new' = has a quest for you, 'busy' = you are doing his quest, '' = nothing right now
@@ -14424,7 +14826,7 @@ function renderPanel() {
   $('sPower').textContent = save.power ? `${POWERS[save.power].icon} ${POWERS[save.power].name}${(save.perms || []).includes(save.power) ? ' ⭐ Perm' : ''}` : 'None (read a scroll!)';
   renderMoves();
   const island = isl();
-  setHTML('quests', island.trial ? (trial && trial.kind === 'cdk' ? `<div class="row active"><span>☯️ Quest of Corruption: ${trial.done ? 'Fuse Yamanbagiri and Koko at the Corruption Altar!' : `Wave ${trial.wave} / 3 (level ${trial.lv} enemies)`}</span></div>` : trial && trial.kind === 'tyrant' ? `<div class="row active"><span>👑 Tyrant quest: ${trial.done ? `Pull the Tyrant Triple Katana out of the ground! (level ${TYRANT_LEVEL}+)` : `Wave ${trial.wave} / 2 (level ${trial.lv} enemies)`}</span></div>`
+  setHTML('quests', island.trial ? (trial && trial.kind === 'kuro' ? `<div class="row active"><span>⛩️ Sensei Kuro's Big Dojo: ${trial.task ? `Task ${trial.task.i + 1}: ${KURO_TASKS[trial.task.i].name}` : (save.belt || 0) >= 10 ? 'You have the GOD BELT! Talk to Sensei Kuro' : `Talk to Sensei Kuro for task ${(save.belt || 0) + 1} / 10`}</span></div>` : trial && trial.kind === 'cdk' ? `<div class="row active"><span>☯️ Quest of Corruption: ${trial.done ? 'Fuse Yamanbagiri and Koko at the Corruption Altar!' : `Wave ${trial.wave} / 3 (level ${trial.lv} enemies)`}</span></div>` : trial && trial.kind === 'tyrant' ? `<div class="row active"><span>👑 Tyrant quest: ${trial.done ? `Pull the Tyrant Triple Katana out of the ground! (level ${TYRANT_LEVEL}+)` : `Wave ${trial.wave} / 2 (level ${trial.lv} enemies)`}</span></div>`
     : `<div class="row active"><span>✨ Awakening Trial: ${!trial ? '' : trial.done ? 'Talk to the Mysterious Being!' : `Wave ${trial.wave} / 3 (level ${trial.lv} enemies)`}</span></div>`) : island.prophet ? `<div class="row"><span>🔮 Talk to the Prophet at the dock: the Quest of the Millennium${save.secondSea || save.bosses[save.island] ? ' (✅ Second Sea unlocked!)' : ''}</span></div>` : !island.quests.length ? '<div class="row"><span>💀 No quests here. Just you and the boss!</span></div>' : island.quests.map((q, i) => {
     const st = questState(island, i), n = Math.min((save.q[q.id] || { n: 0 }).n, q.need);
     const times = (save.q[q.id] || {}).times || 1;
@@ -14435,7 +14837,7 @@ function renderPanel() {
       : '<span class="tag lock">🔒 Finish the quest above</span>';
     return `<div class="row ${st}"><span>${i + 1}. ${q.text} <span style="color:#d7a86e;font-size:11px">🪙${questAcorns(q).toLocaleString()}</span></span>${tag}</div>`;
   }).join(''));
-  if (island.trial) setHTML('boss', trial && trial.kind === 'cdk' ? '<div class="row"><span>☯️ No boss: beat the 3 waves, then fuse the swords</span></div>' : trial && trial.kind === 'tyrant' ? '<div class="row"><span>👑 No boss: beat the 2 waves, then pull out the sword</span></div>' : '<div class="row"><span>👁️ No boss: beat the 3 waves, then meet the Mysterious Being</span></div>');
+  if (island.trial) setHTML('boss', trial && trial.kind === 'kuro' ? `<div class="row"><span>🥋 Your belt: ${BELTS[save.belt || 0].name} (${save.belt || 0} / 10)</span></div>` : trial && trial.kind === 'cdk' ? '<div class="row"><span>☯️ No boss: beat the 3 waves, then fuse the swords</span></div>' : trial && trial.kind === 'tyrant' ? '<div class="row"><span>👑 No boss: beat the 2 waves, then pull out the sword</span></div>' : '<div class="row"><span>👁️ No boss: beat the 3 waves, then meet the Mysterious Being</span></div>');
   else if (island.raidIsl) { const r = enemies.find(e => e.type === 'ripCinqrat');   // Raid Island: the RAID BOSS instead of an island boss
     setHTML('boss', `<div class="row"><span>😈 RAID BOSS rip_cinqrat · Lv 1500</span><span class="tag ${r && !r.dead ? 'ok' : 'lock'}">${!r ? '' : r.dead ? `⏳ Back in ${Math.ceil(r.respawn)}s` : '⚔️ Here!'}</span></div>`);
   }
