@@ -2387,8 +2387,9 @@ function update(dt) {
   if (skyTravelCheck()) return;      // flying way up from the Lower Skylands, or falling off the Middle Skylands
   // swimming: in the sea (not on the beach), you float with your head above the water
   const wasSwim = p.swimming;
-  p.swimming = !isl().uw && !isl().mid && !p.boat && !p.flying && !p.surf && !iceWalker() && !insideIsland(p.x, p.y, 1.0) && !onDock(p.x, p.y);
-  if (p.swimming && !wasSwim) {
+  const overSea = !isl().uw && !isl().mid && !p.boat && !p.flying && !p.surf && !iceWalker() && !insideIsland(p.x, p.y, 1.0) && !onDock(p.x, p.y);
+  p.swimming = overSea && p.h <= SWIM_H + 8;   // the designer: only IN the water counts. Jumping or flying ABOVE the sea doesn't hurt you
+  if (p.swimming && !wasSwim && clock - (p.swimToastT ?? -99) > 6) { p.swimToastT = clock;
     burst(p.x, p.y, ['#ffffff', '#b3e5fc', '#4fc3f7'], 20, 140, 0);
     if (leviSwim()) toast('🐋 The Leviathan LOVES the sea! Swim fast, the water does not hurt you!', '#18ffff', 2.5);
     else toast(save.power ? `💧 Your ${POWERS[save.power].name} power makes you weak in the sea! Get out fast!` : '🏊 Swimming!', save.power ? '#ff8a80' : '#80d8ff', 2.5);
@@ -2399,7 +2400,7 @@ function update(dt) {
   }
   if (p.swimming && p.moving && Math.random() < dt * 6) burst(p.x, p.y, ['#ffffff', '#b3e5fc'], 3, 60, 0);
   hydraTick(dt); holyTick(dt); berryTick(dt); emberTick(dt); dojoPortalTick(dt); turtleTick(dt); fddTick(dt); fallTick(dt); seaTick(dt); frostTick(dt);   // splashing through Hydra Island's river
-  const floor = p.boat ? p.h : p.swimming ? SWIM_H : groundAt(p.x, p.y, p.r, p.h);
+  const floor = p.boat ? p.h : overSea ? SWIM_H : groundAt(p.x, p.y, p.r, p.h);
   if (p.boat) p.vh = 0;
   else if (p.flying) {               // on the glass airplane: no gravity, Space = up, Shift = down
     p.vh = 0;
