@@ -12,6 +12,10 @@
   .game { flex: 1 1 640px; max-width: 920px; }
   .scrollFlash { position: absolute; inset: 0; pointer-events: none; opacity: 0; z-index: 6; }
   .scrollTitle { position: absolute; left: 0; right: 0; top: 34%; text-align: center; pointer-events: none; z-index: 7; font-size: 46px; font-weight: 900; letter-spacing: 2px; color: #fff; opacity: 0; transform: scale(.5); }
+  .danger { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 6; pointer-events: none; background: rgba(10,10,20,.75); border: 1px solid rgba(255,255,255,.3); border-radius: 10px; padding: 5px 10px; display: flex; align-items: center; gap: 4px; font-size: 14px; }   /* the Danger Sea meter */
+  .danger[hidden] { display: none; }
+  .danger b { margin-right: 6px; }
+  .danger i { display: inline-block; width: 16px; height: 12px; border-radius: 3px; }
   .stage { position: relative; width: 100%; aspect-ratio: 8 / 5; border-radius: 12px; overflow: hidden; box-shadow: 0 8px 30px rgba(0,0,0,.45); background: #8fd3ff; }
   .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   #cv { touch-action: none; cursor: crosshair; }
@@ -84,7 +88,7 @@
   .shop .mvs { font-size: 12px; color: var(--muted); }
   .shop button { white-space: nowrap; }
   .adminbtn { left: 168px !important; background: linear-gradient(#ffd54f, #b8860b) !important; color: #3e2723 !important; font-weight: 900; border-color: #fff3b0 !important; }
-  .admin { flex-direction: column; gap: 10px; border-color: #ffd54f; inset: 50px 120px auto; }
+  .admin { flex-direction: column; gap: 10px; border-color: #ffd54f; inset: 50px 120px auto; max-height: calc(100% - 70px); overflow-y: auto; overscroll-behavior: contain; }   /* the designer: scroll down to see every admin button */
   .admin h2 { color: #ffd54f; }
   .admin .abtns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .admin .abtns button { font-size: 15px; padding: 12px; background: #37516a; color: var(--text); }
@@ -104,7 +108,7 @@
     <div class="stage" id="stage">
       <canvas id="gl"></canvas>
       <canvas id="cv"></canvas>
-      <div class="scrollFlash" id="scrollFlash"></div><div class="scrollTitle" id="scrollTitle"></div>
+      <div class="danger" id="danger" hidden></div><div class="scrollFlash" id="scrollFlash"></div><div class="scrollTitle" id="scrollTitle"></div>
       <button class="bagbtn" id="bagBtn">🎒 Inventory (I)</button>
       <button class="bagbtn" id="musicBtn" style="left:auto; right:12px">🔊 Music (M)</button>
       <button class="bagbtn adminbtn" id="adminOpen">👑 Admin (P)</button>
@@ -260,6 +264,27 @@ const ENEMY = {
   possessedMummy:    { name: 'Possessed Mummy',     hp: 920000,dmg: 4130,xp: 470000,r: 21, speed: 74, tall: true, reach: 42 },
   skrillSkeleton:    { name: 'Skrill Skeleton',     hp: 9200000,dmg: 4220,xp: 4600000,r: 72, speed: 62, boss: true, tall: true, reach: 54 },   // Creepy Citadel's boss: BONE RAIN
   soulReaper:        { name: '☠️ SOUL REAPER · Lv 4000', hp: 60000000,dmg: 7400,xp: 20000000,r: 96, speed: 60, tall: true, mini: true, raid: true, raidDrop: 'hallowScythe', reach: 64 },   // summoned with the Chalice of Darkness at the altar
+  // the SEA OF TREATS (the designer's design: 5 sweet islands, names from the designer's picks)
+  butterScout:       { name: 'Butter Scout',       hp: 930000,dmg: 4192,xp: 480000,r: 19, speed: 90, tall: true, reach: 46 },
+  butterPresident:   { name: 'Butter President',   hp: 950000,dmg: 4242,xp: 490000,r: 21, speed: 70, tall: true, reach: 44 },
+  sprinkleSoldier:   { name: 'Sprinkle Soldier',   hp: 970000,dmg: 4292,xp: 500000,r: 20, speed: 92, tall: true, reach: 48 },
+  brainFreezer:      { name: 'Brain Freezer',      hp: 1000000,dmg: 4343,xp: 520000,r: 21, speed: 80, tall: true, reach: 46 },
+  sweetsQueen:       { name: 'Sweets Queen',       hp: 10400000,dmg: 4480,xp: 5200000,r: 74, speed: 60, boss: true, tall: true, reach: 56 },   // Ice Cream Island's boss: SCOOP STORM
+  gumdropGuard:      { name: 'Gumdrop Guard',      hp: 1040000,dmg: 4444,xp: 540000,r: 21, speed: 74, tall: true, reach: 48 },
+  whiskWarrior:      { name: 'Whisk Warrior',      hp: 1070000,dmg: 4494,xp: 550000,r: 20, speed: 94, tall: true, reach: 48 },
+  ovenKnight:        { name: 'Oven Knight',        hp: 1090000,dmg: 4545,xp: 560000,r: 23, speed: 66, tall: true, reach: 46 },
+  sugarChef:         { name: 'Sugar Chef',         hp: 1120000,dmg: 4596,xp: 580000,r: 20, speed: 84, tall: true, reach: 46 },
+  fudgeFighter:      { name: 'Fudge Fighter',      hp: 1140000,dmg: 4646,xp: 590000,r: 21, speed: 96, tall: true, reach: 42 },
+  wrapperNinja:      { name: 'Wrapper Ninja',      hp: 1160000,dmg: 4696,xp: 600000,r: 19, speed: 110, tall: true, reach: 44 },
+  cocoaBandit:       { name: 'Cocoa Bandit',       hp: 1190000,dmg: 4747,xp: 620000,r: 20, speed: 92, tall: true, reach: 44 },
+  bigMamaCandy:      { name: 'Big Mama Candy',     hp: 12400000,dmg: 4892,xp: 6100000,r: 80, speed: 52, boss: true, tall: true, reach: 58 },   // Choco Land's boss: CANDY RAIN + LOLLIPOP SLAM
+  peppermintYeti:    { name: 'Peppermint Yeti',    hp: 1270000,dmg: 4898,xp: 660000,r: 26, speed: 80, tall: true, reach: 50 },
+  gingerbreadGiant:  { name: '🍪 GINGERBREAD GIANT · Raid Boss · Lv 2700', hp: 25000000,dmg: 5000,xp: 10000000,r: 92, speed: 58, tall: true, mini: true, raid: true, raidDrop: 'gingerCookie', reach: 60 },   // Candy Cane Land's RAID BOSS: Granny Gumdrop lets him out of her oven
+  // the DANGER SEA (the designer's design): sea monsters out in the deep Third Sea
+  abyssShark:        { name: 'Abyss Shark · Lv 3000',  hp: 1940000,dmg: 6060,xp: 1000000,r: 34, speed: 150, sea: true, mini: true, reach: 40 },   // danger 3+
+  gildedChark:       { name: 'Gilded Chark · Lv 3000', hp: 2100000,dmg: 6200,xp: 1150000,r: 34, speed: 140, sea: true, mini: true, reach: 40 },   // danger 3+: the designer's golden CHICKEN SHARK
+  genesius:          { name: '🪱 GENESIUS · Lv 3500',  hp: 40000000,dmg: 6800,xp: 15000000,r: 90, speed: 80, sea: true, mini: true, tall: true, reach: 60 },   // danger 5+: a giant round-mouthed sea worm (DEEP DIVE)
+  charybdis:         { name: '🌀 CHARYBDIS · Lv 4000', hp: 60000000,dmg: 7600,xp: 20000000,r: 120, speed: 25, sea: true, mini: true, tall: true, reach: 70 },   // danger 5+: the whirlpool monster (WHIRLPOOL PULL, WATER BLAST)
   ripCinqrat:    { name: '😈 rip_cinqrat · Raid Boss · Lv 1500', hp: 12000000,dmg: 2900,xp: 5000000,r: 85, speed: 56, tall: true, mini: true, raid: true, raidDrop: 'memeHammer', raidRespawn: 120, reach: 56 },   // Raid Island's RAID BOSS (the designer's design): he has the AWAKENED MEME scroll
   oceanSoldier:  { name: 'Ocean Soldier',  hp: 500000,dmg: 2560,xp: 215000,r: 19, speed: 80, tall: true, reach: 36 },   // Forgotten Island, the 9th Second Sea island (the designer's design)
   waterFighter:  { name: 'Water Fighter',  hp: 525000,dmg: 2620,xp: 228000,r: 18, speed: 92, tall: true, reach: 30 },
@@ -344,7 +369,7 @@ function featherMesh() {           // Flamingo's giant pink feather: a long stem
   return g;
 }
 const theName = n => /^The /.test(n) ? n : 'the ' + n;   // 'the Gorilla King', but 'The Chef' (not 'the The Chef')
-const ENEMY_COLOR = { rebornSkeleton: 0xeeeeee, livingZombie: 0x7cb342, demonicSoul: 0xb71c1c, possessedMummy: 0xd7ccc8, skrillSkeleton: 0xe1bee7, soulReaper: 0x1de9b6, kuroBoard: 0xd7a86e, kuroNinja: 0x212121, kuroDummy: 0xd7b46a, shadowClone: 0x4a148c, dragonSpirit: 0xff6d00, kuroMaster: 0xfafafa, kuroBoss: 0x263238, rodanielBoss: 0x7c4dff, fishymanRaider: 0x26a69a, fishymanCaptain: 0xff7043, forestPirate: 0x33691e, captainElephant: 0x9e9e9e, junglePirate: 0xff6f00, musketeerPirate: 0x1565c0, beautifulPirate: 0xf48fb1, marineCommodore: 0xfafafa, marineRearAdmiral: 0x1a237e, pdsAdmiral: 0x1565c0, dragonCrewWarrior: 0xc62828, dragonCrewArcher: 0x455a64, trainingDummy: 0xd7b46a, femaleIslander: 0x00897b, giantIslander: 0xa1662f, islandEmpress: 0x00a86b, pirateBillionaire: 0x6a1b9a, pistolBillionaire: 0xfafafa, stone: 0xb71c1c, ripCinqrat: 0x1a1a1a, oceanSoldier: 0x1565c0, waterFighter: 0x4fc3f7, tideKeeper: 0x00897b, seaBeast: 0x00695c, arcticWarrior: 0xe1f5fe, snowLurker: 0xfafafa, iceAdmiral: 0x0d47a1, shipStowaway: 0x8d6e63, shipwright: 0x6d4c41, shipSteward: 0xb9f6ca, shipGeneral: 0x1a237e, capCursebeard: 0x00e676, cursedCaptain: 0x8b1a1a, darkbeard: 0x4a148c, lavaNinja: 0x212121, magmaBandit: 0x8d6e63, magmaSage: 0xff6d00, order: 0xffd54f, labAssistant: 0xf5f5f5, spikedWarrior: 0x37474f, smokeAdmiral: 0x9e9e9e, frostTrooper: 0x4fc3f7, winterWarrior: 0x6d4c41, frostMonarch: 0x80d8ff, vampire: 0x4a0000, zombie: 0x558b2f, mrUndead: 0x00e676, oceanLieutenant: 0x0d47a1, oceanCaptain: 0x1a237e, fajita: 0x76ff03, thief: 0x4a148c, mercenary: 0x795548, gemLord: 0xaa00ff, flamingoPirate: 0xff4081, labStaff: 0xfafafa, jimothy: 0x76ff03, aeon: 0x4527a0, vesselPirate: 0x00897b, vesselLieutenant: 0x1a237e, vesselCreator: 0x00695c, scronda: 0x5c6bc0, wsker: 0x283593, royalSquad: 0x7b1fa2, royalGeneral: 0xffc107, enru: 0xfafafa, godGuard: 0xfff8e1, crab: 0xe5533d, crabKing: 0xc62828, monkey: 0x8d5a3b, gorilla: 0x555555, gorillaKing: 0x263238, robot: 0x90a4ae, cyborg: 0x546e7a, chef: 0xfafafa, frostBandit: 0x1565c0, snowman: 0xffffff, yeti: 0xeceff1, sandBandit: 0xd7b98e, sandGeneral: 0xb8860b, crocodile: 0x558b2f, sentation: 0x4a148c, armySoldier: 0x558b2f, headOfDeport: 0x33691e, skyBandit: 0x4fc3f7, skyRuler: 0xfafafa, skyMonarch: 0xffd54f, criminal: 0xff6d00, dangerCriminal: 0x212121, keeper: 0x283593, chiefKeeper: 0x1a237e, flamingo: 0xff4081, romanWarrior: 0xc62828, gladiator: 0x8d6e63, champion: 0xffc107, lavaBandit: 0xbf360c, lavaSpy: 0x212121, magmaGeneral: 0xff6d00, fishyWarrior: 0x26a69a, fishyGeneral: 0x00838f, fishymanWarlord: 0x1a237e };
+const ENEMY_COLOR = { abyssShark: 0x1a237e, gildedChark: 0xffc107, genesius: 0x8d6e8f, charybdis: 0x546e7a, butterScout: 0xffe082, butterPresident: 0xfbc02d, sprinkleSoldier: 0xf06292, brainFreezer: 0x4fc3f7, sweetsQueen: 0xf48fb1, gumdropGuard: 0x69f0ae, whiskWarrior: 0xfafafa, ovenKnight: 0x78909c, sugarChef: 0xffffff, fudgeFighter: 0x6d4c41, wrapperNinja: 0x7c4dff, cocoaBandit: 0x5d4037, bigMamaCandy: 0xff80ab, peppermintYeti: 0xe53935, gingerbreadGiant: 0xc68642, rebornSkeleton: 0xeeeeee, livingZombie: 0x7cb342, demonicSoul: 0xb71c1c, possessedMummy: 0xd7ccc8, skrillSkeleton: 0xe1bee7, soulReaper: 0x1de9b6, kuroBoard: 0xd7a86e, kuroNinja: 0x212121, kuroDummy: 0xd7b46a, shadowClone: 0x4a148c, dragonSpirit: 0xff6d00, kuroMaster: 0xfafafa, kuroBoss: 0x263238, rodanielBoss: 0x7c4dff, fishymanRaider: 0x26a69a, fishymanCaptain: 0xff7043, forestPirate: 0x33691e, captainElephant: 0x9e9e9e, junglePirate: 0xff6f00, musketeerPirate: 0x1565c0, beautifulPirate: 0xf48fb1, marineCommodore: 0xfafafa, marineRearAdmiral: 0x1a237e, pdsAdmiral: 0x1565c0, dragonCrewWarrior: 0xc62828, dragonCrewArcher: 0x455a64, trainingDummy: 0xd7b46a, femaleIslander: 0x00897b, giantIslander: 0xa1662f, islandEmpress: 0x00a86b, pirateBillionaire: 0x6a1b9a, pistolBillionaire: 0xfafafa, stone: 0xb71c1c, ripCinqrat: 0x1a1a1a, oceanSoldier: 0x1565c0, waterFighter: 0x4fc3f7, tideKeeper: 0x00897b, seaBeast: 0x00695c, arcticWarrior: 0xe1f5fe, snowLurker: 0xfafafa, iceAdmiral: 0x0d47a1, shipStowaway: 0x8d6e63, shipwright: 0x6d4c41, shipSteward: 0xb9f6ca, shipGeneral: 0x1a237e, capCursebeard: 0x00e676, cursedCaptain: 0x8b1a1a, darkbeard: 0x4a148c, lavaNinja: 0x212121, magmaBandit: 0x8d6e63, magmaSage: 0xff6d00, order: 0xffd54f, labAssistant: 0xf5f5f5, spikedWarrior: 0x37474f, smokeAdmiral: 0x9e9e9e, frostTrooper: 0x4fc3f7, winterWarrior: 0x6d4c41, frostMonarch: 0x80d8ff, vampire: 0x4a0000, zombie: 0x558b2f, mrUndead: 0x00e676, oceanLieutenant: 0x0d47a1, oceanCaptain: 0x1a237e, fajita: 0x76ff03, thief: 0x4a148c, mercenary: 0x795548, gemLord: 0xaa00ff, flamingoPirate: 0xff4081, labStaff: 0xfafafa, jimothy: 0x76ff03, aeon: 0x4527a0, vesselPirate: 0x00897b, vesselLieutenant: 0x1a237e, vesselCreator: 0x00695c, scronda: 0x5c6bc0, wsker: 0x283593, royalSquad: 0x7b1fa2, royalGeneral: 0xffc107, enru: 0xfafafa, godGuard: 0xfff8e1, crab: 0xe5533d, crabKing: 0xc62828, monkey: 0x8d5a3b, gorilla: 0x555555, gorillaKing: 0x263238, robot: 0x90a4ae, cyborg: 0x546e7a, chef: 0xfafafa, frostBandit: 0x1565c0, snowman: 0xffffff, yeti: 0xeceff1, sandBandit: 0xd7b98e, sandGeneral: 0xb8860b, crocodile: 0x558b2f, sentation: 0x4a148c, armySoldier: 0x558b2f, headOfDeport: 0x33691e, skyBandit: 0x4fc3f7, skyRuler: 0xfafafa, skyMonarch: 0xffd54f, criminal: 0xff6d00, dangerCriminal: 0x212121, keeper: 0x283593, chiefKeeper: 0x1a237e, flamingo: 0xff4081, romanWarrior: 0xc62828, gladiator: 0x8d6e63, champion: 0xffc107, lavaBandit: 0xbf360c, lavaSpy: 0x212121, magmaGeneral: 0xff6d00, fishyWarrior: 0x26a69a, fishyGeneral: 0x00838f, fishymanWarlord: 0x1a237e };
 
 const ISLANDS = [
   {
@@ -982,6 +1007,101 @@ const ISLANDS = [
     boss: { type: 'skrillSkeleton', level: 2050, rewardXp: 2200000 },
     bossTalk: "SKRILL SKELETON is the king of the Creepy Citadel. He sits in the big black castle in the north, with a golden crown and a giant bone club. When he's angry, he makes BONES RAIN from the sky! Watch for the circles. Reach level 2050 and beat him! Oh... and they say that if you pour a Chalice of Darkness on the altar in the middle of the island, something MUCH scarier wakes up...",
   },
+  // ===== 🍬 THE SEA OF TREATS (the designer's design): 5 sweet islands. Ships only go to Butter Island: the others are reached through the MAGIC MIRRORS =====
+  {
+    name: 'Butter Island', levelToGo: 2075, seed: 512, sea: 3, treat: true, icon: '🧈', mirror: { x: 0.3, y: 0.45 },
+    theme: { sand: 0xffe0b2, grass: 0xfff59d },
+    minions: [{ type: 'butterScout', count: 20 }, { type: 'butterPresident', count: 20 }], villages: 0, size: 1.6, trees: 0.18,
+    areas: [
+      { name: 'Butter Farm',   x: -0.5, y: 0.05, r: 380, types: ['butterScout'],     look: 'treat', style: 'farm',         icon: '🧈' },
+      { name: 'Butter Palace', x: 0.45, y: -0.3, r: 400, types: ['butterPresident'], look: 'treat', style: 'butterPalace', icon: '🏛️' },
+    ],
+    quests: [
+      { id: 'but1', text: 'Beat 8 Butter Scouts', target: 'butterScout', need: 8, level: 2075, rewardXp: 2075000,
+        talk: "Welcome to the SEA OF TREATS! 🍬 This is Butter Island, the first of 5 sweet islands. Everything here is made of BUTTER! The Butter Scouts on the Butter Farm in the west keep causing trouble. Beat 8 Butter Scouts!" },
+      { id: 'but2', text: 'Beat 8 Butter Presidents', target: 'butterPresident', need: 8, level: 2100, rewardXp: 2100000,
+        talk: "The Butter Presidents in the Butter Palace in the northeast think they rule the whole Sea of Treats! Beat 8 Butter Presidents! Then, at level 2125, step through the 🪞 MAGIC MIRROR to Ice Cream Island!" },
+    ],
+    boss: null,     // no boss here (the designer): at level 2125 you step through the magic mirror to Ice Cream Island
+    bossTalk: '',
+  },
+  {
+    name: 'Ice Cream Island', levelToGo: 2125, seed: 523, sea: 3, treat: true, mirrorOnly: true, icon: '🍦', mirror: { x: 0.3, y: 0.45 },
+    theme: { sand: 0xfff9c4, grass: 0xf8bbd0 },
+    minions: [{ type: 'sprinkleSoldier', count: 18 }, { type: 'brainFreezer', count: 18 }], villages: 0, size: 1.7, trees: 0.18,
+    areas: [
+      { name: 'Sprinkle Barracks', x: -0.55, y: 0.15, r: 380, types: ['sprinkleSoldier'], look: 'treat', style: 'barracks',     icon: '🍨' },
+      { name: 'Freezer Cave',      x: 0.55,  y: 0.05, r: 360, types: ['brainFreezer'],    look: 'treat', style: 'freezer',      icon: '🧊' },
+      { name: 'The Sweets Palace', x: 0,     y: -0.5, r: 420, boss: true,                 look: 'treat', style: 'sweetsPalace', icon: '👑' },
+    ],
+    quests: [
+      { id: 'ice1', text: 'Beat 8 Sprinkle Soldiers', target: 'sprinkleSoldier', need: 8, level: 2125, rewardXp: 2125000,
+        talk: "Brrr, welcome to ICE CREAM ISLAND! 🍦 The Sprinkle Soldiers in the Sprinkle Barracks in the west guard the Sweets Queen. Beat 8 Sprinkle Soldiers!" },
+      { id: 'ice2', text: 'Beat 9 Brain Freezers', target: 'brainFreezer', need: 9, level: 2150, rewardXp: 2150000,
+        talk: "Watch out for the Brain Freezers in the Freezer Cave in the east! One touch and your brain FREEZES! Beat 9 Brain Freezers!" },
+    ],
+    boss: { type: 'sweetsQueen', level: 2175, rewardXp: 2300000 },
+    bossTalk: "The SWEETS QUEEN rules Ice Cream Island from the Sweets Palace in the north. She wears a waffle-cone dress and a crown with a cherry on top. When she gets angry, giant ice-cream scoops RAIN from the sky! Watch for the circles. Reach level 2175 and beat her!",
+  },
+  {
+    name: 'Frosting Fields', levelToGo: 2200, seed: 534, sea: 3, treat: true, mirrorOnly: true, icon: '🎂', mirror: { x: 0.0, y: 0.15 },
+    theme: { sand: 0xfff8e1, grass: 0xe1bee7 },
+    minions: [{ type: 'gumdropGuard', count: 14 }, { type: 'whiskWarrior', count: 14 }, { type: 'ovenKnight', count: 14 }, { type: 'sugarChef', count: 14 }], villages: 0, size: 1.9, trees: 0.15,
+    areas: [
+      { name: 'Gumdrop Garden', x: -0.55, y: 0.3,  r: 360, types: ['gumdropGuard'], look: 'treat', style: 'gumdrop', icon: '🍬' },
+      { name: 'Whisk Yard',     x: -0.55, y: -0.3, r: 360, types: ['whiskWarrior'], look: 'treat', style: 'whisk',   icon: '🥄' },
+      { name: 'Oven Row',       x: 0.55,  y: -0.3, r: 360, types: ['ovenKnight'],   look: 'treat', style: 'ovens',   icon: '🔥' },
+      { name: 'Sugar Kitchen',  x: 0.55,  y: 0.3,  r: 360, types: ['sugarChef'],    look: 'treat', style: 'sugar',   icon: '🧁' },
+    ],
+    quests: [
+      { id: 'fro1', text: 'Beat 8 Gumdrop Guards', target: 'gumdropGuard', need: 8, level: 2200, rewardXp: 2200000,
+        talk: "Welcome to FROSTING FIELDS! 🎂 The whole island is one giant bakery! First, the Gumdrop Guards in the Gumdrop Garden in the southwest. Beat 8 Gumdrop Guards!" },
+      { id: 'fro2', text: 'Beat 8 Whisk Warriors', target: 'whiskWarrior', need: 8, level: 2225, rewardXp: 2225000,
+        talk: "The Whisk Warriors in the Whisk Yard in the northwest swing giant whisks! Beat 8 Whisk Warriors!" },
+      { id: 'fro3', text: 'Beat 8 Oven Knights', target: 'ovenKnight', need: 8, level: 2250, rewardXp: 2250000,
+        talk: "The Oven Knights on Oven Row in the northeast are HOT HOT HOT! 🔥 Beat 8 Oven Knights!" },
+      { id: 'fro4', text: 'Beat 8 Sugar Chefs', target: 'sugarChef', need: 8, level: 2275, rewardXp: 2275000,
+        talk: "Last one: the Sugar Chefs in the Sugar Kitchen in the southeast. They're the bosses of the bakery! Beat 8 Sugar Chefs! Then, at level 2300, the 🪞 magic mirror can take you to Choco Land!" },
+    ],
+    boss: null,     // no boss here (the designer): at level 2300 you step through the magic mirror to Choco Land
+    bossTalk: '',
+  },
+  {
+    name: 'Choco Land', levelToGo: 2300, seed: 545, sea: 3, treat: true, mirrorOnly: true, icon: '🍫', mirror: { x: 0.0, y: 0.3 },
+    theme: { sand: 0xd7ccc8, grass: 0x8d6e63 },
+    minions: [{ type: 'fudgeFighter', count: 16 }, { type: 'wrapperNinja', count: 16 }, { type: 'cocoaBandit', count: 16 }], villages: 0, size: 1.8, trees: 0.15,
+    areas: [
+      { name: 'Fudge Pools',             x: -0.55, y: 0.25,  r: 360, types: ['fudgeFighter'], look: 'treat', style: 'fudge',       icon: '🍫' },
+      { name: 'Wrapper Dojo',            x: 0.55,  y: 0.25,  r: 360, types: ['wrapperNinja'], look: 'treat', style: 'wrapperDojo', icon: '🥷' },
+      { name: 'Cocoa Camp',              x: -0.5,  y: -0.35, r: 360, types: ['cocoaBandit'],  look: 'treat', style: 'cocoaCamp',   icon: '☕' },
+      { name: "Big Mama's Candy House",  x: 0.4,   y: -0.45, r: 400, boss: true,              look: 'treat', style: 'candyHouse',  icon: '🍭' },
+    ],
+    quests: [
+      { id: 'cho1', text: 'Beat 8 Fudge Fighters', target: 'fudgeFighter', need: 8, level: 2300, rewardXp: 2300000,
+        talk: "Welcome to CHOCO LAND! 🍫 Everything here is chocolate, even the people! The Fudge Fighters at the Fudge Pools in the southwest want a fight. Beat 8 Fudge Fighters!" },
+      { id: 'cho2', text: 'Beat 8 Wrapper Ninjas', target: 'wrapperNinja', need: 8, level: 2325, rewardXp: 2325000,
+        talk: "The Wrapper Ninjas train in the Wrapper Dojo in the southeast. They're super fast! Beat 8 Wrapper Ninjas!" },
+      { id: 'cho3', text: 'Beat 8 Cocoa Bandits', target: 'cocoaBandit', need: 8, level: 2350, rewardXp: 2350000,
+        talk: "The Cocoa Bandits keep stealing all the cocoa beans! Their camp is in the northwest. Beat 8 Cocoa Bandits!" },
+    ],
+    boss: { type: 'bigMamaCandy', level: 2375, rewardXp: 2500000 },
+    bossTalk: "BIG MAMA CANDY lives in the giant Candy House in the northeast. She's HUGE, she loves candy, and she swings a giant lollipop! She makes CANDY RAIN from the sky, and if you get too close... LOLLIPOP SLAM! Reach level 2375 and beat her! Then, at level 2400, the 🪞 magic mirror can take you to Candy Cane Land!",
+  },
+  {
+    name: 'Candy Cane Land', levelToGo: 2400, seed: 556, sea: 3, treat: true, mirrorOnly: true, icon: '🍬', mirror: { x: 0.3, y: 0.45 },
+    theme: { sand: 0xffcdd2, grass: 0xfafafa },
+    minions: [{ type: 'peppermintYeti', count: 22 }], villages: 0, size: 1.6, trees: 0.15,
+    areas: [
+      { name: 'Peppermint Peaks', x: -0.45, y: -0.05, r: 420, types: ['peppermintYeti'], look: 'treat', style: 'peaks',      icon: '🏔️' },
+      { name: 'Gingerbread Oven', x: 0.45,  y: -0.25, r: 320, types: [],                 look: 'treat', style: 'gingerOven', icon: '🍪' },
+    ],
+    quests: [
+      { id: 'can1', text: 'Beat 8 Peppermint Yetis', target: 'peppermintYeti', need: 8, level: 2425, rewardXp: 2425000,
+        talk: "Welcome to CANDY CANE LAND, the last island of the Sea of Treats! 🍬 Peppermint Yetis are stomping around Peppermint Peaks in the west. Beat 8 Peppermint Yetis! Oh, and say hi to Granny Gumdrop by her big oven. She's baking something... BIG. 🍪" },
+    ],
+    boss: null,     // no island boss: the RAID BOSS (Gingerbread Giant, from Granny Gumdrop's oven) is the big fight here
+    bossTalk: '',
+  },
 ];
 
 // ================= World size & helpers =================
@@ -1132,6 +1252,7 @@ ISLANDS.forEach(isl => {
     if (isl.forgot && ((x - CX) / (0.8 * RX)) ** 2 + ((y - (CY - 0.5 * RY)) / (0.57 * RY)) ** 2 < 1) continue;   // no trees under the sea
     if (isl.piri && Math.hypot(CX + isl.piri.x * RX - x, CY + isl.piri.y * RY - y) < 300) continue;
     if (isl.ghost && Math.hypot(CX + isl.ghost.x * RX - x, CY + isl.ghost.y * RY - y) < 200) continue;   // room for the Ghost Guitarist
+    if (isl.mirror && Math.hypot(CX + isl.mirror.x * RX - x, CY + isl.mirror.y * RY - y) < 160) continue;   // room for the magic mirror
     if (isl.swordDealer && Math.hypot(CX + isl.swordDealer.x * RX - x, CY + isl.swordDealer.y * RY - y) < 220) continue;   // room for the Sword Dealer's stall
     if (isl.roda && Math.hypot(CX + isl.roda.x * RX - x, CY + isl.roda.y * RY - y) < 300) continue;
     if (isl.osahi2 && Math.hypot(CX + isl.osahi2.x * RX - x, CY + isl.osahi2.y * RY - y) < 300) continue;
@@ -1143,7 +1264,8 @@ ISLANDS.forEach(isl => {
 });
 const isl = () => ISLANDS[save.island];
 // Where every island is in the big ocean (the middle of each island). You sail between them with a ship!
-const WORLD_POS = [{ x: 0, y: 0 }, { x: 7600, y: -1200 }, { x: 15200, y: 600 }, { x: 23700, y: -900 }, { x: 32100, y: 800 }, { x: 34600, y: -6900 }, { x: 42300, y: -8600 }, { x: 51200, y: -3600 }, { x: 59600, y: 2600 }, { x: 67400, y: -2200 }, { x: 75800, y: 600 }, { x: 42300, y: -8600 }, { x: 42300, y: -8600 }, { x: 84400, y: -1800 }, { x: 92600, y: 900 }, { x: 40400, y: -600 }, { x: 0, y: 400000 }, { x: -400000, y: 0 }, { x: 13000, y: 402000 }, { x: 5000, y: 411000 }, { x: 17000, y: 415000 }, { x: 9000, y: 424000 }, { x: 15000, y: 432000 }, { x: 21000, y: 440000 }, { x: 8000, y: 447000 }, { x: 17000, y: 455000 }, { x: 4000, y: 463000 }, { x: 0, y: 900000 }, { x: 9200, y: 898600 }, { x: 18400, y: 897200 }, { x: 27600, y: 898800 }, { x: 14000, y: 907500 }, { x: 36800, y: 897400 }];   // (the Second Sea is very far away from the First Sea)
+const WORLD_POS = [{ x: 0, y: 0 }, { x: 7600, y: -1200 }, { x: 15200, y: 600 }, { x: 23700, y: -900 }, { x: 32100, y: 800 }, { x: 34600, y: -6900 }, { x: 42300, y: -8600 }, { x: 51200, y: -3600 }, { x: 59600, y: 2600 }, { x: 67400, y: -2200 }, { x: 75800, y: 600 }, { x: 42300, y: -8600 }, { x: 42300, y: -8600 }, { x: 84400, y: -1800 }, { x: 92600, y: 900 }, { x: 40400, y: -600 }, { x: 0, y: 400000 }, { x: -400000, y: 0 }, { x: 13000, y: 402000 }, { x: 5000, y: 411000 }, { x: 17000, y: 415000 }, { x: 9000, y: 424000 }, { x: 15000, y: 432000 }, { x: 21000, y: 440000 }, { x: 8000, y: 447000 }, { x: 17000, y: 455000 }, { x: 4000, y: 463000 }, { x: 0, y: 900000 }, { x: 9200, y: 898600 }, { x: 18400, y: 897200 }, { x: 27600, y: 898800 }, { x: 14000, y: 907500 }, { x: 36800, y: 897400 },
+  { x: 48000, y: 898000 }, { x: 52840, y: 891340 }, { x: 60660, y: 893890 }, { x: 60660, y: 902110 }, { x: 52840, y: 904660 }];   // the Sea of Treats   // (the Second Sea is very far away from the First Sea)
 // the middle of island j, measured from the island you're on now
 const seaOf = j => ISLANDS[j].sea || 1;   // 1 = the First Sea, 2 = the Second Sea
 function islandCenter(j) { return { x: CX + WORLD_POS[j].x - WORLD_POS[save.island].x, y: CY + WORLD_POS[j].y - WORLD_POS[save.island].y }; }
@@ -1350,6 +1472,37 @@ const keys = {};
 // ================= Music =================
 // Every island has its own song, made from code (no music files!). A song is a list of notes on a grid:
 // each step is half a beat. '-' means "keep holding the note", 0 means "quiet".
+const TREAT_SONG = { name: 'Sea of Treats', bpm: 112,   // Butter Island: the bouncy, sugary Sea of Treats song
+  chords: ['C', 'Am', 'F', 'G', 'C', 'Am', 'F', 'G'],
+  lead: 'flute', bell: true, bassSteps: [0, 4],
+  melody: ['E5','-','G5','-','C6','-','G5','E5',  'A5','-','E5','-','C5','-','E5','-',  'F5','-','A5','-','C6','-','A5','-',  'G5','-','D5','-','B4','-','D5','G5',
+           'E5','G5','E5','C5','D5','-','E5','-',  'C5','-','A4','-','C5','E5','A5','-',  'A5','-','G5','-','F5','-','A5','-',  'G5','-','-','-','B4','-','D5','-'],
+  drums: { kick: 'x...x...', clap: '..x...x.', shaker: 'x.x.x.x.' } };
+const TREAT_SONGS = [TREAT_SONG,   // each sweet island has its own song (the designer: "all the songs are the same")
+  { name: 'Brain Freeze Waltz', bpm: 100,     // Ice Cream Island: a cool, sparkly song with steel drums
+    chords: ['F', 'Dm', 'A#', 'C', 'F', 'Dm', 'Gm', 'C'],
+    lead: 'steel', bell: true, bassSteps: [0, 4],
+    melody: ['C5','-','F5','-','A5','-','-','-',  'A5','-','F5','-','D5','-','-','-',  'D5','-','F5','-','A#5','-','A5','-',  'G5','-','E5','-','C5','-','-','-',
+             'F5','-','A5','-','C6','-','A5','-',  'D5','-','F5','A5','D6','-','-','-',  'A#5','-','A5','-','G5','-','F5','-',  'E5','-','G5','-','C5','-','-','-'],
+    drums: { kick: 'x.......', shaker: '..x...x.', bongo: '....x...' } },
+  { name: 'Bakery Bounce', bpm: 124,          // Frosting Fields: a busy, happy baking song
+    chords: ['G', 'Em', 'C', 'D', 'G', 'Em', 'C', 'D'],
+    lead: 'synth', bell: false, bassSteps: [0, 2, 4, 6],
+    melody: ['G5','-','B5','G5','D5','-','G5','-',  'E5','-','G5','E5','B4','-','E5','-',  'C5','E5','G5','E5','C6','-','G5','-',  'D5','-','F#5','-','A5','-','F#5','-',
+             'G5','A5','B5','-','D6','-','B5','-',  'E5','F#5','G5','-','B5','-','G5','-',  'C6','-','B5','-','A5','-','G5','-',  'F#5','-','A5','-','D5','-','-','-'],
+    drums: { kick: 'x...x...', clap: '..x...x.', shaker: 'xxxxxxxx' } },
+  { name: 'Chocolate Groove', bpm: 92,        // Choco Land: a slow, funky, chocolatey song
+    chords: ['Am', 'Am', 'Dm', 'E', 'Am', 'Am', 'F', 'E'],
+    lead: 'organ', bell: false, bassSteps: [0, 3, 4, 6],
+    melody: ['A4','-','C5','-','E5','D5','C5','-',  'A4','-','-','G4','A4','-','-','-',  'D5','-','F5','-','A5','G5','F5','-',  'E5','-','G#5','-','B5','-','-','-',
+             'A5','-','G5','E5','-','C5','D5','E5',  'C5','-','A4','-','-','-','E5','-',  'F5','-','E5','-','D5','-','C5','-',  'B4','-','G#4','-','E4','-','-','-'],
+    drums: { kick: 'x..x..x.', clap: '....x...', bongo: '..x....x' } },
+  { name: 'Peppermint Jingle', bpm: 132,      // Candy Cane Land: a jingly, snowy song with bells
+    chords: ['D', 'G', 'A', 'D', 'D', 'G', 'A', 'D'],
+    lead: 'flute', bell: true, bassSteps: [0, 4],
+    melody: ['F#5','-','F#5','-','F#5','-','-','-',  'G5','-','G5','-','B5','-','-','-',  'A5','-','E5','-','C#6','-','A5','-',  'D6','-','-','-','A5','-','-','-',
+             'D5','-','F#5','-','A5','-','D6','-',  'B5','-','G5','-','D5','-','G5','-',  'E5','-','A5','-','C#6','-','E6','-',  'D6','-','A5','-','D5','-','-','-'],
+    drums: { kick: 'x...x...', shaker: 'x.x.x.x.', bongo: '......x.' } }];
 const TRACKS = [
   { name: 'Sunny Shores', bpm: 116,               // Starter Island: happy, tropical steel drums
     chords: ['C', 'Am', 'F', 'G', 'C', 'Am', 'G', 'C'],
@@ -1549,6 +1702,7 @@ const TRACKS = [
     melody: ['D5','-','F5','-','A5','-','G#5','-',  'A5','-','F5','-','D5','-','-','-',  'G4','-','A#4','-','D5','-','C#5','-',  'C#5','-','E5','-','A4','-','-','-',
              'D5','-','A4','-','F4','-','D4','-',  'F4','-','A#4','-','D5','-','F5','-',  'G5','-','F5','-','E5','-','D5','-',  'C#5','-','-','-','A4','-','-','-'],
     drums: { kick: 'x.......', tomLow: '...x..x.', shaker: '....x...' } },
+  ...TREAT_SONGS,   // the 5 Sea of Treats islands (one song each)
 ];
 // the song that plays when you are out on the open sea on your ship (the designer asked for an ADVENTUROUS one!)
 const SEA_SONG = { name: 'High Seas Adventure', bpm: 140,   // a brave pirate-y gallop with a trumpet synth and big drums
@@ -1739,6 +1893,7 @@ function gainXp(n) {
 }
 function onKill(e) {
   save.kills++;
+  if (e.def.sea) seaKill(e);   // the Ocean Heart halves
   if (e.type === 'rodanielBoss') rodaBeaten(e);   // the Triple Dark Blade quest: he turns back to normal
   if (ITEMS[save.equipped] && ITEMS[save.equipped].type === 'style') { save.sk = save.sk || {}; save.sk[save.equipped] = (save.sk[save.equipped] || 0) + 1; }   // kills with each fighting style (for Static Horn and Godhuman)
   if (save.equipped === 'voidStep') save.voidKills = (save.voidKills || 0) + 1;
@@ -1796,6 +1951,7 @@ function moveToward(o, x, y, speed, dt) {
   const dx = x - o.x, dy = y - o.y, d = Math.hypot(dx, dy);
   if (d < 1) return true;
   const step = Math.min(d, speed * dt), nx = o.x + dx / d * step, ny = o.y + dy / d * step;
+  if (o.def && o.def.sea) { if (insideIsland(nx, ny, 1.05)) return true; o.x = nx; o.y = ny; return d <= step; }   // sea monsters swim, but never come up onto the land
   if (insideIsland(nx, ny) && solidAt(nx, ny, o.r) === 0 && Math.abs(platH(nx, ny) - platH(o.x, o.y)) < 1) { o.x = nx; o.y = ny; } else return true;   // enemies stay on their own level (a cloud, or the ground)
   return d <= step;
 }
@@ -2060,7 +2216,7 @@ function gunSound(kind) {
   else { hiss(ac, out, t, 0.5, 0.15, 'bandpass', 700); tone(ac, out, t, 140, 0.4, { type: 'sawtooth', vol: 0.07 }); }
 }
 const ROOF_SAFE = 40;
-const sameLevel = e => Math.abs(player.h - platH(e.x, e.y)) < ROOF_SAFE;   // on a roof (or a different cloud), enemies can't reach you, and you can't reach them
+const sameLevel = e => (e.def && e.def.sea) || Math.abs(player.h - platH(e.x, e.y)) < ROOF_SAFE;   // (sea monsters can reach you on your ship, and you can reach them)   // on a roof (or a different cloud), enemies can't reach you, and you can't reach them
 const SEA_LIMIT = Infinity;   // no ocean barrier: swim as far as you want (the designer)
 const SWIM_H = -18;      // how low you float when swimming (the water comes up to your belly)   // if you're higher than this, enemies on the ground can't hit you, and you can't hit them
 const angleDiff = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
@@ -2142,7 +2298,7 @@ function update(dt) {
     if (p.hp <= 0) { knockedOut(); return; }
   }
   if (p.swimming && p.moving && Math.random() < dt * 6) burst(p.x, p.y, ['#ffffff', '#b3e5fc'], 3, 60, 0);
-  hydraTick(dt); holyTick(dt); berryTick(dt); turtleTick(dt); fddTick(dt); fallTick(dt);   // splashing through Hydra Island's river
+  hydraTick(dt); holyTick(dt); berryTick(dt); turtleTick(dt); fddTick(dt); fallTick(dt); seaTick(dt);   // splashing through Hydra Island's river
   const floor = p.boat ? p.h : p.swimming ? SWIM_H : groundAt(p.x, p.y, p.r, p.h);
   if (p.boat) p.vh = 0;
   else if (p.flying) {               // on the glass airplane: no gravity, Space = up, Shift = down
@@ -2157,9 +2313,9 @@ function update(dt) {
   abilityTick(dt, floor);
   const here = areaAt(p.x, p.y);   // tell the player when they walk into a special area
   if (here !== p.area) { p.area = here; if (here) toast((here.icon || (here.boss ? '👑' : '🦀')) + ' ' + here.name, here.boss ? '#ffd54f' : '#ffccbc', 2); }
-  if (!$('talk').hidden && dist(p, npcPos()) > 140 && !(npc2Pos() && dist(p, npc2Pos()) <= 140)) closeTalk();   // (Hydra Island has a 2nd O'll Jim Bob)
+  if (!$('talk').hidden && dist(p, npcPos()) > 140 && !(npc2Pos() && dist(p, npc2Pos()) <= 140) && !(talkAt && dist(p, talkAt) <= 140)) closeTalk();   // (talkAt = another NPC you're talking to, like Granny Gumdrop)   // (Hydra Island has a 2nd O'll Jim Bob)
   forgotTick();
-  if (!$('shop').hidden && dist(p, shopMode === 'abil' ? teacherPos() : shopMode === 'style' ? (styleShopPos() || p) : shopMode === 'gun' ? (gunShopPos() || p) : shopMode === 'ship' ? shipSellerPos() : shopMode === 'tp' ? p : shopMode === 'osahi' ? (osahiPos() || p) : shopMode === 'osahi2' ? (osahi2Pos() || p) : shopMode === 'bastion' ? (bastionPos(bastionWho) || p) : shopMode === 'dealer' ? (dealerPos() || p) : shopMode === 'ghost' ? (ghostPos() || p) : shopMode === 'roda' ? (rodaPos() || p) : shopMode === 'rodaw' ? (fddHidePos() || p) : shopMode === 'piri' ? (piriPos() || p) : shopMode === 'fishy' ? (fishyPos() || p) : shopMode === 'uxon' ? (uxonPos() || p) : shopMode === 'barista' || shopMode === 'mix' ? (baristaPos() || p) : shopMode === 'hk' ? (hkPos() || p) : shopMode === 'naka' ? (nakaPos() || p) : shopMode === 'being' ? npcPos() : shopPos()) > 160) $('shop').hidden = true;
+  if (!$('shop').hidden && dist(p, shopMode === 'abil' ? teacherPos() : shopMode === 'style' ? (styleShopPos() || p) : shopMode === 'gun' ? (gunShopPos() || p) : shopMode === 'ship' ? shipSellerPos() : shopMode === 'tp' ? p : shopMode === 'osahi' ? (osahiPos() || p) : shopMode === 'osahi2' ? (osahi2Pos() || p) : shopMode === 'bastion' ? (bastionPos(bastionWho) || p) : shopMode === 'dealer' ? (dealerPos() || p) : shopMode === 'mirror' ? (mirrorPos() || p) : shopMode === 'ghost' ? (ghostPos() || p) : shopMode === 'roda' ? (rodaPos() || p) : shopMode === 'rodaw' ? (fddHidePos() || p) : shopMode === 'piri' ? (piriPos() || p) : shopMode === 'fishy' ? (fishyPos() || p) : shopMode === 'uxon' ? (uxonPos() || p) : shopMode === 'barista' || shopMode === 'mix' ? (baristaPos() || p) : shopMode === 'hk' ? (hkPos() || p) : shopMode === 'naka' ? (nakaPos() || p) : shopMode === 'being' ? npcPos() : shopPos()) > 160) $('shop').hidden = true;
   const inFight = enemies.some(e => e.aggro && !e.dead);
   if (!inFight && !(p.swimming && save.power && !leviSwim())) p.hp = Math.min(maxHp, p.hp + maxHp * 0.06 * dt);
 
@@ -2174,16 +2330,18 @@ function update(dt) {
       continue;
     }
     if (e.stuck > 0) { e.stuck -= dt; continue; }   // stuck in wax: can't move or attack
-    if (!e.aggro && !e.hidden && !p.boat && !(p.invis > 0) && sameLevel(e) && dist(e, p) < (e.def.boss ? 170 : 120 + e.r)) e.aggro = true;   // the designer's rule: get close to an enemy and it comes after you!
+    if (!e.aggro && !e.hidden && (!p.boat || e.def.sea) && !(p.invis > 0) && sameLevel(e) && dist(e, p) < (e.def.boss ? 170 : 120 + e.r)) e.aggro = true;   // the designer's rule: get close to an enemy and it comes after you!
     if (e.aggro) {
-      if (dist(e, p) > 420 + (e.r > 100 ? e.r : 0)) { e.aggro = false; e.hp = e.def.hp; continue; }   // (GIANT enemies: measured from their edge)
+      if (dist(e, p) > (e.def.sea ? 2600 : 420 + (e.r > 100 ? e.r : 0))) { e.aggro = false; e.hp = e.def.hp; continue; }   // (sea monsters hunt you from far away)   // (GIANT enemies: measured from their edge)
       e.dir = Math.atan2(p.x - e.x, p.y - e.y);
       if (e.type === 'tideKeeper') tideSummon(e, dt);
       if (e.type === 'ripCinqrat') cinqratTick(e, dt);
       if (e.type === 'pistolBillionaire' || e.type === 'marineRearAdmiral' || e.type === 'musketeerPirate') pistolTick(e, dt);
       if (e.type === 'captainElephant') turtleFoeTick(e, dt);
       if (e.type === 'rodanielBoss') rodaBossTick(e, dt);
-      if (e.type === 'skrillSkeleton' || e.type === 'soulReaper') citadelFoeTick(e, dt);   // BONE RAIN, SOUL STORM   // DARK DRAGON FISTS   // STOMP! and the AWAKENED MAMMOTH
+      if (e.type === 'skrillSkeleton' || e.type === 'soulReaper') citadelFoeTick(e, dt);
+      if (TREAT_BOSSES.includes(e.type)) treatFoeTick(e, dt);
+      if (e.def.sea) seaFoeTick(e, dt);   // DEEP DIVE, WHIRLPOOL PULL, WATER BLAST   // SCOOP STORM, CANDY RAIN, COOKIE CRUMBLE   // BONE RAIN, SOUL STORM   // DARK DRAGON FISTS   // STOMP! and the AWAKENED MAMMOTH
       if (e.type === 'dragonCrewArcher') archerTick(e, dt);   // TWANG! arrows
       if (e.type === 'trainingDummy' || e.type === 'giantIslander') hydraFoeTick(e, dt);   // SPIN! and STOMP!   // BANG! gold bullets   // BONK! and the Meme Lord   // the Tide Keeper calls up SEA BEASTS
       if (e.type === 'headOfDeport' || e.type === 'skyMonarch' || e.type === 'flamingo' || e.type === 'champion' || e.type === 'magmaGeneral' || e.type === 'fishymanWarlord' || e.type === 'wsker' || e.type === 'enru' || e.type === 'vesselCreator' || e.type === 'aeon' || e.type === 'gemLord' || e.type === 'jimothy' || e.type === 'fajita' || e.type === 'mrUndead' || e.type === 'frostMonarch' || e.type === 'smokeAdmiral' || e.type === 'magmaSage' || e.type === 'order' || e.type === 'capCursebeard' || e.type === 'cursedCaptain' || e.type === 'darkbeard' || e.type === 'iceAdmiral' || e.type === 'tideKeeper' || e.type === 'ripCinqrat' || e.type === 'stone' || e.type === 'islandEmpress' || e.type === 'pdsAdmiral' || e.type === 'beautifulPirate') {
@@ -2358,7 +2516,7 @@ function buildIsland3D() {
   bridgePlanks = []; whirls = [];
   const g = islandGroup = new THREE.Group(); scene.add(g);
   const il = isl(), th = il.theme, jungle = save.island === 1;
-  const sky = il.trial ? (trial && trial.kind === 'kuro' ? 0xffe0b2 : 0x2a0a4a) : il.wreck ? 0x08231f : il.uw ? 0x0d5c8f : il.death ? 0x5e5873 : il.cursed ? 0x6f8a7e : il.frozen ? 0xbfdcf0 : il.forgot ? 0x9ec9d6 : il.raidIsl ? 0x6a5a86 : il.creepy ? 0x4a3b5c : il.turtle ? 0x80deea : il.holyTree ? 0xb3e5fc : il.hydra ? 0x81d4fa : il.billion ? 0x90caf9 : il.volc || il.hot ? 0xd9a08a : il.upper ? 0x7986cb : il.mid ? 0xa8dcff : il.sky ? 0xc6ecff : 0x8fd3ff; scene.background.set(sky); scene.fog.color.set(sky);   // Death Island has a dark, gloomy sky
+  const sky = il.trial ? (trial && trial.kind === 'kuro' ? 0xffe0b2 : 0x2a0a4a) : il.wreck ? 0x08231f : il.uw ? 0x0d5c8f : il.death ? 0x5e5873 : il.cursed ? 0x6f8a7e : il.frozen ? 0xbfdcf0 : il.forgot ? 0x9ec9d6 : il.raidIsl ? 0x6a5a86 : il.treat ? 0xffc8e6 : il.creepy ? 0x4a3b5c : il.turtle ? 0x80deea : il.holyTree ? 0xb3e5fc : il.hydra ? 0x81d4fa : il.billion ? 0x90caf9 : il.volc || il.hot ? 0xd9a08a : il.upper ? 0x7986cb : il.mid ? 0xa8dcff : il.sky ? 0xc6ecff : 0x8fd3ff; scene.background.set(sky); scene.fog.color.set(sky);   // Death Island has a dark, gloomy sky
 
   // shallow water, foam, beach, grass
   g.add(flatShapeMesh(1.16, 0x4fc3f7, -5.5, { transparent: true, opacity: 0.55 }));
@@ -2448,6 +2606,10 @@ function buildIsland3D() {
       g.add(instanced(new THREE.ConeGeometry(w, h, 7).translate(0, y, 0), flatMat(c), D, (d, t) => { d.position.set(t.x, 2, t.y); d.scale.setScalar(t.s); d.rotation.y = t.rot; })));
     [[22, 12, 50], [15, 10, 74], [9, 9, 92]].forEach(([w, h, y]) =>        // snow on top of each layer
       g.add(instanced(new THREE.ConeGeometry(w, h, 7).translate(0, y, 0), flatMat(0xffffff), D, (d, t) => { d.position.set(t.x, 2, t.y); d.scale.setScalar(t.s); d.rotation.y = t.rot; })));
+  } else if (il.treat) {            // Sea of Treats: giant lollipop trees in every color
+    g.add(instanced(new THREE.CylinderGeometry(2, 2, 60, 6).translate(0, 30, 0), flatMat(0xfafafa), D, (d, t) => { d.position.set(t.x, 2, t.y); d.scale.setScalar(t.s); }));
+    CANDY_COLS.forEach((col, k) => { const part = D.filter((_, i) => i % 5 === k); if (part.length) g.add(instanced(new THREE.CylinderGeometry(18, 18, 5, 18).rotateX(Math.PI / 2).translate(0, 64, 0), candyMat(col), part, (d, t) => { d.position.set(t.x, 2, t.y); d.rotation.y = t.rot; d.scale.setScalar(t.s); })); });
+    g.add(instanced(new THREE.TorusGeometry(9, 2, 5, 14).translate(0, 64, 2.6), flatMat(0xffffff), D, (d, t) => { d.position.set(t.x, 2, t.y); d.rotation.y = t.rot; d.scale.setScalar(t.s); }));
   } else if (il.hot || il.cursed || il.creepy) {              // burnt black trees with glowing embers
     g.add(instanced(new THREE.CylinderGeometry(3, 6, 50, 5).translate(0, 25, 0), flatMat(0x212121), D, (d, t) => { d.position.set(t.x, 2, t.y); d.rotation.set(0.15, t.rot, 0.1); d.scale.setScalar(t.s); }));
     g.add(instanced(new THREE.CylinderGeometry(1.5, 2.5, 26, 4).translate(0, 13, 0), flatMat(0x3e2723), D, (d, t) => { d.position.set(t.x, 30 * t.s, t.y); d.rotation.set(0, t.rot, 0.9); d.scale.setScalar(t.s); }));
@@ -2509,7 +2671,7 @@ function buildIsland3D() {
   // boss arena ring
   arenaRing = new THREE.Mesh(new THREE.RingGeometry(160, 170, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffd54f, transparent: true, opacity: 0.5 }));
   const bh = bossHome(); arenaRing.position.set(bh.x, 3 + platH(bh.x, bh.y), bh.y); g.add(arenaRing); arenaRing.visible = !!il.boss;
-  const AREA3D = { citadel: citadel3D, bastion: bastion3D, turtle: turtle3D, holy: holy3D, hydra: hydra3D, billion: billion3D, raid2: raidIsland3D, forgot: forgotten3D, frozen: frozenCastle3D, cursed: cursedShip3D, hotside: hotSide3D, coldhot: coldHot3D, frostmtn: frostMtn3D, wreck: wreck3D, lime: lime3D, trial: trial3D, gem: gem3D, prophet: prophet3D, well: well3D, storm: storm3D, heaven: heaven3D, reef: reef3D, lava: lava3D, roman: roman3D, prison: prison3D, cloud: cloud3D, barracks: barracks3D, fortress: fortress3D, skullrock: skullRock3D, sandcamp: sandCamp3D, fort: fort3D, oasis: oasis3D, hideout: hideout3D, valley: valley3D, icepeak: icePeak3D, camp: crabCamp3D, town: town3D, lair: kingLair3D, bigtown: bigTown3D, factory: factory3D, lab: lab3D, kitchen: kitchen3D };
+  const AREA3D = { treat: treat3D, citadel: citadel3D, bastion: bastion3D, turtle: turtle3D, holy: holy3D, hydra: hydra3D, billion: billion3D, raid2: raidIsland3D, forgot: forgotten3D, frozen: frozenCastle3D, cursed: cursedShip3D, hotside: hotSide3D, coldhot: coldHot3D, frostmtn: frostMtn3D, wreck: wreck3D, lime: lime3D, trial: trial3D, gem: gem3D, prophet: prophet3D, well: well3D, storm: storm3D, heaven: heaven3D, reef: reef3D, lava: lava3D, roman: roman3D, prison: prison3D, cloud: cloud3D, barracks: barracks3D, fortress: fortress3D, skullrock: skullRock3D, sandcamp: sandCamp3D, fort: fort3D, oasis: oasis3D, hideout: hideout3D, valley: valley3D, icepeak: icePeak3D, camp: crabCamp3D, town: town3D, lair: kingLair3D, bigtown: bigTown3D, factory: factory3D, lab: lab3D, kitchen: kitchen3D };
   for (const a of il.areas || []) g.add(AREA3D[a.look](a));
   for (const l of il.ladders || []) g.add(ladder3D(l));
   for (const h of il.houses) g.add(house3D(h));
@@ -2529,6 +2691,8 @@ function buildIsland3D() {
   fddIsland(g);
   bastionNpcs(g);
   if (dealerPos()) { const dp = dealerPos(), m = dealer3D(isl().swordDealer.side); m.position.set(dp.x, 2 + groundAt(dp.x, dp.y), dp.y); m.rotation.y = dp.rot; g.add(m); }   // the Sword Dealer's stall
+  mirrorMesh = null; if (mirrorPos()) { const mp = mirrorPos(); mirrorMesh = mirror3D(); mirrorMesh.position.set(mp.x, 2 + groundAt(mp.x, mp.y), mp.y); mirrorMesh.rotation.y = mp.rot; g.add(mirrorMesh); }   // the magic mirror (Sea of Treats)
+  grannyMesh = null; if (grannyPos()) { const gp = grannyPos(); grannyMesh = granny3D(); grannyMesh.position.set(gp.x, 3.5, gp.y); grannyMesh.rotation.y = gp.rot; g.add(grannyMesh); }   // Granny Gumdrop
   guitaristMesh = null; if (ghostPos()) { const gp = ghostPos(); guitaristMesh = ghost3D(); guitaristMesh.position.set(gp.x, 2, gp.y); guitaristMesh.rotation.y = gp.rot; g.add(guitaristMesh); }   // the Ghost Guitarist   // the teachers of Bastion on the Sea   // El Rodaniel's hiding spot in the Haunted Shipwreck   // El Rodaniel at the Cursed Docks
   osahi2Mesh = null; if (osahi2Pos()) { const op = osahi2Pos(); osahi2Mesh = osahi3D(); osahi2Mesh.position.set(op.x, 2, op.y); osahi2Mesh.rotation.y = op.rot + Math.PI; g.add(osahi2Mesh); }   // Osahi, back again on the Hot Side
   osahiMesh = null; if (osahiPos() && !save.osahiRan) { const op = osahiPos(); osahiMesh = osahi3D(); osahiMesh.position.set(op.x, 2, op.y); osahiMesh.rotation.y = op.rot + Math.PI; g.add(osahiMesh); }   // Osahi (until he runs away)
@@ -4422,6 +4586,10 @@ function buildEnemy(type) {
     hydraMesh(type, r, g, parts);
   } else if (['kuroBoard', 'kuroNinja', 'kuroDummy', 'shadowClone', 'dragonSpirit', 'kuroMaster', 'kuroBoss', 'rodanielBoss'].includes(type)) {
     kuroMesh(type, r, g, parts);
+  } else if (SEA_TYPES.includes(type)) {
+    seaMesh(type, r, g, parts);
+  } else if (TREAT_TYPES.includes(type)) {
+    treatMesh(type, r, g, parts);
   } else if (['rebornSkeleton', 'livingZombie', 'demonicSoul', 'possessedMummy', 'skrillSkeleton', 'soulReaper'].includes(type)) {
     citadelMesh(type, r, g, parts);
   } else if (['fishymanRaider', 'fishymanCaptain', 'forestPirate', 'captainElephant', 'junglePirate', 'musketeerPirate', 'beautifulPirate'].includes(type)) {
@@ -5042,7 +5210,7 @@ function buildEnemy(type) {
     parts.armR = addTo(g, new THREE.CapsuleGeometry(r * 0.3, r * 1.0, 3, 8), body, r * 1.1, r * 1.0, r * 0.1);
     if (king) addTo(g, new THREE.CylinderGeometry(r * 0.4, r * 0.45, r * 0.35, 6, 1, true), M(0xffd54f), 0, r * 2.5, r * 0.1).material.side = THREE.DoubleSide;
   }
-  if (ENEMY[type].boss || ENEMY[type].mini) {
+  if ((ENEMY[type].boss || ENEMY[type].mini) && !ENEMY[type].sea) {   // (no glow bubble on sea monsters)
     parts.aura = new THREE.Mesh(new THREE.SphereGeometry(r * 1.7, 16, 12), new THREE.MeshBasicMaterial({ color: type === 'beautifulPirate' ? 0xff4081 : type === 'pdsAdmiral' ? 0x2962ff : type === 'islandEmpress' ? 0xff80ab : type === 'stone' ? 0xffd600 : type === 'ripCinqrat' ? 0xff4081 : type === 'tideKeeper' ? 0x18ffff : type === 'iceAdmiral' ? 0x40c4ff : type === 'darkbeard' ? 0x7c4dff : type === 'cursedCaptain' || type === 'capCursebeard' ? 0x76ff03 : type === 'magmaSage' ? 0xff6d00 : type === 'smokeAdmiral' ? 0xbdbdbd : type === 'frostMonarch' ? 0x80d8ff : type === 'mrUndead' ? 0x00e676 : type === 'fajita' ? 0xc6ff00 : type === 'jimothy' ? 0x76ff03 : type === 'gemLord' ? 0xe040fb : type === 'aeon' ? 0xb388ff : type === 'vesselCreator' ? 0x1de9b6 : type === 'enru' ? 0xffeb3b : type === 'wsker' ? 0x40c4ff : type === 'crabKing' ? 0xff5252 : type === 'chef' ? 0xff9100 : type === 'yeti' ? 0x40c4ff : type === 'crocodile' ? 0x76ff03 : type === 'sentation' ? 0xd500f9 : type === 'headOfDeport' ? 0xffd54f : type === 'skyMonarch' ? 0xfff59d : type === 'flamingo' ? 0xff4081 : type === 'champion' ? 0xffd54f : type === 'magmaGeneral' ? 0xff3d00 : type === 'keeper' ? 0x536dfe : type === 'chiefKeeper' ? 0xffd54f : 0x7c4dff, transparent: true, opacity: 0.18, depthWrite: false }));
     parts.aura.position.y = r; g.add(parts.aura);
   }
@@ -5227,6 +5395,7 @@ function sync3D() {
     const hop = e.moving ? Math.abs(Math.sin(e.walk)) * r * 0.25 : Math.sin(clock * (e.aggro ? 8 : 3) + e.x) * r * 0.05;
     const lk = e.lunge > 0 ? Math.sin((1 - e.lunge / 0.2) * Math.PI) * 10 : 0;
     m.position.set(e.x + Math.sin(e.dir) * lk, 2 + hop + (e.lift || 0) + platH(e.x, e.y), e.y + Math.cos(e.dir) * lk);
+    if (e.def.sea) seaVisual(e, m);
     if (e.type === 'ripCinqrat') ripVisual(e);
     if (e.type === 'stone') stoneVisual(e);
     if (e.type === 'islandEmpress') empressVisual(e);
@@ -5364,7 +5533,7 @@ function drawHUD() {
   ISLANDS.forEach((il2, j) => {                 // names over the far-away islands
     if (j === save.island || seaOf(j) !== seaOf(save.island) || isl().uw || isl().mid || il2.upper) return;
     const c = islandCenter(j), d = dist(player, c), q = d < 14000 && proj(c.x, c.y, il2.mid ? MID_UP + 120 : 420);
-    if (q) label(`${il2.uw ? '🌀' : il2.mid ? '☁️' : '🏝️'} ${il2.name}${save.level < il2.levelToGo ? ` · 🔒 Lv ${il2.levelToGo}` : ''}`, q.x, q.y, 18, '#ffffff', 900, 4);
+    if (q) label(`${il2.uw ? '🌀' : il2.mid ? '☁️' : il2.mirrorOnly ? '🪞' : '🏝️'} ${il2.name}${save.level < il2.levelToGo ? ` · 🔒 Lv ${il2.levelToGo}` : ''}`, q.x, q.y, 18, '#ffffff', 900, 4);
   });
   { const gp = gunShopPos();
     if (gp) { const d = dist(player, gp), q = d < 1500 && proj(gp.x, gp.y, 110 + gp.h);
@@ -5383,7 +5552,7 @@ function drawHUD() {
   if (npc2Pos()) { const np = npc2Pos(), d = dist(player, np), q = d < 1200 && proj(np.x, np.y, 66);
     if (q) { const st = npcState(2), hop = Math.abs(Math.sin(clock * 4)) * 5; if (st === 'new') label('!', q.x, q.y - 22 - hop, 30, '#ffd54f', 900, 5); else if (st === 'busy') label('?', q.x, q.y - 22, 24, '#cfd8dc', 900, 4);
       label(npc2Name(), q.x, q.y, 13, '#ffe082', 800, 3); if (d < 90 && $('talk').hidden) label('Press E to talk', q.x, q.y + 18, 14, '#ffffff', 800, 4); } }
-  bastionLabels(); dealerLabel(); ghostLabel(); reaperLabel();
+  bastionLabels(); dealerLabel(); ghostLabel(); reaperLabel(); mirrorLabel(); grannyLabel();
   { const op = piriPos(); if (op) { const d = dist(player, op), q = d < 1400 && proj(op.x, op.y, 90);
     if (q) { label('🌌 Pirishima the Reformed', q.x, q.y, 15, '#b388ff', 900, 4); if (d < 80 && $('shop').hidden) label('Press E to talk', q.x, q.y + 18, 14, '#ffffff', 800, 4); } } }
   { const op = rodaPos(); if (op && !fddGone()) { const d = dist(player, op), q = d < 1400 && proj(op.x, op.y, 90);
@@ -5500,7 +5669,7 @@ window.addEventListener('keydown', e => {
   if (k === 'e') {
     if (player.boat) leaveShip();
     else if (nearShip()) boardShip();
-    else if (!openChest() && !openLift() && !openShop() && !openNaka() && !openOsahi() && !openOsahi2() && !openFddHide() && !openRoda() && !openPiri() && !openFishy() && !openUxon() && !openBarista() && !openHk() && !summonDarkbeard() && !openBastion() && !openDealer() && !openGhost() && !summonReaper() && !openStyleShop() && !openGunShop() && !openShipShop() && !openTeacher()) talk();
+    else if (!openChest() && !openLift() && !openShop() && !openNaka() && !openOsahi() && !openOsahi2() && !openFddHide() && !openRoda() && !openPiri() && !openFishy() && !openUxon() && !openBarista() && !openHk() && !summonDarkbeard() && !openBastion() && !openDealer() && !openGhost() && !summonReaper() && !openMirror() && !openGranny() && !openStyleShop() && !openGunShop() && !openShipShop() && !openTeacher()) talk();
   }
   if (['z', 'x', 'c', 'v', 'y'].includes(k) && !e.repeat) {
     if (save.equipped === 'power') usePower(k);
@@ -5591,6 +5760,14 @@ const ITEMS = {
   skrillCrown:  { name: "Skrill Skeleton's Crown", icon: '👑', type: 'trophy', desc: "Skrill Skeleton's golden crown. Proof that you beat the king of the Creepy Citadel!" },
   skullGuitar:  { name: 'Skull Guitar',   icon: '🎸', type: 'weapon', gun: 'diablo', dmg: 40, reach: 0, range: 760, cd: 0.5, desc: 'A black guitar with a skull on it, from the Ghost Guitarist in the Creepy Citadel. It is a GUN: play it and a glowing teal music note flies out. Where it lands, EL DIABLO happens: a teal laser beam comes down from heaven and hits everyone around!' },
   hallowScythe: { name: 'Hallow Scythe',  icon: '💀', type: 'weapon', dmg: 420, reach: 70, cd: 0.3, hallow: true, desc: "The Soul Reaper's giant scythe with a glowing teal blade. It swings super wide, and every swing sends a ghostly wave flying forward that STEALS SOULS and heals you. Dropped by the Soul Reaper (raid boss)." },
+  sweetsCrown:  { name: "Sweets Queen's Crown", icon: '👑', type: 'trophy', desc: "The Sweets Queen's golden crown, with a cherry on top. Proof that you beat the queen of Ice Cream Island!" },
+  mamaBow:      { name: "Big Mama's Bow", icon: '🎀', type: 'trophy', desc: "Big Mama Candy's giant pink bow. Proof that you beat her in Choco Land!" },
+  gingerCookie: { name: 'Giant Gingerbread Cookie', icon: '🍪', type: 'trophy', desc: 'A piece of the Gingerbread Giant! Dropped by the Gingerbread Giant raid boss in Candy Cane Land. (What it does: the designer will decide!)' },
+  abyssTooth:   { name: 'Abyss Tooth',  icon: '🦷', type: 'item', desc: 'A huge dark tooth from an Abyss Shark, out in the deep Third Sea.' },
+  goldenEgg:    { name: 'Golden Egg',   icon: '🥚', type: 'item', color: '#ffd54f', desc: 'A shiny golden egg laid by a Gilded Chark (a golden chicken shark!). What could be inside?' },
+  oceanHeartL:  { name: 'Ocean Heart (left side)',  icon: '💙', type: 'item', color: '#2962ff', desc: 'The left half of the Ocean Heart. Dropped by CHARYBDIS (danger 5+). Get the right half from Genesius to join them!' },
+  oceanHeartR:  { name: 'Ocean Heart (right side)', icon: '💚', type: 'item', color: '#00bfa5', desc: 'The right half of the Ocean Heart. Dropped by GENESIUS (danger 5+). Get the left half from Charybdis to join them!' },
+  caspianHeart: { name: 'Caspian Heart', icon: '💎', type: 'item', color: '#18ffff', desc: 'A SUPER RARE heart made from the two halves of the Ocean Heart. It glows like the deep sea. (What it is used for: coming later!)' },
   dualKatana:  { name: 'Dual Katana',      icon: '⚔️', type: 'weapon', dmg: 2.4, reach: 22, cd: 0.3, twin: true, desc: 'TWO katanas, one in each hand! Every swing hits twice. Sold by the Sword Dealer of the West in Big Town.' },
   mace:        { name: 'Mace',             icon: '🔨', type: 'weapon', dmg: 3.6, reach: 22, cd: 0.55, slam: true, desc: 'A heavy iron ball covered in spikes! Every hit SLAMS the ground. Sold by the Sword Dealer of the West in Big Town.' },
   bombomclad:  { name: 'Bombomclad',       icon: '💣', type: 'weapon', dmg: 4.4, reach: 24, cd: 0.5, bomb: true, desc: 'A big wooden club covered in little bombs! Every hit makes an EXPLOSION that hurts everyone close by. Sold by the Sword Dealer of the East on Frost Island.' },
@@ -5831,6 +6008,8 @@ const ITEMS = {
 const CHEST_LOOT = [['commonScroll', 0.60], ['rareScroll', 0.25], ['legendaryScroll', 0.12], ['mythicalScroll', 0.03]];
 // what each enemy can drop: [item, chance from 0 to 1]
 const DROPS = {
+  abyssShark: [['abyssTooth', 0.35]], gildedChark: [['goldenEgg', 0.35]],
+  sweetsQueen: [['sweetsCrown', 1]], bigMamaCandy: [['mamaBow', 1]],
   rebornSkeleton: [['rebornBone', 0.4]], livingZombie: [['zombieTooth', 0.4]], demonicSoul: [['demonHorn', 0.4]], possessedMummy: [['mummyWrap', 0.4]], skrillSkeleton: [['skrillCrown', 1]],
   crab: [['crabClaw', 0.3]], monkey: [['banana', 0.35]], gorilla: [['gorillaFur', 0.3]],
   lavaBandit: [['lavaRock', 0.3], ['magmaDagger', 0.08]], lavaSpy: [['lavaRock', 0.45], ['spyKnife', 0.06]], magmaGeneral: [['magmaBadge', 1], ['magmaSword', 0.5]],
@@ -6486,6 +6665,7 @@ $('shop').addEventListener('click', e => {
   const bb = e.target.closest('[data-bastion]'); if (bb) { bastionBuy(bb.dataset.bastion); return; }
   const db = e.target.closest('[data-dealer]'); if (db) { buyDealer(db.dataset.dealer); return; }
   if (e.target.closest('[data-ghost-buy]')) { buyGuitar(); return; }
+  { const b = e.target.closest('[data-mirror-go]'); if (b) { mirrorGo(+b.dataset.mirrorGo); return; } }
   if (e.target.closest('[data-osahi-pay]')) { payOsahi(); return; }
   if (e.target.closest('[data-osahi-learn]')) { learnSuper(); return; }
   if (e.target.closest('[data-piri-learn]')) { learnUniverse(); return; }
@@ -8203,10 +8383,11 @@ function rodaBeaten(e) {            // he turns back to normal
 // ---- falling things (fire for the Dragon Spirit and Fire Rain, dark fists for El Rodaniel) ----
 let fallers = [];
 function fallHit(x, y, kind, dmg, delay = 0) {
-  const gh = groundAt(x, y), col = kind === 'fist' ? 0xd500f9 : kind === 'soul' ? 0x1de9b6 : kind === 'bone' ? 0xe1bee7 : 0xff6d00;
+  const gh = groundAt(x, y), col = TREAT_FALL[kind] ? TREAT_FALL[kind].col : kind === 'fist' ? 0xd500f9 : kind === 'soul' ? 0x1de9b6 : kind === 'bone' ? 0xe1bee7 : 0xff6d00;
   const warn = new THREE.Mesh(new THREE.RingGeometry(46, 56, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.85, depthWrite: false })); warn.position.set(x, gh + 4, y); scene.add(warn);
   let m; if (kind === 'fist') { m = new THREE.Group(); addTo(m, new THREE.BoxGeometry(44, 36, 44), flatMat(0x212121), 0, 0, 0); for (let i = 0; i < 4; i++) addTo(m, new THREE.BoxGeometry(9, 12, 12), flatMat(0x4a148c), -15 + i * 10, -20, 18); addTo(m, new THREE.SphereGeometry(30, 10, 8), new THREE.MeshBasicMaterial({ color: 0xd500f9, transparent: true, opacity: 0.3, depthWrite: false }), 0, 0, 0); }
   else if (kind === 'bone' || kind === 'soul') m = fallBone(kind);
+  else if (TREAT_FALL[kind]) m = treatFall(kind);
   else { m = new THREE.Group(); addTo(m, new THREE.SphereGeometry(20, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffd54f }), 0, 0, 0); addTo(m, new THREE.ConeGeometry(18, 60, 8), new THREE.MeshBasicMaterial({ color: 0xff3d00, transparent: true, opacity: 0.8 }), 0, 34, 0); }
   m.visible = false; scene.add(m); fallers.push({ x, y, gh, warn, m, t: -delay, dmg, kind });
 }
@@ -8214,7 +8395,7 @@ function fallTick(dt) {
   for (const o of fallers) {
     o.t += dt; if (o.t < 0) continue;
     const k = o.t / 0.9, p = player; o.m.visible = true; o.m.position.set(o.x, o.gh + 420 * Math.max(0, 1 - k) + 20, o.y); o.warn.material.opacity = 0.5 + Math.sin(o.t * 20) * 0.35;
-    if (k >= 1 && !o.done) { o.done = true; burst(o.x, o.y, o.kind === 'soul' ? ['#1de9b6', '#ffffff', '#004d40'] : o.kind === 'bone' ? ['#ffffff', '#e1bee7', '#9e9e9e'] : o.kind === 'fist' ? ['#d500f9', '#212121', '#ffffff'] : ['#ff6d00', '#ffd54f', '#ff3d00'], 18, 200, o.gh + 10); ring(o.x, o.y, 56, o.kind === 'soul' ? '#1de9b6' : o.kind === 'bone' ? '#e1bee7' : o.kind === 'fist' ? '#d500f9' : '#ff6d00', 0.4);
+    if (k >= 1 && !o.done) { o.done = true; burst(o.x, o.y, TREAT_FALL[o.kind] ? TREAT_FALL[o.kind].burst : o.kind === 'soul' ? ['#1de9b6', '#ffffff', '#004d40'] : o.kind === 'bone' ? ['#ffffff', '#e1bee7', '#9e9e9e'] : o.kind === 'fist' ? ['#d500f9', '#212121', '#ffffff'] : ['#ff6d00', '#ffd54f', '#ff3d00'], 18, 200, o.gh + 10); ring(o.x, o.y, 56, o.kind === 'soul' ? '#1de9b6' : o.kind === 'bone' ? '#e1bee7' : o.kind === 'fist' ? '#d500f9' : '#ff6d00', 0.4);
       if (Math.hypot(p.x - o.x, p.y - o.y) < 56 + p.r && Math.abs(p.h - o.gh) < 60 && !(p.god > 0)) { p.hp -= o.dmg; p.hurt = 0.3; floatText(`-${o.dmg}`, p.x, p.y, '#ff8a80', 50); } }
     if (o.t > 1.3) { scene.remove(o.warn); scene.remove(o.m); o.gone = true; }
   }
@@ -8619,8 +8800,12 @@ function memeMove(k, p, fx, fy) {
 }
 const PORTAL_COLORS = ['#7c4dff', '#00e5ff', '#e040fb', '#ffffff'];
 function tpList(special, sea = 1) {
-  return ISLANDS.map((il, j) => !il.special === !special && seaOf(j) === sea ? `<div class="item"><div class="ic">${il.special ? (il.icon || '💀') : '🏝️'}</div><div class="info"><b>${j + 1}. ${il.name}</b><div class="mvs">Level ${il.levelToGo}+</div></div>` +
-    (j === save.island ? '<button disabled>📍 Here</button>' : `<button data-tp="${j}">🌀 Go!</button>`) + '</div>' : '').join('');
+  // the designer's rule: you can't teleport to each sweet island, only to the SEA OF TREATS (you land on Butter Island and use the magic mirrors from there)
+  return ISLANDS.map((il, j) => {
+    if (il.special ? !special : special) return ''; if (seaOf(j) !== sea || il.mirrorOnly) return '';
+    const sweet = il.treat, here = sweet ? !!isl().treat : j === save.island;
+    return `<div class="item"><div class="ic">${il.special ? (il.icon || '💀') : sweet ? '🍬' : '🏝️'}</div><div class="info"><b>${j + 1}. ${sweet ? 'Sea of Treats' : il.name}</b><div class="mvs">Level ${il.levelToGo}+${sweet ? ' · lands on Butter Island' : ''}</div></div>` +
+      (here ? '<button disabled>📍 Here</button>' : `<button data-tp="${j}">🌀 Go!</button>`) + '</div>'; }).join('');
 }
 function portalMesh(r) {           // a glowing ring with a swirly dark middle
   const g = new THREE.Group();
@@ -10853,13 +11038,15 @@ function shipSpotOk(x, y, dir) {
 }
 // out on the open sea (by ship or riding your power): you can't get close to a locked island, or go too far out
 function seaBlock(x, y) {
+  for (let j = 0; j < ISLANDS.length; j++)   // the Sea of Treats: only Butter Island has a beach you can land on. The others are behind a sugar-glass wall
+    if (ISLANDS[j].mirrorOnly && j !== save.island && seaOf(j) === seaOf(save.island) && islandNd(j, x, y) < 1.6) return `🪞 ${ISLANDS[j].name} has a sugar-glass wall all around it! Go through the magic mirror on Butter Island.`;
   for (let j = 0; j < ISLANDS.length; j++)
     if (seaOf(j) === seaOf(save.island) && !ISLANDS[j].mid && save.level < ISLANDS[j].levelToGo && islandNd(j, x, y) < 1.9) return `🔒 ${ISLANDS[j].name} needs level ${ISLANDS[j].levelToGo}. Come back when you're stronger!`;
   return '';
 }
 // can you arrive at island j from here? Underwater City has no land on top: you only go there by sailing INTO its whirlpool
 const WHIRL_R = 230;
-const canArrive = (j, x, y, here) => j !== save.island && seaOf(j) === seaOf(save.island) && !ISLANDS[j].mid && !isl().mid && save.level >= ISLANDS[j].levelToGo && (ISLANDS[j].uw ? Math.hypot(x - islandCenter(j).x, y - islandCenter(j).y) < WHIRL_R : islandNd(j, x, y) < here);
+const canArrive = (j, x, y, here) => j !== save.island && seaOf(j) === seaOf(save.island) && !ISLANDS[j].mid && !ISLANDS[j].mirrorOnly && !isl().mid && save.level >= ISLANDS[j].levelToGo && (ISLANDS[j].uw ? Math.hypot(x - islandCenter(j).x, y - islandCenter(j).y) < WHIRL_R : islandNd(j, x, y) < here);
 // riding your power (flying, Slime Tide, Wax Cycle, Flying Kick) over the sea: reached another island?
 function powerTravelCheck() {
   const p = player; if (p.boat || !(p.flying || p.surf || iceWalker() || p.swimming)) return;   // (you can SWIM to the next island too)
@@ -10891,7 +11078,10 @@ function arriveAt(j) {             // switch which island is loaded, but keep th
   const dx = CX - ox + WORLD_POS[old].x - WORLD_POS[j].x, dy = CY - oy + WORLD_POS[old].y - WORLD_POS[j].y;
   const o = player, keep = { hp: o.hp, camBefore: o.camBefore, boat: o.boat, flying: o.flying, surf: o.surf, h: o.h, dir: o.dir, x: o.x + dx, y: o.y + dy };
   const yaw = camState.yaw, cam = camState.dist;
+  const seaMobs = enemies.filter(e => e.def.sea && !e.dead);   // sea monsters chasing you come along (they live in the sea, not on an island)
+  for (const e of seaMobs) { removeEnemyMesh(e); if (e.dive) { scene.remove(e.dive.warn); e.dive = null; e.hidden = false; } }
   setupIsland(true);
+  for (const e of seaMobs) { e.x += dx; e.y += dy; e.wx += dx; e.wy += dy; enemies.push(e); }
   if (ship) { ship.x += dx; ship.y += dy; }
   Object.assign(player, keep); camState.yaw = yaw; camState.dist = cam; updateCamera(0, true);
   toast(keep.boat ? `🏝️ Land ho! ${isl().name}! Sail to the dock to get off.` : `🏝️ ${isl().name}! Land on the beach.`, '#80d8ff', 4);
@@ -13818,6 +14008,7 @@ function guideTarget() {             // where the arrow points, and a little hin
   if (seaOf(j) !== seaOf(save.island) || here.trial) return { hint: `${T.name} is in the ${['', 'First', 'Second', 'Third'][seaOf(j)] || 'First'} Sea` };
   if (T.upper) { if (here.mid) return Object.assign(padPos(), { hint: 'Step on the blue Teleport Pad!' }); if (here.sky) return { hint: 'Fly UP through the clouds!' }; return Object.assign(islandCenter(lower), { hint: 'Sail to the Lower Skylands, then fly up!' }); }
   if (T.mid) { if (here.sky) return { hint: 'Fly UP through the clouds!' }; return Object.assign(islandCenter(lower), { hint: 'Sail to the Lower Skylands, then fly up!' }); }
+  if (T.mirrorOnly) { if (here.treat) return Object.assign(mirrorPos(), { hint: 'Step through the magic mirror!' }); return Object.assign(islandCenter(ISLANDS.findIndex(il => il.treat && !il.mirrorOnly)), { hint: 'Sail to Butter Island, then use the magic mirror!' }); }
   if (here.mid) return { hint: 'Jump off the cloud to go back down!' };
   if (here.uw) return { hint: 'Take the Bubble Lift back up to the sea!' };
   return Object.assign(islandCenter(j), { hint: T.uw ? 'Sail into its whirlpool!' : 'Get on your ship and sail there!' });
@@ -14692,7 +14883,7 @@ function ghostLabel() {
 }
 function openGhost() {
   const gp = ghostPos(); if (!gp || sailing || dist(player, gp) > 90) return false;
-  if (save.level < GUITAR_LEVEL) { showTalk('👻 The Ghost Guitarist', 'What a lovely day today, right? 🎶', [['OK', closeTalk]]); return true; }   // the designer's rule: below level 2000 he only talks about the weather
+  if (save.level < GUITAR_LEVEL) { talkAt = gp; showTalk('👻 The Ghost Guitarist', 'What a lovely day today, right? 🎶', [['OK', closeTalk]]); return true; }   // the designer's rule: below level 2000 he only talks about the weather
   shopMode = 'ghost'; closeTalk(); $('inv').hidden = true; $('shop').hidden = false; renderGhost(); return true;
 }
 const GUITAR_LEVEL = 2000, GUITAR_PRICE = 25000000;
@@ -14734,6 +14925,517 @@ function reaperLabel() {
   const ap = reaperAltarPos(); if (!ap) return;
   const d = dist(player, ap), q = d < 1400 && proj(ap.x, ap.y, 80);
   if (q && d < 110 && $('shop').hidden) label('☠️ Press E to wake the Soul Reaper (needs a 🏆 Chalice of Darkness)', q.x, q.y + 18, 13, '#64ffda', 800, 4);   // (the altar's name already floats above it)
+}
+// ================= 🍬 THE SEA OF TREATS: 5 sweet islands joined by MAGIC MIRRORS (the designer's design: the islands, the mirrors, the enemies, the levels and the raid NPC;
+// Tim drew the places and the monsters and made up the boss attacks) =================
+const candyMat = c => flatMat(c, { roughness: 0.5 });
+const CANDY_COLS = [0xff5252, 0xffeb3b, 0x69f0ae, 0x40c4ff, 0xe040fb];
+function sprinkles(g, x, y, z, r, n = 14) {   // little colored sprinkles all over a scoop
+  const cols = [0xff1744, 0x2979ff, 0x00e676, 0xffea00, 0xffffff];
+  for (let k = 0; k < n; k++) { const u = rand(0, Math.PI * 2), v = rand(0.1, 1.3);
+    addTo(g, new THREE.BoxGeometry(r * 0.06, r * 0.18, r * 0.06), flatMat(cols[k % 5]), x + Math.cos(u) * Math.sin(v) * r, y + Math.cos(v) * r, z + Math.sin(u) * Math.sin(v) * r).rotation.set(rand(0, 3), rand(0, 3), 0); }
+}
+function candyCane(g, x, z, h, s = 1) {      // a red-and-white striped candy cane stuck in the ground, with a hook on top
+  const red = candyMat(0xe53935), white = candyMat(0xfafafa), n = Math.max(2, Math.round(h / (10 * s)));
+  for (let k = 0; k < n; k++) addTo(g, new THREE.CylinderGeometry(4 * s, 4 * s, h / n, 8), k % 2 ? red : white, x, h / n * (k + 0.5), z);
+  addTo(g, new THREE.TorusGeometry(10 * s, 4 * s, 6, 12, Math.PI), red, x + 10 * s, h, z);
+}
+function lollipop(g, x, z, h, col) {          // a giant lollipop: a white stick, a round candy and a white swirl
+  addTo(g, new THREE.CylinderGeometry(2.5, 2.5, h, 6), flatMat(0xfafafa), x, h / 2, z);
+  addTo(g, new THREE.CylinderGeometry(h * 0.28, h * 0.28, 6, 20).rotateX(Math.PI / 2), candyMat(col), x, h, z);
+  addTo(g, new THREE.TorusGeometry(h * 0.15, 2.4, 6, 16), flatMat(0xffffff), x, h, z + 3.5);
+}
+function treat3D(a) {               // the places on the 5 sweet islands
+  const g = new THREE.Group(), c = areaPos(a), R = a.r; g.position.set(c.x, 2, c.y);
+  const floor = col => addTo(g, new THREE.CylinderGeometry(R * 0.85, R * 0.85, 3, 40), flatMat(col), 0, 1.5, 0);
+  const around = (n, d, fn) => { for (let i = 0; i < n; i++) { const an = i / n * Math.PI * 2; fn(Math.cos(an) * d, Math.sin(an) * d, i, an); } };
+  const glow = col => new THREE.MeshBasicMaterial({ color: col }), s = a.style;
+  if (s === 'farm') {                  // BUTTER FARM: a red barn, a fence and big blocks of butter
+    floor(0x9ccc65);
+    addTo(g, new THREE.BoxGeometry(150, 90, 110), flatMat(0xc62828), -60, 45, -110); addTo(g, new THREE.ConeGeometry(110, 60, 4), flatMat(0x6d4c41), -60, 120, -110).rotation.y = Math.PI / 4;
+    addTo(g, new THREE.BoxGeometry(50, 60, 2), flatMat(0xfafafa), -60, 30, -54);
+    for (let i = 0; i < 9; i++) { const x = -90 + (i % 3) * 110, z = 30 + Math.floor(i / 3) * 70; addTo(g, new THREE.BoxGeometry(46, 26, 30), candyMat(0xffe082), x, 13, z); addTo(g, new THREE.BoxGeometry(48, 3, 32), candyMat(0xfff8e1), x, 27, z); }
+    around(36, R * 0.82, (x, z) => addTo(g, new THREE.BoxGeometry(6, 26, 6), flatMat(0xfff3e0), x, 13, z));
+  } else if (s === 'butterPalace') {   // the BUTTER PALACE: a butter-yellow palace with white columns, a butter dome and a red carpet
+    floor(0xfff8e1);
+    addTo(g, new THREE.BoxGeometry(260, 110, 150), candyMat(0xffd54f), 0, 55, -100);
+    addTo(g, new THREE.SphereGeometry(70, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), candyMat(0xffecb3), 0, 110, -100);
+    for (let i = 0; i < 6; i++) addTo(g, new THREE.CylinderGeometry(8, 9, 110, 10), flatMat(0xfafafa), -110 + i * 44, 55, -20);
+    addTo(g, new THREE.BoxGeometry(270, 12, 30), flatMat(0xfafafa), 0, 116, -20);
+    addTo(g, new THREE.BoxGeometry(60, 2, 140), flatMat(0xc62828), 0, 4, 60);
+    addTo(g, new THREE.CylinderGeometry(2, 2, 70, 6), flatMat(0x9e9e9e), 0, 215, -100); addTo(g, new THREE.BoxGeometry(30, 18, 1), candyMat(0xffe082), 15, 240, -100);   // a butter flag
+  } else if (s === 'barracks') {       // SPRINKLE BARRACKS: ice-cream-cone towers with sprinkles, and pink tents
+    floor(0xf8bbd0);
+    around(6, R * 0.62, (x, z, i) => { addTo(g, new THREE.ConeGeometry(26, 110, 10).rotateX(Math.PI), candyMat(0xd7a86e), x, 55, z); addTo(g, new THREE.SphereGeometry(34, 12, 10), candyMat([0xf48fb1, 0xfff59d, 0x80deea][i % 3]), x, 118, z); sprinkles(g, x, 118, z, 34); });
+    for (const [x, z] of [[-70, 0], [70, 0], [0, 80]]) addTo(g, new THREE.ConeGeometry(40, 50, 8), candyMat(0xec407a), x, 25, z);
+  } else if (s === 'freezer') {        // the FREEZER CAVE: a big icy dome with a dark door, icicles and frozen scoops
+    floor(0xb3e5fc);
+    addTo(g, new THREE.SphereGeometry(140, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), flatMat(0x81d4fa), 0, 0, -90); addTo(g, new THREE.BoxGeometry(70, 70, 6), flatMat(0x0d1b2a), 0, 35, 46);
+    around(14, R * 0.7, (x, z, i) => addTo(g, new THREE.ConeGeometry(10 + (i % 3) * 4, 50 + (i % 4) * 20, 5), new THREE.MeshStandardMaterial({ color: 0xe1f5fe, transparent: true, opacity: 0.85, roughness: 0.1 }), x, 25 + (i % 4) * 10, z));
+    for (const [x, z, col] of [[-120, 60, 0xf48fb1], [110, 80, 0xfff59d], [60, -10, 0x80deea], [-90, -20, 0xce93d8]]) addTo(g, new THREE.SphereGeometry(22, 10, 8), candyMat(col), x, 18, z);
+  } else if (s === 'sweetsPalace') {   // the SWEETS PALACE: the Sweets Queen's castle: waffle walls, cone towers and a giant tower of scoops with a cherry on top
+    floor(0xfce4ec);
+    for (let i = 0; i < 24; i++) { const an = i / 24 * Math.PI * 2; if (Math.abs(an - Math.PI / 2) < 0.35) continue; addTo(g, new THREE.BoxGeometry(R * 0.22, 70, 16), candyMat(0xd7a86e), Math.cos(an) * R * 0.8, 35, Math.sin(an) * R * 0.8).rotation.y = -an + Math.PI / 2; }
+    for (let i = 0; i < 4; i++) { const an = i / 4 * Math.PI * 2 + Math.PI / 4, x = Math.cos(an) * R * 0.8, z = Math.sin(an) * R * 0.8; addTo(g, new THREE.ConeGeometry(28, 150, 10).rotateX(Math.PI), candyMat(0xd7a86e), x, 75, z); addTo(g, new THREE.SphereGeometry(36, 12, 10), candyMat([0xf48fb1, 0xfff59d, 0x80deea, 0xce93d8][i]), x, 160, z); }
+    [[90, 0xf8bbd0], [72, 0xfff9c4], [56, 0xb2ebf2], [40, 0xe1bee7]].forEach(([r, col], k) => addTo(g, new THREE.SphereGeometry(r, 16, 12), candyMat(col), 0, 60 + k * 62, -R * 0.3));
+    addTo(g, new THREE.SphereGeometry(14, 10, 8), candyMat(0xd50000), 0, 298, -R * 0.3); sprinkles(g, 0, 60, -R * 0.3, 90, 30);
+  } else if (s === 'gumdrop') {        // GUMDROP GARDEN: giant shiny gumdrops in every color
+    floor(0xc5e1a5);
+    for (let i = 0; i < 16; i++) { const an = i * 2.4, d = 60 + (i * 41) % (R * 0.6), h = 30 + (i % 3) * 14;
+      addTo(g, new THREE.SphereGeometry(h, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: CANDY_COLS[i % 5], roughness: 0.2 }), Math.cos(an) * d, 0, Math.sin(an) * d).scale.y = 1.3; }
+  } else if (s === 'whisk') {          // WHISK YARD: giant whisks stuck in the ground and big bowls of batter
+    floor(0xffe0b2);
+    const steel = flatMat(0xcfd8dc, { metalness: 0.8, roughness: 0.3 });
+    for (const [x, z, t] of [[-120, -60, 0.2], [100, -100, -0.25], [0, 110, 0.1], [140, 70, -0.15]]) { const w = new THREE.Group(); w.position.set(x, 0, z); w.rotation.z = t; g.add(w); addTo(w, new THREE.CylinderGeometry(5, 5, 60, 8), flatMat(0x8d6e63), 0, 110, 0);
+      for (let k = 0; k < 4; k++) { const loop = addTo(w, new THREE.TorusGeometry(26, 2, 6, 20), steel, 0, 55, 0); loop.scale.y = 2; loop.rotation.y = k * Math.PI / 4; } }
+    for (const [x, z] of [[-30, -10], [60, 30]]) { addTo(g, new THREE.SphereGeometry(55, 14, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), flatMat(0x90caf9, { side: THREE.DoubleSide }), x, 55, z); addTo(g, new THREE.CylinderGeometry(50, 50, 2, 20), candyMat(0xfff59d), x, 45, z); }
+  } else if (s === 'ovens') {          // OVEN ROW: big hot ovens with glowing orange windows, and trays of cookies
+    floor(0xbcaaa4);
+    for (let i = 0; i < 5; i++) { const x = -180 + i * 90, z = -80; addTo(g, new THREE.BoxGeometry(70, 80, 60), flatMat(0x546e7a, { metalness: 0.5 }), x, 40, z); addTo(g, new THREE.BoxGeometry(46, 30, 2), glow(0xff6d00), x, 36, z + 31);
+      addTo(g, new THREE.BoxGeometry(50, 4, 6), flatMat(0xcfd8dc), x, 58, z + 32); addTo(g, new THREE.CylinderGeometry(6, 6, 40, 8), flatMat(0x37474f), x + 20, 100, z - 15); }
+    for (let i = 0; i < 6; i++) addTo(g, new THREE.CylinderGeometry(22, 22, 4, 16), candyMat(0xd7a86e), -120 + i * 50, 4, 80);
+  } else if (s === 'sugar') {          // SUGAR KITCHEN: towers of sugar cubes, a long table and a giant rolling pin
+    floor(0xfafafa);
+    for (const [x, z, n] of [[-150, -60, 4], [150, -40, 3], [-120, 100, 2], [130, 110, 5]]) for (let k = 0; k < n; k++) addTo(g, new THREE.BoxGeometry(34, 34, 34), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 }), x + (k % 2) * 6, 17 + k * 34, z).rotation.y = k * 0.3;
+    addTo(g, new THREE.BoxGeometry(220, 8, 70), flatMat(0xa1887f), 0, 44, 0); for (const sx of [-1, 1]) for (const sz of [-1, 1]) addTo(g, new THREE.BoxGeometry(8, 40, 8), flatMat(0x6d4c41), sx * 100, 20, sz * 28);
+    addTo(g, new THREE.CylinderGeometry(12, 12, 140, 12).rotateZ(Math.PI / 2), flatMat(0xffe0b2), 0, 60, 0);
+  } else if (s === 'fudge') {          // FUDGE POOLS: shiny chocolate pools and walls of chocolate bars
+    floor(0x8d6e63);
+    for (const [x, z, r] of [[-90, -40, 70], [100, 40, 60], [-10, 120, 45]]) { addTo(g, new THREE.CylinderGeometry(r, r, 2, 24), flatMat(0x4e342e, { roughness: 0.2 }), x, 3.5, z); addTo(g, new THREE.TorusGeometry(r, 5, 6, 24).rotateX(Math.PI / 2), flatMat(0x3e2723), x, 4, z); }
+    for (let i = 0; i < 8; i++) { const an = i / 8 * Math.PI * 2 + 0.3, b = new THREE.Group(); b.position.set(Math.cos(an) * R * 0.72, 0, Math.sin(an) * R * 0.72); b.rotation.y = -an + Math.PI / 2; g.add(b);
+      for (let k = 0; k < 6; k++) addTo(b, new THREE.BoxGeometry(22, 26, 14), flatMat(0x5d4037), (k % 3 - 1) * 24, 14 + Math.floor(k / 3) * 28, 0); }
+  } else if (s === 'wrapperDojo') {    // the WRAPPER DOJO: a ninja dojo with a shiny candy-wrapper roof and training mats
+    floor(0xd1c4e9);
+    const shiny = col => new THREE.MeshStandardMaterial({ color: col, metalness: 0.7, roughness: 0.25 });
+    addTo(g, new THREE.BoxGeometry(200, 70, 130), flatMat(0x4e342e), 0, 35, -90); addTo(g, new THREE.ConeGeometry(160, 70, 4), shiny(0x7c4dff), 0, 105, -90).rotation.y = Math.PI / 4;
+    for (const sx of [-1, 1]) addTo(g, new THREE.ConeGeometry(30, 50, 6).rotateZ(sx * Math.PI / 2), shiny(0xb388ff), sx * 130, 105, -90);   // the twisty wrapper ends
+    for (let i = 0; i < 6; i++) addTo(g, new THREE.BoxGeometry(26, 4, 26), flatMat(0xd7ccc8), -100 + i * 40, 4, 70);
+  } else if (s === 'cocoaCamp') {      // COCOA CAMP: the bandits' hideout with giant mugs of hot cocoa, marshmallows, tents and a campfire
+    floor(0xa1887f);
+    for (const [x, z, col] of [[-110, -60, 0xef5350], [90, -90, 0x42a5f5], [120, 80, 0xfafafa]]) { addTo(g, new THREE.CylinderGeometry(45, 40, 80, 16), flatMat(col), x, 40, z); addTo(g, new THREE.CylinderGeometry(41, 41, 2, 16), flatMat(0x4e342e), x, 78, z); addTo(g, new THREE.TorusGeometry(20, 6, 6, 12), flatMat(col), x + 50, 45, z);
+      for (let k = 0; k < 3; k++) addTo(g, new THREE.BoxGeometry(14, 12, 14), flatMat(0xffffff), x + rand(-18, 18), 82, z + rand(-18, 18)); }
+    for (const [x, z] of [[-40, 70], [30, 30]]) addTo(g, new THREE.ConeGeometry(36, 50, 6), flatMat(0x6d4c41), x, 25, z);
+    addTo(g, new THREE.CylinderGeometry(14, 18, 8, 10), flatMat(0x424242), -10, 4, -10); addTo(g, new THREE.ConeGeometry(12, 24, 6), glow(0xff6d00), -10, 18, -10);
+  } else if (s === 'candyHouse') {     // BIG MAMA'S CANDY HOUSE: a giant house made of candy with a striped roof, round candy windows and lollipops all around
+    floor(0xf8bbd0);
+    const z0 = -R * 0.3;
+    addTo(g, new THREE.BoxGeometry(220, 140, 160), candyMat(0xffccbc), 0, 70, z0);
+    for (let k = 0; k < 6; k++) addTo(g, new THREE.BoxGeometry(222, 10, 162), candyMat(k % 2 ? 0xff80ab : 0xffffff), 0, 145 + k * 10, z0);
+    addTo(g, new THREE.ConeGeometry(160, 90, 4), candyMat(0xff4081), 0, 250, z0).rotation.y = Math.PI / 4;
+    addTo(g, new THREE.BoxGeometry(60, 90, 4), candyMat(0x6d4c41), 0, 45, z0 + 81);
+    for (const sx of [-1, 1]) addTo(g, new THREE.CylinderGeometry(28, 28, 4, 20).rotateX(Math.PI / 2), candyMat(0x80deea), sx * 70, 90, z0 + 81);
+    around(10, R * 0.75, (x, z, i) => lollipop(g, x, z, 90 + (i % 3) * 20, CANDY_COLS[i % 5]));
+  } else if (s === 'peaks') {          // PEPPERMINT PEAKS: snowy hills, a candy-cane forest and big peppermint swirls
+    floor(0xffffff);
+    for (const [x, z, r] of [[-110, -80, 90], [90, -110, 70], [130, 60, 60]]) addTo(g, new THREE.SphereGeometry(r, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), flatMat(0xf5f5f5), x, 0, z);
+    for (let i = 0; i < 12; i++) { const an = i * 2.4, d = 90 + (i * 53) % (R * 0.6); candyCane(g, Math.cos(an) * d, Math.sin(an) * d, 70 + (i % 3) * 25); }
+    for (const [x, z] of [[-40, 90], [40, 10]]) { addTo(g, new THREE.CylinderGeometry(30, 30, 6, 24).rotateX(Math.PI / 2), candyMat(0xffffff), x, 32, z);
+      for (let k = 0; k < 6; k++) addTo(g, new THREE.CylinderGeometry(30.5, 30.5, 6.4, 6, 1, false, k / 6 * Math.PI * 2, Math.PI / 6).rotateX(Math.PI / 2), candyMat(0xe53935), x, 32, z); }
+  } else if (s === 'gingerOven') {     // the GINGERBREAD OVEN: Granny Gumdrop's giant gingerbread oven (the RAID BOSS bakes inside!)
+    floor(0xd7ccc8);
+    addTo(g, new THREE.BoxGeometry(180, 130, 120), flatMat(0x8d5524), 0, 65, -70); addTo(g, new THREE.ConeGeometry(140, 80, 4), flatMat(0x6d3d14), 0, 170, -70).rotation.y = Math.PI / 4;
+    for (let k = 0; k < 7; k++) addTo(g, new THREE.BoxGeometry(186, 4, 4), flatMat(0xffffff), 0, 74 + k * 8, -9).rotation.z = k % 2 ? 0.04 : -0.04;   // white icing stripes
+    addTo(g, new THREE.CircleGeometry(40, 20, 0, Math.PI), glow(0xff6d00), 0, 4, -9.5);   // the glowing oven door
+    for (const sx of [-1, 1]) addTo(g, new THREE.SphereGeometry(10, 8, 6), candyMat(sx > 0 ? 0x69f0ae : 0xff5252), sx * 60, 110, -8);
+    addTo(g, new THREE.CylinderGeometry(14, 14, 60, 10), flatMat(0x5d4037), 50, 210, -90);
+  }
+  return g;
+}
+// ---- the treat monsters ----
+function treatMesh(type, r, g, parts) {
+  const black = flatMat(0x1a1a1a), white = flatMat(0xfafafa), skin = flatMat(0xf1c27d), C = candyMat, gold = flatMat(0xffd54f, { metalness: 0.8, roughness: 0.3 }), steel = flatMat(0xcfd8dc, { metalness: 0.8, roughness: 0.3 });
+  const legs = mat => { for (const sx of [-1, 1]) addTo(g, new THREE.CapsuleGeometry(r * 0.17, r * 0.6, 2, 6), mat, sx * r * 0.3, r * 0.45, 0); };
+  const body = (mat, w = 0.45) => { parts.body = addTo(g, new THREE.CapsuleGeometry(r * w, r * 0.7, 3, 10), mat, 0, r * 1.3, 0); };
+  const arms = (mat, x = 0.75, rad = 0.15) => { parts.armL = addTo(g, new THREE.CapsuleGeometry(r * rad, r * 0.8, 2, 6), mat, -r * x, r * 1.45, 0); parts.armR = addTo(g, new THREE.CapsuleGeometry(r * rad, r * 0.8, 2, 6), mat, r * x, r * 1.45, 0); };
+  const head = (mat, y = 2.15, s = 0.38) => addTo(g, new THREE.SphereGeometry(r * s, 12, 10), mat, 0, r * y, 0);
+  const eyes = (y = 2.2, z = 0.34, col = null) => { for (const sx of [-1, 1]) addTo(g, new THREE.SphereGeometry(r * 0.06, 6, 6), col ? new THREE.MeshBasicMaterial({ color: col }) : black, sx * r * 0.14, r * y, r * z); };
+  const held = () => { const h = new THREE.Group(); h.position.set(0, -r * 0.5, 0); parts.armR.add(h); return h; };
+  const shield = () => { const h = new THREE.Group(); h.position.set(0, -r * 0.3, r * 0.25); parts.armL.add(h); return h; };
+  if (type === 'butterScout') {             // a little scout in a butter-yellow uniform, a butter-block hat, a green belt and a butter knife
+    legs(flatMat(0x6d4c41)); body(C(0xffe082)); arms(C(0xffe082)); head(skin); eyes();
+    addTo(g, new THREE.BoxGeometry(r * 0.6, r * 0.3, r * 0.45), C(0xffd54f), 0, r * 2.55, 0); addTo(g, new THREE.BoxGeometry(r * 0.62, r * 0.05, r * 0.47), C(0xfff8e1), 0, r * 2.72, 0);
+    addTo(g, new THREE.TorusGeometry(r * 0.46, r * 0.05, 4, 16).rotateX(Math.PI / 2), flatMat(0x2e7d32), 0, r * 1.0, 0);
+    addTo(held(), new THREE.BoxGeometry(r * 0.06, r * 0.2, r * 1.0), steel, 0, 0, r * 0.55);
+  } else if (type === 'butterPresident') {  // a fancy president: a yellow suit, a red sash, a gold medal, a tall butter top hat and a golden cane
+    legs(black); body(flatMat(0xfbc02d), 0.5); arms(flatMat(0xfbc02d)); head(skin); eyes();
+    addTo(g, new THREE.BoxGeometry(r * 0.2, r * 1.1, r * 0.06), flatMat(0xc62828), 0, r * 1.35, r * 0.5).rotation.z = 0.6;
+    addTo(g, new THREE.CylinderGeometry(r * 0.42, r * 0.42, r * 0.06, 14), black, 0, r * 2.48, 0); addTo(g, new THREE.CylinderGeometry(r * 0.28, r * 0.28, r * 0.6, 14), C(0xffe082), 0, r * 2.8, 0);
+    addTo(g, new THREE.SphereGeometry(r * 0.1, 6, 6), gold, 0, r * 1.75, r * 0.5);
+    const w = held(); addTo(w, new THREE.CylinderGeometry(r * 0.04, r * 0.04, r * 1.4, 6).rotateX(Math.PI / 2), gold, 0, 0, r * 0.6); addTo(w, new THREE.SphereGeometry(r * 0.1, 8, 6), gold, 0, 0, r * 1.3);
+  } else if (type === 'sprinkleSoldier') {  // a soldier with a pink ice-cream scoop for a head (with sprinkles!), a waffle shield and a spoon spear
+    legs(flatMat(0x5d4037)); body(C(0xf06292)); arms(C(0xf06292)); head(C(0xf8bbd0), 2.2, 0.42); sprinkles(g, 0, r * 2.2, 0, r * 0.42, 12); eyes(2.2, 0.4);
+    addTo(shield(), new THREE.CylinderGeometry(r * 0.4, r * 0.4, r * 0.08, 4).rotateX(Math.PI / 2), C(0xd7a86e), 0, 0, 0);
+    const w = held(); addTo(w, new THREE.CylinderGeometry(r * 0.04, r * 0.04, r * 2.0, 6).rotateX(Math.PI / 2), steel, 0, 0, r * 0.7); addTo(w, new THREE.SphereGeometry(r * 0.16, 8, 6), steel, 0, 0, r * 1.75).scale.set(1, 0.4, 1.4);
+  } else if (type === 'brainFreezer') {     // an icy-blue guy with a frozen scoop head, ice spikes, glowing cyan eyes and a popsicle club
+    legs(flatMat(0x0277bd)); body(C(0x4fc3f7)); arms(C(0x81d4fa)); head(C(0xb3e5fc), 2.2, 0.42); eyes(2.2, 0.4, 0x18ffff);
+    for (let k = 0; k < 6; k++) addTo(g, new THREE.ConeGeometry(r * 0.08, r * 0.35, 4), new THREE.MeshStandardMaterial({ color: 0xe1f5fe, roughness: 0.1 }), Math.cos(k) * r * 0.25, r * 2.62, Math.sin(k) * r * 0.25);
+    const w = held(); addTo(w, new THREE.CylinderGeometry(r * 0.03, r * 0.03, r * 0.6, 6).rotateX(Math.PI / 2), flatMat(0xd7ccc8), 0, 0, r * 0.3); addTo(w, new THREE.BoxGeometry(r * 0.36, r * 0.12, r * 0.9), C(0xff5252), 0, 0, r * 1.0);
+  } else if (type === 'sweetsQueen') {      // THE SWEETS QUEEN: a waffle-cone dress, a tower of scoops for hair, a golden crown with a cherry, and a giant golden spoon
+    addTo(g, new THREE.ConeGeometry(r * 0.75, r * 1.5, 14).rotateX(Math.PI), C(0xd7a86e), 0, r * 0.75, 0);
+    parts.body = addTo(g, new THREE.SphereGeometry(r * 0.55, 14, 10), C(0xf48fb1), 0, r * 1.6, 0);
+    arms(C(0xf8bbd0), 0.7, 0.13); head(skin, 2.3, 0.33); eyes(2.33, 0.3);
+    [[0.42, 0xf8bbd0], [0.36, 0xfff59d], [0.3, 0x80deea]].forEach(([s, col], k) => addTo(g, new THREE.SphereGeometry(r * s, 12, 10), C(col), 0, r * (2.55 + k * 0.4), -r * 0.08));
+    addTo(g, new THREE.CylinderGeometry(r * 0.22, r * 0.25, r * 0.15, 10), gold, 0, r * 3.65, -r * 0.08);
+    for (let i = 0; i < 5; i++) addTo(g, new THREE.ConeGeometry(r * 0.05, r * 0.16, 4), gold, Math.cos(i * 1.26) * r * 0.22, r * 3.78, -r * 0.08 + Math.sin(i * 1.26) * r * 0.22);
+    addTo(g, new THREE.SphereGeometry(r * 0.08, 8, 6), C(0xd50000), 0, r * 3.82, -r * 0.08);
+    const w = held(); addTo(w, new THREE.CylinderGeometry(r * 0.05, r * 0.05, r * 1.8, 6).rotateX(Math.PI / 2), gold, 0, 0, r * 0.7); addTo(w, new THREE.SphereGeometry(r * 0.25, 10, 8), gold, 0, 0, r * 1.65).scale.set(1, 0.35, 1.3);
+  } else if (type === 'gumdropGuard') {     // a guard whose body is a big shiny green gumdrop, with a helmet, a peppermint shield and a candy-cane spear
+    legs(flatMat(0x33691e));
+    parts.body = addTo(g, new THREE.SphereGeometry(r * 0.6, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x69f0ae, roughness: 0.15 }), 0, r * 0.85, 0); parts.body.scale.y = 1.6;
+    arms(C(0x69f0ae)); head(C(0x69f0ae), 2.0, 0.3); eyes(2.03, 0.27);
+    addTo(g, new THREE.SphereGeometry(r * 0.32, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2), flatMat(0xb0bec5, { metalness: 0.7 }), 0, r * 2.05, 0);
+    const sh = shield(); addTo(sh, new THREE.CylinderGeometry(r * 0.45, r * 0.45, r * 0.08, 18).rotateX(Math.PI / 2), white, 0, 0, 0);
+    for (let i = 0; i < 6; i++) addTo(sh, new THREE.CylinderGeometry(r * 0.46, r * 0.46, r * 0.09, 4, 1, false, i / 6 * Math.PI * 2, Math.PI / 6).rotateX(Math.PI / 2), C(0xe53935), 0, 0, 0);
+    const w = held(); for (let i = 0; i < 8; i++) addTo(w, new THREE.CylinderGeometry(r * 0.05, r * 0.05, r * 0.26, 6).rotateX(Math.PI / 2), i % 2 ? C(0xe53935) : white, 0, 0, r * (0.13 + i * 0.26));
+    addTo(w, new THREE.ConeGeometry(r * 0.1, r * 0.35, 6).rotateX(Math.PI / 2), steel, 0, 0, r * 2.25);
+  } else if (type === 'whiskWarrior') {     // a fast warrior in a white chef jacket and an orange headband, swinging a giant whisk
+    legs(flatMat(0x37474f)); body(white); arms(white); head(skin); eyes();
+    addTo(g, new THREE.TorusGeometry(r * 0.39, r * 0.06, 6, 16).rotateX(Math.PI / 2), C(0xff7043), 0, r * 2.3, 0);
+    for (let i = 0; i < 3; i++) addTo(g, new THREE.SphereGeometry(r * 0.05, 6, 5), black, 0, r * (1.15 + i * 0.2), r * 0.46);
+    const w = held(); addTo(w, new THREE.CylinderGeometry(r * 0.06, r * 0.06, r * 0.6, 6).rotateX(Math.PI / 2), flatMat(0x8d6e63), 0, 0, r * 0.3);
+    for (let i = 0; i < 4; i++) { const lg = new THREE.Group(); lg.position.z = r * 1.0; lg.rotation.z = i * Math.PI / 4; w.add(lg); const l = addTo(lg, new THREE.TorusGeometry(r * 0.25, r * 0.025, 4, 14), steel, 0, 0, 0); l.rotation.y = Math.PI / 2; l.scale.x = 2.4; }
+  } else if (type === 'ovenKnight') {       // a heavy knight whose chest is an OVEN with a glowing window, red oven mitts, a chimney on his helmet and a spatula sword
+    const armor = flatMat(0x78909c, { metalness: 0.6, roughness: 0.35 });
+    legs(armor); parts.body = addTo(g, new THREE.BoxGeometry(r * 1.0, r * 1.0, r * 0.8), armor, 0, r * 1.35, 0); arms(armor, 0.7, 0.17);
+    addTo(g, new THREE.BoxGeometry(r * 0.6, r * 0.4, r * 0.04), new THREE.MeshBasicMaterial({ color: 0xff6d00 }), 0, r * 1.3, r * 0.41); addTo(g, new THREE.BoxGeometry(r * 0.7, r * 0.06, r * 0.08), steel, 0, r * 1.6, r * 0.44);
+    for (const a of [parts.armL, parts.armR]) addTo(a, new THREE.SphereGeometry(r * 0.22, 8, 6), C(0xff5252), 0, -r * 0.5, 0);
+    head(armor, 2.2, 0.36); addTo(g, new THREE.BoxGeometry(r * 0.5, r * 0.07, r * 0.05), black, 0, r * 2.2, r * 0.35);
+    addTo(g, new THREE.CylinderGeometry(r * 0.08, r * 0.08, r * 0.4, 6), flatMat(0x37474f), r * 0.2, r * 2.6, -r * 0.1);
+    const w = held(); addTo(w, new THREE.BoxGeometry(r * 0.08, r * 0.08, r * 1.2), steel, 0, 0, r * 0.65); addTo(w, new THREE.BoxGeometry(r * 0.45, r * 0.05, r * 0.55), steel, 0, 0, r * 1.45);
+  } else if (type === 'sugarChef') {        // a chef with a super tall chef hat, a pink apron and a big rolling pin
+    legs(flatMat(0x424242)); body(white); arms(white); head(skin); eyes();
+    addTo(g, new THREE.BoxGeometry(r * 0.6, r * 0.8, r * 0.05), C(0xf48fb1), 0, r * 1.15, r * 0.44);
+    addTo(g, new THREE.CylinderGeometry(r * 0.3, r * 0.3, r * 0.7, 12), white, 0, r * 2.75, 0); addTo(g, new THREE.SphereGeometry(r * 0.4, 12, 8), white, 0, r * 3.15, 0);
+    for (const sx of [-1, 1]) addTo(g, new THREE.CapsuleGeometry(r * 0.04, r * 0.16, 2, 4), black, sx * r * 0.1, r * 2.03, r * 0.36).rotation.z = sx * 1.2;   // a curly mustache
+    const w = held(); addTo(w, new THREE.CylinderGeometry(r * 0.14, r * 0.14, r * 1.1, 10).rotateZ(Math.PI / 2), flatMat(0xffe0b2), 0, 0, r * 0.6);
+    for (const sx of [-1, 1]) addTo(w, new THREE.CylinderGeometry(r * 0.05, r * 0.05, r * 0.3, 6).rotateZ(Math.PI / 2), flatMat(0x8d6e63), sx * r * 0.7, 0, r * 0.6);
+  } else if (type === 'fudgeFighter') {     // a strong chocolate-brown fighter with a candy-bar belt, a red headband and big fists
+    const choc = C(0x6d4c41); legs(choc); body(choc, 0.5); arms(choc, 0.8, 0.19); head(choc); eyes(2.2, 0.34, 0xffffff);
+    addTo(g, new THREE.TorusGeometry(r * 0.39, r * 0.06, 6, 16).rotateX(Math.PI / 2), C(0xe53935), 0, r * 2.3, 0);
+    addTo(g, new THREE.BoxGeometry(r * 1.05, r * 0.18, r * 1.05), C(0x3e2723), 0, r * 1.0, 0); for (let i = 0; i < 3; i++) addTo(g, new THREE.BoxGeometry(r * 0.28, r * 0.14, r * 0.04), C(0x5d4037), (i - 1) * r * 0.32, r * 1.0, r * 0.53);
+    for (const a of [parts.armL, parts.armR]) addTo(a, new THREE.SphereGeometry(r * 0.26, 8, 6), C(0x4e342e), 0, -r * 0.55, 0);
+  } else if (type === 'wrapperNinja') {     // a super fast ninja wrapped up like a candy in shiny purple wrapper, with twisty wrapper ends and a candy star
+    const wrap = new THREE.MeshStandardMaterial({ color: 0x7c4dff, metalness: 0.7, roughness: 0.25 });
+    legs(wrap); body(wrap, 0.42); arms(wrap); head(wrap); addTo(g, new THREE.BoxGeometry(r * 0.5, r * 0.14, r * 0.06), skin, 0, r * 2.2, r * 0.34); eyes(2.2, 0.38);
+    for (const sx of [-1, 1]) addTo(g, new THREE.ConeGeometry(r * 0.22, r * 0.4, 8).rotateZ(sx * Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xb388ff, metalness: 0.7, roughness: 0.25 }), sx * r * 0.52, r * 2.2, 0);
+    const st = new THREE.Group(); st.position.z = r * 0.4; held().add(st); for (let i = 0; i < 4; i++) addTo(st, new THREE.ConeGeometry(r * 0.1, r * 0.4, 4), C(0xffeb3b), 0, 0, 0).rotation.z = i * Math.PI / 2;
+  } else if (type === 'cocoaBandit') {      // a sneaky bandit in a brown hooded cloak with a black eye mask, a sack of stolen cocoa beans and a dagger
+    const cloak = flatMat(0x5d4037); legs(flatMat(0x3e2723)); body(cloak); arms(cloak); head(skin);
+    addTo(g, new THREE.BoxGeometry(r * 0.62, r * 0.14, r * 0.1), black, 0, r * 2.22, r * 0.3); eyes(2.22, 0.37, 0xffffff);
+    addTo(g, new THREE.SphereGeometry(r * 0.43, 12, 8, Math.PI * 0.75, Math.PI * 1.5, 0, Math.PI / 1.7), cloak, 0, r * 2.18, -r * 0.03);   // the hood (open at the face)
+    addTo(g, new THREE.SphereGeometry(r * 0.38, 10, 8), flatMat(0xbcaaa4), 0, r * 1.5, -r * 0.55);
+    addTo(held(), new THREE.ConeGeometry(r * 0.08, r * 0.8, 5).rotateX(Math.PI / 2), steel, 0, 0, r * 0.5);
+  } else if (type === 'bigMamaCandy') {     // BIG MAMA CANDY: a HUGE round lady in a pink-and-white striped candy dress, curly candy hair, a giant bow and a giant lollipop
+    legs(C(0xff80ab));
+    parts.body = addTo(g, new THREE.SphereGeometry(r * 0.85, 18, 14), C(0xff80ab), 0, r * 1.35, 0);
+    for (let k = 0; k < 5; k++) addTo(g, new THREE.TorusGeometry(r * 0.86 * Math.sin(0.5 + k * 0.5), r * 0.06, 6, 24).rotateX(Math.PI / 2), white, 0, r * (1.35 + 0.86 * Math.cos(0.5 + k * 0.5)), 0);
+    arms(skin, 0.95, 0.2); head(skin, 2.55, 0.42); eyes(2.6, 0.38);
+    addTo(g, new THREE.TorusGeometry(r * 0.12, r * 0.03, 6, 12, Math.PI), C(0xd50000), 0, r * 2.45, r * 0.38).rotation.z = Math.PI;   // a big smile
+    for (let k = 0; k < 7; k++) addTo(g, new THREE.SphereGeometry(r * 0.17, 8, 6), C(CANDY_COLS[k % 5]), Math.cos(k * 0.9) * r * 0.38, r * (2.85 + (k % 2) * 0.12), Math.sin(k * 0.9) * r * 0.3 - r * 0.08);
+    for (const sx of [-1, 1]) addTo(g, new THREE.SphereGeometry(r * 0.22, 10, 8), C(0xff4081), sx * r * 0.28, r * 3.2, 0).scale.set(1.4, 0.8, 0.5);
+    addTo(g, new THREE.SphereGeometry(r * 0.1, 8, 6), C(0xff4081), 0, r * 3.2, 0);
+    const w = held(); addTo(w, new THREE.CylinderGeometry(r * 0.05, r * 0.05, r * 1.6, 6).rotateX(Math.PI / 2), white, 0, 0, r * 0.7);
+    addTo(w, new THREE.CylinderGeometry(r * 0.55, r * 0.55, r * 0.12, 20), C(0x40c4ff), 0, 0, r * 1.7); addTo(w, new THREE.TorusGeometry(r * 0.3, r * 0.05, 6, 16).rotateX(Math.PI / 2), white, 0, r * 0.07, r * 1.7);
+  } else if (type === 'peppermintYeti') {   // a big furry white yeti with red peppermint stripes, little candy-cane horns, icy blue eyes and icy claws
+    const fur = flatMat(0xfafafa), red = C(0xe53935);
+    legs(fur); parts.body = addTo(g, new THREE.SphereGeometry(r * 0.62, 14, 12), fur, 0, r * 1.35, 0); parts.body.scale.y = 1.2;
+    for (let k = 0; k < 3; k++) addTo(g, new THREE.TorusGeometry(r * (0.6 - k * 0.05), r * 0.06, 6, 20).rotateX(Math.PI / 2), red, 0, r * (1.05 + k * 0.3), 0);
+    arms(fur, 0.8, 0.2); head(fur, 2.25, 0.4); eyes(2.3, 0.36, 0x40c4ff);
+    addTo(g, new THREE.BoxGeometry(r * 0.3, r * 0.08, r * 0.05), black, 0, r * 2.1, r * 0.38);
+    for (const sx of [-1, 1]) for (let k = 0; k < 3; k++) addTo(g, new THREE.CylinderGeometry(r * 0.05, r * 0.05, r * 0.12, 6), k % 2 ? red : white, sx * r * 0.28, r * (2.6 + k * 0.12), 0);
+    for (const a of [parts.armL, parts.armR]) for (let k = 0; k < 3; k++) addTo(a, new THREE.ConeGeometry(r * 0.05, r * 0.2, 4).rotateX(Math.PI), flatMat(0xe1f5fe), (k - 1) * r * 0.08, -r * 0.65, r * 0.05);
+  } else if (type === 'gingerbreadGiant') { // THE GINGERBREAD GIANT: a HUGE gingerbread man with white icing, gumdrop buttons, an angry face and a giant rolling pin
+    const ginger = C(0xc68642);
+    for (const sx of [-1, 1]) addTo(g, new THREE.CapsuleGeometry(r * 0.24, r * 0.5, 4, 8), ginger, sx * r * 0.32, r * 0.45, 0).scale.z = 0.55;
+    parts.body = addTo(g, new THREE.CapsuleGeometry(r * 0.55, r * 0.6, 4, 12), ginger, 0, r * 1.35, 0); parts.body.scale.z = 0.55;
+    arms(ginger, 0.85, 0.22); parts.armL.scale.z = parts.armR.scale.z = 0.55;
+    head(ginger, 2.3, 0.48).scale.z = 0.6;
+    for (const sx of [-1, 1]) addTo(g, new THREE.SphereGeometry(r * 0.08, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff1744 }), sx * r * 0.17, r * 2.38, r * 0.27);
+    for (const sx of [-1, 1]) addTo(g, new THREE.BoxGeometry(r * 0.2, r * 0.05, r * 0.05), black, sx * r * 0.15, r * 2.5, r * 0.28).rotation.z = -sx * 0.4;   // angry eyebrows
+    addTo(g, new THREE.TorusGeometry(r * 0.15, r * 0.03, 6, 12, Math.PI), white, 0, r * 2.13, r * 0.28);   // an icing frown
+    [[0xff5252, 1.65], [0x69f0ae, 1.4], [0x40c4ff, 1.15]].forEach(([col, y]) => addTo(g, new THREE.SphereGeometry(r * 0.1, 8, 6), C(col), 0, r * y, r * 0.3));
+    for (const sx of [-1, 1]) for (let k = 0; k < 3; k++) addTo(g, new THREE.BoxGeometry(r * 0.04, r * 0.18, r * 0.04), white, sx * (r * 0.32 + (k - 1) * r * 0.06), r * 0.3, r * 0.13).rotation.z = k % 2 ? 0.5 : -0.5;   // icing zigzags on his legs
+    const w = held(); addTo(w, new THREE.CylinderGeometry(r * 0.2, r * 0.2, r * 1.6, 12).rotateX(Math.PI / 2), flatMat(0xffe0b2), 0, 0, r * 1.0); addTo(w, new THREE.CylinderGeometry(r * 0.06, r * 0.06, r * 0.5, 6).rotateX(Math.PI / 2), flatMat(0x8d6e63), 0, 0, r * 0.1);
+  }
+}
+const TREAT_TYPES = ['butterScout', 'butterPresident', 'sprinkleSoldier', 'brainFreezer', 'sweetsQueen', 'gumdropGuard', 'whiskWarrior', 'ovenKnight', 'sugarChef', 'fudgeFighter', 'wrapperNinja', 'cocoaBandit', 'bigMamaCandy', 'peppermintYeti', 'gingerbreadGiant'];
+// ---- the bosses' attacks (Tim made these up: the designer can change them) ----
+const TREAT_BOSSES = ['sweetsQueen', 'bigMamaCandy', 'gingerbreadGiant'];
+function treatFoeTick(e, dt) {
+  const half = e.hp < e.def.hp * 0.5, p = player;
+  const rain = (name, col, kind, n, spread, mult) => { floatText(name, e.x, e.y, col, e.r * 3.4); for (let i = 0; i < n; i++) fallHit(p.x + (i ? rand(-spread, spread) : 0), p.y + (i ? rand(-spread, spread) : 0), kind, Math.round(e.def.dmg * mult), i * 0.11); };
+  if (e.type === 'sweetsQueen') {           // SCOOP STORM: giant ice-cream scoops fall from the sky
+    e.scoopCd = (e.scoopCd ?? 3) - dt;
+    if (e.scoopCd <= 0 && e.aggro && dist(e, p) < 800) { e.scoopCd = half ? 3.5 : 5; rain('🍨 SCOOP STORM!', '#f8bbd0', 'scoop', half ? 9 : 6, 170, 0.6); }
+  } else if (e.type === 'bigMamaCandy') {   // CANDY RAIN, and a LOLLIPOP SLAM if you get too close
+    e.candyCd = (e.candyCd ?? 3) - dt; e.slamCd = (e.slamCd ?? 4) - dt;
+    if (e.candyCd <= 0 && e.aggro && dist(e, p) < 850) { e.candyCd = half ? 3.2 : 4.8; rain('🍬 CANDY RAIN!', '#ff80ab', 'candy', half ? 10 : 7, 180, 0.6); }
+    if (e.slamCd <= 0 && dist(e, p) < e.r + 150) slamAround(e, '🍭 LOLLIPOP SLAM!', '#ff4081', 1.1);
+  } else if (e.type === 'gingerbreadGiant') {   // COOKIE CRUMBLE, and a GINGER STOMP if you get too close
+    e.cookieCd = (e.cookieCd ?? 3) - dt; e.slamCd = (e.slamCd ?? 4) - dt;
+    if (e.cookieCd <= 0 && dist(e, p) < 900) { e.cookieCd = half ? 3 : 4.5; rain('🍪 COOKIE CRUMBLE!', '#ffab40', 'cookie', half ? 12 : 8, 200, 0.7); }
+    if (e.slamCd <= 0 && dist(e, p) < e.r + 170) slamAround(e, '🦶 GINGER STOMP!', '#ff6d00', 1.2);
+  }
+}
+function slamAround(e, name, col, mult) {   // a big shockwave all around the boss
+  e.slamCd = 5; const R = e.r + 170, p = player;
+  ring(e.x, e.y, R, col, 0.6); burst(e.x, e.y, [col, '#ffffff'], 40, 320, 40); floatText(name, e.x, e.y, col, e.r * 3); shake = Math.max(shake, 8);
+  if (!(p.god > 0) && dist(e, p) < R) { const d = Math.round(e.def.dmg * mult); p.hp -= d; p.hurt = 0.3; floatText(`-${d}`, p.x, p.y, '#ff8a80', 50); }
+}
+const TREAT_FALL = { scoop: { col: 0xf48fb1, burst: ['#f8bbd0', '#ffffff', '#fff59d'] }, candy: { col: 0xff4081, burst: ['#ff4081', '#ffeb3b', '#69f0ae'] }, cookie: { col: 0xffab40, burst: ['#8d5524', '#ffab40', '#ffffff'] }, splash: { col: 0x4fc3f7, burst: ['#e1f5fe', '#4fc3f7', '#ffffff'] } };   // (splash = Charybdis's WATER BLAST)
+function treatFall(kind) {          // what falls from the sky: a giant ice-cream scoop, a wrapped candy or a giant cookie
+  const m = new THREE.Group();
+  if (kind === 'scoop') { addTo(m, new THREE.SphereGeometry(24, 12, 10), candyMat([0xf48fb1, 0xfff59d, 0x80deea][Math.floor(Math.random() * 3)]), 0, 0, 0); sprinkles(m, 0, 0, 0, 24, 10); addTo(m, new THREE.SphereGeometry(7, 8, 6), candyMat(0xd50000), 0, 26, 0); }
+  else if (kind === 'candy') { const col = CANDY_COLS[Math.floor(Math.random() * 5)]; addTo(m, new THREE.SphereGeometry(18, 12, 10), candyMat(col), 0, 0, 0); for (const sx of [-1, 1]) addTo(m, new THREE.ConeGeometry(12, 20, 8).rotateZ(sx * Math.PI / 2), candyMat(col), sx * 26, 0, 0); m.rotation.y = rand(0, 3); }
+  else if (kind === 'splash') { addTo(m, new THREE.SphereGeometry(26, 12, 10), new THREE.MeshStandardMaterial({ color: 0x4fc3f7, transparent: true, opacity: 0.8, roughness: 0.1 }), 0, 0, 0); addTo(m, new THREE.ConeGeometry(20, 50, 10), new THREE.MeshBasicMaterial({ color: 0xe1f5fe, transparent: true, opacity: 0.6 }), 0, 34, 0); }
+  else { addTo(m, new THREE.CylinderGeometry(30, 30, 8, 18), candyMat(0xc68642), 0, 0, 0); for (let k = 0; k < 6; k++) addTo(m, new THREE.SphereGeometry(4, 6, 5), flatMat(0x3e2723), rand(-20, 20), 4, rand(-20, 20)); m.rotation.x = 0.3; }
+  return m;
+}
+// ---- 🪞 the MAGIC MIRRORS (the designer's idea): every sweet island has one. Step through it to go to another sweet island ----
+function mirrorPos() { const I = isl(); if (!I.mirror) return null; const x = CX + I.mirror.x * RX, y = CY + I.mirror.y * RY; return { x, y, rot: Math.atan2(CX - x, CY - y) }; }
+var mirrorMesh = null;
+function mirror3D() {               // a tall oval mirror in a pink candy frame with a gold edge and candy gems, standing on a little cake
+  const g = new THREE.Group(), gold = flatMat(0xffd54f, { metalness: 0.8, roughness: 0.3 });
+  addTo(g, new THREE.CylinderGeometry(46, 50, 24, 20), candyMat(0xf8bbd0), 0, 12, 0); addTo(g, new THREE.TorusGeometry(48, 5, 6, 20).rotateX(Math.PI / 2), candyMat(0xffffff), 0, 24, 0);
+  addTo(g, new THREE.CylinderGeometry(5, 7, 22, 8), gold, 0, 34, 0);
+  const fr = new THREE.Group(); fr.position.y = 112; fr.scale.set(1, 1.55, 1); g.add(fr);
+  addTo(fr, new THREE.TorusGeometry(40, 6, 8, 32), candyMat(0xff4081), 0, 0, 0); addTo(fr, new THREE.TorusGeometry(46, 2.5, 6, 32), gold, 0, 0, 0);
+  addTo(fr, new THREE.CircleGeometry(39, 32), new THREE.MeshBasicMaterial({ color: 0xb3e5fc, transparent: true, opacity: 0.85, side: THREE.DoubleSide }), 0, 0, 0);
+  const swirl = addTo(fr, new THREE.RingGeometry(10, 30, 24, 1, 0, Math.PI * 1.4), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false }), 0, 0, 0.6);
+  for (let k = 0; k < 10; k++) { const an = k / 10 * Math.PI * 2; addTo(fr, new THREE.SphereGeometry(5, 8, 6), candyMat(CANDY_COLS[k % 5]), Math.cos(an) * 46, Math.sin(an) * 46, 4); }
+  g.userData.swirl = swirl; return g;
+}
+function mirrorLabel() {
+  const mp = mirrorPos(); if (!mp) return;
+  if (mirrorMesh) mirrorMesh.userData.swirl.rotation.z = clock * 1.5;   // the glass swirls
+  const d = dist(player, mp), q = d < 1400 && proj(mp.x, mp.y, 205);
+  if (q) { label('🪞 Magic Mirror', q.x, q.y, 16, '#f8bbd0', 900, 4); if (d < 110 && $('shop').hidden) label('Press E to step through', q.x, q.y + 18, 14, '#ffffff', 800, 4); }
+}
+function openMirror() {
+  const mp = mirrorPos(); if (!mp || sailing || dist(player, mp) > 110) return false;
+  shopMode = 'mirror'; closeTalk(); $('inv').hidden = true; $('shop').hidden = false; renderMirror(); return true;
+}
+function renderMirror() {
+  const rows = ISLANDS.map((il, j) => { if (!il.treat) return ''; const ok = save.level >= il.levelToGo;
+    return `<div class="item"><div class="ic">${il.icon}</div><div class="info"><b>${il.name}</b><div class="mvs">Level ${il.levelToGo}+</div></div>` +
+      (j === save.island ? '<button disabled>📍 Here</button>' : ok ? `<button data-mirror-go="${j}">🪞 Step in!</button>` : `<button disabled>🔒 Level ${il.levelToGo}</button>`) + '</div>'; }).join('');
+  $('shopBody').innerHTML = `<h2>🪞 Magic Mirror</h2><div class="mats">Every island in the <b>Sea of Treats</b> has a magic mirror. Pick a sweet island and step through the glass! ✨</div>` + rows;
+}
+function mirrorGo(j) {
+  if (!ISLANDS[j] || !ISLANDS[j].treat || j === save.island || save.level < ISLANDS[j].levelToGo) return;
+  teleportTo(j);
+  const mp = mirrorPos(); if (mp) { player.x = mp.x + Math.sin(mp.rot) * 70; player.y = mp.y + Math.cos(mp.rot) * 70; player.h = 0; player.dir = mp.rot; updateCamera(0, true); }
+  burst(player.x, player.y, ['#f8bbd0', '#b3e5fc', '#ffffff', '#ffd54f'], 50, 240, 40); ring(player.x, player.y, 90, '#f8bbd0', 0.7);
+  toast(`🪞 You stepped through the mirror... into ${isl().name}!`, '#f8bbd0', 3);
+}
+// ---- 👵 Granny Gumdrop (the designer's raid NPC on Candy Cane Land): she opens her oven and the GINGERBREAD GIANT raid boss comes out ----
+const GINGER_LEVEL = 2450;
+function gingerOvenArea() { return (isl().areas || []).find(a => a.style === 'gingerOven'); }
+function grannyPos() { const a = gingerOvenArea(); if (!a) return null; const c = areaPos(a); return { x: c.x + 110, y: c.y + 70, rot: 0 }; }
+var grannyMesh = null;
+function granny3D() {               // a little old lady: a purple dress, a white apron, white hair in a bun, round glasses and a tray of gingerbread cookies
+  const g = new THREE.Group(), skin = flatMat(0xf1c27d), purple = flatMat(0x8e24aa), hair = flatMat(0xf5f5f5);
+  addTo(g, new THREE.ConeGeometry(16, 34, 12), purple, 0, 17, 0); addTo(g, new THREE.BoxGeometry(18, 20, 2), flatMat(0xfafafa), 0, 18, 8.5);
+  addTo(g, new THREE.SphereGeometry(9, 12, 10), skin, 0, 42, 0); addTo(g, new THREE.SphereGeometry(9.4, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2.2), hair, 0, 43, -0.5); addTo(g, new THREE.SphereGeometry(6, 10, 8), hair, 0, 51, -5);
+  for (const sx of [-1, 1]) { addTo(g, new THREE.TorusGeometry(2.6, 0.5, 4, 10), flatMat(0x424242), sx * 3.5, 43, 8.6); addTo(g, new THREE.SphereGeometry(0.9, 5, 5), flatMat(0x1a1a1a), sx * 3.5, 43, 8.4); addTo(g, new THREE.CapsuleGeometry(2.4, 12, 2, 6), purple, sx * 13, 28, 4).rotation.x = -0.9; }
+  addTo(g, new THREE.CylinderGeometry(12, 12, 1.5, 14), flatMat(0xcfd8dc, { metalness: 0.7 }), 0, 30, 16);
+  for (let k = 0; k < 4; k++) addTo(g, new THREE.CylinderGeometry(3.5, 3.5, 1.6, 10), candyMat(0xc68642), Math.cos(k * 1.57) * 6, 31.5, 16 + Math.sin(k * 1.57) * 6);
+  return g;
+}
+function grannyLabel() {
+  const gp = grannyPos(); if (!gp) return;
+  const d = dist(player, gp), q = d < 1400 && proj(gp.x, gp.y, 70);
+  if (q) { label('👵 Granny Gumdrop', q.x, q.y, 15, '#ffab40', 900, 4); if (d < 90 && $('shop').hidden && $('talk').hidden) label('Press E to talk', q.x, q.y + 18, 14, '#ffffff', 800, 4); }
+}
+function openGranny() {
+  const gp = grannyPos(); if (!gp || sailing || dist(player, gp) > 90) return false;
+  const who = '👵 Granny Gumdrop'; closeTalk(); talkAt = gp;
+  if (enemies.some(e => e.type === 'gingerbreadGiant' && !e.dead)) showTalk(who, "Oh dear, oh dear! The GINGERBREAD GIANT is already out of my oven! Go beat him, sweetie! 🍪", [['OK', closeTalk]]);
+  else if (save.level < GINGER_LEVEL) showTalk(who, `Hello, sweetie! I'm baking something VERY big in my oven... 🍪 Come back when you're level ${GINGER_LEVEL}, and I'll let you see it!`, [['OK', closeTalk]]);
+  else showTalk(who, "Hello, sweetie! My giant gingerbread cookie came ALIVE in the oven! 😱 He's the GINGERBREAD GIANT, a RAID BOSS. Do you want me to open the oven door?", [['🍪 Open the oven!', () => { closeTalk(); summonGinger(); }], ['Not yet', closeTalk]]);
+  return true;
+}
+function summonGinger() {
+  const a = gingerOvenArea(); if (!a || enemies.some(e => e.type === 'gingerbreadGiant' && !e.dead)) return; const c = areaPos(a);
+  for (const e of enemies) if (e.type === 'gingerbreadGiant') removeEnemyMesh(e);
+  enemies = enemies.filter(e => e.type !== 'gingerbreadGiant');
+  const b = makeEnemy('gingerbreadGiant', { x: c.x, y: c.y + 40 }); b.trial = true; b.spawn = 1.5; enemies.push(b);   // (trial = he doesn't come back by himself)
+  ring(c.x, c.y, 260, '#ff6d00', 1); burst(c.x, c.y, ['#8d5524', '#ffffff', '#ff6d00', '#ff5252'], 110, 400, 40); shake = Math.max(shake, 18);
+  toast('🍪 Granny Gumdrop opened the oven... THE GINGERBREAD GIANT IS HERE!', '#ffab40', 5); floatText('THE GINGERBREAD GIANT IS HERE!', c.x, c.y, '#ffab40', 160);
+  musicSound((ac, out, t) => ['C4', 'E4', 'G4', 'C5'].forEach((nn, i) => INSTR.bell(ac, out, t + i * 0.18, freq(nn))));
+}
+// ================= ⚠️ THE DANGER SEA (the designer's design): out in the deep Third Sea, a DANGER METER goes from 1 to 6 =================
+// 1-2: nothing. 3-4: Abyss Sharks and Gilded Charks (lv 3000). 5-6: also GENESIUS (lv 3500) and CHARYBDIS (lv 4000).
+// Charybdis drops the Ocean Heart (left side), Genesius the Ocean Heart (right side), only if you don't have that half. Both halves join into the CASPIAN HEART.
+// (Tim made up: how far out each danger level starts, how the monsters look, Genesius's DEEP DIVE, Charybdis's WHIRLPOOL PULL + WATER BLAST, the shark/chark drops)
+const SEA_SMALL = ['abyssShark', 'gildedChark'], SEA_BIG = ['genesius', 'charybdis'], SEA_TYPES = [...SEA_SMALL, ...SEA_BIG];
+const DANGER_COLS = ['#69f0ae', '#c6ff00', '#ffeb3b', '#ffab40', '#ff5252', '#d500f9'];
+let danger = 0, dangerShown = -1, seaSpawnT = 0, heartFx = null;
+const DANGER_START = 3000, DANGER_STEP = 3500;   // danger 1 starts 3000 away from the islands, and goes up 1 every 3500 (danger 6 = about a minute of sailing out)
+function dangerLevel() {            // 0 = safe (near an island). 1-6 = how far out into the deep Third Sea you are
+  if (seaOf(save.island) !== 3 || isl().trial) return 0;
+  const p = player; let d = Infinity;   // how far you are from the edge of the closest island
+  for (let j = 0; j < ISLANDS.length; j++) if (seaOf(j) === 3) { const c = islandCenter(j); d = Math.min(d, Math.hypot(p.x - c.x, p.y - c.y) - 1100 * (ISLANDS[j].size || 1)); }
+  return d < DANGER_START ? 0 : Math.min(6, 1 + Math.floor((d - DANGER_START) / DANGER_STEP));
+}
+function dangerHud() {              // the danger meter at the top of the screen: 6 little boxes that light up
+  const el = $('danger'); if (!el) return;
+  el.hidden = danger <= 0; if (danger <= 0) return;
+  el.innerHTML = `<b style="color:${DANGER_COLS[danger - 1]}">⚠️ DANGER ${danger}</b>` + DANGER_COLS.map((c, i) => `<i style="background:${i < danger ? c : 'rgba(255,255,255,.15)'}"></i>`).join('');
+}
+function seaSpot(near, far) {       // a random place in the water around you
+  const p = player;
+  for (let k = 0; k < 12; k++) { const a = rand(0, Math.PI * 2), d = rand(near, far), x = p.x + Math.sin(a) * d, y = p.y + Math.cos(a) * d; if (!insideIsland(x, y, 1.1)) return { x, y }; }
+  return null;
+}
+function seaTick(dt) {
+  heartTick(dt);
+  seaSpawnT -= dt; if (seaSpawnT > 0) return; seaSpawnT = 0.5;
+  danger = dangerLevel();
+  if (danger !== dangerShown) {
+    if (danger >= 3 && danger > dangerShown) toast(danger >= 5 ? `💀 DANGER ${danger}! Giant sea monsters live out here...` : `🦈 DANGER ${danger}! Sharks are hunting in these waters!`, DANGER_COLS[danger - 1], 3);
+    dangerShown = danger; dangerHud();
+  }
+  const p = player;
+  for (const e of enemies) if (e.def.sea && (e.dead ? (e.goneT = (e.goneT || 0) + 0.5) > 4 : dist(e, p) > 3200)) { removeEnemyMesh(e); e.gone = true; }   // swam away (or beaten a while ago)
+  if (enemies.some(e => e.gone)) enemies = enemies.filter(e => !e.gone);
+  if (danger < 3 || sailing) return;
+  const alive = enemies.filter(e => e.def.sea && !e.dead);
+  if (alive.filter(e => SEA_SMALL.includes(e.type)).length < (danger >= 4 ? 5 : 3) && Math.random() < (danger >= 4 ? 0.12 : 0.08)) {
+    const s = seaSpot(650, 1000); if (s) { const e = makeEnemy(SEA_SMALL[Math.random() < 0.6 ? 0 : 1], s); e.trial = true; e.aggro = true; enemies.push(e); }
+  }
+  if (danger >= 5 && !alive.some(e => SEA_BIG.includes(e.type)) && Math.random() < (danger >= 6 ? 0.03 : 0.015)) {
+    const t = SEA_BIG[Math.random() < 0.5 ? 0 : 1], s = seaSpot(600, 800);
+    if (s) { const e = makeEnemy(t, s); e.trial = true; e.aggro = true; e.born = clock; enemies.push(e);
+      toast(t === 'genesius' ? '🪱 GENESIUS bursts out of the deep!' : '🌀 The sea starts to spin... CHARYBDIS IS HERE!', t === 'genesius' ? '#f48fb1' : '#4dd0e1', 4.5); shake = Math.max(shake, 14);
+      ring(s.x, s.y, 300, t === 'genesius' ? '#f48fb1' : '#4dd0e1', 1.2); burst(s.x, s.y, ['#e1f5fe', '#4fc3f7', '#ffffff'], 80, 380, 10); }
+  }
+}
+// ---- the monsters' attacks ----
+function seaFoeTick(e, dt) {
+  const p = player, half = e.hp < e.def.hp * 0.5;
+  if (e.type === 'genesius') {       // DEEP DIVE: he dives under the water... and BURSTS UP right under you
+    e.diveCd = (e.diveCd ?? 5) - dt;
+    if (e.dive) { e.dive.t += dt; if (e.dive.t >= 1.3) { const d = e.dive; e.dive = null; e.hidden = false; e.x = d.x; e.y = d.y; e.born = clock - 0.6;
+        ring(d.x, d.y, 170, '#f48fb1', 0.7); burst(d.x, d.y, ['#e1f5fe', '#4fc3f7', '#f48fb1', '#ffffff'], 60, 380, 20); floatText('🪱 DEEP DIVE!', d.x, d.y, '#f48fb1', e.r * 3); shake = Math.max(shake, 12);
+        if (dist(p, d) < 170 && !(p.god > 0)) { const dmg = Math.round(e.def.dmg * (half ? 1.5 : 1.25)); p.hp -= dmg; p.hurt = 0.3; floatText(`-${dmg}`, p.x, p.y, '#ff8a80', 50); }
+        scene.remove(d.warn); }
+      else d_warnPulse(e.dive); }
+    else if (e.diveCd <= 0) { e.diveCd = half ? 5 : 7; const warn = new THREE.Mesh(new THREE.RingGeometry(150, 170, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xf48fb1, transparent: true, opacity: 0.85, depthWrite: false }));
+      warn.position.set(p.x, 3, p.y); scene.add(warn); e.dive = { x: p.x, y: p.y, t: 0, warn }; e.hidden = true; burst(e.x, e.y, ['#e1f5fe', '#4fc3f7', '#ffffff'], 40, 260, 10); }
+  } else if (e.type === 'charybdis') {   // WHIRLPOOL PULL: the sea spins and pulls you (and your ship!) toward her mouth. Then a WATER BLAST rains down
+    e.pullCd = (e.pullCd ?? 4) - dt; e.blastCd = (e.blastCd ?? 7) - dt;
+    if (e.pullCd <= 0) { e.pull = 3; e.pullCd = half ? 6 : 8; floatText('🌀 WHIRLPOOL PULL!', e.x, e.y, '#4dd0e1', e.r * 3); }
+    if (e.pull > 0) { e.pull -= dt; const d = dist(p, e) || 1, k = Math.min(d - e.r - 30, (half ? 220 : 170) * dt);
+      if (k > 0) { const o = p.boat && ship ? ship : p; o.x += (e.x - p.x) / d * k; o.y += (e.y - p.y) / d * k; if (o === ship) { p.x = ship.x; p.y = ship.y; } } }
+    if (e.blastCd <= 0 && dist(p, e) < 900) { e.blastCd = half ? 4.5 : 6.5; floatText('💦 WATER BLAST!', e.x, e.y, '#4fc3f7', e.r * 3.4);
+      for (let i = 0; i < (half ? 12 : 8); i++) fallHit(p.x + (i ? rand(-200, 200) : 0), p.y + (i ? rand(-200, 200) : 0), 'splash', Math.round(e.def.dmg * 0.6), i * 0.1); }
+  }
+}
+function d_warnPulse(d) { d.warn.material.opacity = 0.45 + Math.sin(d.t * 18) * 0.35; }
+// ---- how the sea monsters move in the water (they bob in the waves; Genesius rises up out of the sea) ----
+function seaVisual(e, m) {
+  const b = Math.sin(clock * 2 + e.x * 0.01);
+  if (e.type === 'genesius') { const up = Math.min(1, (clock - (e.born ?? -9)) / 1.2); m.position.y = -40 - (1 - up) * 260 + b * 6; }
+  else if (e.type === 'charybdis') { m.position.y = -30 + b * 5; const wp = m.userData.whirl; if (wp) wp.rotation.y = -clock * 1.6; }
+  else { m.position.y = -10 + b * 3; m.rotation.z = Math.sin(clock * 3 + e.x) * 0.06; }
+}
+// ---- the monsters' looks ----
+function seaMesh(type, r, g, parts) {
+  const black = flatMat(0x111111), white = flatMat(0xfafafa), tooth = flatMat(0xfffde7);
+  if (type === 'abyssShark' || type === 'gildedChark') {
+    const chark = type === 'gildedChark', skin = chark ? flatMat(0xffc107, { metalness: 0.85, roughness: 0.25 }) : flatMat(0x1a237e), belly = chark ? flatMat(0xfff59d, { metalness: 0.6, roughness: 0.3 }) : flatMat(0x90a4ae);
+    const b = addTo(g, new THREE.SphereGeometry(r * 0.6, 16, 12), skin, 0, r * 0.4, 0); b.scale.set(1, 0.8, 2.3); parts.body = b;
+    const bl = addTo(g, new THREE.SphereGeometry(r * 0.55, 14, 10), belly, 0, r * 0.25, 0.1 * r); bl.scale.set(0.9, 0.55, 2.1);
+    const fin = addTo(g, new THREE.ConeGeometry(r * 0.3, r * 0.8, 4), skin, 0, r * 1.05, -r * 0.2); fin.scale.z = 0.25; fin.rotation.x = -0.35;   // the fin that sticks out of the water!
+    for (const sx of [-1, 1]) { const f = addTo(g, new THREE.BoxGeometry(r * 0.7, r * 0.06, r * 0.3), skin, sx * r * 0.6, r * 0.2, r * 0.3); f.rotation.z = sx * -0.4; }
+    const tl = new THREE.Group(); tl.position.set(0, r * 0.4, -r * 1.35); g.add(tl); parts.tail = tl;
+    for (const s of [1, -1]) addTo(tl, new THREE.ConeGeometry(r * 0.18, r * 0.8, 4), skin, 0, s * r * 0.33, -r * 0.22).rotation.x = s > 0 ? -0.6 : Math.PI + 0.6;   // a V-shaped tail fin
+    if (!chark) {                    // ABYSS SHARK: dark navy, glowing cyan eyes, a big snapping jaw full of teeth
+      for (const sx of [-1, 1]) addTo(g, new THREE.SphereGeometry(r * 0.08, 6, 6), new THREE.MeshBasicMaterial({ color: 0x18ffff }), sx * r * 0.32, r * 0.6, r * 1.05);
+      const jaw = new THREE.Group(); jaw.position.set(0, r * 0.25, r * 0.8); g.add(jaw); parts.jaw = jaw;
+      addTo(jaw, new THREE.BoxGeometry(r * 0.6, r * 0.12, r * 0.55), skin, 0, -r * 0.06, r * 0.22);
+      for (let i = 0; i < 7; i++) addTo(jaw, new THREE.ConeGeometry(r * 0.05, r * 0.16, 4), tooth, -r * 0.24 + i * r * 0.08, r * 0.06, r * 0.45);
+      for (let i = 0; i < 7; i++) addTo(g, new THREE.ConeGeometry(r * 0.05, r * 0.16, 4).rotateX(Math.PI), tooth, -r * 0.24 + i * r * 0.08, r * 0.36, r * 1.22);
+    } else {                         // GILDED CHARK (the designer's chicken shark!): a shiny golden shark with a CHICKEN head: a red comb, a beak full of shark teeth, a wattle, little wings and chicken feet
+      const red = flatMat(0xe53935), beak = flatMat(0xff9800);
+      addTo(g, new THREE.SphereGeometry(r * 0.42, 14, 10), flatMat(0xfff8e1), 0, r * 0.85, r * 1.0);   // a white chicken head
+      for (let i = 0; i < 4; i++) addTo(g, new THREE.SphereGeometry(r * 0.12, 8, 6), red, 0, r * (1.25 + (i % 2) * 0.05), r * (0.8 + i * 0.13));   // the comb
+      const jaw = new THREE.Group(); jaw.position.set(0, r * 0.75, r * 1.35); g.add(jaw); parts.jaw = jaw;
+      addTo(g, new THREE.ConeGeometry(r * 0.18, r * 0.45, 8).rotateX(Math.PI / 2), beak, 0, r * 0.88, r * 1.55);   // top beak...
+      addTo(jaw, new THREE.ConeGeometry(r * 0.14, r * 0.35, 8).rotateX(Math.PI / 2), beak, 0, -r * 0.05, r * 0.15);   // ...bottom beak (it snaps!)
+      for (let i = 0; i < 5; i++) addTo(g, new THREE.ConeGeometry(r * 0.035, r * 0.1, 4).rotateX(Math.PI), tooth, -r * 0.1 + i * r * 0.05, r * 0.8, r * 1.5);   // shark teeth in the beak!
+      addTo(g, new THREE.SphereGeometry(r * 0.09, 8, 6), red, 0, r * 0.6, r * 1.35).scale.y = 1.6;   // the wattle
+      for (const sx of [-1, 1]) { addTo(g, new THREE.SphereGeometry(r * 0.07, 6, 6), black, sx * r * 0.25, r * 0.95, r * 1.32);
+        const w = addTo(g, new THREE.SphereGeometry(r * 0.35, 10, 8), flatMat(0xffe082, { metalness: 0.7, roughness: 0.3 }), sx * r * 0.62, r * 0.6, r * 0.1); w.scale.set(0.25, 0.7, 1.1); w.rotation.z = sx * 0.5;   // little golden wings
+        for (let k = 0; k < 3; k++) addTo(g, new THREE.CylinderGeometry(r * 0.025, r * 0.025, r * 0.3, 4), beak, sx * r * 0.2 + (k - 1) * r * 0.06, -r * 0.1, r * (0.1 + k * 0.05)).rotation.x = 0.6 + (k - 1) * 0.3; }   // chicken feet dangling in the water
+      for (let k = 0; k < 3; k++) addTo(tl, new THREE.SphereGeometry(r * 0.12, 6, 5), flatMat(0xffd54f, { metalness: 0.8 }), (k - 1) * r * 0.12, r * 0.4, -r * 0.1).scale.set(0.5, 2, 0.5);   // tail feathers
+    }
+  } else if (type === 'genesius') {  // GENESIUS: a GIANT sea worm rising out of the water, with a big ROUND mouth full of rings of teeth
+    const skin = flatMat(0x8d6e8f), ridge = flatMat(0x5d4062), throat = new THREE.MeshBasicMaterial({ color: 0x1a0008 });
+    const body = new THREE.Group(); g.add(body); parts.body = body;
+    for (let i = 0; i < 11; i++) { const t = i / 10, y = t * r * 4.2, z = Math.sin(t * Math.PI * 0.9) * r * 0.9 - r * 0.4, rad = r * (0.62 - t * 0.08);
+      addTo(body, new THREE.CylinderGeometry(rad, rad * 1.04, r * 0.5, 14), i % 2 ? ridge : skin, 0, y, z); }
+    const head = new THREE.Group(); head.position.set(0, r * 4.4, r * 0.15); head.rotation.x = 0.55; body.add(head); g.userData.head = head;
+    addTo(head, new THREE.CylinderGeometry(r * 0.66, r * 0.58, r * 0.5, 18), skin, 0, 0, 0);
+    addTo(head, new THREE.TorusGeometry(r * 0.56, r * 0.12, 8, 24).rotateX(Math.PI / 2), flatMat(0xb07a8f), 0, r * 0.25, 0);   // the round lips
+    addTo(head, new THREE.CircleGeometry(r * 0.5, 24).rotateX(-Math.PI / 2), throat, 0, r * 0.2, 0);   // the dark throat
+    const UP = new THREE.Vector3(0, 1, 0);
+    for (const [rr, n] of [[0.5, 16], [0.38, 13], [0.26, 10]]) for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2;   // rings of teeth, all pointing in (and down the throat)
+      addTo(head, new THREE.ConeGeometry(r * 0.045, r * 0.2, 4), tooth, Math.cos(a) * r * rr, r * 0.24, Math.sin(a) * r * rr).quaternion.setFromUnitVectors(UP, new THREE.Vector3(-Math.cos(a), -0.5, -Math.sin(a)).normalize()); }
+    for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; addTo(head, new THREE.SphereGeometry(r * 0.05, 6, 5), new THREE.MeshBasicMaterial({ color: 0xff1744 }), Math.cos(a) * r * 0.7, -r * 0.05, Math.sin(a) * r * 0.7); }   // little red eyes all around
+    addTo(g, new THREE.TorusGeometry(r * 0.8, r * 0.08, 6, 24).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6 }), 0, r * 0.35, -r * 0.4);   // foam where he comes out of the sea
+  } else if (type === 'charybdis') { // CHARYBDIS (like the designer's picture): a giant whirlpool, and in the middle a HUGE round blue-gray head with a round mouth, rows of teeth, red eyes all around it and long tentacles
+    const skin = flatMat(0x546e7a), dark = flatMat(0x37474f), throat = new THREE.MeshBasicMaterial({ color: 0x1a0505 }), redEye = new THREE.MeshBasicMaterial({ color: 0xff1744 });
+    const wp = new THREE.Group(); g.add(wp); g.userData.whirl = wp;   // the whirlpool (it spins)
+    for (let k = 0; k < 4; k++) { const m = addTo(wp, new THREE.TorusGeometry(r * (1.4 + k * 0.6), r * 0.07, 4, 40, Math.PI * 1.5).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: k % 2 ? 0xb2ebf2 : 0xffffff, transparent: true, opacity: 0.7 }), 0, r * 0.3 - k * 3, 0); m.rotation.y = k * 1.3; }
+    addTo(wp, new THREE.CircleGeometry(r * 3.4, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x00695c, transparent: true, opacity: 0.55, depthWrite: false }), 0, r * 0.25, 0);
+    const head = new THREE.Group(); head.position.set(0, r * 1.6, 0); g.add(head); parts.body = head;
+    addTo(head, new THREE.SphereGeometry(r * 1.05, 20, 16), skin, 0, 0, 0).scale.set(1, 0.95, 0.85);
+    addTo(head, new THREE.TorusGeometry(r * 0.72, r * 0.14, 8, 28), dark, 0, 0, r * 0.82);   // the round lips
+    addTo(head, new THREE.CircleGeometry(r * 0.66, 28), throat, 0, 0, r * 0.8);   // the dark mouth
+    for (const [rr, n, z] of [[0.64, 22, 0.86], [0.5, 18, 0.78], [0.36, 14, 0.7]]) for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2;   // rows and rows of teeth, pointing into the mouth
+      const t = addTo(head, new THREE.ConeGeometry(r * 0.05, r * 0.24, 4), tooth, Math.cos(a) * r * rr, Math.sin(a) * r * rr, r * z); t.rotation.z = a + Math.PI / 2; }
+    for (let k = 0; k < 9; k++) { const a = k / 9 * Math.PI * 2 + 0.3; addTo(head, new THREE.SphereGeometry(r * 0.07, 8, 6), redEye, Math.cos(a) * r * 0.95, Math.sin(a) * r * 0.95, r * 0.55); }   // red eyes all around the mouth
+    for (let k = 0; k < 7; k++) { const a = k / 7 * Math.PI * 2, tg = new THREE.Group(); tg.position.set(Math.cos(a) * r * 0.85, -r * 0.2, Math.sin(a) * r * 0.6 - r * 0.2); tg.rotation.y = -a; g.add(tg);   // long tentacles reaching out
+      for (let s = 0; s < 18; s++) { const t = s / 17; addTo(tg, new THREE.SphereGeometry(r * (0.26 - t * 0.2), 8, 6), s % 4 < 2 ? skin : dark, r * (0.5 + s * 0.17), r * (1.2 + Math.sin(t * Math.PI) * 1.2 - t * 1.1), Math.sin(t * 5 + k) * r * 0.35); } }   // (one solid, wiggly tentacle)
+    addTo(g, new THREE.CylinderGeometry(r * 0.5, r * 0.8, r * 1.4, 14, 1, true), new THREE.MeshBasicMaterial({ color: 0xe1f5fe, transparent: true, opacity: 0.45, depthWrite: false, side: THREE.DoubleSide }), 0, r * 0.7, r * 0.6);   // water pouring out of her mouth
+  }
+}
+// ---- what you get ----
+function seaKill(e) {
+  const half = e.type === 'charybdis' ? 'oceanHeartL' : e.type === 'genesius' ? 'oceanHeartR' : null;
+  if (!half) return;
+  if (save.inv[half]) { toast(`You already have the ${ITEMS[half].icon} ${ITEMS[half].name}, so ${e.def.name.split(' · ')[0]} didn't drop it.`, '#b3e5fc', 3.5); return; }   // the designer's rule: only if you don't have it yet
+  giveItem(half, 1); toast(`💙 You got the ${ITEMS[half].name.toUpperCase()}!`, '#40c4ff', 5); floatText(`+1 ${ITEMS[half].icon} ${ITEMS[half].name}`, e.x, e.y, '#40c4ff', e.r * 2 + 120);
+  if (save.inv.oceanHeartL && save.inv.oceanHeartR) setTimeout(startHeartFuse, 1800);
+}
+function heartHalf(left) {          // half of a glowing heart (left side = deep blue, right side = sea green)
+  const sh = new THREE.Shape(), s = left ? -1 : 1;
+  sh.moveTo(0, -1); sh.bezierCurveTo(s * 0.6, -0.4, s * 1.2, 0.2, s * 0.9, 0.75); sh.bezierCurveTo(s * 0.6, 1.2, s * 0.1, 1.05, 0, 0.6); sh.lineTo(0, -1);
+  const g = new THREE.Group(), geo = new THREE.ExtrudeGeometry(sh, { depth: 0.35, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.06, bevelSegments: 2 }); geo.translate(0, 0, -0.175);
+  g.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: left ? 0x2962ff : 0x00bfa5, emissive: left ? 0x0d47a1 : 0x004d40, metalness: 0.4, roughness: 0.2, side: THREE.DoubleSide })));
+  return g;
+}
+function startHeartFuse() {         // the COOL ANIMATION (the designer): the two halves float up, spin, and SLAM together into the Caspian Heart
+  if (heartFx || !(save.inv.oceanHeartL && save.inv.oceanHeartR)) return;
+  const g = new THREE.Group(); scene.add(g); const L = heartHalf(true), R = heartHalf(false); L.scale.setScalar(26); R.scale.setScalar(26); g.add(L); g.add(R);
+  const glow = new THREE.Mesh(new THREE.SphereGeometry(40, 20, 14), myGlow(0x18ffff, 0)); g.add(glow);
+  heartFx = { g, L, R, glow, t: 0, done: false };
+  toast('💙 The two halves of the Ocean Heart are glowing...!', '#40c4ff', 3);
+}
+function heartTick(dt) {
+  const f = heartFx; if (!f) return; f.t += dt; const p = player, t = f.t;
+  f.g.position.set(p.x, (p.h || 0) + 110 + Math.min(t, 1.5) * 20, p.y);
+  if (t < 1.8) { const k = Math.min(1, t / 1.8); f.L.position.x = -90 * (1 - k * k); f.R.position.x = 90 * (1 - k * k); f.L.rotation.y = f.R.rotation.y = t * 6 * (1 - k); f.glow.material.opacity = k * 0.35; f.glow.scale.setScalar(0.5 + k); }
+  else if (!f.done) { f.done = true; f.L.position.x = f.R.position.x = 0; f.L.rotation.y = f.R.rotation.y = 0;
+    delete save.inv.oceanHeartL; delete save.inv.oceanHeartR; giveItem('caspianHeart', 1); persist();
+    const x = p.x, y = p.y; ring(x, y, 260, '#18ffff', 1.2); ring(x, y, 160, '#2962ff', 1); ring(x, y, 90, '#ffffff', 0.8); burst(x, y, ['#18ffff', '#2962ff', '#00bfa5', '#ffffff', '#ffd54f'], 140, 460, 120); shake = Math.max(shake, 16);
+    const pillar = new THREE.Mesh(new THREE.CylinderGeometry(60, 80, 1400, 24, 1, true), myGlow(0x18ffff, 0.55)); pillar.position.set(x, 700, y); scene.add(pillar); slimeFx.push({ kind: 'tflash', mesh: pillar, t: 0, life: 1.6 });
+    floatText('💎 THE CASPIAN HEART!', x, y, '#18ffff', 200); toast('💎 The two halves joined together... you made the CASPIAN HEART! A super rare item!', '#18ffff', 6);
+    musicSound((ac, out, tt) => ['C5', 'E5', 'G5', 'C6', 'E6'].forEach((nn, i) => INSTR.bell(ac, out, tt + i * 0.14, freq(nn)))); }
+  else { const k = (t - 1.8) / 1.6; f.g.rotation.y += dt * 4; f.glow.material.opacity = 0.35 * (1 - k); f.g.scale.setScalar(Math.max(0.01, 1 + Math.sin(k * Math.PI) * 0.4 - k * 0.9));
+    if (k >= 1) { scene.remove(f.g); heartFx = null; } }
 }
 // ================= ⚔️ The Sword Dealers (the designer's idea): the Sword Dealer of the West (Big Town) and of the East (Frost Island) =================
 function dealerShop(side) { return side === 'west' ? [{ id: 'dualKatana', price: 12000 }, { id: 'mace', price: 25000 }] : [{ id: 'bombomclad', price: 60000 }, { id: 'firePipe', price: 1000000 }]; }
@@ -15443,7 +16145,8 @@ function talk() {
   for (const [text, fn, cls] of btns) { const b = document.createElement('button'); b.textContent = text; if (cls) b.className = cls; b.onclick = fn; box.appendChild(b); }
   $('talk').hidden = false;
 }
-function closeTalk() { $('talk').hidden = true; }
+function closeTalk() { $('talk').hidden = true; talkAt = null; }
+var talkAt = null;   // where the NPC you're talking to stands (when it's not O'll Jim Bob), so the talk box doesn't close by itself
 function acceptQuest(q) {
   save.q[q.id] = Object.assign(save.q[q.id] || { n: 0, done: false }, { accepted: true, n: 0 });
   persist(); closeTalk();
