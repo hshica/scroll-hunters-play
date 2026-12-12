@@ -12,6 +12,14 @@
   .game { flex: 1 1 640px; max-width: 920px; }
   .scrollFlash { position: absolute; inset: 0; pointer-events: none; opacity: 0; z-index: 6; }
   .scrollTitle { position: absolute; left: 0; right: 0; top: 34%; text-align: center; pointer-events: none; z-index: 7; font-size: 46px; font-weight: 900; letter-spacing: 2px; color: #fff; opacity: 0; transform: scale(.5); }
+  .frostBar { position: absolute; top: 64px; left: 50%; transform: translateX(-50%); width: min(620px, 70%); z-index: 6; pointer-events: none; background: linear-gradient(#0d2a44ee, #06182cee); border: 3px solid #b3e5fc; border-radius: 14px; padding: 6px 14px 9px; box-shadow: 0 0 18px #4fc3f7aa, inset 0 0 10px #4fc3f766; }
+  .frostBar[hidden] { display: none; }
+  .frostBar::before, .frostBar::after { content: '❄️'; position: absolute; top: 50%; transform: translateY(-50%); font-size: 26px; filter: drop-shadow(0 0 6px #80d8ff); }
+  .frostBar::before { left: -18px; } .frostBar::after { right: -18px; }
+  .frostBar .fbName { text-align: center; font-weight: 900; font-size: 15px; color: #e1f5fe; letter-spacing: 1px; text-shadow: 0 0 8px #4fc3f7, 0 2px 0 #01579b; margin-bottom: 4px; }
+  .frostBar .fbOuter { position: relative; height: 20px; border-radius: 10px; background: #01223a; border: 2px solid #80d8ff; overflow: hidden; }
+  .frostBar .fbFill { height: 100%; background: linear-gradient(90deg, #7c4dff, #4fc3f7 55%, #e1f5fe); box-shadow: 0 0 10px #4fc3f7; transition: width .2s; }
+  .frostBar .fbText { position: absolute; inset: 0; text-align: center; font-size: 12px; font-weight: 800; color: #fff; line-height: 16px; text-shadow: 0 1px 2px #000; }
   .danger { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 6; pointer-events: none; background: rgba(10,10,20,.75); border: 1px solid rgba(255,255,255,.3); border-radius: 10px; padding: 5px 10px; display: flex; align-items: center; gap: 4px; font-size: 14px; }   /* the Danger Sea meter */
   .danger[hidden] { display: none; }
   .danger b { margin-right: 6px; }
@@ -108,14 +116,14 @@
     <div class="stage" id="stage">
       <canvas id="gl"></canvas>
       <canvas id="cv"></canvas>
-      <div class="danger" id="danger" hidden></div><div class="scrollFlash" id="scrollFlash"></div><div class="scrollTitle" id="scrollTitle"></div>
+      <div class="danger" id="danger" hidden></div><div class="frostBar" id="frostBar" hidden></div><div class="scrollFlash" id="scrollFlash"></div><div class="scrollTitle" id="scrollTitle"></div>
       <button class="bagbtn" id="bagBtn">🎒 Inventory (I)</button>
       <button class="bagbtn" id="musicBtn" style="left:auto; right:12px">🔊 Music (M)</button>
       <button class="bagbtn adminbtn" id="adminOpen">👑 Admin (P)</button>
       <div class="inv admin" id="admin" hidden><button class="close" id="adminClose">✕</button>
         <h2>👑 Admin Panel</h2>
         <div class="sub">Special powers for the game's boss. Press P to open or close.</div>
-        <div class="abtns"><button id="btnLv">⬆️ +5 levels</button><button id="btnScroll">📜 +1 Common Scroll</button><button id="btnRare" style="background:#0d47a1;border-color:#42a5f5">📜 +1 Rare Scroll</button><button id="btnLegend" style="background:#8d6e00;border-color:#ffd54f">📜 +1 Legendary Scroll</button><button id="btnAdminScroll" style="background:#006064;border-color:#00e5ff">👑 +1 Admin Scroll</button><button id="btnBosses" style="background:#4a148c;border-color:#e040fb">👹 Respawn all bosses</button><button id="btnVoidKills" style="background:#311b92;border-color:#7c4dff">🦵 +150 Void Step kills</button><button id="btnOkfKills" style="background:#01579b;border-color:#4fc3f7">🌊 +500 Ocean Kung Fu kills</button><button id="btnDracoKills" style="background:#bf360c;border-color:#ff6d00">🐉 +600 Draco Breath kills</button><button id="btnDrops" style="background:#006064;border-color:#84ffff">💧 +500 Mystic Drops of Heaven</button><button id="btnStK" style="background:#4a148c;border-color:#e040fb">⚡ +500 Static kills</button><button id="btnShK" style="background:#7f0000;border-color:#ff5252">💪 +600 kills on every style</button><button id="btnDhearth" style="background:#7f0000;border-color:#ffd54f">🐉 Dragonhearth stuff (items, kills, Red Belt)</button><button id="btnEmbers" style="background:#0d47a1;border-color:#82b1ff">💙 +100 Blazing Blue Embers</button><button id="btnBerries5" style="background:#ad1457;border-color:#ff80ab">🍓 +5 of every berry</button><button data-berry-spawn="berryBlue" style="background:#37474f;border-color:#40c4ff">🫐 Blue Icicle</button><button data-berry-spawn="berryGreen" style="background:#37474f;border-color:#64dd17">🐸 Green Toad</button><button data-berry-spawn="berryOrange" style="background:#37474f;border-color:#ff9100">🍊 Orange</button><button data-berry-spawn="berryPink" style="background:#37474f;border-color:#ff80ab">🐷 Pink Pig</button><button data-berry-spawn="berryPurple" style="background:#37474f;border-color:#b388ff">🍇 Purple Jelly</button><button data-berry-spawn="berryRed" style="background:#37474f;border-color:#ff1744">🍒 Red Cherry</button><button data-berry-spawn="berryWhite" style="background:#37474f;border-color:#ffffff">☁️ White Cloud</button><button data-berry-spawn="berryYellow" style="background:#37474f;border-color:#ffea00">⭐ Yellow Star</button><button id="btnSerenity" style="background:#0277bd;border-color:#ffd54f">🛥️ Get Serenity</button><button id="btnMats">🦀 +30 Crab Claws</button><button id="btnAdmin">👑 Free perms: OFF</button><button id="btnInf">∞ Infinite acorns: OFF</button><button id="btnReset">🗑️ Reset progress</button><div style="grid-column:1/-1;display:flex;gap:8px"><input id="lvInput" type="number" min="0" step="1" placeholder="Type a level, like 699" style="flex:1;font-size:15px;padding:10px;border-radius:10px;border:2px solid #ffd54f;background:#1c2b3a;color:#fff"><button id="btnSetLv" style="background:#8d6e00;border-color:#ffd54f">🎯 Set level</button></div></div>
+        <div class="abtns"><button id="btnLv">⬆️ +5 levels</button><button id="btnScroll">📜 +1 Common Scroll</button><button id="btnRare" style="background:#0d47a1;border-color:#42a5f5">📜 +1 Rare Scroll</button><button id="btnLegend" style="background:#8d6e00;border-color:#ffd54f">📜 +1 Legendary Scroll</button><button id="btnAdminScroll" style="background:#006064;border-color:#00e5ff">👑 +1 Admin Scroll</button><button id="btnBosses" style="background:#4a148c;border-color:#e040fb">👹 Respawn all bosses</button><button id="btnVoidKills" style="background:#311b92;border-color:#7c4dff">🦵 +150 Void Step kills</button><button id="btnOkfKills" style="background:#01579b;border-color:#4fc3f7">🌊 +500 Ocean Kung Fu kills</button><button id="btnDracoKills" style="background:#bf360c;border-color:#ff6d00">🐉 +600 Draco Breath kills</button><button id="btnDrops" style="background:#006064;border-color:#84ffff">💧 +500 Mystic Drops of Heaven</button><button id="btnStK" style="background:#4a148c;border-color:#e040fb">⚡ +500 Static kills</button><button id="btnShK" style="background:#7f0000;border-color:#ff5252">💪 +600 kills on every style</button><button id="btnDhearth" style="background:#7f0000;border-color:#ffd54f">🐉 Dragonhearth stuff (items, kills, Red Belt)</button><button id="btnFrost" style="background:#01579b;border-color:#80d8ff">❄️ Frost Dimension portal now (sail first)</button><button id="btnEmbers" style="background:#0d47a1;border-color:#82b1ff">💙 +100 Blazing Blue Embers</button><button id="btnBerries5" style="background:#ad1457;border-color:#ff80ab">🍓 +5 of every berry</button><button data-berry-spawn="berryBlue" style="background:#37474f;border-color:#40c4ff">🫐 Blue Icicle</button><button data-berry-spawn="berryGreen" style="background:#37474f;border-color:#64dd17">🐸 Green Toad</button><button data-berry-spawn="berryOrange" style="background:#37474f;border-color:#ff9100">🍊 Orange</button><button data-berry-spawn="berryPink" style="background:#37474f;border-color:#ff80ab">🐷 Pink Pig</button><button data-berry-spawn="berryPurple" style="background:#37474f;border-color:#b388ff">🍇 Purple Jelly</button><button data-berry-spawn="berryRed" style="background:#37474f;border-color:#ff1744">🍒 Red Cherry</button><button data-berry-spawn="berryWhite" style="background:#37474f;border-color:#ffffff">☁️ White Cloud</button><button data-berry-spawn="berryYellow" style="background:#37474f;border-color:#ffea00">⭐ Yellow Star</button><button id="btnSerenity" style="background:#0277bd;border-color:#ffd54f">🛥️ Get Serenity</button><button id="btnMats">🦀 +30 Crab Claws</button><button id="btnAdmin">👑 Free perms: OFF</button><button id="btnInf">∞ Infinite acorns: OFF</button><button id="btnReset">🗑️ Reset progress</button><div style="grid-column:1/-1;display:flex;gap:8px"><input id="lvInput" type="number" min="0" step="1" placeholder="Type a level, like 699" style="flex:1;font-size:15px;padding:10px;border-radius:10px;border:2px solid #ffd54f;background:#1c2b3a;color:#fff"><button id="btnSetLv" style="background:#8d6e00;border-color:#ffd54f">🎯 Set level</button></div></div>
       </div>
       <div class="hotbar" id="hotbar"></div>
       <div class="moves" id="moves"></div>
@@ -291,6 +299,7 @@ const ENEMY = {
   abyssShark:        { name: 'Abyss Shark · Lv 3000',  hp: 1940000,dmg: 6060,xp: 1000000,r: 34, speed: 150, sea: true, mini: true, reach: 40 },   // danger 3+
   gildedChark:       { name: 'Gilded Chark · Lv 3000', hp: 2100000,dmg: 6200,xp: 1150000,r: 34, speed: 140, sea: true, mini: true, reach: 40 },   // danger 3+: the designer's golden CHICKEN SHARK
   genesius:          { name: '🪱 GENESIUS · Lv 3500',  hp: 40000000,dmg: 6800,xp: 15000000,r: 90, speed: 80, sea: true, mini: true, tall: true, reach: 60 },   // danger 5+: a giant round-mouthed sea worm (DEEP DIVE)
+  teParata:          { name: '🐉🐙 TE PARATA · Lv 3500', hp: 50000000,dmg: 7000,xp: 18000000,r: 120, speed: 70, sea: true, mini: true, tall: true, reach: 70 },   // the Frost Dimension: TE PARATA, THE LAKEN (the designer's design)
   charybdis:         { name: '🌀 CHARYBDIS · Lv 4000', hp: 60000000,dmg: 7600,xp: 20000000,r: 120, speed: 25, sea: true, mini: true, tall: true, reach: 70 },   // danger 5+: the whirlpool monster (WHIRLPOOL PULL, WATER BLAST)
   ripCinqrat:    { name: '😈 rip_cinqrat · Raid Boss · Lv 1500', hp: 12000000,dmg: 2900,xp: 5000000,r: 85, speed: 56, tall: true, mini: true, raid: true, raidDrop: 'memeHammer', raidRespawn: 120, reach: 56 },   // Raid Island's RAID BOSS (the designer's design): he has the AWAKENED MEME scroll
   oceanSoldier:  { name: 'Ocean Soldier',  hp: 500000,dmg: 2560,xp: 215000,r: 19, speed: 80, tall: true, reach: 36 },   // Forgotten Island, the 9th Second Sea island (the designer's design)
@@ -376,7 +385,7 @@ function featherMesh() {           // Flamingo's giant pink feather: a long stem
   return g;
 }
 const theName = n => /^The /.test(n) ? n : 'the ' + n;   // 'the Gorilla King', but 'The Chef' (not 'the The Chef')
-const ENEMY_COLOR = { isleOutlaw: 0x8d6e63, islandBoy: 0x26c6da, heatKissedWarrior: 0xff7043, isleChampion: 0xffc107, longma: 0xff3d00, abyssShark: 0x1a237e, gildedChark: 0xffc107, genesius: 0x8d6e8f, charybdis: 0x546e7a, butterScout: 0xffe082, butterPresident: 0xfbc02d, sprinkleSoldier: 0xf06292, brainFreezer: 0x4fc3f7, sweetsQueen: 0xf48fb1, gumdropGuard: 0x69f0ae, whiskWarrior: 0xfafafa, ovenKnight: 0x78909c, sugarChef: 0xffffff, fudgeFighter: 0x6d4c41, wrapperNinja: 0x7c4dff, cocoaBandit: 0x5d4037, bigMamaCandy: 0xff80ab, peppermintYeti: 0xe53935, gingerbreadGiant: 0xc68642, rebornSkeleton: 0xeeeeee, livingZombie: 0x7cb342, demonicSoul: 0xb71c1c, possessedMummy: 0xd7ccc8, skrillSkeleton: 0xe1bee7, soulReaper: 0x1de9b6, kuroBoard: 0xd7a86e, kuroNinja: 0x212121, kuroDummy: 0xd7b46a, shadowClone: 0x4a148c, dragonSpirit: 0xff6d00, kuroMaster: 0xfafafa, kuroBoss: 0x263238, rodanielBoss: 0x7c4dff, fishymanRaider: 0x26a69a, fishymanCaptain: 0xff7043, forestPirate: 0x33691e, captainElephant: 0x9e9e9e, junglePirate: 0xff6f00, musketeerPirate: 0x1565c0, beautifulPirate: 0xf48fb1, marineCommodore: 0xfafafa, marineRearAdmiral: 0x1a237e, pdsAdmiral: 0x1565c0, dragonCrewWarrior: 0xc62828, dragonCrewArcher: 0x455a64, trainingDummy: 0xd7b46a, femaleIslander: 0x00897b, giantIslander: 0xa1662f, islandEmpress: 0x00a86b, pirateBillionaire: 0x6a1b9a, pistolBillionaire: 0xfafafa, stone: 0xb71c1c, ripCinqrat: 0x1a1a1a, oceanSoldier: 0x1565c0, waterFighter: 0x4fc3f7, tideKeeper: 0x00897b, seaBeast: 0x00695c, arcticWarrior: 0xe1f5fe, snowLurker: 0xfafafa, iceAdmiral: 0x0d47a1, shipStowaway: 0x8d6e63, shipwright: 0x6d4c41, shipSteward: 0xb9f6ca, shipGeneral: 0x1a237e, capCursebeard: 0x00e676, cursedCaptain: 0x8b1a1a, darkbeard: 0x4a148c, lavaNinja: 0x212121, magmaBandit: 0x8d6e63, magmaSage: 0xff6d00, order: 0xffd54f, labAssistant: 0xf5f5f5, spikedWarrior: 0x37474f, smokeAdmiral: 0x9e9e9e, frostTrooper: 0x4fc3f7, winterWarrior: 0x6d4c41, frostMonarch: 0x80d8ff, vampire: 0x4a0000, zombie: 0x558b2f, mrUndead: 0x00e676, oceanLieutenant: 0x0d47a1, oceanCaptain: 0x1a237e, fajita: 0x76ff03, thief: 0x4a148c, mercenary: 0x795548, gemLord: 0xaa00ff, flamingoPirate: 0xff4081, labStaff: 0xfafafa, jimothy: 0x76ff03, aeon: 0x4527a0, vesselPirate: 0x00897b, vesselLieutenant: 0x1a237e, vesselCreator: 0x00695c, scronda: 0x5c6bc0, wsker: 0x283593, royalSquad: 0x7b1fa2, royalGeneral: 0xffc107, enru: 0xfafafa, godGuard: 0xfff8e1, crab: 0xe5533d, crabKing: 0xc62828, monkey: 0x8d5a3b, gorilla: 0x555555, gorillaKing: 0x263238, robot: 0x90a4ae, cyborg: 0x546e7a, chef: 0xfafafa, frostBandit: 0x1565c0, snowman: 0xffffff, yeti: 0xeceff1, sandBandit: 0xd7b98e, sandGeneral: 0xb8860b, crocodile: 0x558b2f, sentation: 0x4a148c, armySoldier: 0x558b2f, headOfDeport: 0x33691e, skyBandit: 0x4fc3f7, skyRuler: 0xfafafa, skyMonarch: 0xffd54f, criminal: 0xff6d00, dangerCriminal: 0x212121, keeper: 0x283593, chiefKeeper: 0x1a237e, flamingo: 0xff4081, romanWarrior: 0xc62828, gladiator: 0x8d6e63, champion: 0xffc107, lavaBandit: 0xbf360c, lavaSpy: 0x212121, magmaGeneral: 0xff6d00, fishyWarrior: 0x26a69a, fishyGeneral: 0x00838f, fishymanWarlord: 0x1a237e };
+const ENEMY_COLOR = { teParata: 0x4fa3d1, isleOutlaw: 0x8d6e63, islandBoy: 0x26c6da, heatKissedWarrior: 0xff7043, isleChampion: 0xffc107, longma: 0xff3d00, abyssShark: 0x1a237e, gildedChark: 0xffc107, genesius: 0x8d6e8f, charybdis: 0x546e7a, butterScout: 0xffe082, butterPresident: 0xfbc02d, sprinkleSoldier: 0xf06292, brainFreezer: 0x4fc3f7, sweetsQueen: 0xf48fb1, gumdropGuard: 0x69f0ae, whiskWarrior: 0xfafafa, ovenKnight: 0x78909c, sugarChef: 0xffffff, fudgeFighter: 0x6d4c41, wrapperNinja: 0x7c4dff, cocoaBandit: 0x5d4037, bigMamaCandy: 0xff80ab, peppermintYeti: 0xe53935, gingerbreadGiant: 0xc68642, rebornSkeleton: 0xeeeeee, livingZombie: 0x7cb342, demonicSoul: 0xb71c1c, possessedMummy: 0xd7ccc8, skrillSkeleton: 0xe1bee7, soulReaper: 0x1de9b6, kuroBoard: 0xd7a86e, kuroNinja: 0x212121, kuroDummy: 0xd7b46a, shadowClone: 0x4a148c, dragonSpirit: 0xff6d00, kuroMaster: 0xfafafa, kuroBoss: 0x263238, rodanielBoss: 0x7c4dff, fishymanRaider: 0x26a69a, fishymanCaptain: 0xff7043, forestPirate: 0x33691e, captainElephant: 0x9e9e9e, junglePirate: 0xff6f00, musketeerPirate: 0x1565c0, beautifulPirate: 0xf48fb1, marineCommodore: 0xfafafa, marineRearAdmiral: 0x1a237e, pdsAdmiral: 0x1565c0, dragonCrewWarrior: 0xc62828, dragonCrewArcher: 0x455a64, trainingDummy: 0xd7b46a, femaleIslander: 0x00897b, giantIslander: 0xa1662f, islandEmpress: 0x00a86b, pirateBillionaire: 0x6a1b9a, pistolBillionaire: 0xfafafa, stone: 0xb71c1c, ripCinqrat: 0x1a1a1a, oceanSoldier: 0x1565c0, waterFighter: 0x4fc3f7, tideKeeper: 0x00897b, seaBeast: 0x00695c, arcticWarrior: 0xe1f5fe, snowLurker: 0xfafafa, iceAdmiral: 0x0d47a1, shipStowaway: 0x8d6e63, shipwright: 0x6d4c41, shipSteward: 0xb9f6ca, shipGeneral: 0x1a237e, capCursebeard: 0x00e676, cursedCaptain: 0x8b1a1a, darkbeard: 0x4a148c, lavaNinja: 0x212121, magmaBandit: 0x8d6e63, magmaSage: 0xff6d00, order: 0xffd54f, labAssistant: 0xf5f5f5, spikedWarrior: 0x37474f, smokeAdmiral: 0x9e9e9e, frostTrooper: 0x4fc3f7, winterWarrior: 0x6d4c41, frostMonarch: 0x80d8ff, vampire: 0x4a0000, zombie: 0x558b2f, mrUndead: 0x00e676, oceanLieutenant: 0x0d47a1, oceanCaptain: 0x1a237e, fajita: 0x76ff03, thief: 0x4a148c, mercenary: 0x795548, gemLord: 0xaa00ff, flamingoPirate: 0xff4081, labStaff: 0xfafafa, jimothy: 0x76ff03, aeon: 0x4527a0, vesselPirate: 0x00897b, vesselLieutenant: 0x1a237e, vesselCreator: 0x00695c, scronda: 0x5c6bc0, wsker: 0x283593, royalSquad: 0x7b1fa2, royalGeneral: 0xffc107, enru: 0xfafafa, godGuard: 0xfff8e1, crab: 0xe5533d, crabKing: 0xc62828, monkey: 0x8d5a3b, gorilla: 0x555555, gorillaKing: 0x263238, robot: 0x90a4ae, cyborg: 0x546e7a, chef: 0xfafafa, frostBandit: 0x1565c0, snowman: 0xffffff, yeti: 0xeceff1, sandBandit: 0xd7b98e, sandGeneral: 0xb8860b, crocodile: 0x558b2f, sentation: 0x4a148c, armySoldier: 0x558b2f, headOfDeport: 0x33691e, skyBandit: 0x4fc3f7, skyRuler: 0xfafafa, skyMonarch: 0xffd54f, criminal: 0xff6d00, dangerCriminal: 0x212121, keeper: 0x283593, chiefKeeper: 0x1a237e, flamingo: 0xff4081, romanWarrior: 0xc62828, gladiator: 0x8d6e63, champion: 0xffc107, lavaBandit: 0xbf360c, lavaSpy: 0x212121, magmaGeneral: 0xff6d00, fishyWarrior: 0x26a69a, fishyGeneral: 0x00838f, fishymanWarlord: 0x1a237e };
 
 const ISLANDS = [
   {
@@ -2389,7 +2398,7 @@ function update(dt) {
     if (p.hp <= 0) { knockedOut(); return; }
   }
   if (p.swimming && p.moving && Math.random() < dt * 6) burst(p.x, p.y, ['#ffffff', '#b3e5fc'], 3, 60, 0);
-  hydraTick(dt); holyTick(dt); berryTick(dt); emberTick(dt); dojoPortalTick(dt); turtleTick(dt); fddTick(dt); fallTick(dt); seaTick(dt);   // splashing through Hydra Island's river
+  hydraTick(dt); holyTick(dt); berryTick(dt); emberTick(dt); dojoPortalTick(dt); turtleTick(dt); fddTick(dt); fallTick(dt); seaTick(dt); frostTick(dt);   // splashing through Hydra Island's river
   const floor = p.boat ? p.h : p.swimming ? SWIM_H : groundAt(p.x, p.y, p.r, p.h);
   if (p.boat) p.vh = 0;
   else if (p.flying) {               // on the glass airplane: no gravity, Space = up, Shift = down
@@ -2406,7 +2415,7 @@ function update(dt) {
   if (here !== p.area) { p.area = here; if (here) toast((here.icon || (here.boss ? '👑' : '🦀')) + ' ' + here.name, here.boss ? '#ffd54f' : '#ffccbc', 2); }
   if (!$('talk').hidden && dist(p, npcPos()) > 140 && !(npc2Pos() && dist(p, npc2Pos()) <= 140) && !(talkAt && dist(p, talkAt) <= 140)) closeTalk();   // (talkAt = another NPC you're talking to, like Granny Gumdrop)   // (Hydra Island has a 2nd O'll Jim Bob)
   forgotTick();
-  if (!$('shop').hidden && dist(p, shopMode === 'abil' ? teacherPos() : shopMode === 'style' ? (styleShopPos() || p) : shopMode === 'gun' ? (gunShopPos() || p) : shopMode === 'ship' ? shipSellerPos() : shopMode === 'tp' ? p : shopMode === 'osahi' ? (osahiPos() || p) : shopMode === 'osahi2' ? (osahi2Pos() || p) : shopMode === 'bastion' ? (bastionPos(bastionWho) || p) : shopMode === 'kshrine' ? (shrinePos() || p) : shopMode === 'kisle' ? (kuroIslePos() || p) : shopMode === 'dhunter' ? (hunterPos() || p) : shopMode === 'shiho' ? (shihoPos() || p) : shopMode === 'dealer' ? (dealerPos() || p) : shopMode === 'mirror' ? (mirrorPos() || p) : shopMode === 'ghost' ? (ghostPos() || p) : shopMode === 'roda' ? (rodaPos() || p) : shopMode === 'rodaw' ? (fddHidePos() || p) : shopMode === 'piri' ? (piriPos() || p) : shopMode === 'fishy' ? (fishyPos() || p) : shopMode === 'uxon' ? (uxonPos() || p) : shopMode === 'barista' || shopMode === 'mix' ? (baristaPos() || p) : shopMode === 'hk' ? (hkPos() || p) : shopMode === 'naka' ? (nakaPos() || p) : shopMode === 'being' ? npcPos() : shopPos()) > 160) $('shop').hidden = true;
+  if (!$('shop').hidden && dist(p, shopMode === 'abil' ? teacherPos() : shopMode === 'style' ? (styleShopPos() || p) : shopMode === 'gun' ? (gunShopPos() || p) : shopMode === 'ship' ? shipSellerPos() : shopMode === 'tp' ? p : shopMode === 'osahi' ? (osahiPos() || p) : shopMode === 'osahi2' ? (osahi2Pos() || p) : shopMode === 'bastion' ? (bastionPos(bastionWho) || p) : shopMode === 'kshrine' ? (shrinePos() || p) : shopMode === 'kisle' ? (kuroIslePos() || p) : shopMode === 'dhunter' ? (hunterPos() || p) : shopMode === 'shiho' ? (shihoPos() || p) : shopMode === 'bhunter' ? (bhunterPos() || p) : shopMode === 'dealer' ? (dealerPos() || p) : shopMode === 'mirror' ? (mirrorPos() || p) : shopMode === 'ghost' ? (ghostPos() || p) : shopMode === 'roda' ? (rodaPos() || p) : shopMode === 'rodaw' ? (fddHidePos() || p) : shopMode === 'piri' ? (piriPos() || p) : shopMode === 'fishy' ? (fishyPos() || p) : shopMode === 'uxon' ? (uxonPos() || p) : shopMode === 'barista' || shopMode === 'mix' ? (baristaPos() || p) : shopMode === 'hk' ? (hkPos() || p) : shopMode === 'naka' ? (nakaPos() || p) : shopMode === 'being' ? npcPos() : shopPos()) > 160) $('shop').hidden = true;
   const inFight = enemies.some(e => e.aggro && !e.dead);
   if (!inFight && !(p.swimming && save.power && !leviSwim())) p.hp = Math.min(maxHp, p.hp + maxHp * 0.06 * dt);
 
@@ -2431,7 +2440,8 @@ function update(dt) {
       if (e.type === 'captainElephant') turtleFoeTick(e, dt);
       if (e.type === 'rodanielBoss') rodaBossTick(e, dt);
       if (e.type === 'skrillSkeleton' || e.type === 'soulReaper') citadelFoeTick(e, dt);
-      if (e.type === 'longma') longmaTick(e, dt);   // FIRE METEORS + DRAGON CHARGE
+      if (e.type === 'longma') longmaTick(e, dt);
+      if (e.type === 'teParata') teParataTick(e, dt);   // TENTACLE SLAM, ICE BREATH, GIANT WAVE   // FIRE METEORS + DRAGON CHARGE
       if (TREAT_BOSSES.includes(e.type)) treatFoeTick(e, dt);
       if (e.def.sea) seaFoeTick(e, dt);   // DEEP DIVE, WHIRLPOOL PULL, WATER BLAST   // SCOOP STORM, CANDY RAIN, COOKIE CRUMBLE   // BONE RAIN, SOUL STORM   // DARK DRAGON FISTS   // STOMP! and the AWAKENED MAMMOTH
       if (e.type === 'dragonCrewArcher') archerTick(e, dt);   // TWANG! arrows
@@ -2783,6 +2793,7 @@ function buildIsland3D() {
   fddIsland(g);
   bastionNpcs(g);
   shihoMesh = null; if (shihoPos()) { const sp3 = shihoPos(); shihoMesh = shiho3D(); shihoMesh.position.set(sp3.x, 2 + groundAt(sp3.x, sp3.y), sp3.y); shihoMesh.rotation.y = sp3.rot; g.add(shihoMesh); }   // Shiho on Tiki Outpost
+  bhunterMesh = null; if (bhunterPos()) { const b3 = bhunterPos(); bhunterMesh = beastHunter3D(); bhunterMesh.position.set(b3.x, 2 + groundAt(b3.x, b3.y), b3.y); bhunterMesh.rotation.y = b3.rot; g.add(bhunterMesh); }   // the Beast Hunter on Tiki Outpost
   dojoNpcs(g);   // Sensei Kuro on his Dojo island, and the Dragon Hunter on Hydra Island
   shrineFoxMesh = null; if (shrinePos()) { const sp2 = shrinePos(); shrineFoxMesh = shrineFox3D(); shrineFoxMesh.position.set(sp2.x, 2, sp2.y); g.add(shrineFoxMesh); }   // Old Nine-Tails at the Kitsune Shrine
   if (dealerPos()) { const dp = dealerPos(), m = dealer3D(isl().swordDealer.side); m.position.set(dp.x, 2 + groundAt(dp.x, dp.y), dp.y); m.rotation.y = dp.rot; g.add(m); }   // the Sword Dealer's stall
@@ -4715,6 +4726,8 @@ function buildEnemy(type) {
     hydraMesh(type, r, g, parts);
   } else if (['kuroBoard', 'kuroNinja', 'kuroDummy', 'shadowClone', 'dragonSpirit', 'kuroMaster', 'kuroBoss', 'rodanielBoss'].includes(type)) {
     kuroMesh(type, r, g, parts);
+  } else if (type === 'teParata') {
+    lakenMesh(r, g, parts);
   } else if (SEA_TYPES.includes(type)) {
     seaMesh(type, r, g, parts);
   } else if (TREAT_TYPES.includes(type)) {
@@ -5571,7 +5584,7 @@ function sync3D() {
     if (m.userData.flag) m.userData.flag.rotation.y = Math.PI / 2 + Math.sin(clock * 6) * 0.25;
     if (m.userData['oar1']) for (const sx of [-1, 1]) m.userData['oar' + sx].rotation.x = Math.sin(clock * 6) * 0.6 * rock;
   }
-  snowFall.visible = !!(isl().snow || isl().uw);
+  snowFall.visible = !!(isl().snow || isl().uw || frost);
   if (isl().upper) upperTick(); else if (isl().mid) midTick();
   prophetPortalTick();   // snow falls down... and under the sea, bubbles float UP
   if (snowFall.visible) { snowFall.position.set(player.x, 0, player.y); const a = snowFall.geometry.attributes.position; for (let i = 0; i < a.count; i++) { let y = a.getY(i) + (isl().uw ? 1.1 : -1.6); if (y < 0) y = 600; if (y > 600) y = 0; a.setY(i, y); } a.needsUpdate = true; }
@@ -5685,7 +5698,7 @@ function drawHUD() {
   if (npc2Pos()) { const np = npc2Pos(), d = dist(player, np), q = d < 1200 && proj(np.x, np.y, 66);
     if (q) { const st = npcState(2), hop = Math.abs(Math.sin(clock * 4)) * 5; if (st === 'new') label('!', q.x, q.y - 22 - hop, 30, '#ffd54f', 900, 5); else if (st === 'busy') label('?', q.x, q.y - 22, 24, '#cfd8dc', 900, 4);
       label(npc2Name(), q.x, q.y, 13, '#ffe082', 800, 3); if (d < 90 && $('talk').hidden) label('Press E to talk', q.x, q.y + 18, 14, '#ffffff', 800, 4); } }
-  bastionLabels(); shrineLabels(); dojoLabels(); shihoLabel(); dealerLabel(); ghostLabel(); reaperLabel(); mirrorLabel(); grannyLabel();
+  bastionLabels(); shrineLabels(); dojoLabels(); shihoLabel(); bhunterLabel(); dealerLabel(); ghostLabel(); reaperLabel(); mirrorLabel(); grannyLabel();
   { const op = piriPos(); if (op) { const d = dist(player, op), q = d < 1400 && proj(op.x, op.y, 90);
     if (q) { label('🌌 Pirishima the Reformed', q.x, q.y, 15, '#b388ff', 900, 4); if (d < 80 && $('shop').hidden) label('Press E to talk', q.x, q.y + 18, 14, '#ffffff', 800, 4); } } }
   { const op = rodaPos(); if (op && !fddGone()) { const d = dist(player, op), q = d < 1400 && proj(op.x, op.y, 90);
@@ -5802,7 +5815,7 @@ window.addEventListener('keydown', e => {
   if (k === 'e') {
     if (player.boat) leaveShip();
     else if (nearShip()) boardShip();
-    else if (!openChest() && !openLift() && !openShop() && !openNaka() && !openOsahi() && !openOsahi2() && !openFddHide() && !openRoda() && !openPiri() && !openFishy() && !openUxon() && !openBarista() && !openHk() && !summonDarkbeard() && !openBastion() && !openShrine() && !openKuroIsle() && !openHunter() && !openShiho() && !openDealer() && !openGhost() && !summonReaper() && !openMirror() && !openGranny() && !openStyleShop() && !openGunShop() && !openShipShop() && !openTeacher()) talk();
+    else if (!openChest() && !openLift() && !openShop() && !openNaka() && !openOsahi() && !openOsahi2() && !openFddHide() && !openRoda() && !openPiri() && !openFishy() && !openUxon() && !openBarista() && !openHk() && !summonDarkbeard() && !openBastion() && !openShrine() && !openKuroIsle() && !openHunter() && !openShiho() && !openBHunter() && !openDealer() && !openGhost() && !summonReaper() && !openMirror() && !openGranny() && !openStyleShop() && !openGunShop() && !openShipShop() && !openTeacher()) talk();
   }
   if (['z', 'x', 'c', 'v', 'y'].includes(k) && !e.repeat) {
     if (save.equipped === 'power') usePower(k);
@@ -5847,6 +5860,7 @@ $('btnLegend').addEventListener('click', () => giveItem('legendaryScroll', 1));
 $('btnAdminScroll').addEventListener('click', () => giveItem('adminScroll', 1));
 $('btnBosses').addEventListener('click', respawnBosses);
 $('btnStK').addEventListener('click', () => { save.sk = save.sk || {}; save.sk.static = skOf('static') + 500; persist(); toast('⚡ +500 Static kills! (for Static Horn)', '#e040fb', 2); if (shopMode === 'bastion' && !$('shop').hidden) renderBastion(); });
+$('btnFrost').addEventListener('click', () => { $('admin').hidden = true; if (!player.boat || !ship) { toast('⛵ Get on a ship and sail out to sea first!', '#80d8ff', 3); return; } if (frost) { toast('❄️ You are already in the Frost Dimension!', '#80d8ff', 2); return; } makeFrostPortal(); });
 $('btnDhearth').addEventListener('click', () => { for (const [id, n] of DH_RECIPE) save.inv[id] = Math.max(save.inv[id] || 0, n); save.sk = save.sk || {}; for (const k of ['dracoBreath', 'dracoWhisker']) save.sk[k] = Math.max(skOf(k), DH_KILLS); save.belt = Math.max(save.belt || 0, DH_BELT); persist(); renderPanel(); toast('🐉 You have everything for Dragonhearth now! Talk to the Dragon Hunter on Hydra Island.', '#ff9100', 3); if (shopMode === 'dhunter' && !$('shop').hidden) renderHunter(); });
 $('btnEmbers').addEventListener('click', () => { save.inv.blueEmber = (save.inv.blueEmber || 0) + 100; persist(); renderPanel(); toast(`💙 +100 Blazing Blue Embers! (You have ${save.inv.blueEmber}.)`, '#82b1ff', 2); if (shopMode === 'kshrine' && !$('shop').hidden) renderShrine(); });
 $('btnShK').addEventListener('click', () => { save.sk = save.sk || {}; for (const k of godNeed()) save.sk[k] = skOf(k) + 600; persist(); toast('💪 +600 kills on every fighting style! (for Godhuman)', '#ff5252', 2); if (shopMode === 'bastion' && !$('shop').hidden) renderBastion(); });
@@ -5893,6 +5907,7 @@ const ITEMS = {
   surfShell:    { name: 'Surf Shell',     icon: '🐚', type: 'item', desc: 'A shiny shell from an Island Boy\'s necklace. Tiki Outpost.' },
   sunStone:     { name: 'Sun Stone',      icon: '🌞', type: 'item', desc: 'A warm orange stone. Dropped by Heat-Kissed Warriors on Tiki Outpost.' },
   championBelt: { name: 'Champion Belt',  icon: '🥇', type: 'item', desc: 'A gold belt piece from an Isle Champion. Tiki Outpost.' },
+  parataHeart:  { name: "Te Parata's Frozen Heart", icon: '🧊', type: 'trophy', desc: "The frozen heart of TE PARATA, THE LAKEN (half Leviathan, half Kraken). It's so cold it steams! Proof that you beat the beast of the Frost Dimension." },
   longmaMane:   { name: "Longma's Fire Mane", icon: '🔥', type: 'trophy', desc: "A lock of Longma's burning mane. It never stops glowing! Proof that you beat the dragon-horse of Tiki Outpost." },
   rebornBone:   { name: 'Reborn Bone',    icon: '🦴', type: 'item', desc: 'A bone that still wiggles a little... Dropped by Reborn Skeletons in the Creepy Citadel.' },
   zombieTooth:  { name: 'Zombie Tooth',   icon: '🦷', type: 'item', desc: 'A wobbly green tooth. Dropped by Living Zombies.' },
@@ -6822,6 +6837,7 @@ $('shop').addEventListener('click', e => {
   const bb = e.target.closest('[data-bastion]'); if (bb) { bastionBuy(bb.dataset.bastion); return; }
   const ks = e.target.closest('[data-kshrine]'); if (ks) { shrineBuy(ks.dataset.kshrine); return; }
   const kis = e.target.closest('[data-kisle]'); if (kis) { kuroIsleTrain(); return; }   // Sensei Kuro's Dojo island
+  const bh = e.target.closest('[data-bhunter]'); if (bh) { bhunterAct(bh.dataset.bhunter); return; }   // the Beast Hunter
   if (e.target.closest('[data-shiho]')) { $('shop').hidden = true; return; }   // Shiho: OK
   const dh = e.target.closest('[data-dhunter]'); if (dh) { hunterAct(dh.dataset.dhunter); return; }   // the Dragon Hunter   // the Kitsune Shrine
   const db = e.target.closest('[data-dealer]'); if (db) { buyDealer(db.dataset.dealer); return; }
@@ -11113,6 +11129,7 @@ const SHIPS = {
   dinghy:   { name: 'Dinghy',   icon: '🛶', price: 0,      speed: 260, turn: 2.2, len: 46,  wid: 22,  deck: 4,  helm: { z: -12, h: 4 },   cam: 210, desc: 'A little rowing boat. Slow, but it is FREE!' },
   sloop:    { name: 'Sloop',    icon: '⛵', price: 300,    speed: 430, turn: 1.6, len: 120, wid: 44,  deck: 10, helm: { z: -44, h: 10 },  cam: 300, desc: 'A fast sailboat with one big sail.' },
   serenity: { name: 'Serenity', icon: '🛥️', price: 0, admin: true, speed: 27343252389, realTop: 6000, turn: 2.8, len: 170, wid: 52, deck: 12, helm: { z: -52, h: 12 }, cam: 360, desc: '👑 The ADMIN boat! A shiny white and gold yacht with a glowing trail. Speed 27,343,252,389!' },   // the designer's admin boat. realTop: how fast it REALLY moves, so it doesn't zoom off the edge of the world in one frame
+  beastHunter: { name: 'Beast Hunter', icon: '🛳️', price: 1000000, hunterOnly: true, speed: 700, turn: 0.55, len: 1650, wid: 500, deck: 150, helm: { z: -600, h: 355 }, cam: 1900, desc: 'The Sentinel, but 5 TIMES BIGGER! Ice-blue armor, giant harpoon cannons and a monster skull on the front. The only ship that can survive the FROST DIMENSION.' },
   sentinel: { name: 'Sentinel', icon: '🚢', price: 200000, speed: 600, turn: 0.9, len: 330, wid: 100, deck: 30, helm: { z: -120, h: 70 }, cam: 600, desc: 'A HUGE warship with three masts and 12 cannons. The biggest and fastest ship on the ocean!' },
 };
 let ship = null;                   // your ship in the water: { type, x, y, dir, speed, mesh }
@@ -11125,6 +11142,7 @@ function hullGeo(w, L, h) {        // a boat shape seen from above (pointy at th
 }
 function sailGeo(w, h) { return new THREE.PlaneGeometry(w, h); }
 function shipMesh(type) {
+  if (type === 'beastHunter') return beastHunterShip();
   const S = SHIPS[type], g = new THREE.Group(), wood = flatMat(0x8d6e63), dark = flatMat(0x5d4037), white = mat(0xfafafa, { side: THREE.DoubleSide, emissive: 0x808080 });
   const hull = new THREE.Mesh(hullGeo(S.wid, S.len, S.deck + 10), type === 'sentinel' ? flatMat(0x4e342e) : type === 'serenity' ? flatMat(0xfafafa) : wood); hull.position.y = -10; g.add(hull);
   const deck = new THREE.Mesh(hullGeo(S.wid - 6, S.len - 8, 1), flatMat(0xd7b98e)); deck.position.y = S.deck - 0.5; g.add(deck);
@@ -12305,7 +12323,7 @@ function renderShipShop() {
   const money = save.infAcorns ? '∞' : (save.acorns || 0).toLocaleString(), owned = save.ships || [];
   $('shopBody').innerHTML = `<h2>⚓ Ship Seller</h2>
     <div class="mats">"Ahoy! Need a ship to sail to the other islands? Buy one, and I'll put it at the end of the dock." Your acorns: 🪙 <b>${money}</b></div>` +
-    Object.entries(SHIPS).filter(([id, S]) => !S.admin || owned.includes(id)).map(([id, S]) => {
+    Object.entries(SHIPS).filter(([id, S]) => (!S.admin && !S.hunterOnly) || owned.includes(id)).map(([id, S]) => {
       const have = owned.includes(id), can = save.infAcorns || (save.acorns || 0) >= S.price;
       const btn = have ? (ship && ship.type === id ? '<button disabled>✔ In the water</button>' : `<button data-ship-spawn="${id}">Put in water</button>`)
         : can ? `<button data-ship-buy="${id}">${S.price ? 'Buy 🪙' + S.price.toLocaleString() : 'Get FREE'}</button>` : `<button disabled>Need 🪙${(S.price - (save.acorns || 0)).toLocaleString()} more</button>`;
@@ -15347,9 +15365,11 @@ function slamAround(e, name, col, mult) {   // a big shockwave all around the bo
   ring(e.x, e.y, R, col, 0.6); burst(e.x, e.y, [col, '#ffffff'], 40, 320, 40); floatText(name, e.x, e.y, col, e.r * 3); shake = Math.max(shake, 8);
   if (!(p.god > 0) && dist(e, p) < R) { const d = Math.round(e.def.dmg * mult); p.hp -= d; p.hurt = 0.3; floatText(`-${d}`, p.x, p.y, '#ff8a80', 50); }
 }
-const TREAT_FALL = { scoop: { col: 0xf48fb1, burst: ['#f8bbd0', '#ffffff', '#fff59d'] }, candy: { col: 0xff4081, burst: ['#ff4081', '#ffeb3b', '#69f0ae'] }, cookie: { col: 0xffab40, burst: ['#8d5524', '#ffab40', '#ffffff'] }, splash: { col: 0x4fc3f7, burst: ['#e1f5fe', '#4fc3f7', '#ffffff'] } };   // (splash = Charybdis's WATER BLAST)
+const TREAT_FALL = { icicle: { col: 0x80d8ff, burst: ['#e1f5fe', '#80d8ff', '#ffffff'] }, tentacle: { col: 0xb388ff, burst: ['#b388ff', '#e1f5fe', '#ffffff'] }, scoop: { col: 0xf48fb1, burst: ['#f8bbd0', '#ffffff', '#fff59d'] }, candy: { col: 0xff4081, burst: ['#ff4081', '#ffeb3b', '#69f0ae'] }, cookie: { col: 0xffab40, burst: ['#8d5524', '#ffab40', '#ffffff'] }, splash: { col: 0x4fc3f7, burst: ['#e1f5fe', '#4fc3f7', '#ffffff'] } };   // (splash = Charybdis's WATER BLAST)
 function treatFall(kind) {          // what falls from the sky: a giant ice-cream scoop, a wrapped candy or a giant cookie
   const m = new THREE.Group();
+  if (kind === 'icicle') { addTo(m, new THREE.ConeGeometry(16, 90, 6).rotateX(Math.PI), new THREE.MeshStandardMaterial({ color: 0xe1f5fe, emissive: 0x4fc3f7, emissiveIntensity: 0.5, roughness: 0.1 }), 0, 30, 0); return m; }   // Te Parata's giant icicles
+  if (kind === 'tentacle') { for (let s = 0; s < 7; s++) addTo(m, new THREE.SphereGeometry(30 - s * 3.5, 8, 6), flatMat(s % 2 ? 0x6a4c9c : 0x4a3570), 0, s * 40, 0); return m; }   // a giant tentacle slamming down
   if (kind === 'scoop') { addTo(m, new THREE.SphereGeometry(24, 12, 10), candyMat([0xf48fb1, 0xfff59d, 0x80deea][Math.floor(Math.random() * 3)]), 0, 0, 0); sprinkles(m, 0, 0, 0, 24, 10); addTo(m, new THREE.SphereGeometry(7, 8, 6), candyMat(0xd50000), 0, 26, 0); }
   else if (kind === 'candy') { const col = CANDY_COLS[Math.floor(Math.random() * 5)]; addTo(m, new THREE.SphereGeometry(18, 12, 10), candyMat(col), 0, 0, 0); for (const sx of [-1, 1]) addTo(m, new THREE.ConeGeometry(12, 20, 8).rotateZ(sx * Math.PI / 2), candyMat(col), sx * 26, 0, 0); m.rotation.y = rand(0, 3); }
   else if (kind === 'splash') { addTo(m, new THREE.SphereGeometry(26, 12, 10), new THREE.MeshStandardMaterial({ color: 0x4fc3f7, transparent: true, opacity: 0.8, roughness: 0.1 }), 0, 0, 0); addTo(m, new THREE.ConeGeometry(20, 50, 10), new THREE.MeshBasicMaterial({ color: 0xe1f5fe, transparent: true, opacity: 0.6 }), 0, 34, 0); }
@@ -15438,7 +15458,7 @@ const DANGER_COLS = ['#69f0ae', '#c6ff00', '#ffeb3b', '#ffab40', '#ff5252', '#d5
 let danger = 0, dangerShown = -1, seaSpawnT = 0, heartFx = null, seaRush = false;
 const DANGER_START = 1200, DANGER_STEP = 1500;   // danger 1 starts 1200 away from the islands, and goes up 1 every 1500 (danger 3 = about 10 seconds of sailing out)
 function dangerLevel() {            // 0 = safe (near an island). 1-6 = how far out into the deep Third Sea you are
-  if (seaOf(save.island) !== 3 || isl().trial) return 0;
+  if (seaOf(save.island) !== 3 || isl().trial || frost) return 0;
   const p = player; let d = Infinity;   // how far you are from the edge of the closest island
   for (let j = 0; j < ISLANDS.length; j++) if (seaOf(j) === 3) { const c = islandCenter(j); d = Math.min(d, Math.hypot(p.x - c.x, p.y - c.y) - 1100 * (ISLANDS[j].size || 1)); }
   return d < DANGER_START ? 0 : Math.min(6, 1 + Math.floor((d - DANGER_START) / DANGER_STEP));
@@ -15505,6 +15525,7 @@ function d_warnPulse(d) { d.warn.material.opacity = 0.45 + Math.sin(d.t * 18) * 
 function seaVisual(e, m) {
   const b = Math.sin(clock * 2 + e.x * 0.01);
   if (e.type === 'genesius') { const up = Math.min(1, (clock - (e.born ?? -9)) / 1.2); m.position.y = -40 - (1 - up) * 260 + b * 6; }
+  else if (e.type === 'teParata') { const up = Math.min(1, (clock - (e.born ?? -9)) / 1.5); m.position.y = -30 - (1 - up) * 320 + b * 8; }
   else if (e.type === 'charybdis') { m.position.y = -30 + b * 5; const wp = m.userData.whirl; if (wp) wp.rotation.y = -clock * 1.6; }
   else { m.position.y = -10 + b * 3; m.rotation.z = Math.sin(clock * 3 + e.x) * 0.06; }
 }
@@ -15572,6 +15593,7 @@ function seaMesh(type, r, g, parts) {
 }
 // ---- what you get ----
 function seaKill(e) {
+  if (e.type === 'teParata') { frostWin(e); return; }   // the Frost Dimension's prize and the portal home
   const half = e.type === 'charybdis' ? 'oceanHeartL' : e.type === 'genesius' ? 'oceanHeartR' : null;
   if (!half) return;
   if (save.inv[half]) { toast(`You already have the ${ITEMS[half].icon} ${ITEMS[half].name}, so ${e.def.name.split(' · ')[0]} didn't drop it.`, '#b3e5fc', 3.5); return; }   // the designer's rule: only if you don't have it yet
@@ -16090,6 +16112,249 @@ function kitGearSync() {           // Way of the Kitsune: blue foxfire on your f
   for (const f of kitGear.fists) { f.visible = on; if (on) f.children[1].scale.set(1, 0.8 + Math.random() * 0.4, 1); }
   kitGear.tails.visible = on;
   if (on) kitGear.tails.children.forEach((t, i) => { t.rotation.z = (i - 1) * 0.45 + Math.sin(clock * 4 + i) * 0.12; });
+}
+// ================= 🏹 THE BEAST HUNTER + ❄️ THE FROST DIMENSION + 🐉🐙 TE PARATA, THE LAKEN (the designer's design) =================
+// The Beast Hunter (NPC on Tiki Outpost) sells the BEAST HUNTER ship: the Sentinel, but 5 TIMES BIGGER, for 1,000,000 acorns.
+// Without the 🌈 Rainbow God Aura he says "Go away, lowly peasant!".
+// While you sail, the game secretly spins a wheel every minute: 2.5% chance a COOL portal with ice spikes appears on the sea.
+// Go through it and you're in the FROST DIMENSION: everything is freezing cold (but the sea is not frozen), and TE PARATA, THE LAKEN
+// (half Leviathan, half Kraken) appears right away, with a big decorated health bar at the top of the screen.
+// Only the Beast Hunter can go there: any other ship FREEZES and BREAKS in the cold.
+// Tim made up: the Beast Hunter's look and words, how often the wheel spins (every minute), the portal and the Frost Dimension's look,
+// Te Parata's level (3500), his attacks (Tentacle Slam, Ice Breath, Giant Wave), his prize, and the portal home.
+var bhunterMesh = null, frostPortal = null, frostRollT = 60, frost = null, frostSaved = null, frostBack = null;
+var FROST_CHANCE = 0.025, FROST_ROLL = 60, FROST_R = 3200;
+function bhunterPos() { if (!isl().tiki) return null; const d = dockPoint(); return { x: d.x + 130, y: d.y + 110, h: 0, rot: Math.PI }; }
+function beastHunter3D() {         // the Beast Hunter: a giant of a man in a white fur coat with a big sea-monster skull for a hood, a long harpoon, and a scar
+  const g = new THREE.Group(), fur = flatMat(0xeceff1), furD = flatMat(0xb0bec5), skin = flatMat(0xc68642), bone = flatMat(0xfff8e1), leather = flatMat(0x4e342e), steel = flatMat(0x90a4ae, { metalness: 0.7, roughness: 0.3 }), ice = new THREE.MeshBasicMaterial({ color: 0x80d8ff });
+  for (const sx of [-1, 1]) addTo(g, new THREE.CapsuleGeometry(4, 12, 2, 6), leather, sx * 5, 9, 0);
+  addTo(g, new THREE.CapsuleGeometry(11, 16, 3, 8), fur, 0, 31, 0); addTo(g, new THREE.CylinderGeometry(11.4, 11.4, 3, 12), leather, 0, 24, 0);
+  addTo(g, new THREE.BoxGeometry(5, 5, 1), flatMat(0xffc107, { metalness: 0.6 }), 0, 24, 11.4);
+  for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2; addTo(g, new THREE.ConeGeometry(2.2, 7, 4), furD, Math.cos(a) * 11, 17, Math.sin(a) * 11).rotation.x = Math.PI; }   // shaggy fur at the bottom of the coat
+  for (const sx of [-1, 1]) { addTo(g, new THREE.CapsuleGeometry(3.6, 12, 2, 6), fur, sx * 14, 31, 0).rotation.z = sx * 0.22; addTo(g, new THREE.SphereGeometry(3.4, 8, 6), skin, sx * 16, 22, 0); }
+  addTo(g, new THREE.SphereGeometry(8, 12, 10), skin, 0, 50, 0);
+  for (const sx of [-1, 1]) addTo(g, new THREE.SphereGeometry(1.3, 6, 6), flatMat(0x111111), sx * 2.8, 51, 7.3);
+  addTo(g, new THREE.BoxGeometry(9, 4, 3), flatMat(0x5d4037), 0, 45.5, 6.5);                                                     // a thick beard
+  addTo(g, new THREE.BoxGeometry(0.7, 6, 0.5), flatMat(0x8d3a2a), -3.5, 50, 7.6).rotation.z = -0.3;                              // a scar
+  const sk = new THREE.Group(); sk.position.set(0, 56, -1); g.add(sk);                                                        // a sea-monster SKULL as a hood
+  addTo(sk, new THREE.SphereGeometry(10, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.55), bone, 0, 0, 0);
+  addTo(sk, new THREE.BoxGeometry(8, 3, 9), bone, 0, -1, 9);
+  for (let k = 0; k < 5; k++) addTo(sk, new THREE.ConeGeometry(0.8, 3.5, 4).rotateX(Math.PI), bone, -3.2 + k * 1.6, -3, 13);       // its teeth over his forehead
+  for (const sx of [-1, 1]) { addTo(sk, new THREE.ConeGeometry(1.8, 12, 5), bone, sx * 7, 7, -2).rotation.z = -sx * 0.6; addTo(sk, new THREE.SphereGeometry(1.4, 6, 6), ice, sx * 3, 2.5, 11); }   // horns and glowing ice-blue eye holes
+  const hp = new THREE.Group(); hp.position.set(18, 24, 4); g.add(hp);                                                        // his long HARPOON
+  addTo(hp, new THREE.CylinderGeometry(1, 1, 80, 6), leather, 0, 20, 0); addTo(hp, new THREE.ConeGeometry(3, 12, 4), steel, 0, 64, 0);
+  for (const sx of [-1, 1]) addTo(hp, new THREE.ConeGeometry(1.2, 6, 3), steel, sx * 2.6, 56, 0).rotation.z = sx * 2.6;           // barbs
+  g.scale.setScalar(1.3); return g;
+}
+function beastHunterShip() {       // the BEAST HUNTER ship: the Sentinel, 5 times bigger, with ice-blue armor, harpoon cannons on the deck and a monster skull on the front
+  const g = shipMesh('sentinel'); scene.remove(g); g.scale.setScalar(5);   // (built at Sentinel size, then made 5x bigger: the numbers below are Sentinel-sized)
+  g.traverse(o => { if (o.isMesh && o.geometry.type === 'PlaneGeometry') { o.material = o.material.clone(); o.material.color.set(0xd6f3ff); o.material.transparent = true; o.material.opacity = 0.28; o.material.depthWrite = false; } });   // the giant sails are see-through ICE-GLASS, so they don't block your view
+  const S = SHIPS.sentinel, armor = flatMat(0x4fa3d1, { metalness: 0.5, roughness: 0.35 }), bone = flatMat(0xfff8e1), steel = flatMat(0x90a4ae, { metalness: 0.7, roughness: 0.3 }), glow = new THREE.MeshBasicMaterial({ color: 0x80d8ff });
+  for (const sx of [-1, 1]) { addTo(g, new THREE.BoxGeometry(3, 10, S.len * 0.8), armor, sx * (S.wid / 2 + 1), S.deck - 18, 0); addTo(g, new THREE.BoxGeometry(1.5, 2, S.len * 0.8), glow, sx * (S.wid / 2 + 2.5), S.deck - 11, 0); }   // ice-blue armor with a glowing stripe
+  for (const [x, z] of [[-25, 60], [25, 60], [-25, -20], [25, -20]]) {   // 4 giant HARPOON CANNONS on the deck
+    addTo(g, new THREE.CylinderGeometry(8, 9, 8, 10), steel, x, S.deck + 4, z);
+    const h = addTo(g, new THREE.CylinderGeometry(3, 4, 40, 8), steel, x, S.deck + 14, z + 12); h.rotation.x = 1.1;
+    addTo(g, new THREE.ConeGeometry(4, 12, 4), glow, x, S.deck + 22, z + 32).rotation.x = 1.1;
+  }
+  const sk = new THREE.Group(); sk.position.set(0, S.deck + 2, S.len / 2 - 5); g.add(sk);   // a giant sea-monster skull on the front
+  addTo(sk, new THREE.SphereGeometry(22, 12, 10), bone, 0, 0, 0).scale.set(1, 0.8, 1.2);
+  addTo(sk, new THREE.BoxGeometry(26, 10, 30), bone, 0, -8, 22);
+  for (let k = 0; k < 6; k++) addTo(sk, new THREE.ConeGeometry(2, 9, 4).rotateX(Math.PI), bone, -10 + k * 4, -14, 34);
+  for (const sx of [-1, 1]) { addTo(sk, new THREE.SphereGeometry(5, 8, 6), glow, sx * 9, 4, 18); addTo(sk, new THREE.ConeGeometry(5, 34, 6), bone, sx * 16, 18, -4).rotation.set(-0.5, 0, -sx * 0.5); }
+  g.traverse(o => { o.castShadow = true; }); scene.add(g); return g;
+}
+function bhunterLabel() {
+  const bp = bhunterPos(); if (!bp) return;
+  const d = dist(player, bp), q = d < 1400 && proj(bp.x, bp.y, 92);
+  if (q) { label('🏹 The Beast Hunter', q.x, q.y, 15, '#80d8ff', 900, 4); if (d < 90 && $('shop').hidden) label('Press E to talk', q.x, q.y + 18, 14, '#ffffff', 800, 4); }
+}
+function openBHunter() {
+  const bp = bhunterPos(); if (!bp || sailing || player.boat || dist(player, bp) > 90) return false;
+  closeTalk(); $('inv').hidden = true; $('shop').hidden = false; renderBHunter(); return true;
+}
+function renderBHunter(msg) {
+  shopMode = 'bhunter';
+  const god = !!(save.auras || {}).rainbowGod, have = (save.ships || []).includes('beastHunter'), S = SHIPS.beastHunter;
+  if (!god) { $('shopBody').innerHTML = `<h2>🏹 The Beast Hunter</h2><div class="mats" style="font-size:16px">"<b>Go away, lowly peasant!</b>" 😤</div><div class="mats" style="opacity:.75">(He only talks to people with the 🌈 Rainbow God Aura.)</div>`; return; }
+  const money = save.infAcorns ? '∞' : (save.acorns || 0).toLocaleString(), can = save.infAcorns || (save.acorns || 0) >= S.price;
+  const btn = have ? (ship && ship.type === 'beastHunter' ? '<button disabled>✔ In the water</button>' : '<button data-bhunter="spawn">Put in water</button>')
+    : can ? `<button data-bhunter="buy">Buy 🪙${S.price.toLocaleString()}</button>` : `<button disabled>Need 🪙${(S.price - (save.acorns || 0)).toLocaleString()} more</button>`;
+  $('shopBody').innerHTML = `<h2>🏹 The Beast Hunter</h2><div class="mats">${msg || `"...The RAINBOW GOD aura. 🌈 So you're no peasant after all. I hunt the biggest beasts of the sea. And the biggest of all lives in the <b>FROST DIMENSION</b>... ❄️ Only MY ship can survive that cold. Any other ship freezes and breaks into a thousand pieces."`}<br>Your acorns: 🪙 <b>${money}</b></div>` +
+    `<div class="item"><div class="ic">${S.icon}</div><div class="info"><b>${S.name}</b> <span style="color:#80d8ff;font-size:12px">· speed ${S.speed} · 5× bigger than the Sentinel</span><div class="mvs">${S.desc}</div></div>${btn}</div>`;
+}
+function bhunterAct(a) {
+  const S = SHIPS.beastHunter; save.ships = save.ships || [];
+  if (!(save.auras || {}).rainbowGod) return;
+  if (a === 'buy') { if (save.ships.includes('beastHunter') || !(save.infAcorns || (save.acorns || 0) >= S.price)) return;
+    if (!save.infAcorns) save.acorns -= S.price; save.ships.push('beastHunter'); persist(); spawnShip('beastHunter'); renderPanel();
+    renderBHunter('"She\'s yours. The <b>BEAST HUNTER</b>. 🛳️ She\'s waiting at the end of the dock. Now go and find that cold, cool portal..."'); }
+  if (a === 'spawn' && save.ships.includes('beastHunter')) { spawnShip('beastHunter'); renderBHunter(); }
+}
+// ---- the secret wheel spin, and the COOL portal with ice spikes ----
+function frostPortal3D() {
+  const g = new THREE.Group(), ice = new THREE.MeshStandardMaterial({ color: 0xb3e5fc, emissive: 0x4fc3f7, emissiveIntensity: 0.6, metalness: 0.2, roughness: 0.1 }), deep = new THREE.MeshBasicMaterial({ color: 0x01579b, transparent: true, opacity: 0.8, side: THREE.DoubleSide });
+  const spin = new THREE.Group(); spin.position.y = 260; g.add(spin); g.userData.spin = spin;
+  const face = new THREE.Group(); spin.add(face); g.userData.face = face;
+  addTo(face, new THREE.TorusGeometry(230, 22, 10, 48), ice, 0, 0, 0);
+  addTo(face, new THREE.CircleGeometry(212, 40), deep, 0, 0, 0);
+  for (let k = 0; k < 3; k++) addTo(face, new THREE.TorusGeometry(60 + k * 55, 5, 4, 36, Math.PI * 1.4), new THREE.MeshBasicMaterial({ color: 0xe1f5fe, transparent: true, opacity: 0.7, side: THREE.DoubleSide }), 0, 0, 2 + k).rotation.z = k * 2;
+  for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2, L = k % 2 ? 70 : 120;   // ICE SPIKES all around the ring
+    const s = addTo(face, new THREE.ConeGeometry(14, L, 5), ice, Math.cos(a) * (250 + L / 2), Math.sin(a) * (250 + L / 2), 0); s.rotation.z = a - Math.PI / 2; }
+  for (let k = 0; k < 9; k++) { const a = k / 9 * Math.PI * 2; addTo(g, new THREE.ConeGeometry(22, 90 + (k % 3) * 40, 5), ice, Math.cos(a) * 300, 30, Math.sin(a) * 300); }   // ice spikes sticking out of the water
+  addTo(g, new THREE.CylinderGeometry(330, 330, 4, 40), new THREE.MeshBasicMaterial({ color: 0xe1f5fe, transparent: true, opacity: 0.45, depthWrite: false }), 0, 0, 0);   // frosty water under it
+  return g;
+}
+function spinPortal(m, dt) { const u = m.userData; u.spin.lookAt(camera.position.x, 260, camera.position.z); u.face.rotation.z += dt * 0.8; }
+function frostRoll(dt) {           // every minute you sail on the open sea, the game secretly spins the wheel
+  const p = player;
+  if (frost || frostPortal || !p.boat || !ship || sailing || isl().trial || isl().uw || isl().mid || islandNd(save.island, p.x, p.y) < 1.6) return;
+  frostRollT -= dt; if (frostRollT > 0) return; frostRollT = FROST_ROLL;
+  if (Math.random() < FROST_CHANCE) makeFrostPortal();
+}
+function makeFrostPortal() {
+  const s = seaSpot(1100, 1500) || { x: player.x + 1300, y: player.y }; if (frostPortal) scene.remove(frostPortal.mesh);
+  const m = frostPortal3D(); m.position.set(s.x, 0, s.y); scene.add(m); frostPortal = { x: s.x, y: s.y, mesh: m, t: 120, island: save.island };
+  toast('❄️ SO LUCKY! A COOL portal with ice spikes appeared on the sea! (2.5% chance!)', '#80d8ff', 5); shake = Math.max(shake, 6);
+  burst(s.x, s.y, ['#e1f5fe', '#80d8ff', '#ffffff'], 80, 420, 200); musicSound((ac, out, t) => ['E6', 'B5', 'G#5', 'E5'].forEach((nn, i) => INSTR.bell(ac, out, t + i * 0.12, freq(nn))));
+}
+function shipNear(x, y, R) {       // is any part of your ship (front to back) close to this spot?
+  if (!ship) return false; const S = SHIPS[ship.type], fx = Math.sin(ship.dir), fy = Math.cos(ship.dir);
+  const t = Math.max(-S.len / 2, Math.min(S.len / 2, (x - ship.x) * fx + (y - ship.y) * fy));
+  return Math.hypot(ship.x + fx * t - x, ship.y + fy * t - y) < R + S.wid / 2;
+}
+function frostPortalTick(dt) {
+  const fp = frostPortal; if (!fp) return;
+  if (fp.island !== save.island) { scene.remove(fp.mesh); frostPortal = null; return; }
+  spinPortal(fp.mesh, dt);
+  if (Math.random() < 0.3) burst(fp.x + rand(-200, 200), fp.y + rand(-200, 200), ['#e1f5fe', '#ffffff'], 2, 60, rand(60, 460));
+  fp.t -= dt; if (fp.t <= 0) { scene.remove(fp.mesh); frostPortal = null; toast('❄️ The cool portal melted away...', '#80d8ff', 2.5); return; }
+  if (!player.boat || !ship || !shipNear(fp.x, fp.y, 140)) return;
+  scene.remove(fp.mesh); frostPortal = null;
+  if (ship.type !== 'beastHunter') {   // any other ship FREEZES and BREAKS
+    const S = SHIPS[ship.type], x = ship.x, y = ship.y, dir = ship.dir;
+    burst(x, y, ['#e1f5fe', '#80d8ff', '#ffffff', '#b0bec5'], 120, 420, 40); ring(x, y, S.len, '#80d8ff', 0.9); shake = Math.max(shake, 14);
+    scene.remove(ship.mesh); ship = { type: 'dinghy', x, y, dir, speed: 0, mesh: shipMesh('dinghy') }; player.boat = ship; camState.dist = SHIPS.dinghy.cam;
+    toast(`🥶 Your ${S.name} FROZE SOLID in the cold... and SHATTERED! 💥 Only the 🛳️ Beast Hunter can survive the Frost Dimension. (You can get your ship back from the Ship Seller.)`, '#80d8ff', 6);
+    floatText('🥶 FROZEN!', x, y, '#80d8ff', 120); return;
+  }
+  startFrost();
+}
+// ---- inside the Frost Dimension ----
+function frostSpot() {             // the middle of the sea: far from every island
+  const p = player;
+  for (let k = 0; k < 60; k++) { const a = k * 2.39996, d = 9000 + k * 600, x = p.x + Math.sin(a) * d, y = p.y + Math.cos(a) * d; let ok = true;
+    for (let j = 0; j < ISLANDS.length && ok; j++) if (seaOf(j) === seaOf(save.island)) { const c = islandCenter(j); if (Math.hypot(x - c.x, y - c.y) < 1100 * (ISLANDS[j].size || 1) + FROST_R + 2500) ok = false; }
+    if (ok) return { x, y }; }
+  return { x: p.x + 30000, y: p.y };
+}
+function startFrost() {
+  const c = frostSpot(), p = player;
+  ship.x = c.x; ship.y = c.y; ship.speed = 0; p.x = c.x; p.y = c.y; p.lx = p.x; p.ly = p.y;
+  frostSaved = { bg: scene.background.getHex(), fog: scene.fog.color.getHex(), ocean: ocean.material.color.getHex() };
+  scene.background.set(0xcfe3ee); scene.fog.color.set(0xcfe3ee); ocean.material.color.set(0x2a6f97);
+  const g = new THREE.Group(); scene.add(g);
+  const bergM = [flatMat(0xf5fbff), flatMat(0xd6eef8), flatMat(0xb3e5fc)];
+  for (let k = 0; k < 26; k++) { const a = k * 2.4, d = 1300 + (k * 211) % (FROST_R - 900), x = c.x + Math.sin(a) * d, y = c.y + Math.cos(a) * d, s = 60 + (k * 37) % 120;   // icebergs
+    const b = addTo(g, new THREE.DodecahedronGeometry(s, 0), bergM[k % 3], x, s * 0.35, y); b.scale.set(1.3, 0.9 + (k % 3) * 0.4, 1); b.rotation.y = k;
+    if (k % 3 === 0) addTo(g, new THREE.ConeGeometry(s * 0.45, s * 1.6, 5), bergM[(k + 1) % 3], x + s * 0.3, s * 1.1, y); }
+  for (let k = 0; k < 40; k++) { const a = k / 40 * Math.PI * 2; addTo(g, new THREE.ConeGeometry(120, 520 + (k % 4) * 160, 6), bergM[k % 3], c.x + Math.sin(a) * (FROST_R + 300), 200, c.y + Math.cos(a) * (FROST_R + 300)); }   // a wall of ice all around (the edge of the dimension)
+  frost = { c, g, boss: null, won: false }; danger = 0; dangerShown = 0; dangerHud();   // (no danger meter in here)
+  const tp = { x: c.x + Math.sin(ship.dir) * 1100, y: c.y + Math.cos(ship.dir) * 1100 };
+  const b = makeEnemy('teParata', tp); b.trial = true; b.aggro = true; b.born = clock; enemies.push(b); frost.boss = b;
+  const fl = $('scrollFlash'); fl.style.transition = 'none'; fl.style.background = 'rgba(225,245,254,.95)'; fl.style.opacity = 1; requestAnimationFrame(() => { fl.style.transition = 'opacity 1.4s'; fl.style.opacity = 0; });
+  shake = Math.max(shake, 20); ring(tp.x, tp.y, 500, '#80d8ff', 1.4); burst(tp.x, tp.y, ['#e1f5fe', '#4fc3f7', '#7c4dff', '#ffffff'], 140, 520, 60);
+  toast('❄️ THE FROST DIMENSION... It is FREEZING here! 🥶', '#b3e5fc', 4);
+  setTimeout(() => toast('🐉🐙 TE PARATA, THE LAKEN, rises from the icy sea!', '#80d8ff', 5), 1200);
+  musicSound((ac, out, t) => ['E3', 'G3', 'B3', 'E4', 'D#4'].forEach((nn, i) => INSTR.bell(ac, out, t + i * 0.25, freq(nn))));
+}
+function endFrost(msg) {
+  if (!frost) return;
+  scene.remove(frost.g); if (frostBack) { scene.remove(frostBack.mesh); frostBack = null; }
+  for (const e of enemies) if (e.type === 'teParata') { removeEnemyMesh(e); e.gone = true; } enemies = enemies.filter(e => !e.gone);
+  if (frostSaved) { scene.background.set(frostSaved.bg); scene.fog.color.set(frostSaved.fog); ocean.material.color.set(frostSaved.ocean); }
+  frost = null; frostSaved = null; $('frostBar').hidden = true; frostRollT = FROST_ROLL;
+  if (msg) toast(msg, '#b3e5fc', 4);
+}
+function frostWin(e) {             // you beat Te Parata! his prize, and a portal home
+  if (!frost) return; frost.won = true;
+  giveItem('parataHeart', 1); toast("🧊 You beat TE PARATA, THE LAKEN! You got Te Parata's Frozen Heart!", '#80d8ff', 6);
+  floatText("+1 🧊 Te Parata's Frozen Heart", e.x, e.y, '#80d8ff', e.r * 2 + 140);
+  const s = { x: frost.c.x + (player.x - frost.c.x) * 0.3 + 700, y: frost.c.y + (player.y - frost.c.y) * 0.3 }, m = frostPortal3D(); m.position.set(s.x, 0, s.y); m.scale.setScalar(0.8); scene.add(m);
+  frostBack = { x: s.x, y: s.y, mesh: m }; setTimeout(() => toast('🌀 A portal home opened! Sail into it to go back.', '#b3e5fc', 4), 2500);
+}
+function frostTick(dt) {
+  frostRoll(dt); frostPortalTick(dt);
+  if (!frost) return;
+  const p = player, c = frost.c, d = Math.hypot(p.x - c.x, p.y - c.y);
+  if (d > FROST_R + 3000) { endFrost(frost.won ? '' : '❄️ You left the Frost Dimension...'); return; }   // knocked out (back at the dock) or teleported away
+  scene.background.set(0xcfe3ee); scene.fog.color.set(0xcfe3ee); scene.fog.far = 3000;
+  if (p.boat && ship && d > FROST_R) { const k = (d - FROST_R) / d; ship.x -= (ship.x - c.x) * k; ship.y -= (ship.y - c.y) * k; ship.speed *= 0.3; p.x = ship.x; p.y = ship.y;
+    if (!frost.bonkT || clock - frost.bonkT > 2) { frost.bonkT = clock; toast('🧊 A wall of ice! You can\'t leave the Frost Dimension this way.', '#b3e5fc', 2); } }
+  if (frostBack) { spinPortal(frostBack.mesh, dt);
+    if (p.boat && shipNear(frostBack.x, frostBack.y, 120)) {   // home! back to the normal sea, near the island you came from
+      const h = islandCenter(save.island), a = Math.random() * Math.PI * 2, R = 1100 * (isl().size || 1) + 1600;
+      ship.x = h.x + Math.sin(a) * R; ship.y = h.y + Math.cos(a) * R; ship.speed = 0; p.x = ship.x; p.y = ship.y; p.lx = p.x; p.ly = p.y;
+      endFrost('🌊 You came back from the Frost Dimension! Brrr... it\'s nice and warm here.'); return; } }
+  const b = frost.boss, bar = $('frostBar');
+  bar.hidden = !b || b.dead;
+  if (b && !b.dead) { const pc = Math.max(0, b.hp / b.def.hp * 100);
+    bar.innerHTML = `<div class="fbName">🐉🐙 TE PARATA, THE LAKEN · Lv 3500 🐙🐉</div><div class="fbOuter"><div class="fbFill" style="width:${pc}%"></div><div class="fbText">${Math.ceil(b.hp).toLocaleString()} / ${b.def.hp.toLocaleString()}</div></div>`; }
+}
+// ---- Te Parata's attacks ----
+function teParataTick(e, dt) {
+  const p = player, half = e.hp < e.def.hp * 0.5;
+  if (p.boat && ship && !e.dead) {   // he swims BESIDE your giant ship, not inside it
+    const S = SHIPS[ship.type], fx = Math.sin(ship.dir), fy = Math.cos(ship.dir), dx = e.x - ship.x, dy = e.y - ship.y, along = dx * fx + dy * fy, side = dx * fy - dy * fx, need = S.wid / 2 + e.r * 0.8 + 40;
+    if (Math.abs(along) < S.len / 2 + e.r * 0.5 && Math.abs(side) < need) { const sd = side < 0 ? -1 : 1; e.x += fy * sd * (need - Math.abs(side)); e.y -= fx * sd * (need - Math.abs(side)); }
+  }
+  e.slamCd = (e.slamCd ?? 3) - dt; e.breathCd = (e.breathCd ?? 6) - dt; e.waveCd = (e.waveCd ?? 9) - dt;
+  if (e.slamCd <= 0 && dist(e, p) < 1300) {   // 🐙 TENTACLE SLAM: giant tentacles crash down around you
+    e.slamCd = half ? 4 : 5.5; floatText('🐙 TENTACLE SLAM!', e.x, e.y, '#b388ff', e.r * 3.4);
+    for (let i = 0; i < (half ? 7 : 5); i++) fallHit(p.x + (i ? rand(-220, 220) : 0), p.y + (i ? rand(-220, 220) : 0), 'tentacle', Math.round(e.def.dmg * 0.7), i * 0.15);
+  }
+  if (e.breathCd <= 0 && dist(e, p) < 1300) {   // 🧊 ICE BREATH: a line of giant icicles shoots from his mouth, straight through you
+    e.breathCd = half ? 6 : 8; floatText('🧊 ICE BREATH!', e.x, e.y, '#80d8ff', e.r * 3.4);
+    const d = dist(e, p) || 1, ux = (p.x - e.x) / d, uy = (p.y - e.y) / d;
+    for (let i = 1; i <= 10; i++) { const k = (d + 300) * i / 10; fallHit(e.x + ux * k, e.y + uy * k, 'icicle', Math.round(e.def.dmg * 0.6), i * 0.06); }
+  }
+  if (e.waveCd <= 0 && dist(e, p) < 1400) { e.waveCd = half ? 7 : 10; e.wave = { r: e.r, hit: false };   // 🌊 GIANT WAVE: a huge ring of icy water rolls out from him
+    floatText('🌊 GIANT WAVE!', e.x, e.y, '#4fc3f7', e.r * 3.4); shake = Math.max(shake, 8); }
+  if (e.wave) { const w = e.wave; w.r += 700 * dt; if (Math.random() < 0.8) ring(e.x, e.y, w.r, '#e1f5fe', 0.15);
+    for (let k = 0; k < 6; k++) { const a = Math.random() * Math.PI * 2; burst(e.x + Math.cos(a) * w.r, e.y + Math.sin(a) * w.r, ['#e1f5fe', '#4fc3f7', '#ffffff'], 1, 60, 20); }
+    const pd = dist(e, p);
+    if (!w.hit && Math.abs(pd - w.r) < 60 && !(p.god > 0)) { w.hit = true; const dmg = Math.round(e.def.dmg * (half ? 1.4 : 1.1)); p.hp -= dmg; p.hurt = 0.3; floatText(`-${dmg}`, p.x, p.y, '#ff8a80', 50);
+      if (p.boat && ship) { ship.x += (p.x - e.x) / (pd || 1) * 160; ship.y += (p.y - e.y) / (pd || 1) * 160; p.x = ship.x; p.y = ship.y; } }
+    if (w.r > 1500) e.wave = null; }
+}
+function lakenMesh(r, g, parts) {  // TE PARATA, THE LAKEN: the front half is a LEVIATHAN (a giant ice-blue sea serpent with a dragon head, horns and frills),
+                                  // the back half is a KRAKEN (huge purple tentacles all around him). Ice crystals grow on his back.
+  const sc = flatMat(0x4fa3d1, { metalness: 0.3, roughness: 0.4 }), belly = flatMat(0xd6eef8), dark = flatMat(0x1f4e79), ice = new THREE.MeshStandardMaterial({ color: 0xe1f5fe, emissive: 0x4fc3f7, emissiveIntensity: 0.5, roughness: 0.1 });
+  const ten = flatMat(0x6a4c9c), tenD = flatMat(0x4a3570), sucker = flatMat(0xf3e5f5), eye = new THREE.MeshBasicMaterial({ color: 0x18ffff }), tooth = flatMat(0xfffde7);
+  const body = new THREE.Group(); g.add(body); parts.body = body;
+  for (let i = 0; i < 12; i++) { const t = i / 11, y = t * r * 3.4, z = Math.sin(t * Math.PI * 0.8) * r * 0.8 - r * 0.3, rad = r * (0.5 - t * 0.14);   // the serpent neck, rising out of the sea
+    addTo(body, new THREE.CylinderGeometry(rad, rad * 1.05, r * 0.42, 14), i % 2 ? sc : dark, 0, y, z);
+    addTo(body, new THREE.BoxGeometry(rad * 0.9, r * 0.3, rad * 0.4), belly, 0, y, z + rad * 0.75);
+    if (i % 2 === 0 && i < 11) addTo(body, new THREE.ConeGeometry(r * 0.09, r * 0.4, 5), ice, 0, y + r * 0.05, z - rad * 1.05).rotation.x = -0.6; }   // ice crystals down his back
+  const head = new THREE.Group(); head.position.set(0, r * 3.6, r * 0.35); body.add(head); g.userData.head = head;
+  addTo(head, new THREE.BoxGeometry(r * 0.75, r * 0.55, r * 0.8), sc, 0, 0, 0);
+  addTo(head, new THREE.BoxGeometry(r * 0.55, r * 0.28, r * 0.7), sc, 0, r * 0.06, r * 0.65);   // the long dragon snout
+  const jaw = new THREE.Group(); jaw.position.set(0, -r * 0.2, r * 0.2); head.add(jaw); parts.jaw = jaw;
+  addTo(jaw, new THREE.BoxGeometry(r * 0.5, r * 0.14, r * 0.85), dark, 0, -r * 0.05, r * 0.35); jaw.rotation.x = 0.35;   // open mouth
+  for (let k = 0; k < 6; k++) for (const sx of [-1, 1]) addTo(head, new THREE.ConeGeometry(r * 0.035, r * 0.14, 4).rotateX(Math.PI), tooth, sx * r * 0.22, -r * 0.1, r * (0.45 + k * 0.08));
+  addTo(head, new THREE.SphereGeometry(r * 0.16, 10, 8), new THREE.MeshBasicMaterial({ color: 0x80d8ff, transparent: true, opacity: 0.7 }), 0, -r * 0.12, r * 0.85);   // icy breath glowing in his mouth
+  for (const sx of [-1, 1]) {
+    addTo(head, new THREE.SphereGeometry(r * 0.09, 8, 6), eye, sx * r * 0.3, r * 0.15, r * 0.3);                                     // glowing cyan eyes
+    addTo(head, new THREE.ConeGeometry(r * 0.07, r * 0.75, 6), ice, sx * r * 0.22, r * 0.45, -r * 0.25).rotation.set(-0.8, 0, -sx * 0.35);   // big ice horns
+    const fr = addTo(head, new THREE.ConeGeometry(r * 0.3, r * 0.6, 3), flatMat(0x7c4dff), sx * r * 0.45, 0, -r * 0.15); fr.rotation.set(0, 0, -sx * 1.3); fr.scale.z = 0.15;   // frills
+    addTo(head, new THREE.CylinderGeometry(r * 0.015, r * 0.03, r * 0.9, 4), sc, sx * r * 0.25, -r * 0.1, r * 0.95).rotation.set(1.2, 0, sx * 0.7);   // whiskers
+  }
+  for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2 + 0.2, tg = new THREE.Group(); tg.position.set(Math.cos(a) * r * 0.7, 0, Math.sin(a) * r * 0.7 - r * 0.4); tg.rotation.y = -a; g.add(tg);   // the KRAKEN tentacles
+    for (let s = 0; s < 16; s++) { const t = s / 15, rr = r * (0.24 - t * 0.19), ty = r * (0.2 + Math.sin(t * Math.PI) * 1.6 - t * 0.6), tz = Math.sin(t * 4 + k) * r * 0.3;
+      addTo(tg, new THREE.SphereGeometry(rr, 8, 6), s % 3 ? ten : tenD, r * (0.4 + s * 0.2), ty, tz);
+      if (s % 3 === 1) addTo(tg, new THREE.SphereGeometry(rr * 0.35, 6, 5), sucker, r * (0.4 + s * 0.2), ty - rr * 0.8, tz); } }
+  addTo(g, new THREE.TorusGeometry(r * 1.1, r * 0.1, 6, 28).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6 }), 0, r * 0.2, -r * 0.3);   // foam
+  addTo(g, new THREE.CircleGeometry(r * 2.2, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xe1f5fe, transparent: true, opacity: 0.35, depthWrite: false }), 0, r * 0.15, 0);   // the sea freezes a little around him
+  parts.armL = new THREE.Group(); parts.armR = new THREE.Group(); g.add(parts.armL, parts.armR);
 }
 // ================= 🗿 TIKI OUTPOST (the designer's design: the island, the 4 enemies, their levels, the boss Longma and the NPC Shiho) =================
 // Tim made up: the places (Outlaw Camp, Surf Beach, Sun Rock, Champion Ring, Longma's Crater), how everyone looks, Longma's attacks, the drops and the song "Tiki Drums".
