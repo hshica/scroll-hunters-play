@@ -1,5 +1,7 @@
 # Scroll Hunters 🎮📜
 
+🧀 **Made by Cinqrat's Cheese**
+
 A 3D ocean-islands adventure game: sail between islands, finish quests, read scrolls for powers, and beat the bosses!
 
 **Play it here:** https://hshica.github.io/scroll-hunters-play/
