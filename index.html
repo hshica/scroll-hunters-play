@@ -2387,6 +2387,7 @@ function update(dt) {
   if (skyTravelCheck()) return;      // flying way up from the Lower Skylands, or falling off the Middle Skylands
   // swimming: in the sea (not on the beach), you float with your head above the water
   const wasSwim = p.swimming;
+  cabinTick();   // the Beast Hunter's cabin walls
   const deckH = shipDeckAt(p.x, p.y), onDeck = deckH != null && p.h >= deckH - 30;   // on your ship's deck
   const overSea = !onDeck && !isl().uw && !isl().mid && !p.boat && !p.flying && !p.surf && !iceWalker() && !insideIsland(p.x, p.y, 1.0) && !onDock(p.x, p.y);
   p.swimming = overSea && p.h <= SWIM_H + 8;   // the designer: only IN the water counts. Jumping or flying ABOVE the sea doesn't hurt you
@@ -5700,7 +5701,7 @@ function drawHUD() {
   if (npc2Pos()) { const np = npc2Pos(), d = dist(player, np), q = d < 1200 && proj(np.x, np.y, 66);
     if (q) { const st = npcState(2), hop = Math.abs(Math.sin(clock * 4)) * 5; if (st === 'new') label('!', q.x, q.y - 22 - hop, 30, '#ffd54f', 900, 5); else if (st === 'busy') label('?', q.x, q.y - 22, 24, '#cfd8dc', 900, 4);
       label(npc2Name(), q.x, q.y, 13, '#ffe082', 800, 3); if (d < 90 && $('talk').hidden) label('Press E to talk', q.x, q.y + 18, 14, '#ffffff', 800, 4); } }
-  bastionLabels(); shrineLabels(); dojoLabels(); shihoLabel(); bhunterLabel(); dealerLabel(); ghostLabel(); reaperLabel(); mirrorLabel(); grannyLabel();
+  bastionLabels(); shrineLabels(); dojoLabels(); shihoLabel(); bhunterLabel(); cabinLabels(); dealerLabel(); ghostLabel(); reaperLabel(); mirrorLabel(); grannyLabel();
   { const op = piriPos(); if (op) { const d = dist(player, op), q = d < 1400 && proj(op.x, op.y, 90);
     if (q) { label('🌌 Pirishima the Reformed', q.x, q.y, 15, '#b388ff', 900, 4); if (d < 80 && $('shop').hidden) label('Press E to talk', q.x, q.y + 18, 14, '#ffffff', 800, 4); } } }
   { const op = rodaPos(); if (op && !fddGone()) { const d = dist(player, op), q = d < 1400 && proj(op.x, op.y, 90);
@@ -5816,6 +5817,7 @@ window.addEventListener('keydown', e => {
   if (k === 'f') swing();
   if (k === 'e') {
     if (player.boat) leaveShip();
+    else if (cabinBed()) {}   // 🛏️ rest in the Beast Hunter's cabin
     else if (nearShip()) boardShip();
     else if (!openChest() && !openLift() && !openShop() && !openNaka() && !openOsahi() && !openOsahi2() && !openFddHide() && !openRoda() && !openPiri() && !openFishy() && !openUxon() && !openBarista() && !openHk() && !summonDarkbeard() && !openBastion() && !openShrine() && !openKuroIsle() && !openHunter() && !openShiho() && !openBHunter() && !openDealer() && !openGhost() && !summonReaper() && !openMirror() && !openGranny() && !openStyleShop() && !openGunShop() && !openShipShop() && !openTeacher()) talk();
   }
@@ -11131,7 +11133,7 @@ const SHIPS = {
   dinghy:   { name: 'Dinghy',   icon: '🛶', price: 0,      speed: 260, turn: 2.2, len: 46,  wid: 22,  deck: 4,  helm: { z: -12, h: 4 },   cam: 210, desc: 'A little rowing boat. Slow, but it is FREE!' },
   sloop:    { name: 'Sloop',    icon: '⛵', price: 300,    speed: 430, turn: 1.6, len: 120, wid: 44,  deck: 10, helm: { z: -44, h: 10 },  cam: 300, desc: 'A fast sailboat with one big sail.' },
   serenity: { name: 'Serenity', icon: '🛥️', price: 0, admin: true, speed: 27343252389, realTop: 6000, turn: 2.8, len: 170, wid: 52, deck: 12, helm: { z: -52, h: 12 }, cam: 360, desc: '👑 The ADMIN boat! A shiny white and gold yacht with a glowing trail. Speed 27,343,252,389!' },   // the designer's admin boat. realTop: how fast it REALLY moves, so it doesn't zoom off the edge of the world in one frame
-  beastHunter: { name: 'Beast Hunter', icon: '🛳️', price: 1000000, hunterOnly: true, speed: 700, turn: 0.55, len: 1650, wid: 500, deck: 150, helm: { z: -600, h: 355 }, cam: 1900, desc: 'The Sentinel, but 5 TIMES BIGGER! Ice-blue armor, giant harpoon cannons and a monster skull on the front. The only ship that can survive the FROST DIMENSION.' },
+  beastHunter: { name: 'Beast Hunter', icon: '🛳️', price: 1000000, hunterOnly: true, speed: 850, turn: 0.42, len: 3300, wid: 1000, deck: 300, helm: { z: -1200, h: 710 }, cam: 3000, desc: 'The Sentinel, but 10 TIMES BIGGER! Ice-blue armor, giant harpoon cannons, a monster skull on the front, and a CABIN you can walk into. The only ship that can survive the FROST DIMENSION.' },
   sentinel: { name: 'Sentinel', icon: '🚢', price: 200000, speed: 600, turn: 0.9, len: 330, wid: 100, deck: 30, helm: { z: -120, h: 70 }, cam: 600, desc: 'A HUGE warship with three masts and 12 cannons. The biggest and fastest ship on the ocean!' },
 };
 let ship = null;                   // your ship in the water: { type, x, y, dir, speed, mesh }
@@ -16133,7 +16135,7 @@ function kitGearSync() {           // Way of the Kitsune: blue foxfire on your f
 // Tim made up: the Beast Hunter's look and words, how often the wheel spins (every minute), the portal and the Frost Dimension's look,
 // Te Parata's level (3500), his attacks (Tentacle Slam, Ice Breath, Giant Wave), his prize, and the portal home.
 var bhunterMesh = null, frostPortal = null, frostRollT = 60, frost = null, frostSaved = null, frostBack = null;
-var FROST_CHANCE = 0.025, FROST_ROLL = 60, FROST_R = 3200;
+var FROST_CHANCE = 0.025, FROST_ROLL = 60, FROST_R = 6500;
 function bhunterPos() { if (!isl().tiki) return null; const d = dockPoint(); return { x: d.x + 130, y: d.y + 110, h: 0, rot: Math.PI }; }
 function beastHunter3D() {         // the Beast Hunter: a giant of a man in a white fur coat with a big sea-monster skull for a hood, a long harpoon, and a scar
   const g = new THREE.Group(), fur = flatMat(0xeceff1), furD = flatMat(0xb0bec5), skin = flatMat(0xc68642), bone = flatMat(0xfff8e1), leather = flatMat(0x4e342e), steel = flatMat(0x90a4ae, { metalness: 0.7, roughness: 0.3 }), ice = new THREE.MeshBasicMaterial({ color: 0x80d8ff });
@@ -16157,7 +16159,9 @@ function beastHunter3D() {         // the Beast Hunter: a giant of a man in a wh
   g.scale.setScalar(1.3); return g;
 }
 function beastHunterShip() {       // the BEAST HUNTER ship: the Sentinel, 5 times bigger, with ice-blue armor, harpoon cannons on the deck and a monster skull on the front
-  const g = shipMesh('sentinel'); scene.remove(g); g.scale.setScalar(5);   // (built at Sentinel size, then made 5x bigger: the numbers below are Sentinel-sized)
+  const g = shipMesh('sentinel'); scene.remove(g); g.scale.setScalar(10);   // (built at Sentinel size, then made 10x bigger: the numbers below are Sentinel-sized)
+  g.traverse(o => { if (o.isMesh && o.geometry.type === 'BoxGeometry' && Math.abs(o.position.z - (-SHIPS.sentinel.len / 2 + 48)) < 1 && o.position.y > SHIPS.sentinel.deck) o.visible = false; });   // the Sentinel's solid castle goes away: the CABIN goes there
+  buildCabin(g);
   g.traverse(o => { if (o.isMesh && o.geometry.type === 'PlaneGeometry') { o.material = o.material.clone(); o.material.color.set(0xd6f3ff); o.material.transparent = true; o.material.opacity = 0.28; o.material.depthWrite = false; } });   // the giant sails are see-through ICE-GLASS, so they don't block your view
   const S = SHIPS.sentinel, armor = flatMat(0x4fa3d1, { metalness: 0.5, roughness: 0.35 }), bone = flatMat(0xfff8e1), steel = flatMat(0x90a4ae, { metalness: 0.7, roughness: 0.3 }), glow = new THREE.MeshBasicMaterial({ color: 0x80d8ff });
   for (const sx of [-1, 1]) { addTo(g, new THREE.BoxGeometry(3, 10, S.len * 0.8), armor, sx * (S.wid / 2 + 1), S.deck - 18, 0); addTo(g, new THREE.BoxGeometry(1.5, 2, S.len * 0.8), glow, sx * (S.wid / 2 + 2.5), S.deck - 11, 0); }   // ice-blue armor with a glowing stripe
@@ -16172,6 +16176,83 @@ function beastHunterShip() {       // the BEAST HUNTER ship: the Sentinel, 5 tim
   for (let k = 0; k < 6; k++) addTo(sk, new THREE.ConeGeometry(2, 9, 4).rotateX(Math.PI), bone, -10 + k * 4, -14, 34);
   for (const sx of [-1, 1]) { addTo(sk, new THREE.SphereGeometry(5, 8, 6), glow, sx * 9, 4, 18); addTo(sk, new THREE.ConeGeometry(5, 34, 6), bone, sx * 16, 18, -4).rotation.set(-0.5, 0, -sx * 0.5); }
   g.traverse(o => { o.castShadow = true; }); scene.add(g); return g;
+}
+
+// ---- 🚪 the Beast Hunter's CABIN (the designer): a big room on the deck at the back, with a door you can walk through ----
+// Inside: a bed (press E to rest = full health), a captain's table with a sea map, a treasure chest, lanterns, a trophy shelf and a window.
+// (Tim made up what's inside.) The cabin is built in normal-size numbers and then shrunk 10x, because the ship gets blown up 10x.
+const CAB = { x: 440, z0: -1570, z1: -770, h: 400, door: 170, doorH: 230 };   // in the ship's own directions (z = toward the front), normal size
+function buildCabin(g) {
+  const S = SHIPS.sentinel, cg = new THREE.Group(); cg.scale.setScalar(0.1); cg.position.set(0, S.deck, 0); g.add(cg); g.userData.cabin = cg;
+  const wood = flatMat(0x5d4037), woodL = flatMat(0x8d6e63), ice = flatMat(0x4fa3d1, { metalness: 0.4, roughness: 0.4 }), gold = flatMat(0xffc107, { metalness: 0.6 });
+  const wallM = new THREE.MeshStandardMaterial({ color: 0x6d4c41, roughness: 0.8, transparent: true, opacity: 1 }), zc = (CAB.z0 + CAB.z1) / 2, D = CAB.z1 - CAB.z0, T = 20;
+  const walls = [];
+  const wall = (w, h, d, x, y, z) => { const m = addTo(cg, new THREE.BoxGeometry(w, h, d), wallM, x, y, z); walls.push(m); return m; };
+  wall(T, CAB.h, D, -CAB.x, CAB.h / 2, zc); wall(T, CAB.h, D, CAB.x, CAB.h / 2, zc); wall(CAB.x * 2, CAB.h, T, 0, CAB.h / 2, CAB.z0);   // sides and back
+  const sideW = CAB.x - CAB.door / 2; for (const sx of [-1, 1]) wall(sideW, CAB.h, T, sx * (CAB.door / 2 + sideW / 2), CAB.h / 2, CAB.z1);   // the front wall, with a DOOR in the middle
+  wall(CAB.door, CAB.h - CAB.doorH, T, 0, CAB.doorH + (CAB.h - CAB.doorH) / 2, CAB.z1);
+  for (const sx of [-1, 1]) addTo(cg, new THREE.BoxGeometry(14, CAB.doorH, 26), ice, sx * (CAB.door / 2 + 7), CAB.doorH / 2, CAB.z1);   // ice-blue door frame
+  addTo(cg, new THREE.BoxGeometry(CAB.door + 28, 14, 26), ice, 0, CAB.doorH + 7, CAB.z1);
+  addTo(cg, new THREE.BoxGeometry(CAB.door * 0.8, 50, 6), gold, 0, CAB.doorH + 50, CAB.z1 + 14);   // a gold sign over the door
+  const roof = addTo(cg, new THREE.BoxGeometry(CAB.x * 2 + 40, 24, D + 40), ice, 0, CAB.h + 12, zc); g.userData.cabinRoof = roof;   // (you steer from up here)
+  addTo(cg, new THREE.BoxGeometry(CAB.x * 2 - 20, 4, D - 20), flatMat(0x8b5a2b), 0, 2, zc);   // a wooden floor...
+  addTo(cg, new THREE.BoxGeometry(400, 3, 300), flatMat(0x1565c0), 0, 5, zc + 40);              // ...with a big blue rug
+  addTo(cg, new THREE.BoxGeometry(360, 3.5, 260), flatMat(0xffc107), 0, 5.2, zc + 40).scale.set(1, 1, 1);
+  // the BED (back left corner)
+  const bx = -CAB.x + 110, bz = CAB.z0 + 140;
+  addTo(cg, new THREE.BoxGeometry(150, 40, 220), wood, bx, 20, bz); addTo(cg, new THREE.BoxGeometry(140, 16, 210), flatMat(0xeceff1), bx, 46, bz);
+  addTo(cg, new THREE.BoxGeometry(140, 8, 130), flatMat(0xc62828), bx, 56, bz + 35);   // a red blanket
+  addTo(cg, new THREE.BoxGeometry(90, 18, 40), flatMat(0xffffff), bx, 62, bz - 75);     // a pillow
+  addTo(cg, new THREE.BoxGeometry(150, 90, 14), wood, bx, 45, bz - 110);
+  // the captain's TABLE with a sea map, and chairs
+  const tx = 60, tz = zc - 60;
+  addTo(cg, new THREE.CylinderGeometry(110, 110, 10, 20), woodL, tx, 70, tz); addTo(cg, new THREE.CylinderGeometry(14, 22, 70, 8), wood, tx, 35, tz);
+  addTo(cg, new THREE.BoxGeometry(120, 1, 80), flatMat(0xf5deb3), tx, 76, tz);   // the map...
+  addTo(cg, new THREE.BoxGeometry(14, 1.5, 14), flatMat(0xd32f2f), tx + 30, 77, tz - 10);   // ...with an X on it
+  for (const [cx, cz] of [[tx - 140, tz], [tx + 140, tz], [tx, tz + 140]]) { addTo(cg, new THREE.BoxGeometry(50, 8, 50), wood, cx, 36, cz); addTo(cg, new THREE.BoxGeometry(50, 60, 8), wood, cx, 66, cz + (cz > tz ? 22 : 0) - (cz === tz ? 0 : 0)); }
+  // a TREASURE CHEST (back right)
+  const kx = CAB.x - 100, kz = CAB.z0 + 90;
+  addTo(cg, new THREE.BoxGeometry(110, 60, 70), wood, kx, 30, kz); addTo(cg, new THREE.CylinderGeometry(35, 35, 110, 12, 1, false, 0, Math.PI).rotateZ(Math.PI / 2), woodL, kx, 60, kz);
+  for (const ox of [-40, 40]) addTo(cg, new THREE.BoxGeometry(8, 64, 74), gold, kx + ox, 32, kz); addTo(cg, new THREE.BoxGeometry(16, 16, 4), gold, kx, 50, kz + 37);
+  for (let i = 0; i < 6; i++) addTo(cg, new THREE.CylinderGeometry(9, 9, 3, 10), gold, kx + rand(-40, 40), 64 + i, kz + rand(-20, 20));   // gold coins on top
+  // a TROPHY SHELF on the right wall: a monster skull and an ice crystal
+  addTo(cg, new THREE.BoxGeometry(30, 10, 260), wood, CAB.x - 30, 170, zc + 40);
+  addTo(cg, new THREE.SphereGeometry(26, 10, 8), flatMat(0xfff8e1), CAB.x - 34, 200, zc - 20);
+  addTo(cg, new THREE.OctahedronGeometry(24, 0), new THREE.MeshStandardMaterial({ color: 0xe1f5fe, emissive: 0x4fc3f7, emissiveIntensity: 0.6 }), CAB.x - 34, 200, zc + 90);
+  // a round WINDOW in the back wall, and 2 glowing LANTERNS
+  addTo(cg, new THREE.CircleGeometry(60, 20), new THREE.MeshBasicMaterial({ color: 0xb3e5fc }), 0, 230, CAB.z0 + T / 2 + 1); addTo(cg, new THREE.TorusGeometry(62, 8, 6, 20), gold, 0, 230, CAB.z0 + T / 2 + 2);
+  for (const lx of [-200, 200]) { addTo(cg, new THREE.CylinderGeometry(3, 3, 60, 6), flatMat(0x212121), lx, CAB.h - 30, zc); addTo(cg, new THREE.SphereGeometry(18, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffd54f }), lx, CAB.h - 70, zc); }
+  const lamp = new THREE.PointLight(0xffcc80, 1.4, 1400, 1.5); lamp.position.set(0, CAB.h - 80, zc); cg.add(lamp);
+  g.userData.cabinWalls = walls; g.userData.cabinWallM = wallM;
+}
+function cabinLocal(x, y) { const fx = Math.sin(ship.dir), fy = Math.cos(ship.dir), dx = x - ship.x, dy = y - ship.y; return { lz: dx * fx + dy * fy, lx: dx * fy - dy * fx }; }
+const inCabin = q => Math.abs(q.lx) < CAB.x - 25 && q.lz > CAB.z0 + 25 && q.lz < CAB.z1 - 25;
+function cabinTick() {             // the cabin walls are solid: you can only go in and out through the DOOR. Inside, the roof disappears so you can see
+  const p = player, m = ship && ship.type === 'beastHunter' && ship.mesh;
+  if (!m || p.boat || sailing) { if (m) { m.userData.cabinRoof.visible = true; m.userData.cabinWallM.opacity = 1; } p.cabPrev = null; return; }
+  const onDeck = shipDeckAt(p.x, p.y) != null && p.h >= SHIPS.beastHunter.deck - 30;
+  const q = cabinLocal(p.x, p.y), inside = onDeck && inCabin(q);
+  const inBox = Math.abs(q.lx) < CAB.x + 25 && q.lz > CAB.z0 - 25 && q.lz < CAB.z1 + 25;   // inside the walls (or in a wall)
+  if (onDeck && p.cabPrev) {
+    const was = p.cabPrev, wq = cabinLocal(was.x, was.y), wasIn = inCabin(wq);
+    const throughDoor = Math.abs(q.lx) < CAB.door / 2 - 15 && Math.abs(wq.lx) < CAB.door / 2 - 15;
+    if ((inBox && !wasIn && !(throughDoor && q.lz > CAB.z1 - 60)) || (wasIn && !inside && !(throughDoor && wq.lz > CAB.z1 - 60))) { p.x = was.x; p.y = was.y; }   // BONK: a wall
+  }
+  const nowIn = onDeck && inCabin(cabinLocal(p.x, p.y));
+  if (nowIn && !p.inCabin) toast('🚪 You walked into the CABIN!', '#ffcc80', 1.6);
+  p.inCabin = nowIn; m.userData.cabinRoof.visible = !nowIn; m.userData.cabinWallM.opacity = nowIn ? 0.25 : 1; m.userData.cabinWallM.depthWrite = !nowIn;
+  p.cabPrev = { x: p.x, y: p.y };
+}
+function cabinBedPos() { if (!ship || ship.type !== 'beastHunter') return null; const fx = Math.sin(ship.dir), fy = Math.cos(ship.dir), lx = -CAB.x + 110, lz = CAB.z0 + 140;
+  return { x: ship.x + fx * lz + fy * lx, y: ship.y + fy * lz - fx * lx }; }
+function cabinBed() {              // 🛏️ rest in the bed: full health!
+  const b = cabinBedPos(), p = player; if (!b || !p.inCabin || dist(p, b) > 190) return false;
+  p.hp = playerMaxHp(save.level); toast('🛏️ Zzz... You had a nice nap in the cabin. Full health! 💚', '#69f0ae', 2.5); floatText('💤 Zzz...', b.x, b.y, '#b3e5fc', SHIPS.beastHunter.deck + 90);
+  return true;
+}
+function cabinLabels() {
+  const b = cabinBedPos(); if (!b || !player.inCabin) return;
+  const q = proj(b.x, b.y, SHIPS.beastHunter.deck + 90); if (q && dist(player, b) < 190) label('🛏️ Press E to rest', q.x, q.y, 14, '#ffffff', 800, 4);
 }
 function bhunterLabel() {
   const bp = bhunterPos(); if (!bp) return;
@@ -16189,8 +16270,8 @@ function renderBHunter(msg) {
   const money = save.infAcorns ? '∞' : (save.acorns || 0).toLocaleString(), can = save.infAcorns || (save.acorns || 0) >= S.price;
   const btn = have ? (ship && ship.type === 'beastHunter' ? '<button disabled>✔ In the water</button>' : '<button data-bhunter="spawn">Put in water</button>')
     : can ? `<button data-bhunter="buy">Buy 🪙${S.price.toLocaleString()}</button>` : `<button disabled>Need 🪙${(S.price - (save.acorns || 0)).toLocaleString()} more</button>`;
-  $('shopBody').innerHTML = `<h2>🏹 The Beast Hunter</h2><div class="mats">${msg || `"...The RAINBOW GOD aura. 🌈 So you're no peasant after all. I hunt the biggest beasts of the sea. And the biggest of all lives in the <b>FROST DIMENSION</b>... ❄️ Only MY ship can survive that cold. Any other ship freezes and breaks into a thousand pieces."`}<br>Your acorns: 🪙 <b>${money}</b></div>` +
-    `<div class="item"><div class="ic">${S.icon}</div><div class="info"><b>${S.name}</b> <span style="color:#80d8ff;font-size:12px">· speed ${S.speed} · 5× bigger than the Sentinel</span><div class="mvs">${S.desc}</div></div>${btn}</div>`;
+  $('shopBody').innerHTML = `<h2>🏹 The Beast Hunter</h2><div class="mats">${msg || `"...The RAINBOW GOD aura. 🌈 So you're no peasant after all. I hunt the biggest beasts of the sea. And the biggest of all lives in the <b>FROST DIMENSION</b>... ❄️ Only MY ship can survive that cold. She's TEN times bigger than a Sentinel, with a cabin inside. Any other ship freezes and breaks into a thousand pieces."`}<br>Your acorns: 🪙 <b>${money}</b></div>` +
+    `<div class="item"><div class="ic">${S.icon}</div><div class="info"><b>${S.name}</b> <span style="color:#80d8ff;font-size:12px">· speed ${S.speed} · 10× bigger than the Sentinel · has a cabin</span><div class="mvs">${S.desc}</div></div>${btn}</div>`;
 }
 function bhunterAct(a) {
   const S = SHIPS.beastHunter; save.ships = save.ships || [];
@@ -16269,7 +16350,7 @@ function startFrost() {
     if (k % 3 === 0) addTo(g, new THREE.ConeGeometry(s * 0.45, s * 1.6, 5), bergM[(k + 1) % 3], x + s * 0.3, s * 1.1, y); }
   for (let k = 0; k < 40; k++) { const a = k / 40 * Math.PI * 2; addTo(g, new THREE.ConeGeometry(120, 520 + (k % 4) * 160, 6), bergM[k % 3], c.x + Math.sin(a) * (FROST_R + 300), 200, c.y + Math.cos(a) * (FROST_R + 300)); }   // a wall of ice all around (the edge of the dimension)
   frost = { c, g, boss: null, won: false }; danger = 0; dangerShown = 0; dangerHud();   // (no danger meter in here)
-  const tp = { x: c.x + Math.sin(ship.dir) * 1100, y: c.y + Math.cos(ship.dir) * 1100 };
+  const side = SHIPS[ship.type].wid / 2 + 450, tp = { x: p.x + Math.cos(ship.dir) * side, y: p.y - Math.sin(ship.dir) * side };   // he rises right BESIDE you
   const b = makeEnemy('teParata', tp); b.trial = true; b.aggro = true; b.born = clock; enemies.push(b); frost.boss = b;
   const fl = $('scrollFlash'); fl.style.transition = 'none'; fl.style.background = 'rgba(225,245,254,.95)'; fl.style.opacity = 1; requestAnimationFrame(() => { fl.style.transition = 'opacity 1.4s'; fl.style.opacity = 0; });
   shake = Math.max(shake, 20); ring(tp.x, tp.y, 500, '#80d8ff', 1.4); burst(tp.x, tp.y, ['#e1f5fe', '#4fc3f7', '#7c4dff', '#ffffff'], 140, 520, 60);
@@ -16297,7 +16378,7 @@ function frostTick(dt) {
   if (!frost) return;
   const p = player, c = frost.c, d = Math.hypot(p.x - c.x, p.y - c.y);
   if (d > FROST_R + 3000) { endFrost(frost.won ? '' : '❄️ You left the Frost Dimension...'); return; }   // knocked out (back at the dock) or teleported away
-  scene.background.set(0xcfe3ee); scene.fog.color.set(0xcfe3ee); scene.fog.far = 3000;
+  scene.background.set(0xcfe3ee); scene.fog.color.set(0xcfe3ee); scene.fog.far = camState.dist + 2800;
   if (p.boat && ship && d > FROST_R) { const k = (d - FROST_R) / d; ship.x -= (ship.x - c.x) * k; ship.y -= (ship.y - c.y) * k; ship.speed *= 0.3; p.x = ship.x; p.y = ship.y;
     if (!frost.bonkT || clock - frost.bonkT > 2) { frost.bonkT = clock; toast('🧊 A wall of ice! You can\'t leave the Frost Dimension this way.', '#b3e5fc', 2); } }
   if (frostBack) { spinPortal(frostBack.mesh, dt);
