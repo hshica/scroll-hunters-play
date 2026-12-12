@@ -2387,7 +2387,8 @@ function update(dt) {
   if (skyTravelCheck()) return;      // flying way up from the Lower Skylands, or falling off the Middle Skylands
   // swimming: in the sea (not on the beach), you float with your head above the water
   const wasSwim = p.swimming;
-  const overSea = !isl().uw && !isl().mid && !p.boat && !p.flying && !p.surf && !iceWalker() && !insideIsland(p.x, p.y, 1.0) && !onDock(p.x, p.y);
+  const deckH = shipDeckAt(p.x, p.y), onDeck = deckH != null && p.h >= deckH - 30;   // on your ship's deck
+  const overSea = !onDeck && !isl().uw && !isl().mid && !p.boat && !p.flying && !p.surf && !iceWalker() && !insideIsland(p.x, p.y, 1.0) && !onDock(p.x, p.y);
   p.swimming = overSea && p.h <= SWIM_H + 8;   // the designer: only IN the water counts. Jumping or flying ABOVE the sea doesn't hurt you
   if (p.swimming && !wasSwim && clock - (p.swimToastT ?? -99) > 6) { p.swimToastT = clock;
     burst(p.x, p.y, ['#ffffff', '#b3e5fc', '#4fc3f7'], 20, 140, 0);
@@ -2400,7 +2401,7 @@ function update(dt) {
   }
   if (p.swimming && p.moving && Math.random() < dt * 6) burst(p.x, p.y, ['#ffffff', '#b3e5fc'], 3, 60, 0);
   hydraTick(dt); holyTick(dt); berryTick(dt); emberTick(dt); dojoPortalTick(dt); turtleTick(dt); fddTick(dt); fallTick(dt); seaTick(dt); frostTick(dt);   // splashing through Hydra Island's river
-  const floor = p.boat ? p.h : overSea ? SWIM_H : groundAt(p.x, p.y, p.r, p.h);
+  const floor = p.boat ? p.h : onDeck ? deckH : overSea ? SWIM_H : groundAt(p.x, p.y, p.r, p.h);
   if (p.boat) p.vh = 0;
   else if (p.flying) {               // on the glass airplane: no gravity, Space = up, Shift = down
     p.vh = 0;
@@ -11205,12 +11206,20 @@ function boardShip() {
   p.camBefore = camState.dist; camState.dist = SHIPS[ship.type].cam;
   toast(`${SHIPS[ship.type].icon} All aboard! WASD to steer. E to get off. Find the other islands across the sea!`, '#80d8ff', 4);
 }
+function shipDeckAt(x, y) {        // standing on your ship? The deck is SOLID (the designer). Gives the deck's height, or null if you're not over the ship
+  if (!ship || player.boat || sailing) return null;
+  const S = SHIPS[ship.type], dx = x - ship.x, dy = y - ship.y, fx = Math.sin(ship.dir), fy = Math.cos(ship.dir);
+  const lz = dx * fx + dy * fy, lx = dx * fy - dy * fx, L = S.len;
+  if (lz < -L / 2 || lz > L / 2) return null;
+  const halfW = (lz <= L * 0.12 ? S.wid / 2 : S.wid / 2 * (1 - (lz - L * 0.12) / (L * 0.38))) - 3;   // (pointy at the front)
+  return Math.abs(lx) < halfW ? S.deck : null;
+}
 function leaveShip(quiet) {
   const p = player, S = SHIPS[ship.type]; p.boat = null; camState.dist = p.camBefore || 170;
   const end = { x: CX, y: dockEdge() + 170 };
   if (dist(ship, end) < S.len / 2 + 140) { p.x = end.x; p.y = end.y; p.h = 0; }   // back onto the dock
-  else { p.x = ship.x + Math.cos(ship.dir) * (S.wid / 2 + 20); p.y = ship.y - Math.sin(ship.dir) * (S.wid / 2 + 20); p.h = S.deck; }   // jump over the side
-  if (!quiet) toast('You got off the ship', '#80d8ff', 1.5);
+  else { p.x = ship.x + Math.sin(ship.dir) * S.len * 0.05; p.y = ship.y + Math.cos(ship.dir) * S.len * 0.05; p.h = S.deck; p.vh = 0; }   // the designer: ships are SOLID! You stand on the deck (walk off the side to jump into the sea)
+  if (!quiet) toast(dist(ship, end) < S.len / 2 + 140 ? 'You got off the ship' : 'You got off the steering wheel. Walk around on the deck! (E near the ship to steer again)', '#80d8ff', 2.5);
 }
 // can the ship be here? only on water, and not too near an island you can't visit yet
 function shipSpotOk(x, y, dir) {
