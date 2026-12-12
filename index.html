@@ -163,7 +163,7 @@
 import * as THREE from 'three';
 
 // ================= Game data (the designer's design) =================
-const MAX_LEVEL = Infinity;   // the designer: no max level for now (he'll pick one later)
+const MAX_LEVEL = 4000;   // the designer: the max level is 4000!
 const xpToNext = L => Math.round(100 + L * 10 + L * L * 0.4);   // XP needed to go from level L to L+1 (the designer: WAY harder! about 2-4 enemies per level, more the higher you go)
 const playerDmg = L => 8 + L * 3;
 const playerMaxHp = L => 100 + L * 12;
@@ -1441,6 +1441,7 @@ try {                            // an old save keeps its own v2, v3... flags, s
   const s = JSON.parse(localStorage.getItem(SAVE_KEY));
   if (s && typeof s.level === 'number') { const base = newSave(); for (const k of Object.keys(base)) if (/^v\d+$/.test(k)) delete base[k]; save = Object.assign(base, s); }
 } catch (e) {}
+if (save.level > MAX_LEVEL) { save.level = MAX_LEVEL; save.xp = 0; }   // a save from before the max level stops at 4000
 // Army Fortress became island 6, so Death Island moved from 6 to 7: move old saves along with it
 if (!save.v3) {                  // Lower Skylands became island 7, so Death Island moved from 7 to 8
   save.v3 = true;
@@ -1959,6 +1960,11 @@ function gainXp(n) {
     lvlGlow = 1.2; ring(player.x, player.y, 60, '#ffd54f', 0.7); ring(player.x, player.y, 35, '#fff59d', 0.5);
     burst(player.x, player.y, ['#ffd54f', '#fff59d', '#ffffff'], 24, 120);
     guideCheck(oldLv);   // a new island unlocked? Tell you, and show the way
+    if (save.level >= MAX_LEVEL) {   // 🏆 MAX LEVEL! a big celebration
+      setTimeout(() => toast(`🏆 MAX LEVEL ${MAX_LEVEL}! You are a TRUE SCROLL HUNTER!`, '#ffd700', 6), 600);
+      for (let i = 0; i < 6; i++) setTimeout(() => { ring(player.x, player.y, 70 + i * 45, ['#ffd700', '#ffffff', '#ff4081'][i % 3], 0.8); burst(player.x, player.y, ['#ffd700', '#ff4081', '#40c4ff', '#69f0ae', '#ffffff'], 30, 260, 40); }, i * 180);
+      floatText('🏆 MAX LEVEL!', player.x, player.y, '#ffd700', 120);
+    }
   }
 }
 function onKill(e) {
@@ -5863,7 +5869,7 @@ function respawnBosses() {          // admin: bring back EVERY boss on this isla
 function setLevel() {               // admin: jump straight to any level (up OR down)
   const n = Math.floor(+$('lvInput').value);
   if (!(n >= 0) || $('lvInput').value === '') { toast('Type a level number first!', '#ff8a80', 2); return; }
-  save.level = n; save.xp = 0; persist();
+  save.level = Math.min(n, MAX_LEVEL); save.xp = 0; persist();   // (never above the max level)
   player.hp = playerMaxHp(save.level); bossCheck();
   toast(`🎯 You are now level ${n}!`, '#ffe082', 2.5); ring(player.x, player.y, 60, '#ffd54f', 0.7);
 }
