@@ -299,7 +299,7 @@ const ENEMY = {
   abyssShark:        { name: 'Abyss Shark · Lv 3000',  hp: 1940000,dmg: 6060,xp: 1000000,r: 34, speed: 150, sea: true, mini: true, reach: 40 },   // danger 3+
   gildedChark:       { name: 'Gilded Chark · Lv 3000', hp: 2100000,dmg: 6200,xp: 1150000,r: 34, speed: 140, sea: true, mini: true, reach: 40 },   // danger 3+: the designer's golden CHICKEN SHARK
   genesius:          { name: '🪱 GENESIUS · Lv 3500',  hp: 40000000,dmg: 6800,xp: 15000000,r: 90, speed: 80, sea: true, mini: true, tall: true, reach: 60 },   // danger 5+: a giant round-mouthed sea worm (DEEP DIVE)
-  teParata:          { name: '🐉🐙 TE PARATA · Lv 3500', hp: 50000000,dmg: 7000,xp: 18000000,r: 120, speed: 70, sea: true, mini: true, tall: true, reach: 70 },   // the Frost Dimension: TE PARATA, THE LAKEN (the designer's design)
+  teParata:          { name: '🐉🐙 TE PARATA · Lv 3500', hp: 50000000,dmg: 7000,xp: 18000000,r: 900, speed: 70, sea: true, mini: true, tall: true, reach: 70 },   // the Frost Dimension: TE PARATA, THE LAKEN (the designer's design)
   charybdis:         { name: '🌀 CHARYBDIS · Lv 4000', hp: 60000000,dmg: 7600,xp: 20000000,r: 120, speed: 25, sea: true, mini: true, tall: true, reach: 70 },   // danger 5+: the whirlpool monster (WHIRLPOOL PULL, WATER BLAST)
   ripCinqrat:    { name: '😈 rip_cinqrat · Raid Boss · Lv 1500', hp: 12000000,dmg: 2900,xp: 5000000,r: 85, speed: 56, tall: true, mini: true, raid: true, raidDrop: 'memeHammer', raidRespawn: 120, reach: 56 },   // Raid Island's RAID BOSS (the designer's design): he has the AWAKENED MEME scroll
   oceanSoldier:  { name: 'Ocean Soldier',  hp: 500000,dmg: 2560,xp: 215000,r: 19, speed: 80, tall: true, reach: 36 },   // Forgotten Island, the 9th Second Sea island (the designer's design)
@@ -2435,7 +2435,7 @@ function update(dt) {
     if (e.stuck > 0) { e.stuck -= dt; continue; }   // stuck in wax: can't move or attack
     if (!e.aggro && !e.hidden && (!p.boat || e.def.sea) && !(p.invis > 0) && sameLevel(e) && dist(e, p) < (e.def.boss ? 170 : 120 + e.r)) e.aggro = true;   // the designer's rule: get close to an enemy and it comes after you!
     if (e.aggro) {
-      if (dist(e, p) > (e.def.sea ? 2600 : 420 + (e.r > 100 ? e.r : 0))) { e.aggro = false; e.hp = e.def.hp; continue; }   // (sea monsters hunt you from far away)   // (GIANT enemies: measured from their edge)
+      if (dist(e, p) > (e.def.sea ? 2600 + (e.r > 300 ? e.r * 2 : 0) : 420 + (e.r > 100 ? e.r : 0))) { e.aggro = false; e.hp = e.def.hp; continue; }   // (sea monsters hunt you from far away)   // (GIANT enemies: measured from their edge)
       e.dir = Math.atan2(p.x - e.x, p.y - e.y);
       if (e.type === 'tideKeeper') tideSummon(e, dt);
       if (e.type === 'ripCinqrat') cinqratTick(e, dt);
@@ -15537,7 +15537,7 @@ function d_warnPulse(d) { d.warn.material.opacity = 0.45 + Math.sin(d.t * 18) * 
 function seaVisual(e, m) {
   const b = Math.sin(clock * 2 + e.x * 0.01);
   if (e.type === 'genesius') { const up = Math.min(1, (clock - (e.born ?? -9)) / 1.2); m.position.y = -40 - (1 - up) * 260 + b * 6; }
-  else if (e.type === 'teParata') { const up = Math.min(1, (clock - (e.born ?? -9)) / 1.5); m.position.y = -30 - (1 - up) * 320 + b * 8; }
+  else if (e.type === 'teParata') { const up = Math.min(1, (clock - (e.born ?? -9)) / 1.5); m.position.y = -30 - (1 - up) * e.r * 3.2 + b * 8; }   // (he rises up out of the sea)
   else if (e.type === 'charybdis') { m.position.y = -30 + b * 5; const wp = m.userData.whirl; if (wp) wp.rotation.y = -clock * 1.6; }
   else { m.position.y = -10 + b * 3; m.rotation.z = Math.sin(clock * 3 + e.x) * 0.06; }
 }
@@ -16350,7 +16350,7 @@ function startFrost() {
     if (k % 3 === 0) addTo(g, new THREE.ConeGeometry(s * 0.45, s * 1.6, 5), bergM[(k + 1) % 3], x + s * 0.3, s * 1.1, y); }
   for (let k = 0; k < 40; k++) { const a = k / 40 * Math.PI * 2; addTo(g, new THREE.ConeGeometry(120, 520 + (k % 4) * 160, 6), bergM[k % 3], c.x + Math.sin(a) * (FROST_R + 300), 200, c.y + Math.cos(a) * (FROST_R + 300)); }   // a wall of ice all around (the edge of the dimension)
   frost = { c, g, boss: null, won: false }; danger = 0; dangerShown = 0; dangerHud();   // (no danger meter in here)
-  const side = SHIPS[ship.type].wid / 2 + 450, tp = { x: p.x + Math.cos(ship.dir) * side, y: p.y - Math.sin(ship.dir) * side };   // he rises right BESIDE you
+  const side = SHIPS[ship.type].wid / 2 + ENEMY.teParata.r * 0.5 + 300, tp = { x: p.x + Math.cos(ship.dir) * side, y: p.y - Math.sin(ship.dir) * side };   // he rises right BESIDE you
   const b = makeEnemy('teParata', tp); b.trial = true; b.aggro = true; b.born = clock; enemies.push(b); frost.boss = b;
   const fl = $('scrollFlash'); fl.style.transition = 'none'; fl.style.background = 'rgba(225,245,254,.95)'; fl.style.opacity = 1; requestAnimationFrame(() => { fl.style.transition = 'opacity 1.4s'; fl.style.opacity = 0; });
   shake = Math.max(shake, 20); ring(tp.x, tp.y, 500, '#80d8ff', 1.4); burst(tp.x, tp.y, ['#e1f5fe', '#4fc3f7', '#7c4dff', '#ffffff'], 140, 520, 60);
@@ -16394,28 +16394,30 @@ function frostTick(dt) {
 // ---- Te Parata's attacks ----
 function teParataTick(e, dt) {
   const p = player, half = e.hp < e.def.hp * 0.5;
-  if (p.boat && ship && !e.dead) {   // he swims BESIDE your giant ship, not inside it
-    const S = SHIPS[ship.type], fx = Math.sin(ship.dir), fy = Math.cos(ship.dir), dx = e.x - ship.x, dy = e.y - ship.y, along = dx * fx + dy * fy, side = dx * fy - dy * fx, need = S.wid / 2 + e.r * 0.8 + 40;
-    if (Math.abs(along) < S.len / 2 + e.r * 0.5 && Math.abs(side) < need) { const sd = side < 0 ? -1 : 1; e.x += fy * sd * (need - Math.abs(side)); e.y -= fx * sd * (need - Math.abs(side)); }
+  if (ship && !e.dead && (p.boat || shipDeckAt(p.x, p.y) != null)) {   // he swims BESIDE your giant ship (not inside it), and follows you along its side
+    const S = SHIPS[ship.type], fx = Math.sin(ship.dir), fy = Math.cos(ship.dir), dx = e.x - ship.x, dy = e.y - ship.y, along = dx * fx + dy * fy, side = dx * fy - dy * fx, need = S.wid / 2 + e.r * 0.4;   // (his tentacles reach over your deck, and your sword can reach him from the deck)
+    const pAlong = (p.x - ship.x) * fx + (p.y - ship.y) * fy, k = Math.min(1, dt * 1.2) * (pAlong - along); e.x += fx * k; e.y += fy * k;
+    const side2 = (e.x - ship.x) * fy - (e.y - ship.y) * fx;
+    if (Math.abs(side2) < need) { const sd = side2 < 0 ? -1 : 1; e.x += fy * sd * (need - Math.abs(side2)); e.y -= fx * sd * (need - Math.abs(side2)); }
   }
   e.slamCd = (e.slamCd ?? 3) - dt; e.breathCd = (e.breathCd ?? 6) - dt; e.waveCd = (e.waveCd ?? 9) - dt;
-  if (e.slamCd <= 0 && dist(e, p) < 1300) {   // 🐙 TENTACLE SLAM: giant tentacles crash down around you
+  if (e.slamCd <= 0 && dist(e, p) < 1300 + e.r) {   // 🐙 TENTACLE SLAM: giant tentacles crash down around you
     e.slamCd = half ? 4 : 5.5; floatText('🐙 TENTACLE SLAM!', e.x, e.y, '#b388ff', e.r * 3.4);
     for (let i = 0; i < (half ? 7 : 5); i++) fallHit(p.x + (i ? rand(-220, 220) : 0), p.y + (i ? rand(-220, 220) : 0), 'tentacle', Math.round(e.def.dmg * 0.7), i * 0.15);
   }
-  if (e.breathCd <= 0 && dist(e, p) < 1300) {   // 🧊 ICE BREATH: a line of giant icicles shoots from his mouth, straight through you
+  if (e.breathCd <= 0 && dist(e, p) < 1300 + e.r) {   // 🧊 ICE BREATH: a line of giant icicles shoots from his mouth, straight through you
     e.breathCd = half ? 6 : 8; floatText('🧊 ICE BREATH!', e.x, e.y, '#80d8ff', e.r * 3.4);
     const d = dist(e, p) || 1, ux = (p.x - e.x) / d, uy = (p.y - e.y) / d;
     for (let i = 1; i <= 10; i++) { const k = (d + 300) * i / 10; fallHit(e.x + ux * k, e.y + uy * k, 'icicle', Math.round(e.def.dmg * 0.6), i * 0.06); }
   }
-  if (e.waveCd <= 0 && dist(e, p) < 1400) { e.waveCd = half ? 7 : 10; e.wave = { r: e.r, hit: false };   // 🌊 GIANT WAVE: a huge ring of icy water rolls out from him
+  if (e.waveCd <= 0 && dist(e, p) < 1400 + e.r) { e.waveCd = half ? 7 : 10; e.wave = { r: e.r * 0.6, hit: false };   // 🌊 GIANT WAVE: a huge ring of icy water rolls out from him
     floatText('🌊 GIANT WAVE!', e.x, e.y, '#4fc3f7', e.r * 3.4); shake = Math.max(shake, 8); }
   if (e.wave) { const w = e.wave; w.r += 700 * dt; if (Math.random() < 0.8) ring(e.x, e.y, w.r, '#e1f5fe', 0.15);
     for (let k = 0; k < 6; k++) { const a = Math.random() * Math.PI * 2; burst(e.x + Math.cos(a) * w.r, e.y + Math.sin(a) * w.r, ['#e1f5fe', '#4fc3f7', '#ffffff'], 1, 60, 20); }
     const pd = dist(e, p);
     if (!w.hit && Math.abs(pd - w.r) < 60 && !(p.god > 0)) { w.hit = true; const dmg = Math.round(e.def.dmg * (half ? 1.4 : 1.1)); p.hp -= dmg; p.hurt = 0.3; floatText(`-${dmg}`, p.x, p.y, '#ff8a80', 50);
       if (p.boat && ship) { ship.x += (p.x - e.x) / (pd || 1) * 160; ship.y += (p.y - e.y) / (pd || 1) * 160; p.x = ship.x; p.y = ship.y; } }
-    if (w.r > 1500) e.wave = null; }
+    if (w.r > e.r + 1800) e.wave = null; }
 }
 function lakenMesh(r, g, parts) {  // TE PARATA, THE LAKEN: the front half is a LEVIATHAN (a giant ice-blue sea serpent with a dragon head, horns and frills),
                                   // the back half is a KRAKEN (huge purple tentacles all around him). Ice crystals grow on his back.
@@ -16444,7 +16446,7 @@ function lakenMesh(r, g, parts) {  // TE PARATA, THE LAKEN: the front half is a 
       addTo(tg, new THREE.SphereGeometry(rr, 8, 6), s % 3 ? ten : tenD, r * (0.4 + s * 0.2), ty, tz);
       if (s % 3 === 1) addTo(tg, new THREE.SphereGeometry(rr * 0.35, 6, 5), sucker, r * (0.4 + s * 0.2), ty - rr * 0.8, tz); } }
   addTo(g, new THREE.TorusGeometry(r * 1.1, r * 0.1, 6, 28).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6 }), 0, r * 0.2, -r * 0.3);   // foam
-  addTo(g, new THREE.CircleGeometry(r * 2.2, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xe1f5fe, transparent: true, opacity: 0.35, depthWrite: false }), 0, r * 0.15, 0);   // the sea freezes a little around him
+  addTo(g, new THREE.CircleGeometry(r * 1.3, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xe1f5fe, transparent: true, opacity: 0.35, depthWrite: false }), 0, r * 0.15, 0);   // the sea freezes a little around him
   parts.armL = new THREE.Group(); parts.armR = new THREE.Group(); g.add(parts.armL, parts.armR);
 }
 // ================= 🗿 TIKI OUTPOST (the designer's design: the island, the 4 enemies, their levels, the boss Longma and the NPC Shiho) =================
