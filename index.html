@@ -15270,8 +15270,8 @@ function summonGinger() {
 // (Tim made up: how far out each danger level starts, how the monsters look, Genesius's DEEP DIVE, Charybdis's WHIRLPOOL PULL + WATER BLAST, the shark/chark drops)
 const SEA_SMALL = ['abyssShark', 'gildedChark'], SEA_BIG = ['genesius', 'charybdis'], SEA_TYPES = [...SEA_SMALL, ...SEA_BIG];
 const DANGER_COLS = ['#69f0ae', '#c6ff00', '#ffeb3b', '#ffab40', '#ff5252', '#d500f9'];
-let danger = 0, dangerShown = -1, seaSpawnT = 0, heartFx = null;
-const DANGER_START = 3000, DANGER_STEP = 3500;   // danger 1 starts 3000 away from the islands, and goes up 1 every 3500 (danger 6 = about a minute of sailing out)
+let danger = 0, dangerShown = -1, seaSpawnT = 0, heartFx = null, seaRush = false;
+const DANGER_START = 1200, DANGER_STEP = 1500;   // danger 1 starts 1200 away from the islands, and goes up 1 every 1500 (danger 3 = about 10 seconds of sailing out)
 function dangerLevel() {            // 0 = safe (near an island). 1-6 = how far out into the deep Third Sea you are
   if (seaOf(save.island) !== 3 || isl().trial) return 0;
   const p = player; let d = Infinity;   // how far you are from the edge of the closest island
@@ -15283,9 +15283,9 @@ function dangerHud() {              // the danger meter at the top of the screen
   el.hidden = danger <= 0; if (danger <= 0) return;
   el.innerHTML = `<b style="color:${DANGER_COLS[danger - 1]}">⚠️ DANGER ${danger}</b>` + DANGER_COLS.map((c, i) => `<i style="background:${i < danger ? c : 'rgba(255,255,255,.15)'}"></i>`).join('');
 }
-function seaSpot(near, far) {       // a random place in the water around you
-  const p = player;
-  for (let k = 0; k < 12; k++) { const a = rand(0, Math.PI * 2), d = rand(near, far), x = p.x + Math.sin(a) * d, y = p.y + Math.cos(a) * d; if (!insideIsland(x, y, 1.1)) return { x, y }; }
+function seaSpot(near, far) {       // a place in the water around you (in FRONT of your ship if you're sailing, so you meet them)
+  const p = player, ahead = p.boat && ship && ship.speed > 60;
+  for (let k = 0; k < 12; k++) { const a = ahead ? ship.dir + rand(-0.7, 0.7) : rand(0, Math.PI * 2), d = rand(near, far), x = p.x + Math.sin(a) * d, y = p.y + Math.cos(a) * d; if (!insideIsland(x, y, 1.1)) return { x, y }; }
   return null;
 }
 function seaTick(dt) {
@@ -15293,6 +15293,7 @@ function seaTick(dt) {
   seaSpawnT -= dt; if (seaSpawnT > 0) return; seaSpawnT = 0.5;
   danger = dangerLevel();
   if (danger !== dangerShown) {
+    if (danger >= 3 && dangerShown < 3) seaSpawnT = 0, seaRush = true;   // just got to danger 3: the first shark comes RIGHT AWAY
     if (danger >= 3 && danger > dangerShown) toast(danger >= 5 ? `💀 DANGER ${danger}! Giant sea monsters live out here...` : `🦈 DANGER ${danger}! Sharks are hunting in these waters!`, DANGER_COLS[danger - 1], 3);
     dangerShown = danger; dangerHud();
   }
@@ -15301,10 +15302,10 @@ function seaTick(dt) {
   if (enemies.some(e => e.gone)) enemies = enemies.filter(e => !e.gone);
   if (danger < 3 || sailing) return;
   const alive = enemies.filter(e => e.def.sea && !e.dead);
-  if (alive.filter(e => SEA_SMALL.includes(e.type)).length < (danger >= 4 ? 5 : 3) && Math.random() < (danger >= 4 ? 0.12 : 0.08)) {
+  if (alive.filter(e => SEA_SMALL.includes(e.type)).length < (danger >= 4 ? 5 : 3) && (seaRush || Math.random() < (danger >= 4 ? 0.2 : 0.14))) { seaRush = false;
     const s = seaSpot(650, 1000); if (s) { const e = makeEnemy(SEA_SMALL[Math.random() < 0.6 ? 0 : 1], s); e.trial = true; e.aggro = true; enemies.push(e); }
   }
-  if (danger >= 5 && !alive.some(e => SEA_BIG.includes(e.type)) && Math.random() < (danger >= 6 ? 0.03 : 0.015)) {
+  if (danger >= 5 && !alive.some(e => SEA_BIG.includes(e.type)) && Math.random() < (danger >= 6 ? 0.08 : 0.05)) {
     const t = SEA_BIG[Math.random() < 0.5 ? 0 : 1], s = seaSpot(600, 800);
     if (s) { const e = makeEnemy(t, s); e.trial = true; e.aggro = true; e.born = clock; enemies.push(e);
       toast(t === 'genesius' ? '🪱 GENESIUS bursts out of the deep!' : '🌀 The sea starts to spin... CHARYBDIS IS HERE!', t === 'genesius' ? '#f48fb1' : '#4dd0e1', 4.5); shake = Math.max(shake, 14);
@@ -15314,6 +15315,8 @@ function seaTick(dt) {
 // ---- the monsters' attacks ----
 function seaFoeTick(e, dt) {
   const p = player, half = e.hp < e.def.hp * 0.5;
+  if (!e.hidden && e.type !== 'charybdis') { const d = dist(p, e), fast = (p.boat && ship ? Math.max(500, ship.speed * 1.15) : 300) * dt;   // far behind you? it swims FAST to catch up (even with your ship)
+    if (d > e.r + 220) { const k = Math.min(d - e.r - 200, fast); e.x += (p.x - e.x) / d * k; e.y += (p.y - e.y) / d * k; e.dir = Math.atan2(p.x - e.x, p.y - e.y); } }
   if (e.type === 'genesius') {       // DEEP DIVE: he dives under the water... and BURSTS UP right under you
     e.diveCd = (e.diveCd ?? 5) - dt;
     if (e.dive) { e.dive.t += dt; if (e.dive.t >= 1.3) { const d = e.dive; e.dive = null; e.hidden = false; e.x = d.x; e.y = d.y; e.born = clock - 0.6;
