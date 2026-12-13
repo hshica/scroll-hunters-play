@@ -6050,14 +6050,14 @@ const ITEMS = {
   goldenRevolver: { name: 'Golden Revolver', icon: '🔫', type: 'weapon', gun: 'gold', dmg: 34, reach: 0, range: 720, cd: 0.4, desc: 'A shiny gold revolver that shoots gold bullets. KA-CHING! Dropped by Pistol Billionaires (rare).' },
   stonesSaber:  { name: "Stone's Golden Saber", icon: '⚔️', type: 'weapon', dmg: 34, reach: 50, cd: 0.28, splash: true, desc: "Stone's giant golden saber covered in jewels. Every hit SPLASHES gold on the enemies around! Stone drops it half of the time." },
   memeHammer:   { name: 'Golden Bonk Hammer', icon: '🔨', type: 'weapon', dmg: 31, reach: 48, cd: 0.3, splash: true, slam: true, desc: "rip_cinqrat's GIANT golden squeaky hammer. Every hit BONKS and slams the ground! The Raid Boss rip_cinqrat drops it." },
-  sharkmanKarate: { name: 'Sharkman Karate', icon: '🦈', type: 'style', dmg: 42, reach: 34, cd: 0.22, desc: 'The ocean\'s strongest fighting style: a better Ocean Kung Fu! Fight like a GREAT WHITE SHARK. Taught by Fishynaka the Reformed on Forgotten Island: 1,000,000,000 acorns, and you must beat 500 enemies with Ocean Kung Fu first.' },
+  sharkmanKarate: { name: 'Sharkman Karate', icon: '🦈', type: 'style', dmg: 42, reach: 34, cd: 0.22, desc: 'The ocean\'s strongest fighting style: a better Ocean Kung Fu! Fight like a GREAT WHITE SHARK. Taught by Fishynaka the Reformed on Forgotten Island: 2,500,000 acorns, and you must beat 500 enemies with Ocean Kung Fu first.' },
   oceanBadge:   { name: 'Ocean Badge',    icon: '🔱', type: 'item',   desc: 'A silver trident badge from an Ocean Soldier\'s armor. Dropped by Ocean Soldiers on Forgotten Island.' },
   waterBead:    { name: 'Water Bead',     icon: '💧', type: 'item',   desc: 'A bead of water that never pops! Dropped by Water Fighters.' },
   keeperShell:  { name: "Tide Keeper's Shell", icon: '🐚', type: 'trophy', desc: "The magic shell from the Tide Keeper's crown. Hold it to your ear and you can hear the whole ocean. Proof that you beat him!" },
   tideSpear:    { name: 'Tide Spear',     icon: '🔱', type: 'weapon', dmg: 26.5, reach: 50, cd: 0.32, desc: 'A long silver trident-spear. It reaches really far! Dropped by Ocean Soldiers (rare).' },
   aquaSaber:    { name: 'Aqua Saber',     icon: '🗡️', type: 'weapon', dmg: 27, reach: 42, cd: 0.24, splash: true, desc: 'A sword with a blade of rushing water. Every hit SPLASHES the enemies around! Dropped by Water Fighters (rare).' },
   tideTrident:  { name: "Tide Keeper's Trident", icon: '🔱', type: 'weapon', dmg: 30, reach: 54, cd: 0.34, splash: true, slam: true, desc: "The Tide Keeper's giant glowing trident. Every hit SPLASHES and slams the ground! The Tide Keeper drops it half of the time." },
-  universeStep: { name: 'Universe Step',  icon: '🌌', type: 'style',  dmg: 38, reach: 34, cd: 0.22, kick: true, desc: 'The AWAKENED Void Step! Your leg glows with a whole galaxy and every move hits way harder. Taught by Pirishima the Reformed on the Frozen Castle: 1,000,000,000 acorns, and you must beat 150 enemies with Void Step first.' },
+  universeStep: { name: 'Universe Step',  icon: '🌌', type: 'style',  dmg: 38, reach: 34, cd: 0.22, kick: true, desc: 'The AWAKENED Void Step! Your leg glows with a whole galaxy and every move hits way harder. Taught by Pirishima the Reformed on the Frozen Castle: 2,500,000 acorns, and you must beat 150 enemies with Void Step first.' },
   arcticBadge:  { name: 'Arctic Badge',   icon: '❄️', type: 'item',   desc: 'A snowflake badge from an Arctic Warrior\'s armor. Dropped by Arctic Warriors on the Frozen Castle.' },
   lurkerFur:    { name: 'Lurker Fur',     icon: '🧶', type: 'item',   desc: 'A tuft of soft white fur. Super warm! Dropped by Snow Lurkers.' },
   admiralStar:  { name: "Ice Admiral's Star", icon: '⭐', type: 'trophy', desc: "The frozen gold star from the Ice Admiral's hat. Proof that you beat him!" },
@@ -7741,7 +7741,7 @@ function hydraTick(dt) {            // wading through the river: splash splash!
 }
 // ---- 🐲 UXON, the dragon master of the Dragon Dojo: he awakens your Draco Breath into DRACO WHISKER ----
 let uxonMesh = null;
-const UXON_PRICE = 1000000000, UXON_KILLS = 600;   // the designer's rule: 1,000,000,000 acorns AND 600 kills with Draco Breath
+const UXON_PRICE = 2500000, UXON_KILLS = 600;   // the designer's rule: 2,500,000 acorns AND 600 kills with Draco Breath
 const uxonPos = () => { const I = isl(); if (!I.uxon) return null; const x = CX + I.uxon.x * RX, y = CY + I.uxon.y * RY; return { x, y, h: 0, rot: Math.atan2(x - CX, y - CY) }; };
 function uxon3D() {                // an old dragon master: a red robe with a gold dragon on it, a bald head, and the LONGEST white whiskers (that's why it's called Draco WHISKER!)
   const g = new THREE.Group(), robe = flatMat(0xb71c1c), gold = flatMat(0xffc107), skin = flatMat(0xe0ac69), wht = flatMat(0xfafafa);
@@ -7770,7 +7770,7 @@ function renderUxon0() {
   const ready = hasDraco && kills >= UXON_KILLS;
   const talk = have ? `"The dragon inside you is fully AWAKE. Fight well, young dragon. 🐲"`
     : !ready ? `"Hmm... I am <b>Uxon</b>, master of the Dragon Dojo. 🐉 I can feel it... <b>you are not ready yet.</b><br>${hasDraco ? `Your dragon fire is still too weak. Beat <b>${UXON_KILLS - kills} more enemies with Draco Breath</b>, then come back to me.` : 'You do not even know <b>Draco Breath</b>! Learn it first, then beat <b>600 enemies</b> with it, and come back to me.'}"`
-    : `"Ahh... I smell dragon fire on you. I am <b>Uxon</b>, master of the Dragon Dojo. 🐉<br>If you know <b>Draco Breath</b>, I can AWAKEN it into <b>DRACO WHISKER</b>: the same dragon moves, but much, much stronger. It costs <b>🪙 1,000,000,000 acorns</b>, and first you must beat <b>600 enemies with Draco Breath</b> to prove your dragon fire is strong enough."`;
+    : `"Ahh... I smell dragon fire on you. I am <b>Uxon</b>, master of the Dragon Dojo. 🐉<br>If you know <b>Draco Breath</b>, I can AWAKEN it into <b>DRACO WHISKER</b>: the same dragon moves, but much, much stronger. It costs <b>🪙 2,500,000 acorns</b>, and first you must beat <b>600 enemies with Draco Breath</b> to prove your dragon fire is strong enough."`;
   const btn = have ? '<button disabled>✔ Learned</button>' : !hasDraco ? '<button disabled>🔒 You need Draco Breath first</button>'
     : kills < UXON_KILLS ? `<button disabled>🔒 Beat ${UXON_KILLS - kills} more with Draco Breath</button>`
     : can ? `<button data-uxon-learn>Pay 🪙${UXON_PRICE.toLocaleString()}</button>` : `<button disabled>Need 🪙${(UXON_PRICE - (save.acorns || 0)).toLocaleString()} more</button>`;
@@ -11133,7 +11133,7 @@ const SHIPS = {
   dinghy:   { name: 'Dinghy',   icon: '🛶', price: 0,      speed: 260, turn: 2.2, len: 46,  wid: 22,  deck: 4,  helm: { z: -12, h: 4 },   cam: 210, desc: 'A little rowing boat. Slow, but it is FREE!' },
   sloop:    { name: 'Sloop',    icon: '⛵', price: 300,    speed: 430, turn: 1.6, len: 120, wid: 44,  deck: 10, helm: { z: -44, h: 10 },  cam: 300, desc: 'A fast sailboat with one big sail.' },
   serenity: { name: 'Serenity', icon: '🛥️', price: 0, admin: true, speed: 27343252389, realTop: 6000, turn: 2.8, len: 170, wid: 52, deck: 12, helm: { z: -52, h: 12 }, cam: 360, desc: '👑 The ADMIN boat! A shiny white and gold yacht with a glowing trail. Speed 27,343,252,389!' },   // the designer's admin boat. realTop: how fast it REALLY moves, so it doesn't zoom off the edge of the world in one frame
-  beastHunter: { name: 'Beast Hunter', icon: '🛳️', price: 1000000, hunterOnly: true, speed: 850, turn: 0.42, len: 3300, wid: 1000, deck: 300, helm: { z: -1200, h: 710 }, cam: 3000, desc: 'The Sentinel, but 10 TIMES BIGGER! Ice-blue armor, giant harpoon cannons, a monster skull on the front, and a CABIN you can walk into. The only ship that can survive the FROST DIMENSION.' },
+  beastHunter: { name: 'Beast Hunter', icon: '🛳️', price: 1750000, hunterOnly: true, speed: 850, turn: 0.42, len: 3300, wid: 1000, deck: 300, helm: { z: -1200, h: 710 }, cam: 3000, desc: 'The Sentinel, but 10 TIMES BIGGER! Ice-blue armor, giant harpoon cannons, a monster skull on the front, and a CABIN you can walk into. The only ship that can survive the FROST DIMENSION.' },
   sentinel: { name: 'Sentinel', icon: '🚢', price: 200000, speed: 600, turn: 0.9, len: 330, wid: 100, deck: 30, helm: { z: -120, h: 70 }, cam: 600, desc: 'A HUGE warship with three masts and 12 cannons. The biggest and fastest ship on the ocean!' },
 };
 let ship = null;                   // your ship in the water: { type, x, y, dir, speed, mesh }
@@ -11798,7 +11798,7 @@ function kuroShop3D() {            // Sensei Kuro's Dojo: a little wooden dojo w
 }
 // ================= ⚔️ The Quest of Corruption: Yamanbagiri + Koko = the Corrupted Dual Katana (the designer's idea, Tim made the quest) =================
 // Own both swords and Sensei Kuro tells you their secret. 3 waves of enemies 100 levels ABOVE you, then the Corruption Altar FUSES them into one.
-const KURO_SHOP = [{ id: 'koko', price: 5000000 }, { id: 'darkDagger', price: 1000000000 }];   // Sensei Kuro (Frost Mountain) sells Koko and the Dark Dagger
+const KURO_SHOP = [{ id: 'koko', price: 5000000 }, { id: 'darkDagger', price: 2000000 }];   // Sensei Kuro (Frost Mountain) sells Koko and the Dark Dagger
 const CDK_SWORDS = ['yamanbagiri', 'koko'];
 const isKuro = () => !!isl().kuroShop;
 function cdkOffer() {
@@ -12569,7 +12569,7 @@ function teacher3D() {             // an old gladiator teacher on a stone platfo
   g.userData.teacher = t; return g;
 }
 // ================= Fighting Style Shop (top of the Big Town Tower) =================
-const STYLE_SHOP = [{ id: 'voidStep', price: 40000, at: 'tower' }, { id: 'oceanKungFu', price: 1000000, at: 'secret' }, { id: 'static', price: 1000000000, at: 'cave' }, { id: 'dracoBreath', price: 1000000000, at: 'cave' }];
+const STYLE_SHOP = [{ id: 'voidStep', price: 40000, at: 'tower' }, { id: 'oceanKungFu', price: 1000000, at: 'secret' }, { id: 'static', price: 900000, at: 'cave' }, { id: 'dracoBreath', price: 900000, at: 'cave' }];
 const styleAt = () => { const sp = styleShopPos(); return sp.cave ? 'cave' : sp.secret ? 'secret' : 'tower'; };
 function styleShopPos() {
   const I = isl();
@@ -14305,7 +14305,7 @@ function hkTeleport(j) {
   teleportTo(j); hkPlace(); updateCamera(0, true);
 }
 let piriMesh = null;
-const PIRI_PRICE = 1000000000, PIRI_KILLS = 150;
+const PIRI_PRICE = 2500000, PIRI_KILLS = 150;
 const piriPos = () => { const I = isl(); if (!I.piri) return null; const x = CX + I.piri.x * RX, y = CY + I.piri.y * RY; return { x, y, h: 0, rot: Math.atan2(x - CX, y - CY) }; };
 function piri3D() {                 // a tall woman in a long white coat with a galaxy-purple lining, long dark-blue hair, a scar, a crossed-out pirate badge and a glowing galaxy leg
   const g = new THREE.Group(), coat = flatMat(0xfafafa), skin = flatMat(0xf1c27d), black = flatMat(0x1a1a1a), hair = flatMat(0x1a237e), purple = flatMat(0x4a148c, { side: THREE.DoubleSide }), gold = flatMat(0xffd54f, { metalness: 0.8, roughness: 0.3 });
@@ -14337,7 +14337,7 @@ function renderPiri() {
   const have = !!save.inv.universeStep, hasVoid = !!save.inv.voidStep, kills = Math.min(PIRI_KILLS, save.voidKills || 0), can = save.infAcorns || (save.acorns || 0) >= PIRI_PRICE;
   let talk, btn = '';
   if (have) talk = `"Look at that galaxy on your leg! You've mastered <b>UNIVERSE STEP</b>. I knew you could do it. ✨"`;
-  else talk = `"Oh, hi! I'm <b>Pirishima</b>. I used to be a mean pirate... but I'm <b>reformed</b> now! 😊<br>I can <b>AWAKEN</b> your Void Step into <b>UNIVERSE STEP</b>. It costs <b>🪙 1,000,000,000 acorns</b>, and you must beat <b>150 enemies with Void Step</b> first, so I know you're ready."`;
+  else talk = `"Oh, hi! I'm <b>Pirishima</b>. I used to be a mean pirate... but I'm <b>reformed</b> now! 😊<br>I can <b>AWAKEN</b> your Void Step into <b>UNIVERSE STEP</b>. It costs <b>🪙 2,500,000 acorns</b>, and you must beat <b>150 enemies with Void Step</b> first, so I know you're ready."`;
   if (!have) btn = !hasVoid ? '<button disabled>🔒 You need Void Step first</button>'
     : kills < PIRI_KILLS ? `<button disabled>🔒 Beat ${PIRI_KILLS - kills} more with Void Step</button>`
     : can ? `<button data-piri-learn>Pay 🪙${PIRI_PRICE.toLocaleString()}</button>` : `<button disabled>Need 🪙${(PIRI_PRICE - (save.acorns || 0)).toLocaleString()} more</button>`;
@@ -14857,7 +14857,7 @@ function tideSummon(e, dt) {
 }
 // ---- 🦈 Fishynaka the Reformed: teaches SHARKMAN KARATE (a better Ocean Kung Fu) ----
 let fishyMesh = null;
-const FISHY_PRICE = 1000000000, FISHY_KILLS = 500;
+const FISHY_PRICE = 2500000, FISHY_KILLS = 500;
 const fishyPos = () => { const I = isl(); if (!I.fishy) return null; const x = CX + I.fishy.x * RX, y = CY + I.fishy.y * RY; return { x, y, h: 0, rot: Math.atan2(x - CX, y - CY) }; };
 function fishy3D() {               // a fish-man karate master: teal skin, a fin on his head, a white karate gi with a BLACK belt, and a shark-tooth necklace
   const g = new THREE.Group(), skin = flatMat(0x26a69a), gi = flatMat(0xfafafa), blk = flatMat(0x1a1a1a);
@@ -14884,7 +14884,7 @@ function renderFishy() {
   const have = !!save.inv.sharkmanKarate, hasOkf = !!save.inv.oceanKungFu, kills = Math.min(FISHY_KILLS, save.okfKills || 0), can = save.infAcorns || (save.acorns || 0) >= FISHY_PRICE;
   let talk, btn = '';
   if (have) talk = `"Your fists are as strong as a GREAT WHITE SHARK now. You are a true <b>Sharkman</b>! 🦈"`;
-  else talk = `"Welcome, young one. I am <b>Fishynaka</b>. Long ago I was a bad fish-pirate... but now I am <b>reformed</b>, and I teach karate. 🥋<br>I can teach you <b>SHARKMAN KARATE</b>, the ocean's strongest style. It costs <b>🪙 1,000,000,000 acorns</b>, and you must beat <b>500 enemies with Ocean Kung Fu</b> first."`;
+  else talk = `"Welcome, young one. I am <b>Fishynaka</b>. Long ago I was a bad fish-pirate... but now I am <b>reformed</b>, and I teach karate. 🥋<br>I can teach you <b>SHARKMAN KARATE</b>, the ocean's strongest style. It costs <b>🪙 2,500,000 acorns</b>, and you must beat <b>500 enemies with Ocean Kung Fu</b> first."`;
   if (!have) btn = !hasOkf ? '<button disabled>🔒 You need Ocean Kung Fu first</button>'
     : kills < FISHY_KILLS ? `<button disabled>🔒 Beat ${FISHY_KILLS - kills} more with Ocean Kung Fu</button>`
     : can ? `<button data-fishy-learn>Pay 🪙${FISHY_PRICE.toLocaleString()}</button>` : `<button disabled>Need 🪙${(FISHY_PRICE - (save.acorns || 0)).toLocaleString()} more</button>`;
@@ -16126,7 +16126,7 @@ function kitGearSync() {           // Way of the Kitsune: blue foxfire on your f
   if (on) kitGear.tails.children.forEach((t, i) => { t.rotation.z = (i - 1) * 0.45 + Math.sin(clock * 4 + i) * 0.12; });
 }
 // ================= 🏹 THE BEAST HUNTER + ❄️ THE FROST DIMENSION + 🐉🐙 TE PARATA, THE LAKEN (the designer's design) =================
-// The Beast Hunter (NPC on Tiki Outpost) sells the BEAST HUNTER ship: the Sentinel, but 5 TIMES BIGGER, for 1,000,000 acorns.
+// The Beast Hunter (NPC on Tiki Outpost) sells the BEAST HUNTER ship: the Sentinel, but 10 TIMES BIGGER, for 1,750,000 acorns.
 // Without the 🌈 Rainbow God Aura he says "Go away, lowly peasant!".
 // While you sail, the game secretly spins a wheel every minute: 2.5% chance a COOL portal with ice spikes appears on the sea.
 // Go through it and you're in the FROST DIMENSION: everything is freezing cold (but the sea is not frozen), and TE PARATA, THE LAKEN
