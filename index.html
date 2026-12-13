@@ -177,6 +177,8 @@ const xpToNext = L => Math.round(100 + L * 10 + L * L * 0.4);   // XP needed to 
 // the TALL Jungle Lodge's size (the designer: you can go into it). Floor 1 = the porch (h 43), floor 2 = h 108.
 const LODGE = { deckHW: 145, deckHD: 110, deck: 43, hw: 105, hd: 65, wallH: 130, door: 28, doorH: 70, up: 108 };
 let jungleLodge = null, bridgeSag = 26, iceCave = null;
+let bigIgloo = null;
+const IGLOO = { R: 95, open: 0.42, small: [[-210, -50], [210, -50], [-240, 120], [240, 120], [-95, 235], [105, 240]] };   // Frost Village (the designer): the big igloo you can go into, and where the small ones are
 const ICE_CAVE = { R: 140, off: 30, open: 1.05, top: 98 };   // the Sword Dealer of the East's ICE CAVE (the designer): size, how far in front of the stall, the doorway, how tall   // bridgeSag: how much the rope bridge droops right now (it sways)
 const playerDmg = L => 8 + L * 3;
 const playerMaxHp = L => 100 + L * 12;
@@ -446,6 +448,7 @@ const ISLANDS = [
     minions: [{ type: 'frostBandit', count: 24 }, { type: 'snowman', count: 18 }], villages: 0, size: 2.4, trees: 0.7,
     areas: [
       { name: 'Frost Bandit Hideout', x: -0.55, y: 0.12, r: 460, types: ['frostBandit'], look: 'hideout', icon: '🏔️' },
+      { name: 'Frost Village', x: -0.18, y: 0.42, r: 340, look: 'igloos', icon: '🛖' },   // the designer: an IGLOO TOWN, 1 igloo you can go into, and the Sick Man
       { name: 'Snowman Valley',       x: 0.55,  y: 0.12, r: 460, types: ['snowman'],     look: 'valley',  icon: '⛄' },
       { name: "The Yeti's Ice Platform", x: 0,  y: -0.6, r: 330, boss: true, look: 'icepeak', icon: '🦍' },
     ],
@@ -1303,7 +1306,8 @@ ISLANDS.forEach(isl => {
     }
   }
   if (isl.lodges) { for (const h of isl.huts) addSolid(isl, h, 0, 0, 22, 17, 60); lodgeSolids(isl); }
-  if (isl.swordDealer && isl.swordDealer.side === 'east') iceCaveSolids(isl);   // the designer: the Jungle buildings are SOLID
+  if (isl.swordDealer && isl.swordDealer.side === 'east') iceCaveSolids(isl);
+  for (const a of isl.areas || []) if (a.look === 'igloos') iglooSolids(isl, a);   // the designer: the Jungle buildings are SOLID
   isl.deco = [];
   for (let i = 0; i < 8000 * S * S && isl.deco.length < 150 * S * S * (isl.trees ?? 1); i++) {
     const { x, y } = spot(0.12, 0.86);
@@ -2403,6 +2407,7 @@ function update(dt) {
   cabinTick();   // the Beast Hunter's cabin walls
   lodgeTick();   // the tall Jungle Lodge
   iceCaveTick(dt);   // the Ice Cave on Frost Island
+  iglooTick();   // the big igloo in Frost Village
   const deckH = shipDeckAt(p.x, p.y), onDeck = deckH != null && p.h >= deckH - 30;   // on your ship's deck
   const overSea = !onDeck && !isl().uw && !isl().mid && !p.boat && !p.flying && !p.surf && !iceWalker() && !insideIsland(p.x, p.y, 1.0) && !onDock(p.x, p.y);
   p.swimming = overSea && p.h <= SWIM_H + 8;   // the designer: only IN the water counts. Jumping or flying ABOVE the sea doesn't hurt you
@@ -2433,7 +2438,7 @@ function update(dt) {
   if (here !== p.area) { p.area = here; if (here) toast((here.icon || (here.boss ? '👑' : '🦀')) + ' ' + here.name, here.boss ? '#ffd54f' : '#ffccbc', 2); }
   if (!$('talk').hidden && dist(p, npcPos()) > 140 && !(npc2Pos() && dist(p, npc2Pos()) <= 140) && !(talkAt && dist(p, talkAt) <= 140)) closeTalk();   // (talkAt = another NPC you're talking to, like Granny Gumdrop)   // (Hydra Island has a 2nd O'll Jim Bob)
   forgotTick();
-  if (!$('shop').hidden && dist(p, shopMode === 'abil' ? teacherPos() : shopMode === 'style' ? (styleShopPos() || p) : shopMode === 'gun' ? (gunShopPos() || p) : shopMode === 'ship' ? shipSellerPos() : shopMode === 'tp' ? p : shopMode === 'osahi' ? (osahiPos() || p) : shopMode === 'osahi2' ? (osahi2Pos() || p) : shopMode === 'bastion' ? (bastionPos(bastionWho) || p) : shopMode === 'kshrine' ? (shrinePos() || p) : shopMode === 'kisle' ? (kuroIslePos() || p) : shopMode === 'dhunter' ? (hunterPos() || p) : shopMode === 'shiho' ? (shihoPos() || p) : shopMode === 'bhunter' ? (bhunterPos() || p) : shopMode === 'dealer' ? (dealerPos() || p) : shopMode === 'mirror' ? (mirrorPos() || p) : shopMode === 'ghost' ? (ghostPos() || p) : shopMode === 'roda' ? (rodaPos() || p) : shopMode === 'rodaw' ? (fddHidePos() || p) : shopMode === 'piri' ? (piriPos() || p) : shopMode === 'fishy' ? (fishyPos() || p) : shopMode === 'uxon' ? (uxonPos() || p) : shopMode === 'barista' || shopMode === 'mix' ? (baristaPos() || p) : shopMode === 'hk' ? (hkPos() || p) : shopMode === 'naka' ? (nakaPos() || p) : shopMode === 'being' ? npcPos() : shopPos()) > 160) $('shop').hidden = true;
+  if (!$('shop').hidden && dist(p, shopMode === 'abil' ? teacherPos() : shopMode === 'style' ? (styleShopPos() || p) : shopMode === 'gun' ? (gunShopPos() || p) : shopMode === 'ship' ? shipSellerPos() : shopMode === 'tp' ? p : shopMode === 'osahi' ? (osahiPos() || p) : shopMode === 'osahi2' ? (osahi2Pos() || p) : shopMode === 'bastion' ? (bastionPos(bastionWho) || p) : shopMode === 'kshrine' ? (shrinePos() || p) : shopMode === 'kisle' ? (kuroIslePos() || p) : shopMode === 'dhunter' ? (hunterPos() || p) : shopMode === 'shiho' ? (shihoPos() || p) : shopMode === 'sick' ? (sickPos() || p) : shopMode === 'bhunter' ? (bhunterPos() || p) : shopMode === 'dealer' ? (dealerPos() || p) : shopMode === 'mirror' ? (mirrorPos() || p) : shopMode === 'ghost' ? (ghostPos() || p) : shopMode === 'roda' ? (rodaPos() || p) : shopMode === 'rodaw' ? (fddHidePos() || p) : shopMode === 'piri' ? (piriPos() || p) : shopMode === 'fishy' ? (fishyPos() || p) : shopMode === 'uxon' ? (uxonPos() || p) : shopMode === 'barista' || shopMode === 'mix' ? (baristaPos() || p) : shopMode === 'hk' ? (hkPos() || p) : shopMode === 'naka' ? (nakaPos() || p) : shopMode === 'being' ? npcPos() : shopPos()) > 160) $('shop').hidden = true;
   const inFight = enemies.some(e => e.aggro && !e.dead);
   if (!inFight && !(p.swimming && save.power && !leviSwim())) p.hp = Math.min(maxHp, p.hp + maxHp * 0.06 * dt);
 
@@ -2633,7 +2638,7 @@ function farIsland3D(j) {
 function buildIsland3D() {
   if (islandGroup) disposeGroup(islandGroup);
   flickers.length = 0;
-  bridgePlanks = []; whirls = []; jungleLodge = null; iceCave = null;
+  bridgePlanks = []; whirls = []; jungleLodge = null; iceCave = null; bigIgloo = null;
   const g = islandGroup = new THREE.Group(); scene.add(g);
   const il = isl(), th = il.theme, jungle = save.island === 1;
   const sky = il.trial ? (trial && trial.kind === 'kuro' ? 0xffe0b2 : 0x2a0a4a) : il.wreck ? 0x08231f : il.uw ? 0x0d5c8f : il.death ? 0x5e5873 : il.cursed ? 0x6f8a7e : il.frozen ? 0xbfdcf0 : il.forgot ? 0x9ec9d6 : il.raidIsl ? 0x6a5a86 : il.treat ? 0xffc8e6 : il.creepy ? 0x4a3b5c : il.turtle ? 0x80deea : il.holyTree ? 0xb3e5fc : il.hydra ? 0x81d4fa : il.billion ? 0x90caf9 : il.volc || il.hot ? 0xd9a08a : il.upper ? 0x7986cb : il.mid ? 0xa8dcff : il.sky ? 0xc6ecff : 0x8fd3ff; scene.background.set(sky); scene.fog.color.set(sky);   // Death Island has a dark, gloomy sky
@@ -2791,7 +2796,7 @@ function buildIsland3D() {
   // boss arena ring
   arenaRing = new THREE.Mesh(new THREE.RingGeometry(160, 170, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffd54f, transparent: true, opacity: 0.5 }));
   const bh = bossHome(); arenaRing.position.set(bh.x, 3 + platH(bh.x, bh.y), bh.y); g.add(arenaRing); arenaRing.visible = !!il.boss;
-  const AREA3D = { tiki: tiki3D, kurodojo: kuroDojo3D, kitsune: kitsune3D, treat: treat3D, citadel: citadel3D, bastion: bastion3D, turtle: turtle3D, holy: holy3D, hydra: hydra3D, billion: billion3D, raid2: raidIsland3D, forgot: forgotten3D, frozen: frozenCastle3D, cursed: cursedShip3D, hotside: hotSide3D, coldhot: coldHot3D, frostmtn: frostMtn3D, wreck: wreck3D, lime: lime3D, trial: trial3D, gem: gem3D, prophet: prophet3D, well: well3D, storm: storm3D, heaven: heaven3D, reef: reef3D, lava: lava3D, roman: roman3D, prison: prison3D, cloud: cloud3D, barracks: barracks3D, fortress: fortress3D, skullrock: skullRock3D, sandcamp: sandCamp3D, fort: fort3D, oasis: oasis3D, hideout: hideout3D, valley: valley3D, icepeak: icePeak3D, camp: crabCamp3D, town: town3D, lair: kingLair3D, bigtown: bigTown3D, factory: factory3D, lab: lab3D, kitchen: kitchen3D };
+  const AREA3D = { igloos: iglooTown3D, tiki: tiki3D, kurodojo: kuroDojo3D, kitsune: kitsune3D, treat: treat3D, citadel: citadel3D, bastion: bastion3D, turtle: turtle3D, holy: holy3D, hydra: hydra3D, billion: billion3D, raid2: raidIsland3D, forgot: forgotten3D, frozen: frozenCastle3D, cursed: cursedShip3D, hotside: hotSide3D, coldhot: coldHot3D, frostmtn: frostMtn3D, wreck: wreck3D, lime: lime3D, trial: trial3D, gem: gem3D, prophet: prophet3D, well: well3D, storm: storm3D, heaven: heaven3D, reef: reef3D, lava: lava3D, roman: roman3D, prison: prison3D, cloud: cloud3D, barracks: barracks3D, fortress: fortress3D, skullrock: skullRock3D, sandcamp: sandCamp3D, fort: fort3D, oasis: oasis3D, hideout: hideout3D, valley: valley3D, icepeak: icePeak3D, camp: crabCamp3D, town: town3D, lair: kingLair3D, bigtown: bigTown3D, factory: factory3D, lab: lab3D, kitchen: kitchen3D };
   for (const a of il.areas || []) g.add(AREA3D[a.look](a));
   for (const l of il.ladders || []) g.add(ladder3D(l));
   for (const h of il.houses) g.add(house3D(h));
@@ -5789,7 +5794,7 @@ function drawHUD() {
   if (npc2Pos()) { const np = npc2Pos(), d = dist(player, np), q = d < 1200 && proj(np.x, np.y, 66);
     if (q) { const st = npcState(2), hop = Math.abs(Math.sin(clock * 4)) * 5; if (st === 'new') label('!', q.x, q.y - 22 - hop, 30, '#ffd54f', 900, 5); else if (st === 'busy') label('?', q.x, q.y - 22, 24, '#cfd8dc', 900, 4);
       label(npc2Name(), q.x, q.y, 13, '#ffe082', 800, 3); if (d < 90 && $('talk').hidden) label('Press E to talk', q.x, q.y + 18, 14, '#ffffff', 800, 4); } }
-  bastionLabels(); shrineLabels(); dojoLabels(); shihoLabel(); bhunterLabel(); cabinLabels(); dealerLabel(); iceCaveLabel(); ghostLabel(); reaperLabel(); mirrorLabel(); grannyLabel();
+  bastionLabels(); shrineLabels(); dojoLabels(); shihoLabel(); bhunterLabel(); cabinLabels(); dealerLabel(); iceCaveLabel(); sickLabel(); ghostLabel(); reaperLabel(); mirrorLabel(); grannyLabel();
   { const op = piriPos(); if (op) { const d = dist(player, op), q = d < 1400 && proj(op.x, op.y, 90);
     if (q) { label('🌌 Pirishima the Reformed', q.x, q.y, 15, '#b388ff', 900, 4); if (d < 80 && $('shop').hidden) label('Press E to talk', q.x, q.y + 18, 14, '#ffffff', 800, 4); } } }
   { const op = rodaPos(); if (op && !fddGone()) { const d = dist(player, op), q = d < 1400 && proj(op.x, op.y, 90);
@@ -5907,7 +5912,7 @@ window.addEventListener('keydown', e => {
     if (player.boat) leaveShip();
     else if (cabinBed()) {}   // 🛏️ rest in the Beast Hunter's cabin
     else if (nearShip()) boardShip();
-    else if (!openChest() && !openLift() && !openShop() && !openNaka() && !openOsahi() && !openOsahi2() && !openFddHide() && !openRoda() && !openPiri() && !openFishy() && !openUxon() && !openBarista() && !openHk() && !summonDarkbeard() && !openBastion() && !openShrine() && !openKuroIsle() && !openHunter() && !openShiho() && !openBHunter() && !openDealer() && !openGhost() && !summonReaper() && !openMirror() && !openGranny() && !openStyleShop() && !openGunShop() && !openShipShop() && !openTeacher()) talk();
+    else if (!openChest() && !openLift() && !openShop() && !openNaka() && !openOsahi() && !openOsahi2() && !openFddHide() && !openRoda() && !openPiri() && !openFishy() && !openUxon() && !openBarista() && !openHk() && !summonDarkbeard() && !openBastion() && !openShrine() && !openKuroIsle() && !openHunter() && !openShiho() && !openSick() && !openBHunter() && !openDealer() && !openGhost() && !summonReaper() && !openMirror() && !openGranny() && !openStyleShop() && !openGunShop() && !openShipShop() && !openTeacher()) talk();
   }
   if (['z', 'x', 'c', 'v', 'y'].includes(k) && !e.repeat) {
     if (save.equipped === 'power') usePower(k);
@@ -6933,6 +6938,7 @@ $('shop').addEventListener('click', e => {
   const kis = e.target.closest('[data-kisle]'); if (kis) { kuroIsleTrain(); return; }   // Sensei Kuro's Dojo island
   const bh = e.target.closest('[data-bhunter]'); if (bh) { bhunterAct(bh.dataset.bhunter); return; }   // the Beast Hunter
   if (e.target.closest('[data-shiho]')) { $('shop').hidden = true; return; }   // Shiho: OK
+  if (e.target.closest('[data-sick]')) { $('shop').hidden = true; toast('💐 Get well soon, Sick Man!', '#c5e1a5', 2); return; }   // the Sick Man
   const dh = e.target.closest('[data-dhunter]'); if (dh) { hunterAct(dh.dataset.dhunter); return; }   // the Dragon Hunter   // the Kitsune Shrine
   const db = e.target.closest('[data-dealer]'); if (db) { buyDealer(db.dataset.dealer); return; }
   if (e.target.closest('[data-ghost-buy]')) { buyGuitar(); return; }
@@ -15728,6 +15734,85 @@ function heartTick(dt) {
     musicSound((ac, out, tt) => ['C5', 'E5', 'G5', 'C6', 'E6'].forEach((nn, i) => INSTR.bell(ac, out, tt + i * 0.14, freq(nn)))); }
   else { const k = (t - 1.8) / 1.6; f.g.rotation.y += dt * 4; f.glow.material.opacity = 0.35 * (1 - k); f.g.scale.setScalar(Math.max(0.01, 1 + Math.sin(k * Math.PI) * 0.4 - k * 0.9));
     if (k >= 1) { scene.remove(f.g); heartFx = null; } }
+}
+// ================= 🛖 FROST VILLAGE (the designer): an igloo town on Frost Island. You can go into the BIG igloo, where the SICK MAN lives =================
+function iglooC(a) { return { x: CX + a.x * RX, y: CY + a.y * RY }; }
+function bigIglooC(a) { const c = iglooC(a); return { x: c.x, y: c.y - 150 }; }   // the big igloo is on the north side of the snowy square, its door faces the square
+function iglooSolids(isl, a) {
+  const c = iglooC(a), b = bigIglooC(a), R = IGLOO.R, n = 20;
+  for (const [dx, dy] of IGLOO.small) isl.solids.push({ x: c.x + dx, y: c.y + dy, c: 1, s: 0, hw: 34, hd: 34, top: 70, lx: 0, ly: 0 });   // the small igloos: solid
+  for (let i = 0; i < n; i++) {    // the big igloo: a ring of snow-block walls with a gap for the tunnel (south)
+    const an = i / n * Math.PI * 2, off = Math.abs(Math.atan2(Math.sin(an), Math.cos(an)));
+    if (off < IGLOO.open) continue;
+    isl.solids.push({ x: b.x + Math.sin(an) * R, y: b.y + Math.cos(an) * R, c: Math.cos(an), s: Math.sin(an), hw: Math.PI * R / n + 2, hd: 9, top: 110, lx: 0, ly: 0 });
+  }
+  for (const sx of [-1, 1]) isl.solids.push({ x: b.x + sx * 30, y: b.y + R + 18, c: 1, s: 0, hw: 5, hd: 22, top: 60, lx: 0, ly: 0 });   // the tunnel's sides
+}
+function iglooMesh(R, rings = true) {   // a snow dome made of ice blocks, with a tunnel door
+  const g = new THREE.Group(), snow = flatMat(0xf5fbff), line = flatMat(0xb3e5fc);
+  addTo(g, new THREE.SphereGeometry(R, 16, 9, 0, Math.PI * 2, 0, Math.PI / 2), snow, 0, 0, 0).material.side = THREE.DoubleSide;
+  if (rings) for (let k = 1; k <= 3; k++) { const h = R * k / 4, rr = Math.sqrt(R * R - h * h); addTo(g, new THREE.TorusGeometry(rr + 0.4, 0.9, 4, 24).rotateX(Math.PI / 2), line, 0, h, 0); }   // the lines between the ice blocks
+  return g;
+}
+function tunnelMesh(len, rad, z) {
+  const g = new THREE.Group();
+  const t = addTo(g, new THREE.CylinderGeometry(rad, rad, len, 12, 1, true, -Math.PI / 2, Math.PI), flatMat(0xf5fbff), 0, 0, z); t.rotation.x = Math.PI / 2; t.material.side = THREE.DoubleSide;
+  return g;
+}
+function iglooTown3D(a) {          // (Tim made the looks)
+  const g = new THREE.Group(), c = iglooC(a); g.position.set(c.x, 2, c.y);
+  addTo(g, new THREE.CircleGeometry(150, 32).rotateX(-Math.PI / 2), mat(0xe3f2fd), 0, 0.6, 0);   // the snowy square
+  for (let i = 0; i < 5; i++) { const lg = addTo(g, new THREE.CylinderGeometry(3, 3, 26, 6), flatMat(0x6d4c41), 0, 3, 0); lg.rotation.set(Math.PI / 2, i * 1.26, 0); }   // a campfire
+  const fire = addTo(g, new THREE.ConeGeometry(9, 22, 7), new THREE.MeshStandardMaterial({ color: 0xffab40, emissive: 0xff6d00, emissiveIntensity: 1 }), 0, 14, 0); flickers.push(fire);
+  const fl = new THREE.PointLight(0xffa726, 1.2, 260); fl.position.set(0, 30, 0); g.add(fl);
+  for (const [dx, dy] of IGLOO.small) {   // the small igloos, doors facing the campfire
+    const ig = iglooMesh(46); ig.position.set(dx, 0, dy); ig.rotation.y = Math.atan2(-dx, -dy); g.add(ig);
+    ig.add(tunnelMesh(26, 17, 52)); addTo(ig, new THREE.CircleGeometry(13, 12, 0, Math.PI), flatMat(0x263238), 0, 0.5, 65.2);
+  }
+  for (const [dx, dz] of [[-70, 60], [75, 55]]) { addTo(g, new THREE.SphereGeometry(14, 10, 8), flatMat(0xffffff), dx, 12, dz); addTo(g, new THREE.SphereGeometry(10, 10, 8), flatMat(0xffffff), dx, 32, dz); addTo(g, new THREE.ConeGeometry(2, 9, 5).rotateX(Math.PI / 2), flatMat(0xff7043), dx, 32, dz + 12); }   // snowmen (friendly ones!)
+  // 🛖 the BIG igloo (go inside!)
+  const R = IGLOO.R, big = new THREE.Group(); big.position.set(0, 0, -150); g.add(big);
+  const shell = iglooMesh(R); big.add(shell); big.add(tunnelMesh(44, 28, R + 14));
+  addTo(big, new THREE.CircleGeometry(R - 4, 24).rotateX(-Math.PI / 2), mat(0xcfd8dc), 0, 0.8, 0);   // the floor
+  addTo(big, new THREE.CircleGeometry(34, 18).rotateX(-Math.PI / 2), flatMat(0x8d6e63), 10, 1.2, 25);   // a fur rug
+  // the Sick Man in bed (left side)
+  const bx = -42, bz = -25;
+  addTo(big, new THREE.BoxGeometry(34, 10, 64), flatMat(0x795548), bx, 5, bz); addTo(big, new THREE.BoxGeometry(32, 4, 62), flatMat(0xeceff1), bx, 12, bz);   // the bed
+  addTo(big, new THREE.BoxGeometry(24, 6, 14), flatMat(0xffffff), bx, 16, bz - 22);   // pillow
+  const blanket = addTo(big, new THREE.CapsuleGeometry(11, 30, 3, 8), flatMat(0x7e57c2), bx, 18, bz + 6); blanket.rotation.x = Math.PI / 2;   // under a purple blanket
+  addTo(big, new THREE.SphereGeometry(8, 12, 10), flatMat(0xc5e1a5), bx, 22, bz - 20);   // his face is a bit GREEN (he's sick!)
+  for (const sx of [-1, 1]) addTo(big, new THREE.BoxGeometry(2.4, 0.6, 0.6), flatMat(0x33691e), bx + sx * 3, 26, bz - 13.5);   // tired, closed eyes
+  addTo(big, new THREE.BoxGeometry(10, 3, 7), flatMat(0x81d4fa), bx, 30, bz - 21);   // an ice pack on his head
+  const th = addTo(big, new THREE.CylinderGeometry(0.6, 0.6, 9, 5), flatMat(0xffffff), bx + 2, 23, bz - 10); th.rotation.x = 1.2;   // a thermometer in his mouth
+  addTo(big, new THREE.SphereGeometry(1, 6, 6), flatMat(0xe53935), bx + 2, 25, bz - 6);
+  addTo(big, new THREE.CylinderGeometry(6, 5, 9, 10), flatMat(0x90a4ae), bx + 24, 4.5, bz - 20);   // a bucket
+  addTo(big, new THREE.CylinderGeometry(8, 8, 14, 10), flatMat(0x8d6e63), bx + 22, 7, bz + 10); addTo(big, new THREE.CylinderGeometry(3, 3, 5, 8), flatMat(0xffffff), bx + 22, 16, bz + 10);   // a little table with a cup of tea
+  // a stove to keep warm (right side)
+  addTo(big, new THREE.BoxGeometry(24, 26, 20), flatMat(0x37474f), 50, 13, -20); addTo(big, new THREE.BoxGeometry(14, 8, 1), new THREE.MeshStandardMaterial({ color: 0xff9100, emissive: 0xff6d00, emissiveIntensity: 1 }), 50, 10, -9.5);
+  addTo(big, new THREE.CylinderGeometry(3, 3, 60, 6), flatMat(0x37474f), 50, 56, -24);
+  const warm = new THREE.PointLight(0xffb74d, 1.1, 200); warm.position.set(20, 50, 0); big.add(warm);
+  bigIgloo = big; big.userData = { shell, c: bigIglooC(a) };
+  g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  return g;
+}
+function iglooTick() {             // inside the big igloo, its dome goes away so you can see
+  if (!bigIgloo) return;
+  const c = bigIgloo.userData.c, p = player, inside = Math.hypot(p.x - c.x, p.y - c.y) < IGLOO.R && p.h < 100;
+  if (inside && !p.inIgloo) toast('🛖 You crawled into the BIG IGLOO! Someone is in bed...', '#e1f5fe', 2);
+  p.inIgloo = inside; bigIgloo.userData.shell.visible = !inside;
+}
+function sickPos() { if (!bigIgloo || !isl().areas) return null; const c = bigIgloo.userData.c; return { x: c.x - 42, y: c.y - 15, h: 0 }; }
+function sickLabel() {
+  const sp = sickPos(); if (!sp) return;
+  const d = dist(player, sp), q = d < 600 && (player.inIgloo || d < 200) && proj(sp.x, sp.y, 50);
+  if (q) { label('🤒 Sick Man', q.x, q.y, 15, '#c5e1a5', 900, 4); if (d < 90 && $('shop').hidden) label('Press E to talk', q.x, q.y + 18, 14, '#ffffff', 800, 4); }
+}
+function openSick() {
+  const sp = sickPos(); if (!sp || sailing || dist(player, sp) > 90) return false;
+  shopMode = 'sick'; closeTalk(); $('inv').hidden = true; $('shop').hidden = false;
+  $('shopBody').innerHTML = `<h2>🤒 Sick Man</h2><div class="mats">"*cough cough*... Oh... a visitor... 🤧<br>I've been sick for SO long... *cough*... Doctors from every island tried to help me... nothing works...<br>They say only something from <b>HEAVEN</b> could make me better... *cough cough*..."</div>` +
+    `<div class="item"><div class="ic">💐</div><div class="info"><b>Get well soon!</b> <span style="color:#c5e1a5;font-size:12px">· maybe you can help him one day...</span></div><button data-sick="ok">OK</button></div>`;
+  return true;
 }
 // ================= 🧊 The ICE CAVE on Frost Island (the designer): the Sword Dealer of the East lives in a cave, with an icicle dripping MYSTIC DROPS OF HEAVEN =================
 function iceCaveSpot(isl) {        // the middle of the cave, and which way its doorway faces (toward the middle of the island, like the stall)
