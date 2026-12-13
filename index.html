@@ -174,6 +174,9 @@ import * as THREE from 'three';
 // ================= Game data (the designer's design) =================
 const MAX_LEVEL = 4000;   // the designer: the max level is 4000!
 const xpToNext = L => Math.round(100 + L * 10 + L * L * 0.4);   // XP needed to go from level L to L+1 (the designer: WAY harder! about 2-4 enemies per level, more the higher you go)
+// the TALL Jungle Lodge's size (the designer: you can go into it). Floor 1 = the porch (h 43), floor 2 = h 108.
+const LODGE = { deckHW: 145, deckHD: 110, deck: 43, hw: 105, hd: 65, wallH: 130, door: 28, doorH: 70, up: 108 };
+let jungleLodge = null;
 const playerDmg = L => 8 + L * 3;
 const playerMaxHp = L => 100 + L * 12;
 
@@ -1298,6 +1301,7 @@ ISLANDS.forEach(isl => {
       if (isl.huts.every(o => Math.hypot(o.x - x, o.y - y) > 75) && clearOfPaths(x, y, 30)) isl.huts.push({ x, y, rot: r() * 6.28 });
     }
   }
+  if (isl.lodges) { for (const h of isl.huts) addSolid(isl, h, 0, 0, 22, 17, 60); lodgeSolids(isl); }   // the designer: the Jungle buildings are SOLID
   isl.deco = [];
   for (let i = 0; i < 8000 * S * S && isl.deco.length < 150 * S * S * (isl.trees ?? 1); i++) {
     const { x, y } = spot(0.12, 0.86);
@@ -2388,6 +2392,7 @@ function update(dt) {
   // swimming: in the sea (not on the beach), you float with your head above the water
   const wasSwim = p.swimming;
   cabinTick();   // the Beast Hunter's cabin walls
+  lodgeTick();   // the tall Jungle Lodge
   const deckH = shipDeckAt(p.x, p.y), onDeck = deckH != null && p.h >= deckH - 30;   // on your ship's deck
   const overSea = !onDeck && !isl().uw && !isl().mid && !p.boat && !p.flying && !p.surf && !iceWalker() && !insideIsland(p.x, p.y, 1.0) && !onDock(p.x, p.y);
   p.swimming = overSea && p.h <= SWIM_H + 8;   // the designer: only IN the water counts. Jumping or flying ABOVE the sea doesn't hurt you
@@ -2618,7 +2623,7 @@ function farIsland3D(j) {
 function buildIsland3D() {
   if (islandGroup) disposeGroup(islandGroup);
   flickers.length = 0;
-  bridgePlanks = []; whirls = [];
+  bridgePlanks = []; whirls = []; jungleLodge = null;
   const g = islandGroup = new THREE.Group(); scene.add(g);
   const il = isl(), th = il.theme, jungle = save.island === 1;
   const sky = il.trial ? (trial && trial.kind === 'kuro' ? 0xffe0b2 : 0x2a0a4a) : il.wreck ? 0x08231f : il.uw ? 0x0d5c8f : il.death ? 0x5e5873 : il.cursed ? 0x6f8a7e : il.frozen ? 0xbfdcf0 : il.forgot ? 0x9ec9d6 : il.raidIsl ? 0x6a5a86 : il.treat ? 0xffc8e6 : il.creepy ? 0x4a3b5c : il.turtle ? 0x80deea : il.holyTree ? 0xb3e5fc : il.hydra ? 0x81d4fa : il.billion ? 0x90caf9 : il.volc || il.hot ? 0xd9a08a : il.upper ? 0x7986cb : il.mid ? 0xa8dcff : il.sky ? 0xc6ecff : 0x8fd3ff; scene.background.set(sky); scene.fog.color.set(sky);   // Death Island has a dark, gloomy sky
@@ -2748,7 +2753,7 @@ function buildIsland3D() {
   // two lodges + wooden rope bridge
   if (il.lodges) {
     const a = { x: CX + il.lodges[0].dx, y: CY + il.lodges[0].dy }, b = { x: CX + il.lodges[1].dx, y: CY + il.lodges[1].dy };
-    g.add(lodge3D(a.x, a.y, 1), lodge3D(b.x, b.y, -1));
+    jungleLodge = lodgeTall3D(a.x, a.y); g.add(jungleLodge, lodge3D(b.x, b.y, -1));   // the west lodge is the TALL one you can go into
     const x0 = a.x + 132, x1 = b.x - 132, z = a.y, deck = 40, n = Math.round((x1 - x0) / 14);
     const plankM = [flatMat(0x8d6e63), flatMat(0xa1887f)];
     for (let i = 0; i < n; i++) {
@@ -3302,6 +3307,70 @@ function kingLair3D(a) {
   g.position.set(c.x, 0, c.y);
   g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   return g;
+}
+// ================= 🏠 The TALL Jungle Lodge (the designer: the jungle buildings are solid, and you can go INTO one, and that one is taller) =================
+// local layout (the lodge is not turned): lx = east-west, ly = north-south. Floor 1 is the deck (h 43), floor 2 is h 108.
+function lodgePos(isl) { return { x: CX + isl.lodges[0].dx, y: CY + isl.lodges[0].dy, rot: 0 }; }
+function lodgeSolids(isl) {
+  const L = LODGE, a = lodgePos(isl), b = { x: CX + isl.lodges[1].dx, y: CY + isl.lodges[1].dy, rot: 0 }, T = L.deck + L.wallH;
+  const S = (h, lx, ly, hw, hd, top, base) => { addSolid(isl, h, lx, ly, hw, hd, top); if (base) isl.solids[isl.solids.length - 1].base = base; };
+  S(b, 0, 0, 132, 90, 43); S(b, 0, 0, 105, 65, 160);                       // the other lodge: closed and solid
+  S(a, 0, 0, L.deckHW, L.deckHD, L.deck);                                  // the porch / floor 1
+  for (let k = 0; k < 4; k++) S(a, -60, L.deckHD + 7 + 14 * k, 24, 7, Math.round(L.deck * (4 - k) / 4));   // stairs up to the porch (south side)
+  S(a, 0, -L.hd, L.hw + 3, 3, T); S(a, 0, L.hd, L.hw + 3, 3, T); S(a, -L.hw, 0, 3, L.hd, T);   // 3 walls
+  const pz = (L.hd + L.door) / 2, phd = (L.hd - L.door) / 2;
+  S(a, L.hw, -pz, 3, phd, T); S(a, L.hw, pz, 3, phd, T);                   // the east wall, with the DOOR in the middle
+  for (let k = 1; k <= 5; k++) S(a, 70 - 14 * (k - 0.5), -L.hd + 15, 7, 12, L.deck + 13 * k);   // stairs inside, up to floor 2
+  S(a, -L.hw / 2, 0, L.hw / 2, L.hd - 3, L.up, L.up - 4);                  // floor 2 (you can walk UNDER it)
+  S(a, 2, 21, 2, 41, L.up + 24, L.up);                              // a railing so you don't fall off floor 2
+}
+function lodgeTall3D(x, y) {
+  const L = LODGE, g = new THREE.Group(), wood = flatMat(0x8d6e63), dark = flatMat(0x4e342e), T = L.deck + L.wallH;
+  const wallM = new THREE.MeshStandardMaterial({ color: 0xa1887f, flatShading: true, transparent: true, opacity: 1 });
+  for (const sx of [-L.deckHW + 12, 0, L.deckHW - 12]) for (const sz of [-L.deckHD + 12, L.deckHD - 12]) addTo(g, new THREE.CylinderGeometry(5, 6, 40, 6), dark, sx, 20, sz);   // stilts
+  addTo(g, new THREE.BoxGeometry(L.deckHW * 2, 6, L.deckHD * 2), wood, 0, 40, 0);                                      // the porch
+  for (let k = 0; k < 4; k++) { const top = Math.round(L.deck * (4 - k) / 4); addTo(g, new THREE.BoxGeometry(48, top, 14), k % 2 ? wood : flatMat(0xa1887f), -60, top / 2, L.deckHD + 7 + 14 * k); }   // stairs up
+  const W = (w, h, d, px, py, pz) => addTo(g, new THREE.BoxGeometry(w, h, d), wallM, px, py, pz);
+  const mid = L.deck + L.wallH / 2;
+  W(L.hw * 2 + 6, L.wallH, 6, 0, mid, -L.hd); W(L.hw * 2 + 6, L.wallH, 6, 0, mid, L.hd); W(6, L.wallH, L.hd * 2, -L.hw, mid, 0);
+  const pz = (L.hd + L.door) / 2, pd = L.hd - L.door;
+  W(6, L.wallH, pd, L.hw, mid, -pz); W(6, L.wallH, pd, L.hw, mid, pz); W(6, L.wallH - L.doorH, L.door * 2, L.hw, L.deck + L.doorH + (L.wallH - L.doorH) / 2, 0);   // door hole
+  addTo(g, new THREE.BoxGeometry(2, L.doorH, 6), dark, L.hw + 3, L.deck + L.doorH / 2, -L.door - 3).rotation.y = -0.9;   // the door, swung open
+  const winM = new THREE.MeshStandardMaterial({ color: 0xffe082, emissive: 0xffc107, emissiveIntensity: 0.6 });
+  for (const wy of [76, 145]) for (const wx of [-60, 0, 60]) for (const sz of [-1, 1]) addTo(g, new THREE.BoxGeometry(24, 18, 2), winM, wx, wy, sz * (L.hd + 4));   // 2 rows of windows: it's TALL
+  const floor2 = addTo(g, new THREE.BoxGeometry(L.hw, 4, (L.hd - 3) * 2), wood, -L.hw / 2, L.up - 2, 0);                // floor 2
+  addTo(g, new THREE.BoxGeometry(3, 20, 82), dark, 2, L.up + 12, 21);                                     // its railing
+  for (let k = 1; k <= 5; k++) { const top = L.deck + 13 * k; addTo(g, new THREE.BoxGeometry(14, top - L.deck, 24), k % 2 ? wood : flatMat(0xa1887f), 70 - 14 * (k - 0.5), (top + L.deck) / 2, -L.hd + 15); }   // stairs inside
+  // floor 1: a rug, a table with stools, barrels, a lantern
+  addTo(g, new THREE.BoxGeometry(80, 0.6, 50), flatMat(0xc62828), 45, L.deck + 0.4, 20);
+  addTo(g, new THREE.CylinderGeometry(16, 16, 3, 12), wood, 45, L.deck + 18, 20); addTo(g, new THREE.CylinderGeometry(3, 4, 16, 6), dark, 45, L.deck + 8, 20);
+  for (const [sx, sz] of [[-24, 0], [24, 0], [0, 26]]) addTo(g, new THREE.CylinderGeometry(5, 5, 10, 8), dark, 45 + sx, L.deck + 5, 20 + sz);
+  addTo(g, new THREE.SphereGeometry(4, 8, 6), flatMat(0xff7043), 45, L.deck + 23, 20);                                 // a mango on the table
+  for (const [bx, bz] of [[-90, 50], [-76, 52], [-90, 36]]) addTo(g, new THREE.CylinderGeometry(7, 7, 16, 10), flatMat(0x6d4c41), bx, L.deck + 8, bz);   // barrels (under floor 2)
+  // floor 2: a hammock, a big chest and a telescope at the window
+  const ham = addTo(g, new THREE.CylinderGeometry(8, 8, 60, 10, 1, true, 0, Math.PI), new THREE.MeshStandardMaterial({ color: 0x26a69a, side: THREE.DoubleSide }), -55, L.up + 26, -20); ham.rotation.set(0, 0, Math.PI / 2); ham.rotation.order = 'ZYX';
+  for (const hx of [-87, -23]) addTo(g, new THREE.CylinderGeometry(1.5, 1.5, 40, 6), dark, hx, L.up + 20, -20);
+  addTo(g, new THREE.BoxGeometry(26, 16, 16), flatMat(0x8d6e63), -80, L.up + 8, 40); addTo(g, new THREE.BoxGeometry(27, 3, 17), flatMat(0xffc107), -80, L.up + 12, 40);
+  const tel = addTo(g, new THREE.CylinderGeometry(2, 3.5, 30, 8), flatMat(0xb08d57, { metalness: 0.6 }), -40, L.up + 30, 52); tel.rotation.x = 1.0;
+  addTo(g, new THREE.CylinderGeometry(1, 1, 26, 5), dark, -40, L.up + 13, 50);
+  const lamp = new THREE.PointLight(0xffb74d, 1.2, 260); lamp.position.set(30, L.deck + 55, 0); g.add(lamp);
+  // the roof (it hides when you are inside) and the flag on top
+  const tri = new THREE.Shape(); tri.moveTo(-(L.hw * 2 + 30) / 2, 0); tri.lineTo(0, 60); tri.lineTo((L.hw * 2 + 30) / 2, 0); tri.closePath();
+  const roof = new THREE.Mesh(new THREE.ExtrudeGeometry(tri, { depth: L.hd * 2 + 20, bevelEnabled: false }), flatMat(0xc8a24e)); roof.position.set(0, T, -(L.hd * 2 + 20) / 2); g.add(roof);
+  addTo(g, new THREE.CylinderGeometry(1.5, 1.5, 40, 6), dark, 0, T + 76, 0);
+  const flag = new THREE.Mesh(new THREE.PlaneGeometry(30, 18), mat(0x43a047, { side: THREE.DoubleSide })); flag.position.set(15, T + 87, 0); flag.userData.flag = true; g.add(flag);
+  g.position.set(x, 0, y); g.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+  g.userData = { roof, wallM, floor2 };
+  return g;
+}
+function lodgeTick() {             // inside the tall lodge: the roof goes away and the walls get see-through, so you can see yourself
+  const I = isl(), p = player;
+  if (!jungleLodge || !I.lodges) return;
+  const a = lodgePos(I), lx = p.x - a.x, ly = p.y - a.y;
+  const inside = Math.abs(lx) < LODGE.hw && Math.abs(ly) < LODGE.hd && p.h >= LODGE.deck - 5 && p.h < LODGE.deck + LODGE.wallH;
+  if (inside && !p.inLodge) toast('🏠 You walked into the JUNGLE LODGE! Take the stairs up to floor 2!', '#ffcc80', 2.2);
+  p.inLodge = inside;
+  const u = jungleLodge.userData; u.roof.visible = !inside; u.wallM.opacity = inside ? 0.25 : 1; u.wallM.depthWrite = !inside;
 }
 function lodge3D(x, y, side) {   // big wooden jungle lodge on stilts
   const g = new THREE.Group(), w = 240, d = 170;
