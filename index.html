@@ -14,6 +14,8 @@
   .scrollTitle { position: absolute; left: 0; right: 0; top: 34%; text-align: center; pointer-events: none; z-index: 7; font-size: 46px; font-weight: 900; letter-spacing: 2px; color: #fff; opacity: 0; transform: scale(.5); }
   .frostBar { position: absolute; top: 64px; left: 50%; transform: translateX(-50%); width: min(620px, 70%); z-index: 6; pointer-events: none; background: linear-gradient(#0d2a44ee, #06182cee); border: 3px solid #b3e5fc; border-radius: 14px; padding: 6px 14px 9px; box-shadow: 0 0 18px #4fc3f7aa, inset 0 0 10px #4fc3f766; }
   .frostBar[hidden] { display: none; }
+  .saberBar { position: absolute; left: 12px; top: 300px; z-index: 6; pointer-events: none; background: #1a1030dd; border: 2px solid #ffd54f; border-radius: 10px; color: #fff; font: 800 13px system-ui, sans-serif; padding: 6px 10px; max-width: 240px; line-height: 1.35; }
+  .saberBar[hidden] { display: none; }
   .frostBar::before, .frostBar::after { content: '❄️'; position: absolute; top: 50%; transform: translateY(-50%); font-size: 26px; filter: drop-shadow(0 0 6px #80d8ff); }
   .frostBar::before { left: -18px; } .frostBar::after { right: -18px; }
   .frostBar .fbName { text-align: center; font-weight: 900; font-size: 15px; color: #e1f5fe; letter-spacing: 1px; text-shadow: 0 0 8px #4fc3f7, 0 2px 0 #01579b; margin-bottom: 4px; }
@@ -116,14 +118,14 @@
     <div class="stage" id="stage">
       <canvas id="gl"></canvas>
       <canvas id="cv"></canvas>
-      <div class="danger" id="danger" hidden></div><div class="frostBar" id="frostBar" hidden></div><div class="scrollFlash" id="scrollFlash"></div><div class="scrollTitle" id="scrollTitle"></div>
+      <div class="danger" id="danger" hidden></div><div class="frostBar" id="frostBar" hidden></div><div class="saberBar" id="saberBar" hidden></div><div class="scrollFlash" id="scrollFlash"></div><div class="scrollTitle" id="scrollTitle"></div>
       <button class="bagbtn" id="bagBtn">🎒 Inventory (I)</button>
       <button class="bagbtn" id="musicBtn" style="left:auto; right:12px">🔊 Music (M)</button>
       <button class="bagbtn adminbtn" id="adminOpen">👑 Admin (P)</button>
       <div class="inv admin" id="admin" hidden><button class="close" id="adminClose">✕</button>
         <h2>👑 Admin Panel</h2>
         <div class="sub">Special powers for the game's boss. Press P to open or close.</div>
-        <div class="abtns"><button id="btnLv">⬆️ +5 levels</button><button id="btnScroll">📜 +1 Common Scroll</button><button id="btnRare" style="background:#0d47a1;border-color:#42a5f5">📜 +1 Rare Scroll</button><button id="btnLegend" style="background:#8d6e00;border-color:#ffd54f">📜 +1 Legendary Scroll</button><button id="btnAdminScroll" style="background:#006064;border-color:#00e5ff">👑 +1 Admin Scroll</button><button id="btnBosses" style="background:#4a148c;border-color:#e040fb">👹 Respawn all bosses</button><button id="btnVoidKills" style="background:#311b92;border-color:#7c4dff">🦵 +150 Void Step kills</button><button id="btnOkfKills" style="background:#01579b;border-color:#4fc3f7">🌊 +500 Ocean Kung Fu kills</button><button id="btnDracoKills" style="background:#bf360c;border-color:#ff6d00">🐉 +600 Draco Breath kills</button><button id="btnDrops" style="background:#006064;border-color:#84ffff">💧 +500 Mystic Drops of Heaven</button><button id="btnStK" style="background:#4a148c;border-color:#e040fb">⚡ +500 Static kills</button><button id="btnShK" style="background:#7f0000;border-color:#ff5252">💪 +600 kills on every style</button><button id="btnDhearth" style="background:#7f0000;border-color:#ffd54f">🐉 Dragonhearth stuff (items, kills, Red Belt)</button><button id="btnFrost" style="background:#01579b;border-color:#80d8ff">❄️ Frost Dimension portal now (sail first)</button><button id="btnEmbers" style="background:#0d47a1;border-color:#82b1ff">💙 +100 Blazing Blue Embers</button><button id="btnBerries5" style="background:#ad1457;border-color:#ff80ab">🍓 +5 of every berry</button><button data-berry-spawn="berryBlue" style="background:#37474f;border-color:#40c4ff">🫐 Blue Icicle</button><button data-berry-spawn="berryGreen" style="background:#37474f;border-color:#64dd17">🐸 Green Toad</button><button data-berry-spawn="berryOrange" style="background:#37474f;border-color:#ff9100">🍊 Orange</button><button data-berry-spawn="berryPink" style="background:#37474f;border-color:#ff80ab">🐷 Pink Pig</button><button data-berry-spawn="berryPurple" style="background:#37474f;border-color:#b388ff">🍇 Purple Jelly</button><button data-berry-spawn="berryRed" style="background:#37474f;border-color:#ff1744">🍒 Red Cherry</button><button data-berry-spawn="berryWhite" style="background:#37474f;border-color:#ffffff">☁️ White Cloud</button><button data-berry-spawn="berryYellow" style="background:#37474f;border-color:#ffea00">⭐ Yellow Star</button><button id="btnSerenity" style="background:#0277bd;border-color:#ffd54f">🛥️ Get Serenity</button><button id="btnMats">🦀 +30 Crab Claws</button><button id="btnAdmin">👑 Free perms: OFF</button><button id="btnInf">∞ Infinite acorns: OFF</button><button id="btnReset">🗑️ Reset progress</button><div style="grid-column:1/-1;display:flex;gap:8px"><input id="lvInput" type="number" min="0" step="1" placeholder="Type a level, like 699" style="flex:1;font-size:15px;padding:10px;border-radius:10px;border:2px solid #ffd54f;background:#1c2b3a;color:#fff"><button id="btnSetLv" style="background:#8d6e00;border-color:#ffd54f">🎯 Set level</button></div></div>
+        <div class="abtns"><button id="btnLv">⬆️ +5 levels</button><button id="btnScroll">📜 +1 Common Scroll</button><button id="btnRare" style="background:#0d47a1;border-color:#42a5f5">📜 +1 Rare Scroll</button><button id="btnLegend" style="background:#8d6e00;border-color:#ffd54f">📜 +1 Legendary Scroll</button><button id="btnAdminScroll" style="background:#006064;border-color:#00e5ff">👑 +1 Admin Scroll</button><button id="btnBosses" style="background:#4a148c;border-color:#e040fb">👹 Respawn all bosses</button><button id="btnVoidKills" style="background:#311b92;border-color:#7c4dff">🦵 +150 Void Step kills</button><button id="btnOkfKills" style="background:#01579b;border-color:#4fc3f7">🌊 +500 Ocean Kung Fu kills</button><button id="btnDracoKills" style="background:#bf360c;border-color:#ff6d00">🐉 +600 Draco Breath kills</button><button id="btnDrops" style="background:#006064;border-color:#84ffff">💧 +500 Mystic Drops of Heaven</button><button id="btnStK" style="background:#4a148c;border-color:#e040fb">⚡ +500 Static kills</button><button id="btnShK" style="background:#7f0000;border-color:#ff5252">💪 +600 kills on every style</button><button id="btnDhearth" style="background:#7f0000;border-color:#ffd54f">🐉 Dragonhearth stuff (items, kills, Red Belt)</button><button id="btnSaber" style="background:#4a148c;border-color:#ffd54f">🔘 Saber Quest: press all 25 buttons</button><button id="btnFrost" style="background:#01579b;border-color:#80d8ff">❄️ Frost Dimension portal now (sail first)</button><button id="btnEmbers" style="background:#0d47a1;border-color:#82b1ff">💙 +100 Blazing Blue Embers</button><button id="btnBerries5" style="background:#ad1457;border-color:#ff80ab">🍓 +5 of every berry</button><button data-berry-spawn="berryBlue" style="background:#37474f;border-color:#40c4ff">🫐 Blue Icicle</button><button data-berry-spawn="berryGreen" style="background:#37474f;border-color:#64dd17">🐸 Green Toad</button><button data-berry-spawn="berryOrange" style="background:#37474f;border-color:#ff9100">🍊 Orange</button><button data-berry-spawn="berryPink" style="background:#37474f;border-color:#ff80ab">🐷 Pink Pig</button><button data-berry-spawn="berryPurple" style="background:#37474f;border-color:#b388ff">🍇 Purple Jelly</button><button data-berry-spawn="berryRed" style="background:#37474f;border-color:#ff1744">🍒 Red Cherry</button><button data-berry-spawn="berryWhite" style="background:#37474f;border-color:#ffffff">☁️ White Cloud</button><button data-berry-spawn="berryYellow" style="background:#37474f;border-color:#ffea00">⭐ Yellow Star</button><button id="btnSerenity" style="background:#0277bd;border-color:#ffd54f">🛥️ Get Serenity</button><button id="btnMats">🦀 +30 Crab Claws</button><button id="btnAdmin">👑 Free perms: OFF</button><button id="btnInf">∞ Infinite acorns: OFF</button><button id="btnReset">🗑️ Reset progress</button><div style="grid-column:1/-1;display:flex;gap:8px"><input id="lvInput" type="number" min="0" step="1" placeholder="Type a level, like 699" style="flex:1;font-size:15px;padding:10px;border-radius:10px;border:2px solid #ffd54f;background:#1c2b3a;color:#fff"><button id="btnSetLv" style="background:#8d6e00;border-color:#ffd54f">🎯 Set level</button></div></div>
       </div>
       <div class="hotbar" id="hotbar"></div>
       <div class="moves" id="moves"></div>
@@ -178,6 +180,8 @@ const xpToNext = L => Math.round(100 + L * 10 + L * L * 0.4);   // XP needed to 
 const LODGE = { deckHW: 145, deckHD: 110, deck: 43, hw: 105, hd: 65, wallH: 130, door: 28, doorH: 70, up: 108 };
 let jungleLodge = null, bridgeSag = 26, iceCave = null;
 let bigIgloo = null;
+const SABER = { N: 5, ISL: 5, floor: -220, ceil: -40 };   // ⚔️ the SABER QUEST (the designer): 5 hidden buttons on each of the first 5 islands; the secret rooms are 220 under the ground
+let saberBtnMeshes = [], saberObjs = null, redHouse = null, saberRoomCache = { j: -1, rooms: [] };
 const IGLOO = { R: 95, open: 0.42, small: [[-210, -50], [210, -50], [-240, 120], [240, 120], [-95, 235], [105, 240]] };   // Frost Village (the designer): the big igloo you can go into, and where the small ones are
 const ICE_CAVE = { R: 140, off: 30, open: 1.05, top: 98 };   // the Sword Dealer of the East's ICE CAVE (the designer): size, how far in front of the stall, the doorway, how tall   // bridgeSag: how much the rope bridge droops right now (it sways)
 const playerDmg = L => 8 + L * 3;
@@ -469,6 +473,7 @@ const ISLANDS = [
       { name: 'Sand Bandit Camp',      x: -0.55, y: 0.14, r: 460, types: ['sandBandit'],  look: 'sandcamp', icon: '⛺' },
       { name: "The Sand Generals' Fort", x: 0.55, y: 0.1, r: 470, types: ['sandGeneral'], look: 'fort',     icon: '🏰' },
       { name: "The Crocodile's Oasis",  x: 0,     y: -0.6, r: 340, boss: true, look: 'oasis', icon: '🐊' },
+      { name: 'Sandstone Village', x: 0, y: 0.36, r: 380, look: 'desertvillage', icon: '🏘️' },   // the designer (Saber Quest): a village in the Lost Desert; one house has a RED door
     ],
     quests: [
       { id: 'desert1', text: 'Beat 9 Sand Bandits', target: 'sandBandit', need: 9, level: 120, rewardXp: 11000,
@@ -1307,7 +1312,8 @@ ISLANDS.forEach(isl => {
   }
   if (isl.lodges) { for (const h of isl.huts) addSolid(isl, h, 0, 0, 22, 17, 60); lodgeSolids(isl); }
   if (isl.swordDealer && isl.swordDealer.side === 'east') iceCaveSolids(isl);
-  for (const a of isl.areas || []) if (a.look === 'igloos') iglooSolids(isl, a);   // the designer: the Jungle buildings are SOLID
+  for (const a of isl.areas || []) if (a.look === 'igloos') iglooSolids(isl, a);
+  for (const a of isl.areas || []) if (a.look === 'desertvillage') desertSolids(isl, a);   // the designer: the Jungle buildings are SOLID
   isl.deco = [];
   for (let i = 0; i < 8000 * S * S && isl.deco.length < 150 * S * S * (isl.trees ?? 1); i++) {
     const { x, y } = spot(0.12, 0.86);
@@ -1333,6 +1339,7 @@ ISLANDS.forEach(isl => {
     if (isl.deco.some(d => Math.hypot(d.x - x, d.y - y) < 58)) continue;
     isl.deco.push({ x, y, s: 0.8 + r() * 0.6, rot: r() * 6.28 });
   }
+  const idx = ISLANDS.indexOf(isl); if (idx < SABER.ISL) saberButtons(isl, idx);   // ⚔️ the 5 hidden buttons (made last, so nothing else on the island moves)
 });
 const isl = () => ISLANDS[save.island];
 // Where every island is in the big ocean (the middle of each island). You sail between them with a ship!
@@ -1419,6 +1426,7 @@ function solidAt(x, y, r = 0) {    // walls and houses (not the platform): enemi
   return g;
 }
 function groundAt(x, y, r = 0, fromH = Infinity) {
+  const sf = saberFloor(x, y, r, fromH); if (sf !== null) return sf;   // ⚔️ Saber Quest: holes in the floor and the secret rooms under the ground
   let g = Math.max(summit ? summitHeight(x, y) : 0, platH(x, y, fromH));
   for (const b of isl().solids || []) {
     if (b.base && b.base > fromH + STEP_UP + 2) continue;      // a house up in the sky is not in your way down on the ground
@@ -2408,6 +2416,7 @@ function update(dt) {
   lodgeTick();   // the tall Jungle Lodge
   iceCaveTick(dt);   // the Ice Cave on Frost Island
   iglooTick();   // the big igloo in Frost Village
+  saberTick(dt);   // ⚔️ the Saber Quest
   const deckH = shipDeckAt(p.x, p.y), onDeck = deckH != null && p.h >= deckH - 30;   // on your ship's deck
   const overSea = !onDeck && !isl().uw && !isl().mid && !p.boat && !p.flying && !p.surf && !iceWalker() && !insideIsland(p.x, p.y, 1.0) && !onDock(p.x, p.y);
   p.swimming = overSea && p.h <= SWIM_H + 8;   // the designer: only IN the water counts. Jumping or flying ABOVE the sea doesn't hurt you
@@ -2438,7 +2447,7 @@ function update(dt) {
   if (here !== p.area) { p.area = here; if (here) toast((here.icon || (here.boss ? '👑' : '🦀')) + ' ' + here.name, here.boss ? '#ffd54f' : '#ffccbc', 2); }
   if (!$('talk').hidden && dist(p, npcPos()) > 140 && !(npc2Pos() && dist(p, npc2Pos()) <= 140) && !(talkAt && dist(p, talkAt) <= 140)) closeTalk();   // (talkAt = another NPC you're talking to, like Granny Gumdrop)   // (Hydra Island has a 2nd O'll Jim Bob)
   forgotTick();
-  if (!$('shop').hidden && dist(p, shopMode === 'abil' ? teacherPos() : shopMode === 'style' ? (styleShopPos() || p) : shopMode === 'gun' ? (gunShopPos() || p) : shopMode === 'ship' ? shipSellerPos() : shopMode === 'tp' ? p : shopMode === 'osahi' ? (osahiPos() || p) : shopMode === 'osahi2' ? (osahi2Pos() || p) : shopMode === 'bastion' ? (bastionPos(bastionWho) || p) : shopMode === 'kshrine' ? (shrinePos() || p) : shopMode === 'kisle' ? (kuroIslePos() || p) : shopMode === 'dhunter' ? (hunterPos() || p) : shopMode === 'shiho' ? (shihoPos() || p) : shopMode === 'sick' ? (sickPos() || p) : shopMode === 'bhunter' ? (bhunterPos() || p) : shopMode === 'dealer' ? (dealerPos() || p) : shopMode === 'mirror' ? (mirrorPos() || p) : shopMode === 'ghost' ? (ghostPos() || p) : shopMode === 'roda' ? (rodaPos() || p) : shopMode === 'rodaw' ? (fddHidePos() || p) : shopMode === 'piri' ? (piriPos() || p) : shopMode === 'fishy' ? (fishyPos() || p) : shopMode === 'uxon' ? (uxonPos() || p) : shopMode === 'barista' || shopMode === 'mix' ? (baristaPos() || p) : shopMode === 'hk' ? (hkPos() || p) : shopMode === 'naka' ? (nakaPos() || p) : shopMode === 'being' ? npcPos() : shopPos()) > 160) $('shop').hidden = true;
+  if (!$('shop').hidden && dist(p, shopMode === 'abil' ? teacherPos() : shopMode === 'style' ? (styleShopPos() || p) : shopMode === 'gun' ? (gunShopPos() || p) : shopMode === 'ship' ? shipSellerPos() : shopMode === 'tp' ? p : shopMode === 'osahi' ? (osahiPos() || p) : shopMode === 'osahi2' ? (osahi2Pos() || p) : shopMode === 'bastion' ? (bastionPos(bastionWho) || p) : shopMode === 'kshrine' ? (shrinePos() || p) : shopMode === 'kisle' ? (kuroIslePos() || p) : shopMode === 'dhunter' ? (hunterPos() || p) : shopMode === 'shiho' ? (shihoPos() || p) : shopMode === 'sick' ? (sickPos() || p) : shopMode === 'verse' ? p : shopMode === 'bhunter' ? (bhunterPos() || p) : shopMode === 'dealer' ? (dealerPos() || p) : shopMode === 'mirror' ? (mirrorPos() || p) : shopMode === 'ghost' ? (ghostPos() || p) : shopMode === 'roda' ? (rodaPos() || p) : shopMode === 'rodaw' ? (fddHidePos() || p) : shopMode === 'piri' ? (piriPos() || p) : shopMode === 'fishy' ? (fishyPos() || p) : shopMode === 'uxon' ? (uxonPos() || p) : shopMode === 'barista' || shopMode === 'mix' ? (baristaPos() || p) : shopMode === 'hk' ? (hkPos() || p) : shopMode === 'naka' ? (nakaPos() || p) : shopMode === 'being' ? npcPos() : shopPos()) > 160) $('shop').hidden = true;
   const inFight = enemies.some(e => e.aggro && !e.dead);
   if (!inFight && !(p.swimming && save.power && !leviSwim())) p.hp = Math.min(maxHp, p.hp + maxHp * 0.06 * dt);
 
@@ -2638,7 +2647,7 @@ function farIsland3D(j) {
 function buildIsland3D() {
   if (islandGroup) disposeGroup(islandGroup);
   flickers.length = 0;
-  bridgePlanks = []; whirls = []; jungleLodge = null; iceCave = null; bigIgloo = null;
+  bridgePlanks = []; whirls = []; jungleLodge = null; iceCave = null; bigIgloo = null; redHouse = null; saberObjs = null; saberBtnMeshes = []; saberRoomCache.j = -1;
   const g = islandGroup = new THREE.Group(); scene.add(g);
   const il = isl(), th = il.theme, jungle = save.island === 1;
   const sky = il.trial ? (trial && trial.kind === 'kuro' ? 0xffe0b2 : 0x2a0a4a) : il.wreck ? 0x08231f : il.uw ? 0x0d5c8f : il.death ? 0x5e5873 : il.cursed ? 0x6f8a7e : il.frozen ? 0xbfdcf0 : il.forgot ? 0x9ec9d6 : il.raidIsl ? 0x6a5a86 : il.treat ? 0xffc8e6 : il.creepy ? 0x4a3b5c : il.turtle ? 0x80deea : il.holyTree ? 0xb3e5fc : il.hydra ? 0x81d4fa : il.billion ? 0x90caf9 : il.volc || il.hot ? 0xd9a08a : il.upper ? 0x7986cb : il.mid ? 0xa8dcff : il.sky ? 0xc6ecff : 0x8fd3ff; scene.background.set(sky); scene.fog.color.set(sky);   // Death Island has a dark, gloomy sky
@@ -2796,8 +2805,9 @@ function buildIsland3D() {
   // boss arena ring
   arenaRing = new THREE.Mesh(new THREE.RingGeometry(160, 170, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffd54f, transparent: true, opacity: 0.5 }));
   const bh = bossHome(); arenaRing.position.set(bh.x, 3 + platH(bh.x, bh.y), bh.y); g.add(arenaRing); arenaRing.visible = !!il.boss;
-  const AREA3D = { igloos: iglooTown3D, tiki: tiki3D, kurodojo: kuroDojo3D, kitsune: kitsune3D, treat: treat3D, citadel: citadel3D, bastion: bastion3D, turtle: turtle3D, holy: holy3D, hydra: hydra3D, billion: billion3D, raid2: raidIsland3D, forgot: forgotten3D, frozen: frozenCastle3D, cursed: cursedShip3D, hotside: hotSide3D, coldhot: coldHot3D, frostmtn: frostMtn3D, wreck: wreck3D, lime: lime3D, trial: trial3D, gem: gem3D, prophet: prophet3D, well: well3D, storm: storm3D, heaven: heaven3D, reef: reef3D, lava: lava3D, roman: roman3D, prison: prison3D, cloud: cloud3D, barracks: barracks3D, fortress: fortress3D, skullrock: skullRock3D, sandcamp: sandCamp3D, fort: fort3D, oasis: oasis3D, hideout: hideout3D, valley: valley3D, icepeak: icePeak3D, camp: crabCamp3D, town: town3D, lair: kingLair3D, bigtown: bigTown3D, factory: factory3D, lab: lab3D, kitchen: kitchen3D };
+  const AREA3D = { desertvillage: desertVillage3D, igloos: iglooTown3D, tiki: tiki3D, kurodojo: kuroDojo3D, kitsune: kitsune3D, treat: treat3D, citadel: citadel3D, bastion: bastion3D, turtle: turtle3D, holy: holy3D, hydra: hydra3D, billion: billion3D, raid2: raidIsland3D, forgot: forgotten3D, frozen: frozenCastle3D, cursed: cursedShip3D, hotside: hotSide3D, coldhot: coldHot3D, frostmtn: frostMtn3D, wreck: wreck3D, lime: lime3D, trial: trial3D, gem: gem3D, prophet: prophet3D, well: well3D, storm: storm3D, heaven: heaven3D, reef: reef3D, lava: lava3D, roman: roman3D, prison: prison3D, cloud: cloud3D, barracks: barracks3D, fortress: fortress3D, skullrock: skullRock3D, sandcamp: sandCamp3D, fort: fort3D, oasis: oasis3D, hideout: hideout3D, valley: valley3D, icepeak: icePeak3D, camp: crabCamp3D, town: town3D, lair: kingLair3D, bigtown: bigTown3D, factory: factory3D, lab: lab3D, kitchen: kitchen3D };
   for (const a of il.areas || []) g.add(AREA3D[a.look](a));
+  saberWorld3D(g, il);   // ⚔️ the Saber Quest: hidden buttons, holes and secret rooms
   for (const l of il.ladders || []) g.add(ladder3D(l));
   for (const h of il.houses) g.add(house3D(h));
   chestMesh = buildChest(); g.add(chestMesh);
@@ -5478,6 +5488,10 @@ function updateCamera(dt, snap) {
     ty = Math.max(ty, lavaH(I, tx, tz) + 25);
     if (Math.hypot(p.x - V.cx, p.y - V.cy) < V.rc) ty = Math.max(ty, V.top + 20);
   } }
+  { const sr = saberRoomAt(p); if (sr) {   // in a secret room under the ground: keep the camera inside the room
+    let k2 = 1; while (k2 > 0.15 && (Math.abs(p.x + (tx - p.x) * k2 - sr.x) > sr.hw - 12 || Math.abs(p.y + (tz - p.y) * k2 - sr.y) > sr.hd - 12)) k2 -= 0.05;
+    tx = p.x + (tx - p.x) * k2; tz = p.y + (tz - p.y) * k2; ty = Math.min(ty, SABER.ceil - 8);
+  } }
   const up = Math.max(0, -cs.pitch);                                  // looking up: the camera stays just above the ground...
   if (up > 0) ty = Math.max(ty, groundAt(tx, tz, 0, p.h + 40) + 12);
   const k = snap ? 1 : 1 - Math.exp(-dt * 10);
@@ -5794,7 +5808,7 @@ function drawHUD() {
   if (npc2Pos()) { const np = npc2Pos(), d = dist(player, np), q = d < 1200 && proj(np.x, np.y, 66);
     if (q) { const st = npcState(2), hop = Math.abs(Math.sin(clock * 4)) * 5; if (st === 'new') label('!', q.x, q.y - 22 - hop, 30, '#ffd54f', 900, 5); else if (st === 'busy') label('?', q.x, q.y - 22, 24, '#cfd8dc', 900, 4);
       label(npc2Name(), q.x, q.y, 13, '#ffe082', 800, 3); if (d < 90 && $('talk').hidden) label('Press E to talk', q.x, q.y + 18, 14, '#ffffff', 800, 4); } }
-  bastionLabels(); shrineLabels(); dojoLabels(); shihoLabel(); bhunterLabel(); cabinLabels(); dealerLabel(); iceCaveLabel(); sickLabel(); ghostLabel(); reaperLabel(); mirrorLabel(); grannyLabel();
+  bastionLabels(); shrineLabels(); dojoLabels(); shihoLabel(); bhunterLabel(); cabinLabels(); dealerLabel(); iceCaveLabel(); sickLabel(); saberLabels(); ghostLabel(); reaperLabel(); mirrorLabel(); grannyLabel();
   { const op = piriPos(); if (op) { const d = dist(player, op), q = d < 1400 && proj(op.x, op.y, 90);
     if (q) { label('🌌 Pirishima the Reformed', q.x, q.y, 15, '#b388ff', 900, 4); if (d < 80 && $('shop').hidden) label('Press E to talk', q.x, q.y + 18, 14, '#ffffff', 800, 4); } } }
   { const op = rodaPos(); if (op && !fddGone()) { const d = dist(player, op), q = d < 1400 && proj(op.x, op.y, 90);
@@ -5912,7 +5926,7 @@ window.addEventListener('keydown', e => {
     if (player.boat) leaveShip();
     else if (cabinBed()) {}   // 🛏️ rest in the Beast Hunter's cabin
     else if (nearShip()) boardShip();
-    else if (!openChest() && !openLift() && !openShop() && !openNaka() && !openOsahi() && !openOsahi2() && !openFddHide() && !openRoda() && !openPiri() && !openFishy() && !openUxon() && !openBarista() && !openHk() && !summonDarkbeard() && !openBastion() && !openShrine() && !openKuroIsle() && !openHunter() && !openShiho() && !openSick() && !openBHunter() && !openDealer() && !openGhost() && !summonReaper() && !openMirror() && !openGranny() && !openStyleShop() && !openGunShop() && !openShipShop() && !openTeacher()) talk();
+    else if (!saberE() && !openChest() && !openLift() && !openShop() && !openNaka() && !openOsahi() && !openOsahi2() && !openFddHide() && !openRoda() && !openPiri() && !openFishy() && !openUxon() && !openBarista() && !openHk() && !summonDarkbeard() && !openBastion() && !openShrine() && !openKuroIsle() && !openHunter() && !openShiho() && !openSick() && !openBHunter() && !openDealer() && !openGhost() && !summonReaper() && !openMirror() && !openGranny() && !openStyleShop() && !openGunShop() && !openShipShop() && !openTeacher()) talk();
   }
   if (['z', 'x', 'c', 'v', 'y'].includes(k) && !e.repeat) {
     if (save.equipped === 'power') usePower(k);
@@ -5957,6 +5971,7 @@ $('btnLegend').addEventListener('click', () => giveItem('legendaryScroll', 1));
 $('btnAdminScroll').addEventListener('click', () => giveItem('adminScroll', 1));
 $('btnBosses').addEventListener('click', respawnBosses);
 $('btnStK').addEventListener('click', () => { save.sk = save.sk || {}; save.sk.static = skOf('static') + 500; persist(); toast('⚡ +500 Static kills! (for Static Horn)', '#e040fb', 2); if (shopMode === 'bastion' && !$('shop').hidden) renderBastion(); });
+$('btnSaber').addEventListener('click', () => { const q = SQ(); q.btn = []; for (let i = 0; i < SABER.ISL; i++) for (const b of ISLANDS[i].saberBtns || []) q.btn.push(b.k); persist(); $('admin').hidden = true; saberAllDone(); });
 $('btnFrost').addEventListener('click', () => { $('admin').hidden = true; if (!player.boat || !ship) { toast('⛵ Get on a ship and sail out to sea first!', '#80d8ff', 3); return; } if (frost) { toast('❄️ You are already in the Frost Dimension!', '#80d8ff', 2); return; } makeFrostPortal(); });
 $('btnDhearth').addEventListener('click', () => { for (const [id, n] of DH_RECIPE) save.inv[id] = Math.max(save.inv[id] || 0, n); save.sk = save.sk || {}; for (const k of ['dracoBreath', 'dracoWhisker']) save.sk[k] = Math.max(skOf(k), DH_KILLS); save.belt = Math.max(save.belt || 0, DH_BELT); persist(); renderPanel(); toast('🐉 You have everything for Dragonhearth now! Talk to the Dragon Hunter on Hydra Island.', '#ff9100', 3); if (shopMode === 'dhunter' && !$('shop').hidden) renderHunter(); });
 $('btnEmbers').addEventListener('click', () => { save.inv.blueEmber = (save.inv.blueEmber || 0) + 100; persist(); renderPanel(); toast(`💙 +100 Blazing Blue Embers! (You have ${save.inv.blueEmber}.)`, '#82b1ff', 2); if (shopMode === 'kshrine' && !$('shop').hidden) renderShrine(); });
@@ -6938,6 +6953,7 @@ $('shop').addEventListener('click', e => {
   const kis = e.target.closest('[data-kisle]'); if (kis) { kuroIsleTrain(); return; }   // Sensei Kuro's Dojo island
   const bh = e.target.closest('[data-bhunter]'); if (bh) { bhunterAct(bh.dataset.bhunter); return; }   // the Beast Hunter
   if (e.target.closest('[data-shiho]')) { $('shop').hidden = true; return; }   // Shiho: OK
+  if (e.target.closest('[data-verse]')) { $('shop').hidden = true; return; }   // the cryptic saying: OK
   if (e.target.closest('[data-sick]')) { $('shop').hidden = true; toast('💐 Get well soon, Sick Man!', '#c5e1a5', 2); return; }   // the Sick Man
   const dh = e.target.closest('[data-dhunter]'); if (dh) { hunterAct(dh.dataset.dhunter); return; }   // the Dragon Hunter   // the Kitsune Shrine
   const db = e.target.closest('[data-dealer]'); if (db) { buyDealer(db.dataset.dealer); return; }
@@ -15735,6 +15751,236 @@ function heartTick(dt) {
   else { const k = (t - 1.8) / 1.6; f.g.rotation.y += dt * 4; f.glow.material.opacity = 0.35 * (1 - k); f.g.scale.setScalar(Math.max(0.01, 1 + Math.sin(k * Math.PI) * 0.4 - k * 0.9));
     if (k >= 1) { scene.remove(f.g); heartFx = null; } }
 }
+// ================= ⚔️ THE SABER QUEST (the designer's design) =================
+// 1) Press all 25 hidden buttons (5 on each of the first 5 islands).  2) A hole opens in the tall Jungle Lodge: below it are verse 1 and a TORCH.
+// 3) Take the torch to Sandstone Village (Lost Desert), go through the RED door, and BURN the moss wall.  4) Down the next hole: the CHALICE and verse 2.
+// 5) Fill the chalice with the Mystic Drops of Heaven in the Ice Cave (Frost Island).  ...to be continued!
+const VERSES = [
+  'Carry the flame to where the sun burns the sand. Among the houses, one door is red as fire. Behind it, only the flame can open the way.',   // Tim wrote it (the designer: "u choose")
+  'Now take the cup to the land of ice, to the cave where heaven weeps. Let the cup drink the drops of heaven... and your journey will go on.',
+];
+function SQ() { return save.saber || (save.saber = { btn: [] }); }
+const saberBtnCount = () => SQ().btn.length;
+const saberAll = () => saberBtnCount() >= SABER.N * SABER.ISL;
+function saberButtons(isl, idx) {  // hide 5 buttons next to trees, far apart from each other
+  const rnd = seeded(isl.seed * 131 + 17), out = [], trees = isl.deco;
+  const free = (x, y) => !(isl.solids || []).some(b => { const dx = x - b.x, dy = y - b.y, lx = dx * b.c - dy * b.s, ly = dx * b.s + dy * b.c; return Math.abs(lx) < b.hw + 18 && Math.abs(ly) < b.hd + 18; });
+  for (let t = 0; t < 6000 && out.length < SABER.N && trees.length; t++) {
+    const d = trees[Math.floor(rnd() * trees.length)], a = rnd() * 6.28, x = d.x + Math.sin(a) * 26, y = d.y + Math.cos(a) * 26;
+    if (!free(x, y) || out.some(o => Math.hypot(o.x - x, o.y - y) < (t < 4000 ? 700 : 260))) continue;
+    out.push({ x, y, k: idx + '-' + out.length });
+  }
+  isl.saberBtns = out;
+}
+// --- the secret rooms under the ground ---
+function redHousePos(a) { return { x: CX + a.x * RX, y: CY + a.y * RY - 240, rot: 0 }; }
+function saberRooms() {
+  const j = save.island; if (saberRoomCache.j === j) return saberRoomCache.rooms;
+  const I = isl(), rooms = [];
+  if (j === 1 && I.lodges) { const a = lodgePos(I); rooms.push({ kind: 'jungle', x: a.x, y: a.y, hw: 170, hd: 120, hole: { x: a.x - 40, y: a.y + 25, r: 17 }, open: saberAll, back: { x: a.x - 5, y: a.y + 25, h: LODGE.deck } }); }
+  const dv = (I.areas || []).find(a => a.look === 'desertvillage');
+  if (dv) { const h = redHousePos(dv); rooms.push({ kind: 'desert', x: h.x, y: h.y - 40, hw: 160, hd: 115, hole: { x: h.x + 40, y: h.y - 45, r: 16 }, open: () => true, back: { x: h.x + 5, y: h.y - 45, h: 0 } }); }
+  saberRoomCache = { j, rooms }; return rooms;
+}
+function saberSpots(r) { return { item: r.kind === 'jungle' ? { x: r.x + 70, y: r.y - r.hd + 16 } : { x: r.x - 50, y: r.y - 15 }, tablet: { x: r.x - 20, y: r.y - r.hd + 14 } }; }
+function mossBox() { const dv = (isl().areas || []).find(a => a.look === 'desertvillage'); if (!dv) return null; const h = redHousePos(dv); return { x: h.x, y: h.y - 10, hw: 100, hd: 6 }; }
+function saberFloor(x, y, r, fromH) {
+  const j = save.island; if (j !== 1 && j !== 4) return null;
+  for (const s of saberRooms()) {
+    const dx = Math.abs(x - s.x), dy = Math.abs(y - s.y);
+    if (fromH < -20) {               // you are down in the secret room
+      if (dx < s.hw - r && dy < s.hd - r) return SABER.floor;
+      if (dx < s.hw + 80 && dy < s.hd + 80) return 0;        // its walls
+    } else if (s.open() && Math.hypot(x - s.hole.x, y - s.hole.y) < s.hole.r) return SABER.floor;   // the hole: you FALL down!
+  }
+  if (j === 4 && !SQ().moss && fromH > -20) { const m = mossBox(); if (m && Math.abs(x - m.x) < m.hw + r && Math.abs(y - m.y) < m.hd + r) return 120; }   // the moss wall (until you burn it)
+  return null;
+}
+function saberRoomAt(p) {
+  if (p.h > -20 || (save.island !== 1 && save.island !== 4)) return null;
+  return saberRooms().find(s => Math.abs(p.x - s.x) < s.hw + 20 && Math.abs(p.y - s.y) < s.hd + 20) || null;
+}
+// --- Sandstone Village (Lost Desert) ---
+function desertSolids(isl, a) {
+  const c = { x: CX + a.x * RX, y: CY + a.y * RY }, h = { x: c.x, y: c.y - 240, rot: 0 };
+  const S = (lx, ly, hw, hd, top) => addSolid(isl, h, lx, ly, hw, hd, top);
+  S(0, -80, 104, 4, 90); S(-100, 0, 4, 80, 90); S(100, 0, 4, 80, 90); S(-63, 80, 37, 4, 90); S(63, 80, 37, 4, 90);   // the red-door house: walls, and the door in the front
+  const cols = [0xf0d9a8, 0xe8c98e, 0xf3e0b5, 0xe2bf86, 0xedd3a0];
+  [[-285, -205, 0, 1], [285, -205, 0, -1], [-265, 185, Math.PI, 1], [265, 185, Math.PI, -1], [0, 260, Math.PI, 1]].forEach(([dx, dy, rot, side], i) =>
+    isl.houses.push(makeHouse(isl, { x: c.x + dx, y: c.y + dy, w: 140, d: 110, top: 70, side, color: cols[i], rot })));   // sandstone houses (climb the stairs!)
+  isl.solids.push({ x: c.x, y: c.y, c: 1, s: 0, hw: 18, hd: 18, top: 30, lx: 0, ly: 0 });   // the well
+}
+function desertVillage3D(a) {      // (Tim made the looks)
+  const g = new THREE.Group(), c = { x: CX + a.x * RX, y: CY + a.y * RY };
+  const sq = new THREE.Group(); sq.position.set(c.x, 2, c.y); g.add(sq);
+  addTo(sq, new THREE.CircleGeometry(160, 32).rotateX(-Math.PI / 2), mat(0xf6e3b4), 0, 0.5, 0);   // the village square
+  addTo(sq, new THREE.CylinderGeometry(18, 20, 22, 16), flatMat(0xbcaaa4), 0, 11, 0); addTo(sq, new THREE.CircleGeometry(14, 16).rotateX(-Math.PI / 2), mat(0x0277bd), 0, 22.2, 0);   // a well
+  for (const sx of [-1, 1]) addTo(sq, new THREE.CylinderGeometry(1.8, 1.8, 36, 6), flatMat(0x6d4c41), sx * 16, 38, 0);
+  addTo(sq, new THREE.ConeGeometry(26, 14, 4), flatMat(0xa1543c), 0, 62, 0).rotation.y = Math.PI / 4;
+  for (const [x, z] of [[-90, 70], [100, 60], [-110, -40]]) { addTo(sq, new THREE.BoxGeometry(16, 14, 16), flatMat(0x8d6e63), x, 7, z); addTo(sq, new THREE.SphereGeometry(8, 8, 6), flatMat(0xd84315), x + 14, 8, z + 6); }   // crates and clay pots
+  // the house with the RED DOOR
+  const h = redHousePos(a), hg = new THREE.Group(); hg.position.set(h.x, 0, h.y); g.add(hg);
+  const wallM = new THREE.MeshStandardMaterial({ color: 0xe9cf9c, flatShading: true, transparent: true, opacity: 1 });
+  const W = (w, hh, d, x, y, z) => addTo(hg, new THREE.BoxGeometry(w, hh, d), wallM, x, y, z);
+  W(208, 90, 8, 0, 45, -80); W(8, 90, 160, -100, 45, 0); W(8, 90, 160, 100, 45, 0); W(74, 90, 8, -63, 45, 80); W(74, 90, 8, 63, 45, 80); W(52, 36, 8, 0, 72, 80);
+  addTo(hg, new THREE.BoxGeometry(28, 54, 3), flatMat(0xd50000), -22, 27, 93).rotation.y = 1.25;   // the RED door, swung open
+  addTo(hg, new THREE.SphereGeometry(2, 6, 4), flatMat(0xffd54f), -24, 27, 104);
+  for (const z of [-40, 40]) for (const sx of [-1, 1]) addTo(hg, new THREE.BoxGeometry(2, 18, 22), flatMat(0x4e342e), sx * 104.5, 56, z);   // dark windows
+  const roof = new THREE.Group(); hg.add(roof);
+  addTo(roof, new THREE.BoxGeometry(216, 8, 176), flatMat(0xd7b67e), 0, 94, 0);
+  for (const [w, d, x, z] of [[216, 4, 0, -88], [216, 4, 0, 88], [4, 176, -108, 0], [4, 176, 108, 0]]) addTo(roof, new THREE.BoxGeometry(w, 6, d), flatMat(0xbf9a5d), x, 100, z);
+  addTo(hg, new THREE.BoxGeometry(190, 0.6, 150), mat(0xd7b67e), 0, 2.3, 0);   // the floor
+  addTo(hg, new THREE.BoxGeometry(70, 0.8, 40), flatMat(0x1565c0), 0, 2.8, 45);   // a blue rug in the front room
+  for (const [x, z] of [[-80, 60], [80, 62], [75, 20]]) addTo(hg, new THREE.SphereGeometry(9, 8, 6), flatMat(0xbf360c), x, 9, z);   // clay pots
+  const moss = new THREE.Group(); hg.add(moss);   // 🌿 the MOSS WALL (burn it with the torch!)
+  addTo(moss, new THREE.BoxGeometry(196, 88, 10), flatMat(0x558b2f), 0, 44, -10);
+  for (let i = 0; i < 40; i++) addTo(moss, new THREE.DodecahedronGeometry(rand(6, 13), 0), flatMat(i % 3 ? 0x689f38 : 0x33691e), rand(-92, 92), rand(6, 86), -10 + (i % 2 ? 6 : -6));
+  for (let i = 0; i < 10; i++) addTo(moss, new THREE.ConeGeometry(2.5, rand(14, 30), 4).rotateX(Math.PI), flatMat(0x7cb342), rand(-90, 90), rand(60, 82), -2);   // dangling vines
+  addTo(hg, new THREE.CircleGeometry(16, 18).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x050505 }), 40, 3, -45);   // the hole in the back room
+  for (let i = 0; i < 9; i++) { const an = i / 9 * 6.28; addTo(hg, new THREE.DodecahedronGeometry(4, 0), flatMat(0x8d6e63), 40 + Math.sin(an) * 19, 3, -45 + Math.cos(an) * 19); }
+  redHouse = hg; hg.userData = { roof, wallM, moss, c: h };
+  g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  return g;
+}
+// --- the buttons, the holes and the secret rooms (3D) ---
+function saberBtn3D() {
+  const g = new THREE.Group();
+  addTo(g, new THREE.CylinderGeometry(10, 11.5, 3, 12), flatMat(0x78909c), 0, 1.5, 0);
+  const cap = addTo(g, new THREE.CylinderGeometry(6.5, 6.5, 4, 12), new THREE.MeshStandardMaterial({ color: 0xd50000, emissive: 0x400000 }), 0, 4.8, 0);
+  g.userData.cap = cap; return g;
+}
+function saberRoom3D(r) {
+  const F = SABER.floor, C = SABER.ceil, H = C - F, g = new THREE.Group(); g.position.set(r.x, 0, r.y);
+  const jungle = r.kind === 'jungle', stone = new THREE.MeshStandardMaterial({ color: jungle ? 0x6d5d4b : 0xc8a165, emissive: jungle ? 0x4a3826 : 0x5e4a2c, flatShading: true, side: THREE.DoubleSide });   // (it glows a little, so the room is not too dark)
+  addTo(g, new THREE.BoxGeometry(r.hw * 2 + 16, 10, r.hd * 2 + 16), flatMat(jungle ? 0x7a6650 : 0xc49a62, { emissive: jungle ? 0x3a2c1e : 0x4e3c20 }), 0, F - 5, 0);   // floor
+  addTo(g, new THREE.BoxGeometry(r.hw * 2 + 16, 10, r.hd * 2 + 16), stone, 0, C + 5, 0);   // ceiling
+  for (const sz of [-1, 1]) addTo(g, new THREE.BoxGeometry(r.hw * 2 + 16, H, 8), stone, 0, F + H / 2, sz * (r.hd + 4));
+  for (const sx of [-1, 1]) addTo(g, new THREE.BoxGeometry(8, H, r.hd * 2 + 16), stone, sx * (r.hw + 4), F + H / 2, 0);
+  const hx = r.hole.x - r.x, hz = r.hole.y - r.y;
+  addTo(g, new THREE.CylinderGeometry(r.hole.r, r.hole.r * 1.6, H, 14, 1, true), new THREE.MeshBasicMaterial({ color: 0xfff8e1, transparent: true, opacity: 0.16, depthWrite: false }), hx, F + H / 2, hz);   // light coming down the hole
+  addTo(g, new THREE.CylinderGeometry(1.6, 1.6, H, 6), flatMat(0xbcaaa4), hx + 9, F + H / 2, hz);   // the rope to climb up
+  for (let k = 0; k < 6; k++) addTo(g, new THREE.SphereGeometry(2.6, 6, 4), flatMat(0xa1887f), hx + 9, F + 12 + k * 18, hz);   // knots
+  const t = saberSpots(r), tx = t.tablet.x - r.x, tz = t.tablet.y - r.y;   // 📜 the stone tablet with the cryptic saying
+  addTo(g, new THREE.BoxGeometry(64, 44, 4), flatMat(0x9e9e9e), tx, F + 58, tz - 8);
+  for (let k = 0; k < 5; k++) addTo(g, new THREE.BoxGeometry(rand(36, 52), 2, 1), flatMat(0x424242), tx, F + 72 - k * 7, tz - 5.6);
+  for (const [lx, lz] of [[-r.hw * 0.5, -r.hd * 0.4], [r.hw * 0.5, -r.hd * 0.4], [0, r.hd * 0.5]]) { const lamp = new THREE.PointLight(jungle ? 0xffb74d : 0xffe082, 1.4, 420); lamp.position.set(lx, F + 120, lz); g.add(lamp); }
+  const out = { g };
+  if (jungle) {                    // 🔥 the TORCH on a wall bracket, and some roots
+    const ix = t.item.x - r.x, iz = t.item.y - r.y, torch = new THREE.Group(); torch.position.set(ix, F + 50, iz); g.add(torch);
+    addTo(torch, new THREE.CylinderGeometry(2, 1.6, 26, 6), flatMat(0x6d4c41), 0, 0, 0); addTo(torch, new THREE.CylinderGeometry(3, 2.2, 5, 8), flatMat(0x3e2723), 0, 13, 0);
+    const fl = addTo(torch, new THREE.ConeGeometry(4.5, 12, 7), new THREE.MeshStandardMaterial({ color: 0xffab40, emissive: 0xff6d00, emissiveIntensity: 1 }), 0, 21, 0); flickers.push(fl);
+    const tl = new THREE.PointLight(0xff9100, 1.2, 160); tl.position.set(0, 26, 0); torch.add(tl);
+    addTo(g, new THREE.BoxGeometry(6, 4, 14), flatMat(0x424242), ix, F + 44, iz - 7);
+    for (let i = 0; i < 8; i++) addTo(g, new THREE.CylinderGeometry(1.5, 2.5, rand(30, 70), 5), flatMat(0x5d4037), rand(-r.hw + 10, r.hw - 10), C - 20, rand(-r.hd + 10, r.hd - 10)).rotation.z = rand(-0.4, 0.4);   // roots from the ceiling
+    out.torch = torch;
+  } else {                         // 🏆 the CHALICE on a stone pedestal
+    const ix = t.item.x - r.x, iz = t.item.y - r.y, ch = new THREE.Group(); ch.position.set(ix, F + 40, iz); g.add(ch);
+    addTo(g, new THREE.CylinderGeometry(11, 14, 40, 10), flatMat(0xbcaaa4), ix, F + 20, iz);
+    const gold = new THREE.MeshStandardMaterial({ color: 0xffc107, metalness: 0.8, roughness: 0.25, emissive: 0x3e2a00 });
+    addTo(ch, new THREE.CylinderGeometry(7, 7, 2, 14), gold, 0, 1, 0); addTo(ch, new THREE.CylinderGeometry(1.6, 1.6, 10, 8), gold, 0, 7, 0); addTo(ch, new THREE.CylinderGeometry(9, 4, 12, 14, 1, true), gold, 0, 18, 0).material.side = THREE.DoubleSide;
+    addTo(ch, new THREE.SphereGeometry(1.6, 6, 6), flatMat(0xe53935), 0, 17, 7.5);   // a ruby
+    const cl = new THREE.PointLight(0xffd54f, 1.2, 140); cl.position.set(0, 34, 0); ch.add(cl);
+    for (const [x, z] of [[60, 30], [-80, 35], [75, -30]]) addTo(g, new THREE.SphereGeometry(10, 8, 6), flatMat(0xbf360c), x, F + 9, z);   // old pots
+    out.chalice = ch;
+  }
+  g.traverse(o => { if (o.isMesh) o.receiveShadow = true; });
+  return out;
+}
+function saberWorld3D(g, il) {
+  for (const b of il.saberBtns || []) { const m = saberBtn3D(); m.position.set(b.x, groundAt(b.x, b.y), b.y); m.userData.b = b; g.add(m); saberBtnMeshes.push(m); }
+  saberRoomCache.j = -1; const rooms = saberRooms(); if (!rooms.length) return;
+  saberObjs = {};
+  for (const r of rooms) { const o = saberRoom3D(r); g.add(o.g); Object.assign(saberObjs, o); }
+  const jr = rooms.find(r => r.kind === 'jungle');
+  if (jr) {                        // the hole in the tall Jungle Lodge's floor (it opens when you press all 25 buttons)
+    const hole = new THREE.Group(); hole.position.set(jr.hole.x, LODGE.deck + 0.4, jr.hole.y); g.add(hole);
+    addTo(hole, new THREE.CircleGeometry(jr.hole.r, 18).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x050505 }), 0, 0, 0);
+    addTo(hole, new THREE.TorusGeometry(jr.hole.r + 1, 2, 4, 18).rotateX(Math.PI / 2), flatMat(0x4e342e), 0, 0.5, 0);
+    saberObjs.lodgeHole = hole;
+  }
+}
+// --- every frame ---
+function saberAllDone() { toast('🔘 You pressed ALL 25 buttons! *RUMBLE*... 🕳️ Something opened in the tall Jungle Lodge!', '#ffd54f', 5); burst(player.x, player.y, ['#ffd54f', '#ffffff', '#ff7043'], 30, 220, player.h + 30); }
+function saberTick(dt) {
+  const p = player, q = SQ();
+  for (const m of saberBtnMeshes) {   // 🔘 step on a hidden button to press it
+    const b = m.userData.b, done = q.btn.includes(b.k), cap = m.userData.cap;
+    cap.position.y = done ? 3 : 4.8; cap.material.color.set(done ? 0x00c853 : 0xd50000); cap.material.emissive.set(done ? 0x003300 : 0x400000);
+    if (!done && Math.hypot(p.x - b.x, p.y - b.y) < 20 && Math.abs(p.h - m.position.y) < 14) {
+      q.btn.push(b.k); persist(); const here = (isl().saberBtns || []).filter(x => q.btn.includes(x.k)).length;
+      burst(b.x, b.y, ['#ff5252', '#ffd54f', '#ffffff'], 14, 120, m.position.y + 8);
+      if (saberAll()) saberAllDone(); else toast(`🔘 *CLICK!* You found a hidden button! ${q.btn.length}/25 (this island: ${here}/5)`, '#ffd54f', 3);
+    }
+  }
+  if (saberObjs) {
+    if (saberObjs.lodgeHole) saberObjs.lodgeHole.visible = saberAll();
+    if (saberObjs.torch) saberObjs.torch.visible = !q.torch;
+    if (saberObjs.chalice) saberObjs.chalice.visible = !q.chalice;
+  }
+  if (redHouse) {                  // inside the red-door house: the roof goes away and the walls get see-through
+    const u = redHouse.userData, inside = Math.abs(p.x - u.c.x) < 100 && Math.abs(p.y - u.c.y) < 80 && p.h > -20 && p.h < 90;
+    u.roof.visible = !inside; u.wallM.opacity = inside ? 0.25 : 1; u.wallM.depthWrite = !inside; u.moss.visible = !q.moss;
+  }
+  const room = saberRoomAt(p);     // falling in / landing in a secret room
+  if (room && !p.inSaberRoom) toast(room.kind === 'jungle' ? '🕳️ You fell into a SECRET ROOM under the Jungle Lodge!' : '🕳️ You dropped into the BASEMENT!', '#ffcc80', 2.4);
+  p.inSaberRoom = !!room;
+  const u = playerMesh.userData;   // 🔥 hold the torch until the moss is burned
+  if (!u.saberTorch) { const t = new THREE.Group(); t.position.set(0, -15, 0); addTo(t, new THREE.CylinderGeometry(1.6, 1.3, 18, 6).rotateX(Math.PI / 2), flatMat(0x6d4c41), 0, 0, 6); const f = addTo(t, new THREE.ConeGeometry(3.4, 9, 7).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xffab40, emissive: 0xff6d00, emissiveIntensity: 1 }), 0, 0, 19); flickers.push(f); u.armL.add(t); u.saberTorch = t; }
+  u.saberTorch.visible = !!(q.torch && !q.moss);
+  const bar = $('saberBar'), n = q.btn.length;   // the quest tracker
+  let txt = '';
+  if (q.filled) txt = '🏆💧 The chalice is full of <b>Mystic Drops of Heaven</b>! ...to be continued!';
+  else if (q.chalice) txt = '🏆 You have the chalice! Read verse 2... 📜';
+  else if (q.moss) txt = '🕳️ The moss is gone! Go down the hole behind it.';
+  else if (q.torch) txt = '🔥 You have the torch! Read verse 1... 📜';
+  else if (saberAll()) txt = '🕳️ A hole opened in the tall Jungle Lodge!';
+  else if (n > 0) txt = `🔘 Hidden buttons: <b>${n}/25</b>` + (save.island < SABER.ISL ? ` (this island: ${(isl().saberBtns || []).filter(x => q.btn.includes(x.k)).length}/5)` : '');
+  bar.hidden = !txt; if (txt) { const h = '⚔️ <b>Saber Quest</b><br>' + txt; if (bar.innerHTML !== h) bar.innerHTML = h; }
+}
+function saberLabels() {
+  const p = player, q = SQ(), F = SABER.floor;
+  const L = (t, x, y, h, c, d) => { const qq = Math.hypot(p.x - x, p.y - y) < d && proj(x, y, h); if (qq) label(t, qq.x, qq.y, 14, c, 900, 4); };
+  const room = saberRoomAt(p);
+  if (room) {
+    const t = saberSpots(room);
+    L('🧗 Press E to climb the rope', room.hole.x, room.hole.y, F + 70, '#ffffff', 40);
+    L('📜 Press E to read', t.tablet.x, t.tablet.y, F + 92, '#fff59d', 110);
+    if (room.kind === 'jungle' && !q.torch) L('🔥 Torch · Press E to take it', t.item.x, t.item.y, F + 90, '#ffab40', 140);
+    if (room.kind === 'desert' && !q.chalice) L('🏆 Chalice · Press E to take it', t.item.x, t.item.y, F + 80, '#ffd54f', 140);
+    return;
+  }
+  if (save.island === 4 && !q.moss) { const m = mossBox(); if (m) L(q.torch ? '🌿 Moss Wall · Press E to BURN it 🔥' : '🌿 Moss Wall', m.x, m.y + 8, 70, '#aed581', 130); }
+  if (save.island === 3 && iceCave && q.chalice && !q.filled) L('🏆 Press E to fill the chalice', iceCave.userData.drip.x, iceCave.userData.drip.y, 30, '#fff59d', 120);
+}
+function showVerse(n) {
+  shopMode = 'verse'; closeTalk(); $('inv').hidden = true; $('shop').hidden = false;
+  $('shopBody').innerHTML = `<h2>📜 The Cryptic Saying · Verse ${n}</h2><div class="mats" style="font-size:17px;font-style:italic;line-height:1.6">"${VERSES[n - 1]}"</div><div class="item"><div class="ic">📜</div><div class="info"><b>Remember these words...</b></div><button data-verse="ok">OK</button></div>`;
+}
+function saberE() {                // the E key for the Saber Quest
+  const p = player, q = SQ(), room = saberRoomAt(p);
+  if (room) {
+    const t = saberSpots(room);
+    if (Math.hypot(p.x - room.hole.x, p.y - room.hole.y) < 40) { p.x = room.back.x; p.y = room.back.y; p.h = room.back.h; p.vh = 0; toast('🧗 You climbed up the rope!', '#ffcc80', 1.6); return true; }
+    if (room.kind === 'jungle' && !q.torch && Math.hypot(p.x - t.item.x, p.y - t.item.y) < 70) { q.torch = 1; persist(); toast('🔥 You took the TORCH! Read the cryptic saying to find out where to bring it...', '#ffab40', 4); return true; }
+    if (room.kind === 'desert' && !q.chalice && Math.hypot(p.x - t.item.x, p.y - t.item.y) < 70) { q.chalice = 1; persist(); toast('🏆 You took the golden CHALICE! Read verse 2 of the cryptic saying...', '#ffd54f', 4); burst(t.item.x, t.item.y, ['#ffd54f', '#ffffff'], 18, 140, F_(40)); return true; }
+    if (Math.hypot(p.x - t.tablet.x, p.y - t.tablet.y) < 80) { showVerse(room.kind === 'jungle' ? 1 : 2); return true; }
+    return false;
+  }
+  if (save.island === 4 && !q.moss) {
+    const m = mossBox();
+    if (m && Math.abs(p.x - m.x) < m.hw && p.y - m.y > 0 && p.y - m.y < 60 && p.h < 60) {
+      if (!q.torch) { toast('🌿 This moss is too thick to get through... maybe FIRE could burn it?', '#aed581', 3); return true; }
+      q.moss = 1; persist(); for (let i = 0; i < 6; i++) burst(m.x - 80 + i * 32, m.y, ['#ff6d00', '#ffab40', '#ffd54f', '#424242'], 16, 160, 20 + (i % 3) * 25);
+      toast('🔥 WHOOSH! The torch burned the moss wall away!', '#ff9100', 3); return true;
+    }
+  }
+  if (save.island === 3 && iceCave && q.chalice && !q.filled && Math.hypot(p.x - iceCave.userData.drip.x, p.y - iceCave.userData.drip.y) < 90) {
+    q.filled = 1; persist(); burst(iceCave.userData.drip.x, iceCave.userData.drip.y, ['#fffde7', '#80deea', '#ffffff'], 26, 120, 20);
+    toast('🏆💧 You filled the chalice with MYSTIC DROPS OF HEAVEN! It glows...', '#fff59d', 4.5); return true;
+  }
+  return false;
+}
+const F_ = h => SABER.floor + h;
 // ================= 🛖 FROST VILLAGE (the designer): an igloo town on Frost Island. You can go into the BIG igloo, where the SICK MAN lives =================
 function iglooC(a) { return { x: CX + a.x * RX, y: CY + a.y * RY }; }
 function bigIglooC(a) { const c = iglooC(a); return { x: c.x, y: c.y - 150 }; }   // the big igloo is on the north side of the snowy square, its door faces the square
