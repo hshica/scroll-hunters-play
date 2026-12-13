@@ -176,7 +176,7 @@ const MAX_LEVEL = 4000;   // the designer: the max level is 4000!
 const xpToNext = L => Math.round(100 + L * 10 + L * L * 0.4);   // XP needed to go from level L to L+1 (the designer: WAY harder! about 2-4 enemies per level, more the higher you go)
 // the TALL Jungle Lodge's size (the designer: you can go into it). Floor 1 = the porch (h 43), floor 2 = h 108.
 const LODGE = { deckHW: 145, deckHD: 110, deck: 43, hw: 105, hd: 65, wallH: 130, door: 28, doorH: 70, up: 108 };
-let jungleLodge = null, bridgeSag = 26, iceCave = null;
+let shortLodge = null, jungleLodge = null, bridgeSag = 26, iceCave = null;
 let bigIgloo = null, mobCave = null;
 const SABER = { N: 5, ISL: 5, floor: -220, ceil: -40 };   // ⚔️ the SABER QUEST (the designer): 5 hidden buttons on each of the first 5 islands; the secret rooms are 220 under the ground
 let saberBtnMeshes = [], saberObjs = null, redHouse = null, saberRoomCache = { j: -1, rooms: [] };
@@ -215,6 +215,7 @@ const ENEMY = {
   champion:    { name: 'Champion',         hp: 280000,dmg: 520,xp: 220000,r: 48, speed: 64, boss: true, tall: true, reach: 30 },   // Colosseum Island's boss
   lavaBandit:  { name: 'Lava Bandit',      hp: 34000,dmg: 460,xp: 15000,r: 17, speed: 68, tall: true, reach: 20 },
   lavaSpy:     { name: 'Lava Spy',         hp: 42000,dmg: 500,xp: 18000,r: 17, speed: 76, tall: true, reach: 24 },
+  saberPro:    { name: '⚔️ SABER PRO · Lv 400', hp: 520000,dmg: 760,xp: 420000,r: 22, speed: 82, tall: true, mini: true, reach: 32 },   // the designer (Saber Quest): the boss in the short lodge's small room. Beat him to get THE SABER!
   mobLeader:   { name: 'Mob Leader',       hp: 380000,dmg: 640,xp: 300000,r: 30, speed: 66, boss: true, tall: true, reach: 30 },   // Mob Hideout's boss (the designer: lv 350). He took ALL of Rich Man's money!
   mobGoon:     { name: 'Mob Goon',         hp: 45000, dmg: 330,xp: 9000,  r: 17, speed: 84, tall: true, reach: 24 },   // the Mob Leader calls them for help
   magmaGeneral:{ name: 'Magma General',    hp: 320000,dmg: 580,xp: 260000,r: 50, speed: 62, boss: true, tall: true, reach: 30 },   // Lava Village's boss: he lives INSIDE the volcano
@@ -395,7 +396,7 @@ function featherMesh() {           // Flamingo's giant pink feather: a long stem
   return g;
 }
 const theName = n => /^The /.test(n) ? n : 'the ' + n;   // 'the Gorilla King', but 'The Chef' (not 'the The Chef')
-const ENEMY_COLOR = { mobLeader: 0x37474f, mobGoon: 0x455a64, teParata: 0x4fa3d1, isleOutlaw: 0x8d6e63, islandBoy: 0x26c6da, heatKissedWarrior: 0xff7043, isleChampion: 0xffc107, longma: 0xff3d00, abyssShark: 0x1a237e, gildedChark: 0xffc107, genesius: 0x8d6e8f, charybdis: 0x546e7a, butterScout: 0xffe082, butterPresident: 0xfbc02d, sprinkleSoldier: 0xf06292, brainFreezer: 0x4fc3f7, sweetsQueen: 0xf48fb1, gumdropGuard: 0x69f0ae, whiskWarrior: 0xfafafa, ovenKnight: 0x78909c, sugarChef: 0xffffff, fudgeFighter: 0x6d4c41, wrapperNinja: 0x7c4dff, cocoaBandit: 0x5d4037, bigMamaCandy: 0xff80ab, peppermintYeti: 0xe53935, gingerbreadGiant: 0xc68642, rebornSkeleton: 0xeeeeee, livingZombie: 0x7cb342, demonicSoul: 0xb71c1c, possessedMummy: 0xd7ccc8, skrillSkeleton: 0xe1bee7, soulReaper: 0x1de9b6, kuroBoard: 0xd7a86e, kuroNinja: 0x212121, kuroDummy: 0xd7b46a, shadowClone: 0x4a148c, dragonSpirit: 0xff6d00, kuroMaster: 0xfafafa, kuroBoss: 0x263238, rodanielBoss: 0x7c4dff, fishymanRaider: 0x26a69a, fishymanCaptain: 0xff7043, forestPirate: 0x33691e, captainElephant: 0x9e9e9e, junglePirate: 0xff6f00, musketeerPirate: 0x1565c0, beautifulPirate: 0xf48fb1, marineCommodore: 0xfafafa, marineRearAdmiral: 0x1a237e, pdsAdmiral: 0x1565c0, dragonCrewWarrior: 0xc62828, dragonCrewArcher: 0x455a64, trainingDummy: 0xd7b46a, femaleIslander: 0x00897b, giantIslander: 0xa1662f, islandEmpress: 0x00a86b, pirateBillionaire: 0x6a1b9a, pistolBillionaire: 0xfafafa, stone: 0xb71c1c, ripCinqrat: 0x1a1a1a, oceanSoldier: 0x1565c0, waterFighter: 0x4fc3f7, tideKeeper: 0x00897b, seaBeast: 0x00695c, arcticWarrior: 0xe1f5fe, snowLurker: 0xfafafa, iceAdmiral: 0x0d47a1, shipStowaway: 0x8d6e63, shipwright: 0x6d4c41, shipSteward: 0xb9f6ca, shipGeneral: 0x1a237e, capCursebeard: 0x00e676, cursedCaptain: 0x8b1a1a, darkbeard: 0x4a148c, lavaNinja: 0x212121, magmaBandit: 0x8d6e63, magmaSage: 0xff6d00, order: 0xffd54f, labAssistant: 0xf5f5f5, spikedWarrior: 0x37474f, smokeAdmiral: 0x9e9e9e, frostTrooper: 0x4fc3f7, winterWarrior: 0x6d4c41, frostMonarch: 0x80d8ff, vampire: 0x4a0000, zombie: 0x558b2f, mrUndead: 0x00e676, oceanLieutenant: 0x0d47a1, oceanCaptain: 0x1a237e, fajita: 0x76ff03, thief: 0x4a148c, mercenary: 0x795548, gemLord: 0xaa00ff, flamingoPirate: 0xff4081, labStaff: 0xfafafa, jimothy: 0x76ff03, aeon: 0x4527a0, vesselPirate: 0x00897b, vesselLieutenant: 0x1a237e, vesselCreator: 0x00695c, scronda: 0x5c6bc0, wsker: 0x283593, royalSquad: 0x7b1fa2, royalGeneral: 0xffc107, enru: 0xfafafa, godGuard: 0xfff8e1, crab: 0xe5533d, crabKing: 0xc62828, monkey: 0x8d5a3b, gorilla: 0x555555, gorillaKing: 0x263238, robot: 0x90a4ae, cyborg: 0x546e7a, chef: 0xfafafa, frostBandit: 0x1565c0, snowman: 0xffffff, yeti: 0xeceff1, sandBandit: 0xd7b98e, sandGeneral: 0xb8860b, crocodile: 0x558b2f, sentation: 0x4a148c, armySoldier: 0x558b2f, headOfDeport: 0x33691e, skyBandit: 0x4fc3f7, skyRuler: 0xfafafa, skyMonarch: 0xffd54f, criminal: 0xff6d00, dangerCriminal: 0x212121, keeper: 0x283593, chiefKeeper: 0x1a237e, flamingo: 0xff4081, romanWarrior: 0xc62828, gladiator: 0x8d6e63, champion: 0xffc107, lavaBandit: 0xbf360c, lavaSpy: 0x212121, magmaGeneral: 0xff6d00, fishyWarrior: 0x26a69a, fishyGeneral: 0x00838f, fishymanWarlord: 0x1a237e };
+const ENEMY_COLOR = { saberPro: 0xd50000, mobLeader: 0x37474f, mobGoon: 0x455a64, teParata: 0x4fa3d1, isleOutlaw: 0x8d6e63, islandBoy: 0x26c6da, heatKissedWarrior: 0xff7043, isleChampion: 0xffc107, longma: 0xff3d00, abyssShark: 0x1a237e, gildedChark: 0xffc107, genesius: 0x8d6e8f, charybdis: 0x546e7a, butterScout: 0xffe082, butterPresident: 0xfbc02d, sprinkleSoldier: 0xf06292, brainFreezer: 0x4fc3f7, sweetsQueen: 0xf48fb1, gumdropGuard: 0x69f0ae, whiskWarrior: 0xfafafa, ovenKnight: 0x78909c, sugarChef: 0xffffff, fudgeFighter: 0x6d4c41, wrapperNinja: 0x7c4dff, cocoaBandit: 0x5d4037, bigMamaCandy: 0xff80ab, peppermintYeti: 0xe53935, gingerbreadGiant: 0xc68642, rebornSkeleton: 0xeeeeee, livingZombie: 0x7cb342, demonicSoul: 0xb71c1c, possessedMummy: 0xd7ccc8, skrillSkeleton: 0xe1bee7, soulReaper: 0x1de9b6, kuroBoard: 0xd7a86e, kuroNinja: 0x212121, kuroDummy: 0xd7b46a, shadowClone: 0x4a148c, dragonSpirit: 0xff6d00, kuroMaster: 0xfafafa, kuroBoss: 0x263238, rodanielBoss: 0x7c4dff, fishymanRaider: 0x26a69a, fishymanCaptain: 0xff7043, forestPirate: 0x33691e, captainElephant: 0x9e9e9e, junglePirate: 0xff6f00, musketeerPirate: 0x1565c0, beautifulPirate: 0xf48fb1, marineCommodore: 0xfafafa, marineRearAdmiral: 0x1a237e, pdsAdmiral: 0x1565c0, dragonCrewWarrior: 0xc62828, dragonCrewArcher: 0x455a64, trainingDummy: 0xd7b46a, femaleIslander: 0x00897b, giantIslander: 0xa1662f, islandEmpress: 0x00a86b, pirateBillionaire: 0x6a1b9a, pistolBillionaire: 0xfafafa, stone: 0xb71c1c, ripCinqrat: 0x1a1a1a, oceanSoldier: 0x1565c0, waterFighter: 0x4fc3f7, tideKeeper: 0x00897b, seaBeast: 0x00695c, arcticWarrior: 0xe1f5fe, snowLurker: 0xfafafa, iceAdmiral: 0x0d47a1, shipStowaway: 0x8d6e63, shipwright: 0x6d4c41, shipSteward: 0xb9f6ca, shipGeneral: 0x1a237e, capCursebeard: 0x00e676, cursedCaptain: 0x8b1a1a, darkbeard: 0x4a148c, lavaNinja: 0x212121, magmaBandit: 0x8d6e63, magmaSage: 0xff6d00, order: 0xffd54f, labAssistant: 0xf5f5f5, spikedWarrior: 0x37474f, smokeAdmiral: 0x9e9e9e, frostTrooper: 0x4fc3f7, winterWarrior: 0x6d4c41, frostMonarch: 0x80d8ff, vampire: 0x4a0000, zombie: 0x558b2f, mrUndead: 0x00e676, oceanLieutenant: 0x0d47a1, oceanCaptain: 0x1a237e, fajita: 0x76ff03, thief: 0x4a148c, mercenary: 0x795548, gemLord: 0xaa00ff, flamingoPirate: 0xff4081, labStaff: 0xfafafa, jimothy: 0x76ff03, aeon: 0x4527a0, vesselPirate: 0x00897b, vesselLieutenant: 0x1a237e, vesselCreator: 0x00695c, scronda: 0x5c6bc0, wsker: 0x283593, royalSquad: 0x7b1fa2, royalGeneral: 0xffc107, enru: 0xfafafa, godGuard: 0xfff8e1, crab: 0xe5533d, crabKing: 0xc62828, monkey: 0x8d5a3b, gorilla: 0x555555, gorillaKing: 0x263238, robot: 0x90a4ae, cyborg: 0x546e7a, chef: 0xfafafa, frostBandit: 0x1565c0, snowman: 0xffffff, yeti: 0xeceff1, sandBandit: 0xd7b98e, sandGeneral: 0xb8860b, crocodile: 0x558b2f, sentation: 0x4a148c, armySoldier: 0x558b2f, headOfDeport: 0x33691e, skyBandit: 0x4fc3f7, skyRuler: 0xfafafa, skyMonarch: 0xffd54f, criminal: 0xff6d00, dangerCriminal: 0x212121, keeper: 0x283593, chiefKeeper: 0x1a237e, flamingo: 0xff4081, romanWarrior: 0xc62828, gladiator: 0x8d6e63, champion: 0xffc107, lavaBandit: 0xbf360c, lavaSpy: 0x212121, magmaGeneral: 0xff6d00, fishyWarrior: 0x26a69a, fishyGeneral: 0x00838f, fishymanWarlord: 0x1a237e };
 
 const ISLANDS = [
   {
@@ -1388,6 +1389,7 @@ function addSolid(island, h, lx, ly, hw, hd, top) {
 function platH(x, y, fromH = Infinity) {   // fromH = how high YOU are: a cloud (or ladder) high above your head is not your floor, so you can walk under it
   const I = isl();
   if (I.lodges) {                  // 🌉 the rope bridge between the Jungle lodges is SOLID (the designer): walk across it! It droops in the middle and sways
+    if (inShortLodge(x, y)) return LODGE.deck;   // the floor of the short lodge's small room
     const x0 = CX + I.lodges[0].dx + 132, x1 = CX + I.lodges[1].dx - 132, by = CY + I.lodges[0].dy;
     if (x > x0 - 4 && x < x1 + 4 && Math.abs(y - by) < 23) {
       const t = Math.min(1, Math.max(0, (x - x0) / (x1 - x0))), top = 41.5 - Math.sin(t * Math.PI) * bridgeSag;
@@ -1476,7 +1478,7 @@ function spawnPoint(type) {        // minions appear inside their own area, if t
   for (let i = 0; i < 200; i++) {
     const ang = Math.random() * Math.PI * 2, d = Math.sqrt(Math.random()) * a.r * 0.85;
     const x = c.x + Math.cos(ang) * d, y = c.y + Math.sin(ang) * d;
-    if (insideIsland(x, y, 0.85) && solidAt(x, y, 24) === 0) return { x, y };
+    if (insideIsland(x, y, 0.85) && solidAt(x, y, 24) === 0 && !inShortLodge(x, y)) return { x, y };
   }
   return c;
 }
@@ -2025,7 +2027,8 @@ function onKill(e) {
   save.kills++;
   if (e.def.sea) seaKill(e);   // the Ocean Heart halves
   if (e.type === 'rodanielBoss') rodaBeaten(e);
-  if (e.type === 'mobLeader') mobBeaten(e);   // 💰 Rich Man's money!   // the Triple Dark Blade quest: he turns back to normal
+  if (e.type === 'mobLeader') mobBeaten(e);   // 💰 Rich Man's money!
+  if (e.type === 'saberPro') saberProBeaten(e);   // ⚔️ THE SABER!   // the Triple Dark Blade quest: he turns back to normal
   if (ITEMS[save.equipped] && ITEMS[save.equipped].type === 'style') { save.sk = save.sk || {}; save.sk[save.equipped] = (save.sk[save.equipped] || 0) + 1; }   // kills with each fighting style (for Static Horn and Godhuman)
   if (save.equipped === 'voidStep') save.voidKills = (save.voidKills || 0) + 1;
   if (save.equipped === 'oceanKungFu') save.okfKills = (save.okfKills || 0) + 1;
@@ -2495,6 +2498,7 @@ function update(dt) {
       if (e.type === 'skrillSkeleton' || e.type === 'soulReaper') citadelFoeTick(e, dt);
       if (e.type === 'longma') longmaTick(e, dt);
       if (e.type === 'mobLeader') mobLeaderTick(e, dt);
+      if (e.type === 'saberPro') saberProFight(e, dt);
       if (e.type === 'teParata') teParataTick(e, dt);   // TENTACLE SLAM, ICE BREATH, GIANT WAVE   // FIRE METEORS + DRAGON CHARGE
       if (TREAT_BOSSES.includes(e.type)) treatFoeTick(e, dt);
       if (e.def.sea) seaFoeTick(e, dt);   // DEEP DIVE, WHIRLPOOL PULL, WATER BLAST   // SCOOP STORM, CANDY RAIN, COOKIE CRUMBLE   // BONE RAIN, SOUL STORM   // DARK DRAGON FISTS   // STOMP! and the AWAKENED MAMMOTH
@@ -2669,7 +2673,7 @@ function farIsland3D(j) {
 function buildIsland3D() {
   if (islandGroup) disposeGroup(islandGroup);
   flickers.length = 0;
-  bridgePlanks = []; whirls = []; jungleLodge = null; iceCave = null; bigIgloo = null; mobCave = null; redHouse = null; saberObjs = null; saberBtnMeshes = []; saberRoomCache.j = -1;
+  bridgePlanks = []; whirls = []; shortLodge = null; jungleLodge = null; iceCave = null; bigIgloo = null; mobCave = null; redHouse = null; saberObjs = null; saberBtnMeshes = []; saberRoomCache.j = -1;
   const g = islandGroup = new THREE.Group(); scene.add(g);
   const il = isl(), th = il.theme, jungle = save.island === 1;
   const sky = il.trial ? (trial && trial.kind === 'kuro' ? 0xffe0b2 : 0x2a0a4a) : il.wreck ? 0x08231f : il.uw ? 0x0d5c8f : il.death ? 0x5e5873 : il.cursed ? 0x6f8a7e : il.frozen ? 0xbfdcf0 : il.forgot ? 0x9ec9d6 : il.raidIsl ? 0x6a5a86 : il.treat ? 0xffc8e6 : il.creepy ? 0x4a3b5c : il.turtle ? 0x80deea : il.holyTree ? 0xb3e5fc : il.hydra ? 0x81d4fa : il.billion ? 0x90caf9 : il.volc || il.hot ? 0xd9a08a : il.upper ? 0x7986cb : il.mid ? 0xa8dcff : il.sky ? 0xc6ecff : 0x8fd3ff; scene.background.set(sky); scene.fog.color.set(sky);   // Death Island has a dark, gloomy sky
@@ -2799,7 +2803,7 @@ function buildIsland3D() {
   // two lodges + wooden rope bridge
   if (il.lodges) {
     const a = { x: CX + il.lodges[0].dx, y: CY + il.lodges[0].dy }, b = { x: CX + il.lodges[1].dx, y: CY + il.lodges[1].dy };
-    jungleLodge = lodgeTall3D(a.x, a.y); g.add(jungleLodge, lodge3D(b.x, b.y, -1));   // the west lodge is the TALL one you can go into
+    jungleLodge = lodgeTall3D(a.x, a.y); shortLodge = shortLodge3D(b.x, b.y); g.add(jungleLodge, shortLodge);   // the west lodge is the TALL one you can go into
     const x0 = a.x + 132, x1 = b.x - 132, z = a.y, deck = 40, n = Math.round((x1 - x0) / 14);
     const plankM = [flatMat(0x8d6e63), flatMat(0xa1887f)];
     for (let i = 0; i < n; i++) {
@@ -3364,7 +3368,8 @@ function lodgePos(isl) { return { x: CX + isl.lodges[0].dx, y: CY + isl.lodges[0
 function lodgeSolids(isl) {
   const L = LODGE, a = lodgePos(isl), b = { x: CX + isl.lodges[1].dx, y: CY + isl.lodges[1].dy, rot: 0 }, T = L.deck + L.wallH;
   const S = (h, lx, ly, hw, hd, top, base) => { addSolid(isl, h, lx, ly, hw, hd, top); if (base) isl.solids[isl.solids.length - 1].base = base; };
-  S(b, 0, 0, 132, 90, 43); S(b, 0, 0, 105, 65, 160);                       // the other lodge: closed and solid
+  S(b, -118.5, 0, 13.5, 90, 43); S(b, 118.5, 0, 13.5, 90, 43); S(b, 0, -77.5, 105, 12.5, 43); S(b, 0, 77.5, 105, 12.5, 43);   // the short lodge: its porch all around...
+  S(b, 0, -65, 108, 3, 160); S(b, 0, 65, 108, 3, 160); S(b, 105, 0, 3, 65, 160); S(b, -105, -42.5, 3, 22.5, 160); S(b, -105, 42.5, 3, 22.5, 160);   // ...and its walls, with a doorway on the bridge side (Saber Quest: the small room inside)
   S(a, 0, 0, L.deckHW, L.deckHD, L.deck);                                  // the porch / floor 1
   for (let k = 0; k < 4; k++) S(a, -60, L.deckHD + 7 + 14 * k, 24, 7, Math.round(L.deck * (4 - k) / 4));   // stairs up to the porch (south side)
   S(a, 0, -L.hd, L.hw + 3, 3, T); S(a, 0, L.hd, L.hw + 3, 3, T); S(a, -L.hw, 0, 3, L.hd, T);   // 3 walls
@@ -3485,7 +3490,7 @@ function buildNpc() {
   addTo(head, new THREE.BoxGeometry(6, 1.5, 6), white, 0, 9.5, 8);                              // anchor badge
   return g;
 }
-const HELD_IDS = ['katana', 'cutlass', 'dragonhearth', 'kitsuneLantern', 'skullGuitar', 'hallowScythe', 'dualKatana', 'mace', 'bombomclad', 'firePipe', 'tripleDarkBlade', 'elephantAxe', 'raiderHarpoon', 'roseRapier', 'commodoreCutlass', 'pdsAnchor', 'crewGlaive', 'empressFan', 'refinedSlingshot', 'refinedMusket', 'dualFlintlock', 'cannonGun', 'venomBow', 'dragonTalon', 'controlRod', 'abyssTrident', 'warlordTrident', 'crabKatana', 'gorillaHammer', 'waxSword', 'cyborgSpear', 'chefCutlass', 'slingshot', 'musket', 'dragonBreath', 'iceDagger', 'frostbiteBlade', 'scimitar', 'crocChomper', 'sandBlaster', 'tidebreaker', 'lightSpear', 'iceTrident', 'bayonet', 'commandSaber', 'cloudCutter', 'rulerStaff', 'monarchScepter', 'tripleKatana', 'bigento', 'ballAndChain', 'keeperBaton', 'chiefMace', 'flamingoBlade', 'gladius', 'gladiatorAxe', 'championSpear', 'magmaDagger', 'spyKnife', 'magmaSword', 'deathCane', 'darkDaggers', 'rubberFist', 'magmaSaber', 'maestroBaton', 'thunderboltBlade', 'blizzardScythe', 'silkWhip', 'heavenSpear', 'stormBlade', 'royalGreatsword', 'thunderHammer', 'pirateHook', 'lieutenantSaber', 'wellspringBlade', 'thiefDagger', 'mercAxe', 'crystalBlade', 'laserSword', 'oceanCutlass', 'captainAnchor', 'sizzleSkillet', 'sheshi', 'oneshi', 'shinzu', 'tyrantKatana', 'vampireBlade', 'zombieCleaver', 'ghostCutlass', 'yamanbagiri', 'silentSea', 'midnightBlade', 'earthHammer', 'koko', 'cdk', 'darkDagger', 'frostSpear', 'winterAxe', 'glacierBlade', 'phoenixFeather', 'gravityMace', 'fangAxe', 'doughMallet', 'spiritScythe', 'plasmaBlade', 'shockRod', 'spikedClub', 'smokeJitte', 'lavaKatana', 'magmaPistol', 'sageStaff', 'shadowBlade', 'creationLance', 'voidKatana', 'venomFang', 'mammothTusk', 'rustyCutlass', 'shipwrightHammer', 'carvingKnife', 'generalSaber', 'cursedAnchor', 'weirdoRevolver', 'darkBlade', 'tigerClaws', 'frostbiteClub', 'polarityBlade', 'smogScythe', 'foxfireFan', 'arcticSword', 'lurkerClaws', 'admiralIceBlade', 'tideSpear', 'aquaSaber', 'tideTrident', 'memeHammer', 'billionCutlass', 'goldenRevolver', 'stonesSaber'];   // every weapon that has a 3D model in your hand
+const HELD_IDS = ['redSaber', 'katana', 'cutlass', 'dragonhearth', 'kitsuneLantern', 'skullGuitar', 'hallowScythe', 'dualKatana', 'mace', 'bombomclad', 'firePipe', 'tripleDarkBlade', 'elephantAxe', 'raiderHarpoon', 'roseRapier', 'commodoreCutlass', 'pdsAnchor', 'crewGlaive', 'empressFan', 'refinedSlingshot', 'refinedMusket', 'dualFlintlock', 'cannonGun', 'venomBow', 'dragonTalon', 'controlRod', 'abyssTrident', 'warlordTrident', 'crabKatana', 'gorillaHammer', 'waxSword', 'cyborgSpear', 'chefCutlass', 'slingshot', 'musket', 'dragonBreath', 'iceDagger', 'frostbiteBlade', 'scimitar', 'crocChomper', 'sandBlaster', 'tidebreaker', 'lightSpear', 'iceTrident', 'bayonet', 'commandSaber', 'cloudCutter', 'rulerStaff', 'monarchScepter', 'tripleKatana', 'bigento', 'ballAndChain', 'keeperBaton', 'chiefMace', 'flamingoBlade', 'gladius', 'gladiatorAxe', 'championSpear', 'magmaDagger', 'spyKnife', 'magmaSword', 'deathCane', 'darkDaggers', 'rubberFist', 'magmaSaber', 'maestroBaton', 'thunderboltBlade', 'blizzardScythe', 'silkWhip', 'heavenSpear', 'stormBlade', 'royalGreatsword', 'thunderHammer', 'pirateHook', 'lieutenantSaber', 'wellspringBlade', 'thiefDagger', 'mercAxe', 'crystalBlade', 'laserSword', 'oceanCutlass', 'captainAnchor', 'sizzleSkillet', 'sheshi', 'oneshi', 'shinzu', 'tyrantKatana', 'vampireBlade', 'zombieCleaver', 'ghostCutlass', 'yamanbagiri', 'silentSea', 'midnightBlade', 'earthHammer', 'koko', 'cdk', 'darkDagger', 'frostSpear', 'winterAxe', 'glacierBlade', 'phoenixFeather', 'gravityMace', 'fangAxe', 'doughMallet', 'spiritScythe', 'plasmaBlade', 'shockRod', 'spikedClub', 'smokeJitte', 'lavaKatana', 'magmaPistol', 'sageStaff', 'shadowBlade', 'creationLance', 'voidKatana', 'venomFang', 'mammothTusk', 'rustyCutlass', 'shipwrightHammer', 'carvingKnife', 'generalSaber', 'cursedAnchor', 'weirdoRevolver', 'darkBlade', 'tigerClaws', 'frostbiteClub', 'polarityBlade', 'smogScythe', 'foxfireFan', 'arcticSword', 'lurkerClaws', 'admiralIceBlade', 'tideSpear', 'aquaSaber', 'tideTrident', 'memeHammer', 'billionCutlass', 'goldenRevolver', 'stonesSaber'];   // every weapon that has a 3D model in your hand
 function buildPlayer() {
   const g = new THREE.Group(), skin = flatMat(0xf1c27d), shirt = flatMat(0x2979ff), dark = flatMat(0x37474f), hair = flatMat(0x6d4c41);
   g.userData.legL = addTo(g, new THREE.CapsuleGeometry(3, 6, 2, 6), dark, -4, 6, 0);
@@ -3528,6 +3533,12 @@ function buildPlayer() {
     addTo(k, new THREE.BoxGeometry(1, 2.6, 36), new THREE.MeshStandardMaterial({ color: 0xeceff1, metalness: 0.85, roughness: 0.2 }), 0, 0.4, 25);
     return k;
   };
+  { const sb = new THREE.Group(); sb.position.set(0, -15, 0); g.userData.armR.add(sb); g.userData.redSaber = sb;   // ⚔️ THE SABER (the designer: red, high-tech look but NO tech)
+    const red = new THREE.MeshStandardMaterial({ color: 0xd50000, metalness: 0.55, roughness: 0.18 }), silver = new THREE.MeshStandardMaterial({ color: 0xe0e0e0, metalness: 0.9, roughness: 0.15 });
+    addTo(sb, new THREE.CylinderGeometry(1.3, 1.5, 10, 8).rotateX(Math.PI / 2), silver, 0, 0, 1); for (const z of [-2, 1, 4]) addTo(sb, new THREE.TorusGeometry(1.5, 0.4, 4, 10), red, 0, 0, z);   // a silver handle with red rings
+    addTo(sb, new THREE.BoxGeometry(7, 1.6, 2.2), silver, 0, 0, 6.6); for (const sx of [-1, 1]) addTo(sb, new THREE.BoxGeometry(2.4, 1.6, 4), red, sx * 3.6, 0, 8).rotation.y = -sx * 0.5;   // an angled guard
+    addTo(sb, new THREE.BoxGeometry(1.1, 3.2, 34), red, 0, 0, 25); addTo(sb, new THREE.BoxGeometry(1.3, 0.5, 33), silver, 0, 1.6, 25);   // the long red blade with a silver edge line
+    const tip = addTo(sb, new THREE.ConeGeometry(1.6, 7, 4).rotateX(Math.PI / 2), red, 0, 0, 45); tip.scale.set(0.7, 1, 1); }
   const kt = katanaMesh(0xffc107, 0x212121); g.userData.armR.add(kt); g.userData.katana = kt;   // the Katana (Seashell Town): black handle, gold guard
   { const c = new THREE.Group(); c.position.set(0, -15, 0); g.userData.armR.add(c); g.userData.cutlass = c;   // the Cutlass: a curved pirate sword with a shiny hand guard
     const steel = new THREE.MeshStandardMaterial({ color: 0xeceff1, metalness: 0.85, roughness: 0.2 }), brass = flatMat(0xd4a017, { metalness: 0.6 });
@@ -4861,6 +4872,8 @@ function buildEnemy(type) {
     seaMesh(type, r, g, parts);
   } else if (TREAT_TYPES.includes(type)) {
     treatMesh(type, r, g, parts);
+  } else if (type === 'saberPro') {
+    saberProMesh(r, g, parts);
   } else if (type === 'mobLeader' || type === 'mobGoon') {
     mobMesh(type, r, g, parts);
   } else if (TIKI_TYPES.includes(type)) {
@@ -6067,6 +6080,7 @@ const ITEMS = {
   firePipe:    { name: 'Fire Pipe',        icon: '🔥', type: 'weapon', dmg: 7.5, reach: 26, cd: 0.34, fire: true, desc: 'A metal pipe with FIRE blasting out of the end! Every hit sets enemies on fire. Sold by the Sword Dealer of the East on Frost Island.' },
   katana:      { name: 'Katana',          icon: '🗡️', type: 'weapon', dmg: 1.3, reach: 18, cd: 0.32, desc: 'A sharp, fast katana with a black handle and a gold guard. Sold by the Sword Dealer in Seashell Town on Starter Island.' },
   cutlass:     { name: 'Cutlass',         icon: '🏴‍☠️', type: 'weapon', dmg: 1.5, reach: 16, cd: 0.4, desc: 'A curved pirate sword with a shiny hand guard. A bit slower than the Katana, but it hits harder! Sold by the Sword Dealer in Seashell Town on Starter Island.' },
+  redSaber:    { name: 'The Saber',        icon: '⚔️', type: 'weapon', dmg: 9.6, reach: 34, cd: 0.26, desc: 'A sleek RED saber with smooth silver lines. It looks high-tech... but there is no tech in it at all! Super fast and super sharp. You won it by beating SABER PRO at the end of the Saber Quest.' },
   crabKatana:  { name: 'Crab Katana',     icon: '🗡️', type: 'weapon', dmg: 1.6, reach: 16, cd: 0.38, desc: 'A sharp red katana with a crab-claw guard. Dropped by the Crab Bandit King (50% chance).' },
   gorillaHammer:{ name: 'Gorilla Hammer', icon: '🔨', type: 'weapon', dmg: 2.5, reach: 12, cd: 0.75, slam: true, desc: 'A huge stone hammer. Slow, but it hits really hard and makes a shockwave! Dropped by the Gorilla King (50% chance).' },
   waxSword:    { name: 'Wax Sword',       icon: '🕯️', type: 'weapon', dmg: 1.8, reach: 18, cd: 0.4, desc: 'A white sword made of candle wax, with a little flame on the tip! Comes with the Wax Scroll power.' },
@@ -15822,6 +15836,7 @@ function saberFloor(x, y, r, fromH) {
       if (dx < s.hw + 80 && dy < s.hd + 80) return 0;        // its walls
     } else if (s.open() && Math.hypot(x - s.hole.x, y - s.hole.y) < s.hole.r) return SABER.floor;   // the hole: you FALL down!
   }
+  if (j === 1 && !SQ().slot && fromH > -20) { const b = shortLodgeC(); if (b && Math.abs(x - (b.x - 105)) < 3 + r && Math.abs(y - b.y) < 20 + r) return 160; }   // the short lodge's door is shut (until you put the Saber Relic in)
   if (j === 4 && !SQ().moss && fromH > -20) { const m = mossBox(); if (m && Math.abs(x - m.x) < m.hw + r && Math.abs(y - m.y) < m.hd + r) return 120; }   // the moss wall (until you burn it)
   return null;
 }
@@ -15950,6 +15965,7 @@ function saberTick(dt) {
     const u = redHouse.userData, inside = Math.abs(p.x - u.c.x) < 100 && Math.abs(p.y - u.c.y) < 80 && p.h > -20 && p.h < 90;
     u.roof.visible = !inside; u.wallM.opacity = inside ? 0.25 : 1; u.wallM.depthWrite = !inside; u.moss.visible = !q.moss;
   }
+  saberProTick(q);                 // the short lodge's door, the small room and SABER PRO
   const room = saberRoomAt(p);     // falling in / landing in a secret room
   if (room && p.h > SABER.ceil - 60 && Math.hypot(p.x - room.hole.x, p.y - room.hole.y) > room.hole.r) { p.h = SABER.ceil - 60; p.vh = Math.min(p.vh || 0, 0); }   // bonk! the ceiling
   if (room && !p.inSaberRoom) toast(room.kind === 'jungle' ? '🕳️ You fell into a SECRET ROOM under the Jungle Lodge!' : '🕳️ You dropped into the BASEMENT!', '#ffcc80', 2.4);
@@ -15967,7 +15983,11 @@ function saberTick(dt) {
     const glow = addTo(c, new THREE.SphereGeometry(7, 10, 8), new THREE.MeshBasicMaterial({ color: 0x80deea, transparent: true, opacity: 0.25, depthWrite: false }), 0, 8, 0);
     c.userData = { water, glow };
   }
-  u.saberCup.visible = !!(q.chalice && !q.cured); u.saberCup.userData.water.visible = u.saberCup.userData.glow.visible = !!q.filled;
+  u.saberCup.visible = !!(q.chalice && !q.cured);
+  if (!u.saberRelic) { const t = new THREE.Group(); t.position.set(0, -14, 3); u.armL.add(t); u.saberRelic = t;   // 🗡️ hold the Saber Relic
+    addTo(t, new THREE.OctahedronGeometry(4.2, 0), new THREE.MeshStandardMaterial({ color: 0xd50000, metalness: 0.5, roughness: 0.2 }), 0, 6, 0).scale.set(0.7, 1.6, 0.7);
+    addTo(t, new THREE.TorusGeometry(3.4, 0.7, 5, 12).rotateX(Math.PI / 2), flatMat(0xcfd8dc, { metalness: 0.8, roughness: 0.2 }), 0, 4, 0); }
+  u.saberRelic.visible = !!(q.relic && !q.slot); u.saberCup.userData.water.visible = u.saberCup.userData.glow.visible = !!q.filled;
   if (q.filled) u.saberCup.userData.glow.scale.setScalar(1 + Math.sin(clock * 4) * 0.12);   // it glows and pulses
 }
 function saberLabels() {
@@ -15982,6 +16002,7 @@ function saberLabels() {
     if (room.kind === 'desert' && !q.chalice) L('🏆 Chalice · Press E to take it', t.item.x, t.item.y, F + 80, '#ffd54f', 140);
     return;
   }
+  if (save.island === 1 && !q.slot) { const sl = relicSlotPos(); if (sl) L(q.relic ? '🗡️ Press E to put in the Saber Relic' : '🕳️ A strange little hole...', sl.x, sl.y, 80, '#ff8a80', 110); }
   if (save.island === 4 && !q.moss) { const m = mossBox(); if (m) L(q.torch ? '🌿 Moss Wall · Press E to BURN it 🔥' : '🌿 Moss Wall', m.x, m.y + 8, 70, '#aed581', 130); }
   if (save.island === 3 && iceCave && q.chalice && !q.filled) L('🏆 Press E to fill the chalice', iceCave.userData.drip.x, iceCave.userData.drip.y, 30, '#fff59d', 120);
 }
@@ -15999,6 +16020,8 @@ function saberE() {                // the E key for the Saber Quest
     if (Math.hypot(p.x - t.tablet.x, p.y - t.tablet.y) < 80) { showVerse(room.kind === 'jungle' ? 1 : 2); return true; }
     return false;
   }
+  if (save.island === 1 && q.relic && !q.slot) { const sl = relicSlotPos(); if (sl && Math.hypot(p.x - sl.x, p.y - sl.y) < 60 && p.h > 30) {   // 🗡️ put the Saber Relic in the hole
+      q.slot = 1; persist(); burst(sl.x, sl.y, ['#ff1744', '#ffffff', '#b0bec5'], 30, 160, 62); shake = 8; toast('🗡️ *CLICK*... *RUMBLE*... The short lodge\'s door OPENS! 🚪', '#ff5252', 4); return true; } }
   if (save.island === 4 && !q.moss) {
     const m = mossBox();
     if (m && Math.abs(p.x - m.x) < m.hw && p.y - m.y > 0 && p.y - m.y < 60 && p.h < 60) {
@@ -16045,7 +16068,8 @@ function openRich() {
 function renderRich() {
   const q = SQ(), row = (ic, t, sub, btn) => `<div class="item"><div class="ic">${ic}</div><div class="info"><b>${t}</b> <span style="color:#ffd54f;font-size:12px">${sub}</span></div>${btn}</div>`;
   let talk, rows = '';
-  if (q.richDone) talk = `"I'm RICH again! 🤑💰 THANK YOU, hero! You saved my dad AND my money! I'll never forget this..."<br><i>...to be continued!</i>`;
+  if (q.richDone && !q.relic) { q.relic = 1; persist(); }   // (if you gave the money back before the relic was in the game)
+  if (q.richDone) talk = `"*sniff*... 😭 I'm RICH again! 🤑💰 THANK YOU, hero! You saved my dad AND my money!<br>Here... I want you to have this. It's the <b>SABER RELIC</b> 🗡️, our family treasure. They say it opens a secret room in <b>Jungle Village</b>... on the SHORT lodge."`;
   else if (q.money) { talk = `"Is that... MY MONEY?! 😲 You beat the Mob Leader?!"`; rows = row('💰', "Give back Rich Man's money", '· Saber Quest', '<button data-rich="give">Give 💰</button>'); }
   else if (q.richQuest) talk = `"The <b>Mob Leader</b> hides in a cave on <b>MOB HIDEOUT</b> island, next to Big Town. Be careful, he's <b>level 350</b>! Please get my money back! 💰"`;
   else if (q.cured) { talk = `"You... you CURED my dad?! 😭 THANK YOU! I'm <b>Rich Man</b>, his son.<br>But I have a BIG problem... The <b>MOB LEADER</b> took ALL my money! 💸 He hides in a cave on <b>MOB HIDEOUT</b> island. I need help!"`;
@@ -16056,7 +16080,7 @@ function renderRich() {
 function richAct(a) {
   const q = SQ();
   if (a === 'take' && q.cured && !q.richQuest && save.level >= 325) { q.richQuest = 1; persist(); toast('🕴️ Quest: beat the MOB LEADER on Mob Hideout and get Rich Man\'s money back!', '#ffd54f', 4.5); renderRich(); return; }
-  if (a === 'give' && q.money && !q.richDone) { q.richDone = 1; persist(); const rp = richPos(); burst(rp.x, rp.y, ['#ffd54f', '#69f0ae', '#ffffff'], 40, 180, 40); toast('💰 You gave Rich Man his money back! He is RICH again! 🤑', '#ffd54f', 4); renderRich(); return; }
+  if (a === 'give' && q.money && !q.richDone) { q.richDone = 1; q.relic = 1; persist(); setTimeout(() => toast('🗡️ Rich Man gave you the SABER RELIC! Bring it to the short lodge in Jungle Village!', '#ff5252', 4.5), 1500); const rp = richPos(); burst(rp.x, rp.y, ['#ffd54f', '#69f0ae', '#ffffff'], 40, 180, 40); toast('💰 You gave Rich Man his money back! He is RICH again! 🤑', '#ffd54f', 4); renderRich(); return; }
   $('shop').hidden = true;
 }
 function mobCaveSolids(isl, a) {    // the cave's walls (a ring of rock), open to the south where the dock is
@@ -16137,6 +16161,87 @@ function mobBeaten(e) {
   for (const b of enemies) if (b.type === 'mobGoon' && !b.dead) { b.dead = true; removeEnemyMesh(b); }   // the goons run away!
   enemies = enemies.filter(b => b.type !== 'mobGoon');
   const q = SQ(); if (q.richQuest && !q.money) { q.money = 1; persist(); setTimeout(() => toast("💰 You got RICH MAN's money back! Bring it to him in Big Town!", '#ffd54f', 5), 1200); }
+}
+// ================= ⚔️ SABER QUEST, THE END (the designer): the Saber Relic opens the SHORT lodge in Jungle Village; inside waits SABER PRO (lv 400). Beat him: THE SABER! =================
+function shortLodgeC() { const I = isl(); if (!I.lodges) return null; return { x: CX + I.lodges[1].dx, y: CY + I.lodges[1].dy }; }
+function inShortLodge(x, y) { const b = save.island === 1 && shortLodgeC(); return !!b && Math.abs(x - b.x) < 102 && Math.abs(y - b.y) < 62; }
+function relicSlotPos() { const b = shortLodgeC(); return b && { x: b.x - 112, y: b.y + 36 }; }   // on the porch, next to the door
+function shortLodge3D(x, y) {      // the short lodge: like before on the outside, but now it's HOLLOW, with a small room, a door and a little hole for the relic
+  const g = new THREE.Group(), w = 240, d = 170, dark = flatMat(0x4e342e);
+  const wallM = new THREE.MeshStandardMaterial({ color: 0xa1887f, flatShading: true, transparent: true, opacity: 1 });
+  for (const sx of [-w / 2 + 10, w / 2 - 10]) for (const sz of [-d / 2 + 10, d / 2 - 10]) addTo(g, new THREE.CylinderGeometry(5, 6, 38, 6), dark, sx, 19, sz);   // stilts
+  addTo(g, new THREE.BoxGeometry(w + 24, 6, d + 10), flatMat(0x8d6e63), 0, 40, 0);   // the porch / floor
+  const W = (bw, bh, bd, px, py, pz) => addTo(g, new THREE.BoxGeometry(bw, bh, bd), wallM, px, py, pz);
+  W(216, 56, 6, 0, 71, -65); W(216, 56, 6, 0, 71, 65); W(6, 56, 130, 105, 71, 0); W(6, 56, 45, -105, 71, -42.5); W(6, 56, 45, -105, 71, 42.5); W(6, 16, 40, -105, 91, 0);   // walls (doorway on the west)
+  const door = new THREE.Group(); door.position.set(-108, 43, -20); g.add(door); addTo(door, new THREE.BoxGeometry(3, 38, 40), dark, 0, 19, 20);   // the door (it swings open)
+  const winM = new THREE.MeshStandardMaterial({ color: 0xffe082, emissive: 0xffc107, emissiveIntensity: 0.6 });
+  for (const wx of [-60, 0, 60]) addTo(g, new THREE.BoxGeometry(24, 18, 2), winM, wx, 76, 69);
+  // the relic hole: a silver plate with a dark slot (and the relic glows in it once you put it in)
+  addTo(g, new THREE.BoxGeometry(2, 22, 16), flatMat(0xb0bec5, { metalness: 0.7 }), -109, 80, 36); addTo(g, new THREE.BoxGeometry(2.4, 12, 5), flatMat(0x111111), -109.4, 80, 36);
+  const relic = addTo(g, new THREE.OctahedronGeometry(4.5, 0), new THREE.MeshStandardMaterial({ color: 0xff1744, emissive: 0xd50000, emissiveIntensity: 0.9 }), -111, 80, 36); relic.scale.set(0.6, 1.5, 0.6);
+  const roof = new THREE.Group(); g.add(roof);
+  const tri = new THREE.Shape(); tri.moveTo(-(w - 10) / 2, 0); tri.lineTo(0, 60); tri.lineTo((w - 10) / 2, 0); tri.closePath();
+  addTo(roof, new THREE.ExtrudeGeometry(tri, { depth: d - 10, bevelEnabled: false }), flatMat(0xc8a24e), 0, 99, -(d - 10) / 2);
+  addTo(roof, new THREE.CylinderGeometry(1.5, 1.5, 40, 6), dark, 0, 175, 0);
+  const flag = addTo(roof, new THREE.PlaneGeometry(30, 18), mat(0xd50000, { side: THREE.DoubleSide }), 15, 186, 0); flag.userData.flag = true;
+  // inside: a weapon rack, a red banner with a crossed-sabers sign, and torches
+  addTo(g, new THREE.BoxGeometry(4, 40, 60), dark, 100, 64, 0); for (let i = 0; i < 4; i++) addTo(g, new THREE.BoxGeometry(1, 30, 1.6), flatMat(0xcfd8dc, { metalness: 0.8 }), 97, 66, -21 + i * 14);
+  addTo(g, new THREE.BoxGeometry(1, 44, 30), flatMat(0xb71c1c), 0, 70, -61); for (const sx of [-1, 1]) addTo(g, new THREE.BoxGeometry(0.6, 30, 3), flatMat(0xe0e0e0), sx * 4, 70, -60.4).rotation.x = sx * 0.6;
+  const lamp = new THREE.PointLight(0xffb74d, 1.2, 240); lamp.position.set(0, 90, 0); g.add(lamp);
+  g.position.set(x, 0, y); g.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+  g.userData = { roof, wallM, door, relic };
+  return g;
+}
+function saberProTick(q) {
+  if (!shortLodge) return;
+  const u = shortLodge.userData, p = player, b = shortLodgeC();
+  u.door.rotation.y += ((q.slot ? -1.5 : 0) - u.door.rotation.y) * 0.08; u.relic.visible = !!q.slot;   // the door swings open
+  const inside = inShortLodge(p.x, p.y) && p.h > 30 && p.h < 110;
+  u.roof.visible = !inside; u.wallM.opacity = inside ? 0.25 : 1; u.wallM.depthWrite = !inside;
+  if (inside && !p.inShort) toast(q.saber ? '🏠 The small room... the place where you beat Saber Pro.' : '⚔️ The SMALL ROOM... someone is waiting for you!', '#ff8a80', 2.2);
+  p.inShort = inside;
+  for (const e of enemies) if (e.type !== 'saberPro' && !e.dead && inShortLodge(e.x, e.y)) { const sp = randomPoint(); e.x = sp.x; e.y = sp.y; e.aggro = false; }   // the small room is only for Saber Pro: other monsters get sent away
+  if (inside && q.slot && !q.saber && !enemies.some(e => e.type === 'saberPro' && !e.dead)) {   // SABER PRO appears!
+    enemies = enemies.filter(e => e.type !== 'saberPro');
+    const e = makeEnemy('saberPro', { x: b.x + 70, y: b.y }); e.trial = true; e.aggro = true; e.spawn = 0.8; enemies.push(e);
+    toast('⚔️ SABER PRO: "You want THE SABER? Then you have to BEAT ME!"', '#ff5252', 4); burst(e.x, e.y, ['#ff1744', '#ffffff', '#212121'], 30, 160, 60); shake = 8;
+  }
+}
+function saberProMesh(r, g, parts) {   // SABER PRO: a sleek swordsman in red and silver armor, a visor helmet, and his own red saber (Tim made the looks)
+  const red = new THREE.MeshStandardMaterial({ color: 0xc62828, metalness: 0.5, roughness: 0.25 }), silver = new THREE.MeshStandardMaterial({ color: 0xe0e0e0, metalness: 0.9, roughness: 0.15 }), black = flatMat(0x161616);
+  for (const sx of [-1, 1]) { addTo(g, new THREE.CapsuleGeometry(r * 0.13, r * 0.6, 2, 6), black, sx * r * 0.2, r * 0.45, 0); addTo(g, new THREE.BoxGeometry(r * 0.22, r * 0.3, r * 0.3), silver, sx * r * 0.2, r * 0.6, r * 0.04); }   // legs with silver knee guards
+  addTo(g, new THREE.CapsuleGeometry(r * 0.34, r * 0.5, 3, 8), red, 0, r * 1.3, 0);
+  addTo(g, new THREE.BoxGeometry(r * 0.5, r * 0.06, r * 0.02), silver, 0, r * 1.5, r * 0.34); addTo(g, new THREE.BoxGeometry(r * 0.06, r * 0.5, r * 0.02), silver, 0, r * 1.25, r * 0.345);   // silver lines on the chest
+  for (const sx of [-1, 1]) addTo(g, new THREE.SphereGeometry(r * 0.2, 10, 8), silver, sx * r * 0.45, r * 1.62, 0).scale.set(1, 0.7, 1);   // shoulder pads
+  parts.armL = addTo(g, new THREE.CapsuleGeometry(r * 0.12, r * 0.7, 2, 6), red, -r * 0.5, r * 1.35, 0); parts.armR = addTo(g, new THREE.CapsuleGeometry(r * 0.12, r * 0.7, 2, 6), red, r * 0.5, r * 1.35, 0);
+  addTo(g, new THREE.SphereGeometry(r * 0.32, 12, 10), red, 0, r * 2.02, 0);   // a smooth red helmet...
+  addTo(g, new THREE.BoxGeometry(r * 0.5, r * 0.12, r * 0.12), black, 0, r * 2.05, r * 0.26);   // ...with a black visor
+  addTo(g, new THREE.BoxGeometry(r * 0.06, r * 0.3, r * 0.5), silver, 0, r * 2.3, -r * 0.05);   // and a silver fin on top
+  const sw = new THREE.Group(); sw.position.set(0, -r * 0.4, 0); parts.armR.add(sw);   // his saber
+  addTo(sw, new THREE.CylinderGeometry(r * 0.05, r * 0.05, r * 0.4, 6).rotateX(Math.PI / 2), silver, 0, 0, r * 0.1);
+  addTo(sw, new THREE.BoxGeometry(r * 0.05, r * 0.14, r * 1.5), red, 0, 0, r * 1.0); addTo(sw, new THREE.BoxGeometry(r * 0.06, r * 0.03, r * 1.45), silver, 0, r * 0.07, r * 1.0);
+}
+function saberProFight(e, dt) {    // ⚔️ SABER DASH (zooms at you) and 🌀 SPIN SLASH (hits everything around him)
+  const p = player, angry = e.hp < e.def.hp * 0.5, hit = (m, txt) => { if (p.god > 0 || !sameLevel(e)) return; const d = Math.round(e.def.dmg * m); p.hp -= d; p.hurt = 0.3; floatText(`-${d}`, p.x, p.y, '#ff8a80', 50); shake = Math.max(shake, 8); };
+  e.dashCd = (e.dashCd ?? 3) - dt; e.spinCd = (e.spinCd ?? 6) - dt;
+  if (e.dash) {
+    e.dash.t -= dt; const nx = e.x + e.dash.dx * 700 * dt, ny = e.y + e.dash.dy * 700 * dt;
+    if (solidAt(nx, ny, e.r) === 0) { e.x = nx; e.y = ny; e.lx = e.x; e.ly = e.y; } else e.dash.t = 0;
+    if (Math.random() < 0.7) burst(e.x, e.y, ['#ff1744', '#ffffff'], 2, 60, platH(e.x, e.y) + 20);
+    if (!e.dash.hit && dist(e, p) < e.r + 26) { e.dash.hit = true; hit(1.2); }
+    if (e.dash.t <= 0) e.dash = null;
+  } else if (e.dashCd <= 0 && e.aggro && dist(e, p) > e.r + 30) {
+    e.dashCd = angry ? 3 : 4.5; const d = dist(e, p) || 1; e.dash = { dx: (p.x - e.x) / d, dy: (p.y - e.y) / d, t: Math.min(0.45, (d + 40) / 700), hit: false };
+    floatText('⚔️ SABER DASH!', e.x, e.y, '#ff5252', platH(e.x, e.y) + e.r * 3);
+  }
+  if (e.spin) { e.spin -= dt; e.dir += dt * 22; if (e.spin <= 0) { e.spin = 0; ring(e.x, e.y, 95, '#ff1744', 0.5); burst(e.x, e.y, ['#ff1744', '#ffffff', '#e0e0e0'], 26, 200, platH(e.x, e.y) + 20); if (dist(e, p) < 95) hit(1.5); } }
+  else if (e.spinCd <= 0 && e.aggro && dist(e, p) < 160) { e.spinCd = angry ? 5 : 7; e.spin = 0.7; floatText('🌀 SPIN SLASH!', e.x, e.y, '#ff8a80', platH(e.x, e.y) + e.r * 3); ring(e.x, e.y, 95, '#ffffff', 0.7); }
+}
+function saberProBeaten(e) {
+  const q = SQ(); if (q.saber) return;
+  q.saber = 1; giveItem('redSaber', 1); persist();
+  burst(e.x, e.y, ['#ff1744', '#ffffff', '#e0e0e0', '#ffd54f'], 70, 300, 60); ring(e.x, e.y, 160, '#ff1744', 0.9); shake = 14;
+  setTimeout(() => toast('⚔️🏆 You beat SABER PRO and got THE SABER! The Saber Quest is COMPLETE!', '#ff5252', 6), 900);
 }
 // ================= 🛖 FROST VILLAGE (the designer): an igloo town on Frost Island. You can go into the BIG igloo, where the SICK MAN lives =================
 function iglooC(a) { return { x: CX + a.x * RX, y: CY + a.y * RY }; }
