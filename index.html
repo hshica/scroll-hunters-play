@@ -15929,6 +15929,18 @@ function saberTick(dt) {
   const u = playerMesh.userData;   // 🔥 hold the torch until the moss is burned
   if (!u.saberTorch) { const t = new THREE.Group(); t.position.set(0, -15, 0); addTo(t, new THREE.CylinderGeometry(1.6, 1.3, 18, 6).rotateX(Math.PI / 2), flatMat(0x6d4c41), 0, 0, 6); const f = addTo(t, new THREE.ConeGeometry(3.4, 9, 7).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xffab40, emissive: 0xff6d00, emissiveIntensity: 1 }), 0, 0, 19); flickers.push(f); u.armL.add(t); u.saberTorch = t; }
   u.saberTorch.visible = !!(q.torch && !q.moss);
+  if (!u.saberCup) {                // 🏆 hold the chalice (the designer: it should be in your hand!)
+    const c = new THREE.Group(); c.position.set(0, -14, 3); u.armL.add(c); u.saberCup = c;
+    const gold = new THREE.MeshStandardMaterial({ color: 0xffc107, metalness: 0.8, roughness: 0.25, emissive: 0x3e2a00 });
+    addTo(c, new THREE.CylinderGeometry(3.4, 3.4, 1, 12), gold, 0, -3, 0); addTo(c, new THREE.CylinderGeometry(0.9, 0.9, 6, 8), gold, 0, 0.5, 0);
+    addTo(c, new THREE.CylinderGeometry(4.6, 2, 6.5, 14, 1, true), gold, 0, 6.5, 0).material.side = THREE.DoubleSide;
+    addTo(c, new THREE.SphereGeometry(0.9, 6, 6), flatMat(0xe53935), 0, 6.5, 3.8);   // the ruby
+    const water = addTo(c, new THREE.CircleGeometry(4.1, 14).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xfffde7 }), 0, 9, 0);   // the Mystic Drops of Heaven inside
+    const glow = addTo(c, new THREE.SphereGeometry(7, 10, 8), new THREE.MeshBasicMaterial({ color: 0x80deea, transparent: true, opacity: 0.25, depthWrite: false }), 0, 8, 0);
+    c.userData = { water, glow };
+  }
+  u.saberCup.visible = !!q.chalice; u.saberCup.userData.water.visible = u.saberCup.userData.glow.visible = !!q.filled;
+  if (q.filled) u.saberCup.userData.glow.scale.setScalar(1 + Math.sin(clock * 4) * 0.12);   // it glows and pulses
   const bar = $('saberBar'), n = q.btn.length;   // the quest tracker
   let txt = '';
   if (q.filled) txt = '🏆💧 The chalice is full of <b>Mystic Drops of Heaven</b>! ...to be continued!';
