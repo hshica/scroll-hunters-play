@@ -681,7 +681,8 @@ const ISLANDS = [
   },
   // ===== 🌊 THE SECOND SEA: you get here through the Prophet's portal =====
   {
-    name: 'Gem Harbor', levelToGo: 710, seed: 293, sea: 2, portalBack: true,   // the designer's design: the 1st island of the Second Sea, and the BIGGEST island so far! (Tim named it: the designer can change it)
+    name: 'Gem Harbor', levelToGo: 710, seed: 293, sea: 2, portalBack: true, crafter: true,   // crafter: the Legendary Crafter near the dock (the designer)
+      // the designer's design: the 1st island of the Second Sea, and the BIGGEST island so far! (Tim named it: the designer can change it)
     theme: { sand: 0xffe0b2, grass: 0x66bb6a },
     minions: [{ type: 'thief', count: 18 }, { type: 'mercenary', count: 16 }, { type: 'gemLord', count: 1 }, { type: 'flamingoPirate', count: 15 }, { type: 'labStaff', count: 15 }], villages: 5, size: 3.4, trees: 0.3,
     areas: [
@@ -1348,6 +1349,7 @@ ISLANDS.forEach(isl => {
     if (isl.roda && Math.hypot(CX + isl.roda.x * RX - x, CY + isl.roda.y * RY - y) < 300) continue;
     if (isl.osahi2 && Math.hypot(CX + isl.osahi2.x * RX - x, CY + isl.osahi2.y * RY - y) < 300) continue;
     if (isl.richMan && Math.hypot(CX + isl.richMan.x * RX - x, CY + isl.richMan.y * RY - y) < 150) continue;   // room for Rich Man
+    if (isl.crafter && Math.hypot(CX + 170 - x, CY + RY * isl.f(Math.PI / 2) * 0.8 - 90 - y) < 150) continue;   // room for the Legendary Crafter's forge
     if (isl.osahi && Math.hypot(CX + isl.osahi.x * RX - x, CY + isl.osahi.y * RY - y) < 300) continue;
     if (isl.kuroShop && Math.hypot(CX + isl.kuroShop.x * RX - x, CY + isl.kuroShop.y * RY - y) < 170) continue;   // no trees growing through Sensei Kuro's dojo
     if (isl.deco.some(d => Math.hypot(d.x - x, d.y - y) < 58)) continue;
@@ -2471,7 +2473,7 @@ function update(dt) {
   if (here !== p.area) { p.area = here; if (here) toast((here.icon || (here.boss ? '👑' : '🦀')) + ' ' + here.name, here.boss ? '#ffd54f' : '#ffccbc', 2); }
   if (!$('talk').hidden && dist(p, npcPos()) > 140 && !(npc2Pos() && dist(p, npc2Pos()) <= 140) && !(talkAt && dist(p, talkAt) <= 140)) closeTalk();   // (talkAt = another NPC you're talking to, like Granny Gumdrop)   // (Hydra Island has a 2nd O'll Jim Bob)
   forgotTick();
-  if (!$('shop').hidden && dist(p, shopMode === 'abil' ? teacherPos() : shopMode === 'style' ? (styleShopPos() || p) : shopMode === 'gun' ? (gunShopPos() || p) : shopMode === 'ship' ? shipSellerPos() : shopMode === 'tp' ? p : shopMode === 'osahi' ? (osahiPos() || p) : shopMode === 'osahi2' ? (osahi2Pos() || p) : shopMode === 'bastion' ? (bastionPos(bastionWho) || p) : shopMode === 'kshrine' ? (shrinePos() || p) : shopMode === 'kisle' ? (kuroIslePos() || p) : shopMode === 'dhunter' ? (hunterPos() || p) : shopMode === 'shiho' ? (shihoPos() || p) : shopMode === 'sick' ? (sickPos() || p) : shopMode === 'rich' ? (richPos() || p) : shopMode === 'verse' ? p : shopMode === 'bhunter' ? (bhunterPos() || p) : shopMode === 'dealer' ? (dealerPos() || p) : shopMode === 'mirror' ? (mirrorPos() || p) : shopMode === 'ghost' ? (ghostPos() || p) : shopMode === 'roda' ? (rodaPos() || p) : shopMode === 'rodaw' ? (fddHidePos() || p) : shopMode === 'piri' ? (piriPos() || p) : shopMode === 'fishy' ? (fishyPos() || p) : shopMode === 'uxon' ? (uxonPos() || p) : shopMode === 'barista' || shopMode === 'mix' ? (baristaPos() || p) : shopMode === 'hk' ? (hkPos() || p) : shopMode === 'naka' ? (nakaPos() || p) : shopMode === 'being' ? npcPos() : shopPos()) > 160) $('shop').hidden = true;
+  if (!$('shop').hidden && dist(p, shopMode === 'abil' ? teacherPos() : shopMode === 'style' ? (styleShopPos() || p) : shopMode === 'gun' ? (gunShopPos() || p) : shopMode === 'ship' ? shipSellerPos() : shopMode === 'tp' ? p : shopMode === 'osahi' ? (osahiPos() || p) : shopMode === 'osahi2' ? (osahi2Pos() || p) : shopMode === 'bastion' ? (bastionPos(bastionWho) || p) : shopMode === 'kshrine' ? (shrinePos() || p) : shopMode === 'kisle' ? (kuroIslePos() || p) : shopMode === 'dhunter' ? (hunterPos() || p) : shopMode === 'shiho' ? (shihoPos() || p) : shopMode === 'sick' ? (sickPos() || p) : shopMode === 'rich' ? (richPos() || p) : shopMode === 'crafter' ? (crafterPos() || p) : shopMode === 'verse' ? p : shopMode === 'bhunter' ? (bhunterPos() || p) : shopMode === 'dealer' ? (dealerPos() || p) : shopMode === 'mirror' ? (mirrorPos() || p) : shopMode === 'ghost' ? (ghostPos() || p) : shopMode === 'roda' ? (rodaPos() || p) : shopMode === 'rodaw' ? (fddHidePos() || p) : shopMode === 'piri' ? (piriPos() || p) : shopMode === 'fishy' ? (fishyPos() || p) : shopMode === 'uxon' ? (uxonPos() || p) : shopMode === 'barista' || shopMode === 'mix' ? (baristaPos() || p) : shopMode === 'hk' ? (hkPos() || p) : shopMode === 'naka' ? (nakaPos() || p) : shopMode === 'being' ? npcPos() : shopPos()) > 160) $('shop').hidden = true;
   const inFight = enemies.some(e => e.aggro && !e.dead);
   if (!inFight && !(p.swimming && save.power && !leviSwim())) p.hp = Math.min(maxHp, p.hp + maxHp * 0.06 * dt);
 
@@ -2855,6 +2857,7 @@ function buildIsland3D() {
   bhunterMesh = null; if (bhunterPos()) { const b3 = bhunterPos(); bhunterMesh = beastHunter3D(); bhunterMesh.position.set(b3.x, 2 + groundAt(b3.x, b3.y), b3.y); bhunterMesh.rotation.y = b3.rot; g.add(bhunterMesh); }   // the Beast Hunter on Tiki Outpost
   dojoNpcs(g);   // Sensei Kuro on his Dojo island, and the Dragon Hunter on Hydra Island
   shrineFoxMesh = null; if (shrinePos()) { const sp2 = shrinePos(); shrineFoxMesh = shrineFox3D(); shrineFoxMesh.position.set(sp2.x, 2, sp2.y); g.add(shrineFoxMesh); }   // Old Nine-Tails at the Kitsune Shrine
+  if (crafterPos()) { const cp = crafterPos(), m = crafter3D(); m.position.set(cp.x, groundAt(cp.x, cp.y), cp.y); m.rotation.y = Math.atan2(CX - cp.x, CY - cp.y); g.add(m); }   // 🔨 the Legendary Crafter
   if (richPos()) { const rp = richPos(), m = richMan3D(); m.position.set(rp.x, groundAt(rp.x, rp.y), rp.y); m.rotation.y = Math.atan2(CX - rp.x, CY + RY - rp.y); g.add(m); }   // 💰 Rich Man
   if (dealerPos()) { const dp = dealerPos(), m = dealer3D(isl().swordDealer.side); m.position.set(dp.x, 2 + groundAt(dp.x, dp.y), dp.y); m.rotation.y = dp.rot; g.add(m); }   // the Sword Dealer's stall
   if (il.swordDealer && il.swordDealer.side === 'east') { const c = iceCaveSpot(il); iceCave = iceCave3D(); iceCave.position.set(c.x, 0, c.y); iceCave.rotation.y = c.rot; g.add(iceCave);   // 🧊 his ice cave
@@ -3490,7 +3493,7 @@ function buildNpc() {
   addTo(head, new THREE.BoxGeometry(6, 1.5, 6), white, 0, 9.5, 8);                              // anchor badge
   return g;
 }
-const HELD_IDS = ['redSaber', 'katana', 'cutlass', 'dragonhearth', 'kitsuneLantern', 'skullGuitar', 'hallowScythe', 'dualKatana', 'mace', 'bombomclad', 'firePipe', 'tripleDarkBlade', 'elephantAxe', 'raiderHarpoon', 'roseRapier', 'commodoreCutlass', 'pdsAnchor', 'crewGlaive', 'empressFan', 'refinedSlingshot', 'refinedMusket', 'dualFlintlock', 'cannonGun', 'venomBow', 'dragonTalon', 'controlRod', 'abyssTrident', 'warlordTrident', 'crabKatana', 'gorillaHammer', 'waxSword', 'cyborgSpear', 'chefCutlass', 'slingshot', 'musket', 'dragonBreath', 'iceDagger', 'frostbiteBlade', 'scimitar', 'crocChomper', 'sandBlaster', 'tidebreaker', 'lightSpear', 'iceTrident', 'bayonet', 'commandSaber', 'cloudCutter', 'rulerStaff', 'monarchScepter', 'tripleKatana', 'bigento', 'ballAndChain', 'keeperBaton', 'chiefMace', 'flamingoBlade', 'gladius', 'gladiatorAxe', 'championSpear', 'magmaDagger', 'spyKnife', 'magmaSword', 'deathCane', 'darkDaggers', 'rubberFist', 'magmaSaber', 'maestroBaton', 'thunderboltBlade', 'blizzardScythe', 'silkWhip', 'heavenSpear', 'stormBlade', 'royalGreatsword', 'thunderHammer', 'pirateHook', 'lieutenantSaber', 'wellspringBlade', 'thiefDagger', 'mercAxe', 'crystalBlade', 'laserSword', 'oceanCutlass', 'captainAnchor', 'sizzleSkillet', 'sheshi', 'oneshi', 'shinzu', 'tyrantKatana', 'vampireBlade', 'zombieCleaver', 'ghostCutlass', 'yamanbagiri', 'silentSea', 'midnightBlade', 'earthHammer', 'koko', 'cdk', 'darkDagger', 'frostSpear', 'winterAxe', 'glacierBlade', 'phoenixFeather', 'gravityMace', 'fangAxe', 'doughMallet', 'spiritScythe', 'plasmaBlade', 'shockRod', 'spikedClub', 'smokeJitte', 'lavaKatana', 'magmaPistol', 'sageStaff', 'shadowBlade', 'creationLance', 'voidKatana', 'venomFang', 'mammothTusk', 'rustyCutlass', 'shipwrightHammer', 'carvingKnife', 'generalSaber', 'cursedAnchor', 'weirdoRevolver', 'darkBlade', 'tigerClaws', 'frostbiteClub', 'polarityBlade', 'smogScythe', 'foxfireFan', 'arcticSword', 'lurkerClaws', 'admiralIceBlade', 'tideSpear', 'aquaSaber', 'tideTrident', 'memeHammer', 'billionCutlass', 'goldenRevolver', 'stonesSaber'];   // every weapon that has a 3D model in your hand
+const HELD_IDS = ['buddySword', 'redSaber', 'katana', 'cutlass', 'dragonhearth', 'kitsuneLantern', 'skullGuitar', 'hallowScythe', 'dualKatana', 'mace', 'bombomclad', 'firePipe', 'tripleDarkBlade', 'elephantAxe', 'raiderHarpoon', 'roseRapier', 'commodoreCutlass', 'pdsAnchor', 'crewGlaive', 'empressFan', 'refinedSlingshot', 'refinedMusket', 'dualFlintlock', 'cannonGun', 'venomBow', 'dragonTalon', 'controlRod', 'abyssTrident', 'warlordTrident', 'crabKatana', 'gorillaHammer', 'waxSword', 'cyborgSpear', 'chefCutlass', 'slingshot', 'musket', 'dragonBreath', 'iceDagger', 'frostbiteBlade', 'scimitar', 'crocChomper', 'sandBlaster', 'tidebreaker', 'lightSpear', 'iceTrident', 'bayonet', 'commandSaber', 'cloudCutter', 'rulerStaff', 'monarchScepter', 'tripleKatana', 'bigento', 'ballAndChain', 'keeperBaton', 'chiefMace', 'flamingoBlade', 'gladius', 'gladiatorAxe', 'championSpear', 'magmaDagger', 'spyKnife', 'magmaSword', 'deathCane', 'darkDaggers', 'rubberFist', 'magmaSaber', 'maestroBaton', 'thunderboltBlade', 'blizzardScythe', 'silkWhip', 'heavenSpear', 'stormBlade', 'royalGreatsword', 'thunderHammer', 'pirateHook', 'lieutenantSaber', 'wellspringBlade', 'thiefDagger', 'mercAxe', 'crystalBlade', 'laserSword', 'oceanCutlass', 'captainAnchor', 'sizzleSkillet', 'sheshi', 'oneshi', 'shinzu', 'tyrantKatana', 'vampireBlade', 'zombieCleaver', 'ghostCutlass', 'yamanbagiri', 'silentSea', 'midnightBlade', 'earthHammer', 'koko', 'cdk', 'darkDagger', 'frostSpear', 'winterAxe', 'glacierBlade', 'phoenixFeather', 'gravityMace', 'fangAxe', 'doughMallet', 'spiritScythe', 'plasmaBlade', 'shockRod', 'spikedClub', 'smokeJitte', 'lavaKatana', 'magmaPistol', 'sageStaff', 'shadowBlade', 'creationLance', 'voidKatana', 'venomFang', 'mammothTusk', 'rustyCutlass', 'shipwrightHammer', 'carvingKnife', 'generalSaber', 'cursedAnchor', 'weirdoRevolver', 'darkBlade', 'tigerClaws', 'frostbiteClub', 'polarityBlade', 'smogScythe', 'foxfireFan', 'arcticSword', 'lurkerClaws', 'admiralIceBlade', 'tideSpear', 'aquaSaber', 'tideTrident', 'memeHammer', 'billionCutlass', 'goldenRevolver', 'stonesSaber'];   // every weapon that has a 3D model in your hand
 function buildPlayer() {
   const g = new THREE.Group(), skin = flatMat(0xf1c27d), shirt = flatMat(0x2979ff), dark = flatMat(0x37474f), hair = flatMat(0x6d4c41);
   g.userData.legL = addTo(g, new THREE.CapsuleGeometry(3, 6, 2, 6), dark, -4, 6, 0);
@@ -3533,6 +3536,15 @@ function buildPlayer() {
     addTo(k, new THREE.BoxGeometry(1, 2.6, 36), new THREE.MeshStandardMaterial({ color: 0xeceff1, metalness: 0.85, roughness: 0.2 }), 0, 0.4, 25);
     return k;
   };
+  { const bs = new THREE.Group(); bs.position.set(0, -15, 0); g.userData.armR.add(bs); g.userData.buddySword = bs;   // 🛞 the BUDDY SWORD (the designer: its guard is a steering wheel)
+    const wood = flatMat(0x8d5524), brass = new THREE.MeshStandardMaterial({ color: 0xd4a017, metalness: 0.7, roughness: 0.3 }), steel = new THREE.MeshStandardMaterial({ color: 0xeceff1, metalness: 0.85, roughness: 0.2 });
+    addTo(bs, new THREE.CylinderGeometry(1.4, 1.4, 10, 8).rotateX(Math.PI / 2), flatMat(0xd7ccc8), 0, 0, 1); for (const z of [-2.5, 0, 2.5]) addTo(bs, new THREE.TorusGeometry(1.5, 0.45, 4, 10), flatMat(0xa1887f), 0, 0, z);   // a rope-wrapped handle
+    const wh = new THREE.Group(); wh.position.z = 7; bs.add(wh);   // the STEERING WHEEL guard
+    addTo(wh, new THREE.TorusGeometry(6, 0.8, 6, 18), wood, 0, 0, 0); addTo(wh, new THREE.CylinderGeometry(1.6, 1.6, 1.6, 10).rotateX(Math.PI / 2), brass, 0, 0, 0);
+    for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; const sp = addTo(wh, new THREE.CylinderGeometry(0.35, 0.35, 6, 5), wood, Math.sin(a) * 3, Math.cos(a) * 3, 0); sp.rotation.z = -a; addTo(wh, new THREE.CylinderGeometry(0.55, 0.4, 2.6, 6), wood, Math.sin(a) * 7.6, Math.cos(a) * 7.6, 0).rotation.z = -a; }   // 8 spokes and 8 handles
+    addTo(bs, new THREE.BoxGeometry(1.2, 4, 32), steel, 0, 0, 24); for (const sy of [-1, 1]) addTo(bs, new THREE.BoxGeometry(1.3, 0.7, 31), new THREE.MeshStandardMaterial({ color: 0x29b6f6, metalness: 0.6, roughness: 0.2 }), 0, sy * 2.1, 24);   // a wide blade with sea-blue edges
+    addTo(bs, new THREE.ConeGeometry(2.3, 6, 4).rotateX(Math.PI / 2), steel, 0, 0, 43).scale.set(0.5, 1, 1);
+    addTo(bs, new THREE.BoxGeometry(1.4, 0.5, 4), brass, 0, 0, 12.5); addTo(bs, new THREE.BoxGeometry(1.4, 2.4, 0.5), brass, 0, 0, 11); addTo(bs, new THREE.TorusGeometry(1, 0.3, 4, 8, Math.PI), brass, 0, 0, 10.4).rotation.set(Math.PI / 2, 0, Math.PI / 2); }   // a little gold anchor
   { const sb = new THREE.Group(); sb.position.set(0, -15, 0); g.userData.armR.add(sb); g.userData.redSaber = sb;   // ⚔️ THE SABER (the designer: red, high-tech look but NO tech)
     const red = new THREE.MeshStandardMaterial({ color: 0xd50000, metalness: 0.55, roughness: 0.18 }), silver = new THREE.MeshStandardMaterial({ color: 0xe0e0e0, metalness: 0.9, roughness: 0.15 });
     addTo(sb, new THREE.CylinderGeometry(1.3, 1.5, 10, 8).rotateX(Math.PI / 2), silver, 0, 0, 1); for (const z of [-2, 1, 4]) addTo(sb, new THREE.TorusGeometry(1.5, 0.4, 4, 10), red, 0, 0, z);   // a silver handle with red rings
@@ -5846,7 +5858,7 @@ function drawHUD() {
   if (npc2Pos()) { const np = npc2Pos(), d = dist(player, np), q = d < 1200 && proj(np.x, np.y, 66);
     if (q) { const st = npcState(2), hop = Math.abs(Math.sin(clock * 4)) * 5; if (st === 'new') label('!', q.x, q.y - 22 - hop, 30, '#ffd54f', 900, 5); else if (st === 'busy') label('?', q.x, q.y - 22, 24, '#cfd8dc', 900, 4);
       label(npc2Name(), q.x, q.y, 13, '#ffe082', 800, 3); if (d < 90 && $('talk').hidden) label('Press E to talk', q.x, q.y + 18, 14, '#ffffff', 800, 4); } }
-  bastionLabels(); shrineLabels(); dojoLabels(); shihoLabel(); bhunterLabel(); cabinLabels(); dealerLabel(); iceCaveLabel(); sickLabel(); saberLabels(); richLabel(); ghostLabel(); reaperLabel(); mirrorLabel(); grannyLabel();
+  bastionLabels(); shrineLabels(); dojoLabels(); shihoLabel(); bhunterLabel(); cabinLabels(); dealerLabel(); iceCaveLabel(); sickLabel(); saberLabels(); richLabel(); crafterLabel(); ghostLabel(); reaperLabel(); mirrorLabel(); grannyLabel();
   { const op = piriPos(); if (op) { const d = dist(player, op), q = d < 1400 && proj(op.x, op.y, 90);
     if (q) { label('🌌 Pirishima the Reformed', q.x, q.y, 15, '#b388ff', 900, 4); if (d < 80 && $('shop').hidden) label('Press E to talk', q.x, q.y + 18, 14, '#ffffff', 800, 4); } } }
   { const op = rodaPos(); if (op && !fddGone()) { const d = dist(player, op), q = d < 1400 && proj(op.x, op.y, 90);
@@ -5964,7 +5976,7 @@ window.addEventListener('keydown', e => {
     if (player.boat) leaveShip();
     else if (cabinBed()) {}   // 🛏️ rest in the Beast Hunter's cabin
     else if (nearShip()) boardShip();
-    else if (!saberE() && !openChest() && !openLift() && !openShop() && !openNaka() && !openOsahi() && !openOsahi2() && !openFddHide() && !openRoda() && !openPiri() && !openFishy() && !openUxon() && !openBarista() && !openHk() && !summonDarkbeard() && !openBastion() && !openShrine() && !openKuroIsle() && !openHunter() && !openShiho() && !openSick() && !openRich() && !openBHunter() && !openDealer() && !openGhost() && !summonReaper() && !openMirror() && !openGranny() && !openStyleShop() && !openGunShop() && !openShipShop() && !openTeacher()) talk();
+    else if (!saberE() && !openChest() && !openLift() && !openShop() && !openNaka() && !openOsahi() && !openOsahi2() && !openFddHide() && !openRoda() && !openPiri() && !openFishy() && !openUxon() && !openBarista() && !openHk() && !summonDarkbeard() && !openBastion() && !openShrine() && !openKuroIsle() && !openHunter() && !openShiho() && !openSick() && !openRich() && !openCrafter() && !openBHunter() && !openDealer() && !openGhost() && !summonReaper() && !openMirror() && !openGranny() && !openStyleShop() && !openGunShop() && !openShipShop() && !openTeacher()) talk();
   }
   if (['z', 'x', 'c', 'v', 'y'].includes(k) && !e.repeat) {
     if (save.equipped === 'power') usePower(k);
@@ -6080,6 +6092,7 @@ const ITEMS = {
   firePipe:    { name: 'Fire Pipe',        icon: '🔥', type: 'weapon', dmg: 7.5, reach: 26, cd: 0.34, fire: true, desc: 'A metal pipe with FIRE blasting out of the end! Every hit sets enemies on fire. Sold by the Sword Dealer of the East on Frost Island.' },
   katana:      { name: 'Katana',          icon: '🗡️', type: 'weapon', dmg: 1.3, reach: 18, cd: 0.32, desc: 'A sharp, fast katana with a black handle and a gold guard. Sold by the Sword Dealer in Seashell Town on Starter Island.' },
   cutlass:     { name: 'Cutlass',         icon: '🏴‍☠️', type: 'weapon', dmg: 1.5, reach: 16, cd: 0.4, desc: 'A curved pirate sword with a shiny hand guard. A bit slower than the Katana, but it hits harder! Sold by the Sword Dealer in Seashell Town on Starter Island.' },
+  buddySword:  { name: 'Buddy Sword',      icon: '🛞', type: 'weapon', dmg: 300, reach: 48, cd: 0.24, desc: "Crafted by the Legendary Crafter on Gem Harbor! Its guard is a ship's STEERING WHEEL, so every sailor's best buddy. A wide shiny blade with a sea-blue edge and a little gold anchor." },
   redSaber:    { name: 'The Saber',        icon: '⚔️', type: 'weapon', dmg: 9.6, reach: 34, cd: 0.26, desc: 'A sleek RED saber with smooth silver lines. It looks high-tech... but there is no tech in it at all! Super fast and super sharp. You won it by beating SABER PRO at the end of the Saber Quest.' },
   crabKatana:  { name: 'Crab Katana',     icon: '🗡️', type: 'weapon', dmg: 1.6, reach: 16, cd: 0.38, desc: 'A sharp red katana with a crab-claw guard. Dropped by the Crab Bandit King (50% chance).' },
   gorillaHammer:{ name: 'Gorilla Hammer', icon: '🔨', type: 'weapon', dmg: 2.5, reach: 12, cd: 0.75, slam: true, desc: 'A huge stone hammer. Slow, but it hits really hard and makes a shockwave! Dropped by the Gorilla King (50% chance).' },
@@ -6993,6 +7006,7 @@ $('shop').addEventListener('click', e => {
   const bh = e.target.closest('[data-bhunter]'); if (bh) { bhunterAct(bh.dataset.bhunter); return; }   // the Beast Hunter
   if (e.target.closest('[data-shiho]')) { $('shop').hidden = true; return; }   // Shiho: OK
   { const rb = e.target.closest('[data-rich]'); if (rb) { richAct(rb.dataset.rich); return; } }   // Rich Man
+  { const cb = e.target.closest('[data-craft]'); if (cb) { craftSword(cb.dataset.craft); return; } }   // the Legendary Crafter
   if (e.target.closest('[data-verse]')) { $('shop').hidden = true; return; }   // the cryptic saying: OK
   { const sb = e.target.closest('[data-sick]'); if (sb) { if (sb.dataset.sick === 'give' && SQ().filled && !SQ().cured) { SQ().cured = 1; persist(); const sp = sickPos(); burst(sp.x, sp.y, ['#fffde7', '#80deea', '#ffd54f', '#ffffff'], 40, 160, 30); toast('✨ The Sick Man drank the Mystic Drops of Heaven... he is ALL BETTER!', '#fff59d', 4); renderSick(); return; }
     $('shop').hidden = true; if (!SQ().cured) toast('💐 Get well soon, Sick Man!', '#c5e1a5', 2); return; } }   // the Sick Man
@@ -16242,6 +16256,57 @@ function saberProBeaten(e) {
   q.saber = 1; giveItem('redSaber', 1); persist();
   burst(e.x, e.y, ['#ff1744', '#ffffff', '#e0e0e0', '#ffd54f'], 70, 300, 60); ring(e.x, e.y, 160, '#ff1744', 0.9); shake = 14;
   setTimeout(() => toast('⚔️🏆 You beat SABER PRO and got THE SABER! The Saber Quest is COMPLETE!', '#ff5252', 6), 900);
+}
+// ================= 🔨 THE LEGENDARY CRAFTER (Gem Harbor, near the dock): he CRAFTS swords from materials (the designer) =================
+// the designer will tell Tim more swords later: add them to this list!
+const CRAFTS = [
+  { id: 'buddySword', recipe: [['lime', 30], ['stolenBread', 50], ['mysticDrop', 100], ['longmaMane', 1]] },
+];
+function crafterPos() { const I = isl(); if (!I.crafter) return null; const d = dockPoint(); return { x: d.x + 170, y: d.y - 90, h: 0 }; }
+function crafter3D() {             // an old crafter with a huge white beard, goggles and a leather apron, at his anvil and a glowing forge (Tim made the looks)
+  const g = new THREE.Group(), skin = flatMat(0xd7a074), apron = flatMat(0x6d4c41), shirt = flatMat(0x37474f), iron = new THREE.MeshStandardMaterial({ color: 0x455a64, metalness: 0.7, roughness: 0.4 });
+  for (const sx of [-1, 1]) addTo(g, new THREE.CapsuleGeometry(3.6, 12, 2, 6), flatMat(0x3e2723), sx * 4.5, 10, 0);
+  addTo(g, new THREE.CapsuleGeometry(9, 12, 3, 8), shirt, 0, 28, 0); addTo(g, new THREE.BoxGeometry(15, 20, 1.5), apron, 0, 24, 8.4);
+  for (const sx of [-1, 1]) addTo(g, new THREE.CapsuleGeometry(3.2, 11, 2, 6), shirt, sx * 12, 29, 0).rotation.z = sx * 0.3;
+  addTo(g, new THREE.SphereGeometry(7.5, 12, 10), skin, 0, 44, 0);
+  addTo(g, new THREE.ConeGeometry(7, 16, 8).rotateX(Math.PI), flatMat(0xf5f5f5), 0, 33, 4.5);   // a HUGE white beard
+  addTo(g, new THREE.BoxGeometry(11, 3, 2), flatMat(0x5d4037), 0, 47, 6.6); for (const sx of [-1, 1]) addTo(g, new THREE.CylinderGeometry(2.2, 2.2, 1.5, 10).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x80deea, metalness: 0.5, roughness: 0.1 }), sx * 3, 47, 7.6);   // goggles
+  const hm = new THREE.Group(); hm.position.set(14, 23, 6); g.add(hm); addTo(hm, new THREE.CylinderGeometry(0.9, 0.9, 16, 6), flatMat(0x6d4c41), 0, 0, 0); addTo(hm, new THREE.BoxGeometry(8, 4, 4), iron, 0, 8, 0);   // his hammer
+  const an = new THREE.Group(); an.position.set(0, 0, 26); g.add(an);   // the ANVIL, with a sword on it
+  addTo(an, new THREE.BoxGeometry(14, 10, 10), iron, 0, 5, 0); addTo(an, new THREE.BoxGeometry(26, 6, 12), iron, 0, 13, 0); addTo(an, new THREE.ConeGeometry(4, 10, 6).rotateZ(Math.PI / 2), iron, 17, 13, 0);
+  addTo(an, new THREE.BoxGeometry(22, 1, 3), new THREE.MeshStandardMaterial({ color: 0xff7043, emissive: 0xff3d00, emissiveIntensity: 0.8 }), -1, 16.6, 0);   // a red-hot blade
+  const fg = new THREE.Group(); fg.position.set(-32, 0, -4); g.add(fg);   // the FORGE: a stone oven with fire inside and a chimney
+  addTo(fg, new THREE.BoxGeometry(30, 30, 28), flatMat(0x795548), 0, 15, 0); addTo(fg, new THREE.BoxGeometry(18, 12, 2), flatMat(0x212121), 0, 13, 14.2);
+  const fire = addTo(fg, new THREE.ConeGeometry(7, 12, 7), new THREE.MeshStandardMaterial({ color: 0xffab40, emissive: 0xff6d00, emissiveIntensity: 1 }), 0, 12, 12); flickers.push(fire);
+  addTo(fg, new THREE.CylinderGeometry(5, 6, 40, 8), flatMat(0x6d4c41), 0, 50, -4);
+  const fl = new THREE.PointLight(0xff9100, 1.2, 180); fl.position.set(0, 20, 22); fg.add(fl);
+  for (const [x, z, c] of [[30, -14, 0x80deea], [36, -4, 0xe040fb], [26, -24, 0x69f0ae]]) addTo(g, new THREE.OctahedronGeometry(4, 0), new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.4 }), x, 4, z);   // gems from Gem Harbor
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; }); return g;
+}
+function crafterLabel() {
+  const cp = crafterPos(); if (!cp) return;
+  const d = dist(player, cp), q = d < 1400 && proj(cp.x, cp.y, 78);
+  if (q) { label('🔨 Legendary Crafter', q.x, q.y, 15, '#ffcc80', 900, 4); if (d < 90 && $('shop').hidden) label('Press E to talk', q.x, q.y + 18, 14, '#ffffff', 800, 4); }
+}
+function openCrafter() {
+  const cp = crafterPos(); if (!cp || sailing || dist(player, cp) > 90) return false;
+  shopMode = 'crafter'; closeTalk(); $('inv').hidden = true; $('shop').hidden = false; renderCrafter(); return true;
+}
+const craftReady = c => c.recipe.every(([id, n]) => (save.inv[id] || 0) >= n);
+function renderCrafter() {
+  const tick = (ok, t) => `<div style="color:${ok ? '#69f0ae' : '#ffab91'}">${ok ? '✅' : '❌'} ${t}</div>`;
+  $('shopBody').innerHTML = `<h2>🔨 The Legendary Crafter</h2><div class="mats">"Ho ho! Welcome to my forge, young sailor! 🔥 Bring me the right materials, and I'll craft you a LEGENDARY sword. Nobody in all the seas crafts better!"</div>` +
+    CRAFTS.map(c => { const it = ITEMS[c.id], has = !!save.inv[c.id];
+      const btn = has ? '<button disabled>✔ You have it</button>' : craftReady(c) ? `<button data-craft="${c.id}">🔨 Craft it!</button>` : '<button disabled>🔒 Need materials</button>';
+      return `<div class="item"><div class="ic">${it.icon}</div><div class="info"><b>${it.name}</b> <span style="color:#ffcc80;font-size:12px">· damage ×${it.dmg}</span><div class="mvs">${it.desc}</div>` +
+        (has ? '' : c.recipe.map(([id, n]) => tick((save.inv[id] || 0) >= n, `${ITEMS[id].icon} ${n} ${ITEMS[id].name}: <b>${Math.min(n, save.inv[id] || 0)} / ${n}</b>`)).join('')) + `</div>${btn}</div>`; }).join('');
+}
+function craftSword(id) {
+  const c = CRAFTS.find(x => x.id === id); if (!c || save.inv[id] || !craftReady(c)) return;
+  for (const [m, n] of c.recipe) { save.inv[m] -= n; if (save.inv[m] <= 0) delete save.inv[m]; }
+  save.inv[id] = 1; persist(); equip(id); renderHotbar(); renderPanel(); renderCrafter();
+  const cp = crafterPos() || player; for (let i = 0; i < 4; i++) setTimeout(() => { ring(cp.x, cp.y, 70 + i * 40, ['#ff9100', '#ffd54f', '#ffffff'][i % 3], 0.7); burst(cp.x, cp.y + 26, ['#ff9100', '#ffd54f', '#ffffff'], 30, 220, 30); }, i * 140);
+  shake = Math.max(shake, 10); toast(`🔨 *CLANG CLANG CLANG*... The Legendary Crafter made you the ${ITEMS[id].icon} ${ITEMS[id].name}!`, '#ffcc80', 4.5);
 }
 // ================= 🛖 FROST VILLAGE (the designer): an igloo town on Frost Island. You can go into the BIG igloo, where the SICK MAN lives =================
 function iglooC(a) { return { x: CX + a.x * RX, y: CY + a.y * RY }; }
