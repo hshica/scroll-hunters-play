@@ -176,7 +176,7 @@ const MAX_LEVEL = 4000;   // the designer: the max level is 4000!
 const xpToNext = L => Math.round(100 + L * 10 + L * L * 0.4);   // XP needed to go from level L to L+1 (the designer: WAY harder! about 2-4 enemies per level, more the higher you go)
 // the TALL Jungle Lodge's size (the designer: you can go into it). Floor 1 = the porch (h 43), floor 2 = h 108.
 const LODGE = { deckHW: 145, deckHD: 110, deck: 43, hw: 105, hd: 65, wallH: 130, door: 28, doorH: 70, up: 108 };
-let jungleLodge = null;
+let jungleLodge = null, bridgeSag = 26;   // bridgeSag: how much the rope bridge droops right now (it sways)
 const playerDmg = L => 8 + L * 3;
 const playerMaxHp = L => 100 + L * 12;
 
@@ -1361,6 +1361,13 @@ function addSolid(island, h, lx, ly, hw, hd, top) {
 // the Yeti's ice platform: a big round platform with a ramp on the south side
 function platH(x, y, fromH = Infinity) {   // fromH = how high YOU are: a cloud (or ladder) high above your head is not your floor, so you can walk under it
   const I = isl();
+  if (I.lodges) {                  // 🌉 the rope bridge between the Jungle lodges is SOLID (the designer): walk across it! It droops in the middle and sways
+    const x0 = CX + I.lodges[0].dx + 132, x1 = CX + I.lodges[1].dx - 132, by = CY + I.lodges[0].dy;
+    if (x > x0 - 4 && x < x1 + 4 && Math.abs(y - by) < 23) {
+      const t = Math.min(1, Math.max(0, (x - x0) / (x1 - x0))), top = 41.5 - Math.sin(t * Math.PI) * bridgeSag;
+      if (top <= fromH + STEP_UP + 2) return Math.max(top, 0);   // (if you are down on the ground, you can walk UNDER the bridge)
+    }
+  }
   if (I.clouds) {                  // sky clouds and the ladders between them
     let h = 0; const reach = fromH + STEP_UP + 2;
     if (I.skyH && I.skyH <= reach && islandNd(save.island, x, y) < I.slab) h = I.skyH;   // standing on the floating island
@@ -5679,7 +5686,7 @@ function sync3D() {
   }
   for (const f of flickers) { const k = 1 + Math.sin(clock * 17 + f.position.x) * 0.08 + Math.sin(clock * 23) * 0.06; f.scale.set(k, k * 1.1, k); f.material.emissiveIntensity = 0.9 + Math.sin(clock * 19 + f.position.z) * 0.3; }
   if (arenaRing) { arenaRing.visible = enemies.some(e => e.def.boss); arenaRing.material.opacity = 0.35 + Math.sin(clock * 4) * 0.2; }
-  const sag = 26 + Math.sin(clock * 1.5) * 4;
+  const sag = bridgeSag = 26 + Math.sin(clock * 1.5) * 4;
   for (const pl of bridgePlanks) { pl.position.y = 40 - Math.sin(pl.userData.t * Math.PI) * sag; pl.rotation.z = Math.cos(pl.userData.t * Math.PI) * 0.15; }
   if (islandGroup) islandGroup.traverse(o => { if (o.userData.flag) o.rotation.y = Math.sin(clock * 4 + o.parent.position.x) * 0.3; });
   for (const c of clouds.children) {
