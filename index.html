@@ -14,8 +14,6 @@
   .scrollTitle { position: absolute; left: 0; right: 0; top: 34%; text-align: center; pointer-events: none; z-index: 7; font-size: 46px; font-weight: 900; letter-spacing: 2px; color: #fff; opacity: 0; transform: scale(.5); }
   .frostBar { position: absolute; top: 64px; left: 50%; transform: translateX(-50%); width: min(620px, 70%); z-index: 6; pointer-events: none; background: linear-gradient(#0d2a44ee, #06182cee); border: 3px solid #b3e5fc; border-radius: 14px; padding: 6px 14px 9px; box-shadow: 0 0 18px #4fc3f7aa, inset 0 0 10px #4fc3f766; }
   .frostBar[hidden] { display: none; }
-  .saberBar { position: absolute; left: 12px; top: 300px; z-index: 6; pointer-events: none; background: #1a1030dd; border: 2px solid #ffd54f; border-radius: 10px; color: #fff; font: 800 13px system-ui, sans-serif; padding: 6px 10px; max-width: 240px; line-height: 1.35; }
-  .saberBar[hidden] { display: none; }
   .frostBar::before, .frostBar::after { content: '❄️'; position: absolute; top: 50%; transform: translateY(-50%); font-size: 26px; filter: drop-shadow(0 0 6px #80d8ff); }
   .frostBar::before { left: -18px; } .frostBar::after { right: -18px; }
   .frostBar .fbName { text-align: center; font-weight: 900; font-size: 15px; color: #e1f5fe; letter-spacing: 1px; text-shadow: 0 0 8px #4fc3f7, 0 2px 0 #01579b; margin-bottom: 4px; }
@@ -118,7 +116,7 @@
     <div class="stage" id="stage">
       <canvas id="gl"></canvas>
       <canvas id="cv"></canvas>
-      <div class="danger" id="danger" hidden></div><div class="frostBar" id="frostBar" hidden></div><div class="saberBar" id="saberBar" hidden></div><div class="scrollFlash" id="scrollFlash"></div><div class="scrollTitle" id="scrollTitle"></div>
+      <div class="danger" id="danger" hidden></div><div class="frostBar" id="frostBar" hidden></div><div class="scrollFlash" id="scrollFlash"></div><div class="scrollTitle" id="scrollTitle"></div>
       <button class="bagbtn" id="bagBtn">🎒 Inventory (I)</button>
       <button class="bagbtn" id="musicBtn" style="left:auto; right:12px">🔊 Music (M)</button>
       <button class="bagbtn adminbtn" id="adminOpen">👑 Admin (P)</button>
@@ -179,7 +177,7 @@ const xpToNext = L => Math.round(100 + L * 10 + L * L * 0.4);   // XP needed to 
 // the TALL Jungle Lodge's size (the designer: you can go into it). Floor 1 = the porch (h 43), floor 2 = h 108.
 const LODGE = { deckHW: 145, deckHD: 110, deck: 43, hw: 105, hd: 65, wallH: 130, door: 28, doorH: 70, up: 108 };
 let jungleLodge = null, bridgeSag = 26, iceCave = null;
-let bigIgloo = null;
+let bigIgloo = null, mobCave = null;
 const SABER = { N: 5, ISL: 5, floor: -220, ceil: -40 };   // ⚔️ the SABER QUEST (the designer): 5 hidden buttons on each of the first 5 islands; the secret rooms are 220 under the ground
 let saberBtnMeshes = [], saberObjs = null, redHouse = null, saberRoomCache = { j: -1, rooms: [] };
 const IGLOO = { R: 95, open: 0.42, small: [[-210, -50], [210, -50], [-240, 120], [240, 120], [-95, 235], [105, 240]] };   // Frost Village (the designer): the big igloo you can go into, and where the small ones are
@@ -217,6 +215,8 @@ const ENEMY = {
   champion:    { name: 'Champion',         hp: 280000,dmg: 520,xp: 220000,r: 48, speed: 64, boss: true, tall: true, reach: 30 },   // Colosseum Island's boss
   lavaBandit:  { name: 'Lava Bandit',      hp: 34000,dmg: 460,xp: 15000,r: 17, speed: 68, tall: true, reach: 20 },
   lavaSpy:     { name: 'Lava Spy',         hp: 42000,dmg: 500,xp: 18000,r: 17, speed: 76, tall: true, reach: 24 },
+  mobLeader:   { name: 'Mob Leader',       hp: 380000,dmg: 640,xp: 300000,r: 30, speed: 66, boss: true, tall: true, reach: 30 },   // Mob Hideout's boss (the designer: lv 350). He took ALL of Rich Man's money!
+  mobGoon:     { name: 'Mob Goon',         hp: 45000, dmg: 330,xp: 9000,  r: 17, speed: 84, tall: true, reach: 24 },   // the Mob Leader calls them for help
   magmaGeneral:{ name: 'Magma General',    hp: 320000,dmg: 580,xp: 260000,r: 50, speed: 62, boss: true, tall: true, reach: 30 },   // Lava Village's boss: he lives INSIDE the volcano
   fishyWarrior:{ name: 'Fishy Warrior',    hp: 50000,dmg: 540,xp: 21000,r: 17, speed: 72, tall: true, reach: 24 },   // Underwater City (the designer's design)
   fishyGeneral:{ name: 'Fishy General',    hp: 58000,dmg: 590,xp: 24000,r: 19, speed: 70, tall: true, reach: 28 },
@@ -395,7 +395,7 @@ function featherMesh() {           // Flamingo's giant pink feather: a long stem
   return g;
 }
 const theName = n => /^The /.test(n) ? n : 'the ' + n;   // 'the Gorilla King', but 'The Chef' (not 'the The Chef')
-const ENEMY_COLOR = { teParata: 0x4fa3d1, isleOutlaw: 0x8d6e63, islandBoy: 0x26c6da, heatKissedWarrior: 0xff7043, isleChampion: 0xffc107, longma: 0xff3d00, abyssShark: 0x1a237e, gildedChark: 0xffc107, genesius: 0x8d6e8f, charybdis: 0x546e7a, butterScout: 0xffe082, butterPresident: 0xfbc02d, sprinkleSoldier: 0xf06292, brainFreezer: 0x4fc3f7, sweetsQueen: 0xf48fb1, gumdropGuard: 0x69f0ae, whiskWarrior: 0xfafafa, ovenKnight: 0x78909c, sugarChef: 0xffffff, fudgeFighter: 0x6d4c41, wrapperNinja: 0x7c4dff, cocoaBandit: 0x5d4037, bigMamaCandy: 0xff80ab, peppermintYeti: 0xe53935, gingerbreadGiant: 0xc68642, rebornSkeleton: 0xeeeeee, livingZombie: 0x7cb342, demonicSoul: 0xb71c1c, possessedMummy: 0xd7ccc8, skrillSkeleton: 0xe1bee7, soulReaper: 0x1de9b6, kuroBoard: 0xd7a86e, kuroNinja: 0x212121, kuroDummy: 0xd7b46a, shadowClone: 0x4a148c, dragonSpirit: 0xff6d00, kuroMaster: 0xfafafa, kuroBoss: 0x263238, rodanielBoss: 0x7c4dff, fishymanRaider: 0x26a69a, fishymanCaptain: 0xff7043, forestPirate: 0x33691e, captainElephant: 0x9e9e9e, junglePirate: 0xff6f00, musketeerPirate: 0x1565c0, beautifulPirate: 0xf48fb1, marineCommodore: 0xfafafa, marineRearAdmiral: 0x1a237e, pdsAdmiral: 0x1565c0, dragonCrewWarrior: 0xc62828, dragonCrewArcher: 0x455a64, trainingDummy: 0xd7b46a, femaleIslander: 0x00897b, giantIslander: 0xa1662f, islandEmpress: 0x00a86b, pirateBillionaire: 0x6a1b9a, pistolBillionaire: 0xfafafa, stone: 0xb71c1c, ripCinqrat: 0x1a1a1a, oceanSoldier: 0x1565c0, waterFighter: 0x4fc3f7, tideKeeper: 0x00897b, seaBeast: 0x00695c, arcticWarrior: 0xe1f5fe, snowLurker: 0xfafafa, iceAdmiral: 0x0d47a1, shipStowaway: 0x8d6e63, shipwright: 0x6d4c41, shipSteward: 0xb9f6ca, shipGeneral: 0x1a237e, capCursebeard: 0x00e676, cursedCaptain: 0x8b1a1a, darkbeard: 0x4a148c, lavaNinja: 0x212121, magmaBandit: 0x8d6e63, magmaSage: 0xff6d00, order: 0xffd54f, labAssistant: 0xf5f5f5, spikedWarrior: 0x37474f, smokeAdmiral: 0x9e9e9e, frostTrooper: 0x4fc3f7, winterWarrior: 0x6d4c41, frostMonarch: 0x80d8ff, vampire: 0x4a0000, zombie: 0x558b2f, mrUndead: 0x00e676, oceanLieutenant: 0x0d47a1, oceanCaptain: 0x1a237e, fajita: 0x76ff03, thief: 0x4a148c, mercenary: 0x795548, gemLord: 0xaa00ff, flamingoPirate: 0xff4081, labStaff: 0xfafafa, jimothy: 0x76ff03, aeon: 0x4527a0, vesselPirate: 0x00897b, vesselLieutenant: 0x1a237e, vesselCreator: 0x00695c, scronda: 0x5c6bc0, wsker: 0x283593, royalSquad: 0x7b1fa2, royalGeneral: 0xffc107, enru: 0xfafafa, godGuard: 0xfff8e1, crab: 0xe5533d, crabKing: 0xc62828, monkey: 0x8d5a3b, gorilla: 0x555555, gorillaKing: 0x263238, robot: 0x90a4ae, cyborg: 0x546e7a, chef: 0xfafafa, frostBandit: 0x1565c0, snowman: 0xffffff, yeti: 0xeceff1, sandBandit: 0xd7b98e, sandGeneral: 0xb8860b, crocodile: 0x558b2f, sentation: 0x4a148c, armySoldier: 0x558b2f, headOfDeport: 0x33691e, skyBandit: 0x4fc3f7, skyRuler: 0xfafafa, skyMonarch: 0xffd54f, criminal: 0xff6d00, dangerCriminal: 0x212121, keeper: 0x283593, chiefKeeper: 0x1a237e, flamingo: 0xff4081, romanWarrior: 0xc62828, gladiator: 0x8d6e63, champion: 0xffc107, lavaBandit: 0xbf360c, lavaSpy: 0x212121, magmaGeneral: 0xff6d00, fishyWarrior: 0x26a69a, fishyGeneral: 0x00838f, fishymanWarlord: 0x1a237e };
+const ENEMY_COLOR = { mobLeader: 0x37474f, mobGoon: 0x455a64, teParata: 0x4fa3d1, isleOutlaw: 0x8d6e63, islandBoy: 0x26c6da, heatKissedWarrior: 0xff7043, isleChampion: 0xffc107, longma: 0xff3d00, abyssShark: 0x1a237e, gildedChark: 0xffc107, genesius: 0x8d6e8f, charybdis: 0x546e7a, butterScout: 0xffe082, butterPresident: 0xfbc02d, sprinkleSoldier: 0xf06292, brainFreezer: 0x4fc3f7, sweetsQueen: 0xf48fb1, gumdropGuard: 0x69f0ae, whiskWarrior: 0xfafafa, ovenKnight: 0x78909c, sugarChef: 0xffffff, fudgeFighter: 0x6d4c41, wrapperNinja: 0x7c4dff, cocoaBandit: 0x5d4037, bigMamaCandy: 0xff80ab, peppermintYeti: 0xe53935, gingerbreadGiant: 0xc68642, rebornSkeleton: 0xeeeeee, livingZombie: 0x7cb342, demonicSoul: 0xb71c1c, possessedMummy: 0xd7ccc8, skrillSkeleton: 0xe1bee7, soulReaper: 0x1de9b6, kuroBoard: 0xd7a86e, kuroNinja: 0x212121, kuroDummy: 0xd7b46a, shadowClone: 0x4a148c, dragonSpirit: 0xff6d00, kuroMaster: 0xfafafa, kuroBoss: 0x263238, rodanielBoss: 0x7c4dff, fishymanRaider: 0x26a69a, fishymanCaptain: 0xff7043, forestPirate: 0x33691e, captainElephant: 0x9e9e9e, junglePirate: 0xff6f00, musketeerPirate: 0x1565c0, beautifulPirate: 0xf48fb1, marineCommodore: 0xfafafa, marineRearAdmiral: 0x1a237e, pdsAdmiral: 0x1565c0, dragonCrewWarrior: 0xc62828, dragonCrewArcher: 0x455a64, trainingDummy: 0xd7b46a, femaleIslander: 0x00897b, giantIslander: 0xa1662f, islandEmpress: 0x00a86b, pirateBillionaire: 0x6a1b9a, pistolBillionaire: 0xfafafa, stone: 0xb71c1c, ripCinqrat: 0x1a1a1a, oceanSoldier: 0x1565c0, waterFighter: 0x4fc3f7, tideKeeper: 0x00897b, seaBeast: 0x00695c, arcticWarrior: 0xe1f5fe, snowLurker: 0xfafafa, iceAdmiral: 0x0d47a1, shipStowaway: 0x8d6e63, shipwright: 0x6d4c41, shipSteward: 0xb9f6ca, shipGeneral: 0x1a237e, capCursebeard: 0x00e676, cursedCaptain: 0x8b1a1a, darkbeard: 0x4a148c, lavaNinja: 0x212121, magmaBandit: 0x8d6e63, magmaSage: 0xff6d00, order: 0xffd54f, labAssistant: 0xf5f5f5, spikedWarrior: 0x37474f, smokeAdmiral: 0x9e9e9e, frostTrooper: 0x4fc3f7, winterWarrior: 0x6d4c41, frostMonarch: 0x80d8ff, vampire: 0x4a0000, zombie: 0x558b2f, mrUndead: 0x00e676, oceanLieutenant: 0x0d47a1, oceanCaptain: 0x1a237e, fajita: 0x76ff03, thief: 0x4a148c, mercenary: 0x795548, gemLord: 0xaa00ff, flamingoPirate: 0xff4081, labStaff: 0xfafafa, jimothy: 0x76ff03, aeon: 0x4527a0, vesselPirate: 0x00897b, vesselLieutenant: 0x1a237e, vesselCreator: 0x00695c, scronda: 0x5c6bc0, wsker: 0x283593, royalSquad: 0x7b1fa2, royalGeneral: 0xffc107, enru: 0xfafafa, godGuard: 0xfff8e1, crab: 0xe5533d, crabKing: 0xc62828, monkey: 0x8d5a3b, gorilla: 0x555555, gorillaKing: 0x263238, robot: 0x90a4ae, cyborg: 0x546e7a, chef: 0xfafafa, frostBandit: 0x1565c0, snowman: 0xffffff, yeti: 0xeceff1, sandBandit: 0xd7b98e, sandGeneral: 0xb8860b, crocodile: 0x558b2f, sentation: 0x4a148c, armySoldier: 0x558b2f, headOfDeport: 0x33691e, skyBandit: 0x4fc3f7, skyRuler: 0xfafafa, skyMonarch: 0xffd54f, criminal: 0xff6d00, dangerCriminal: 0x212121, keeper: 0x283593, chiefKeeper: 0x1a237e, flamingo: 0xff4081, romanWarrior: 0xc62828, gladiator: 0x8d6e63, champion: 0xffc107, lavaBandit: 0xbf360c, lavaSpy: 0x212121, magmaGeneral: 0xff6d00, fishyWarrior: 0x26a69a, fishyGeneral: 0x00838f, fishymanWarlord: 0x1a237e };
 
 const ISLANDS = [
   {
@@ -428,7 +428,7 @@ const ISLANDS = [
     bossTalk: 'The Gorilla King rules the middle of the jungle. Reach level 40 to take him on!',
   },
   {
-    name: 'Big Town', levelToGo: 50, seed: 33, swordDealer: { x: -0.17, y: 0.19, side: 'west' },   // the Sword Dealer of the West, inside the west gate
+    name: 'Big Town', levelToGo: 50, seed: 33, richMan: { x: 0.12, y: 0.62 }, swordDealer: { x: -0.17, y: 0.19, side: 'west' },   // the designer: Rich Man (the Sick Man's son)   // the Sword Dealer of the West, inside the west gate
     theme: { sand: 0xe6d3a3, grass: 0x8bc34a },
     minions: [{ type: 'robot', count: 26 }, { type: 'cyborg', count: 16 }], villages: 0, size: 2.6, trees: 0.35,
     areas: [
@@ -1175,6 +1175,17 @@ const ISLANDS = [
     boss: { type: 'longma', level: 2550, rewardXp: 2650000 },
     bossTalk: "LONGMA lives in the crater in the north! 🐉🐎 He's a giant DRAGON-HORSE with golden scales and a mane made of FIRE. He makes FIRE METEORS fall from the sky, and he can CHARGE at you super fast! Reach level 2550 and beat him!",
   },
+  {
+    name: 'Mob Hideout', levelToGo: 325, seed: 611, mob: true,   // the designer's design (Saber Quest): a small island that is just a CAVE, and inside is the MOB LEADER (lv 350)
+    theme: { sand: 0xc9bfa9, grass: 0x6f7560 },
+    minions: [], villages: 0, size: 1.1, trees: 0.3,
+    areas: [
+      { name: "The Mob's Cave", x: 0, y: -0.12, r: 380, boss: true, look: 'mobcave', icon: '🕴️' },
+    ],
+    quests: [],
+    boss: { type: 'mobLeader', level: 350, rewardXp: 120000 },
+    bossTalk: "Psst... 🤫 This is MOB HIDEOUT. The MOB LEADER hides in the big cave with all the money he stole. He only comes out for people who work for RICH MAN in Big Town... (take Rich Man's quest first, and reach level 350!)",
+  },
 ];
 
 // ================= World size & helpers =================
@@ -1313,7 +1324,8 @@ ISLANDS.forEach(isl => {
   if (isl.lodges) { for (const h of isl.huts) addSolid(isl, h, 0, 0, 22, 17, 60); lodgeSolids(isl); }
   if (isl.swordDealer && isl.swordDealer.side === 'east') iceCaveSolids(isl);
   for (const a of isl.areas || []) if (a.look === 'igloos') iglooSolids(isl, a);
-  for (const a of isl.areas || []) if (a.look === 'desertvillage') desertSolids(isl, a);   // the designer: the Jungle buildings are SOLID
+  for (const a of isl.areas || []) if (a.look === 'desertvillage') desertSolids(isl, a);
+  for (const a of isl.areas || []) if (a.look === 'mobcave') mobCaveSolids(isl, a);   // the designer: the Jungle buildings are SOLID
   isl.deco = [];
   for (let i = 0; i < 8000 * S * S && isl.deco.length < 150 * S * S * (isl.trees ?? 1); i++) {
     const { x, y } = spot(0.12, 0.86);
@@ -1334,6 +1346,7 @@ ISLANDS.forEach(isl => {
     if (isl.swordDealer && Math.hypot(CX + isl.swordDealer.x * RX - x, CY + isl.swordDealer.y * RY - y) < (isl.swordDealer.side === 'east' ? 300 : 220)) continue;   // room for the Sword Dealer's stall
     if (isl.roda && Math.hypot(CX + isl.roda.x * RX - x, CY + isl.roda.y * RY - y) < 300) continue;
     if (isl.osahi2 && Math.hypot(CX + isl.osahi2.x * RX - x, CY + isl.osahi2.y * RY - y) < 300) continue;
+    if (isl.richMan && Math.hypot(CX + isl.richMan.x * RX - x, CY + isl.richMan.y * RY - y) < 150) continue;   // room for Rich Man
     if (isl.osahi && Math.hypot(CX + isl.osahi.x * RX - x, CY + isl.osahi.y * RY - y) < 300) continue;
     if (isl.kuroShop && Math.hypot(CX + isl.kuroShop.x * RX - x, CY + isl.kuroShop.y * RY - y) < 170) continue;   // no trees growing through Sensei Kuro's dojo
     if (isl.deco.some(d => Math.hypot(d.x - x, d.y - y) < 58)) continue;
@@ -1344,7 +1357,7 @@ ISLANDS.forEach(isl => {
 const isl = () => ISLANDS[save.island];
 // Where every island is in the big ocean (the middle of each island). You sail between them with a ship!
 const WORLD_POS = [{ x: 0, y: 0 }, { x: 7600, y: -1200 }, { x: 15200, y: 600 }, { x: 23700, y: -900 }, { x: 32100, y: 800 }, { x: 34600, y: -6900 }, { x: 42300, y: -8600 }, { x: 51200, y: -3600 }, { x: 59600, y: 2600 }, { x: 67400, y: -2200 }, { x: 75800, y: 600 }, { x: 42300, y: -8600 }, { x: 42300, y: -8600 }, { x: 84400, y: -1800 }, { x: 92600, y: 900 }, { x: 40400, y: -600 }, { x: 0, y: 400000 }, { x: -400000, y: 0 }, { x: 13000, y: 402000 }, { x: 5000, y: 411000 }, { x: 17000, y: 415000 }, { x: 9000, y: 424000 }, { x: 15000, y: 432000 }, { x: 21000, y: 440000 }, { x: 8000, y: 447000 }, { x: 17000, y: 455000 }, { x: 4000, y: 463000 }, { x: 0, y: 900000 }, { x: 9200, y: 898600 }, { x: 18400, y: 897200 }, { x: 27600, y: 898800 }, { x: 14000, y: 907500 }, { x: 36800, y: 897400 },
-  { x: 48000, y: 898000 }, { x: 52840, y: 891340 }, { x: 60660, y: 893890 }, { x: 60660, y: 902110 }, { x: 52840, y: 904660 }, { x: 24000, y: 911000 }, { x: 140000, y: 960000 }, { x: 36000, y: 915000 }];   // ...and Kitsune Isle (south, near Bastion on the Sea)   // the Sea of Treats   // (the Second Sea is very far away from the First Sea)
+  { x: 48000, y: 898000 }, { x: 52840, y: 891340 }, { x: 60660, y: 893890 }, { x: 60660, y: 902110 }, { x: 52840, y: 904660 }, { x: 24000, y: 911000 }, { x: 140000, y: 960000 }, { x: 36000, y: 915000 }, { x: 15200, y: 7600 }];   // ...and Kitsune Isle (south, near Bastion on the Sea)   // the Sea of Treats   // (the Second Sea is very far away from the First Sea)
 // the middle of island j, measured from the island you're on now
 const seaOf = j => ISLANDS[j].sea || 1;   // 1 = the First Sea, 2 = the Second Sea
 function islandCenter(j) { return { x: CX + WORLD_POS[j].x - WORLD_POS[save.island].x, y: CY + WORLD_POS[j].y - WORLD_POS[save.island].y }; }
@@ -1809,6 +1822,12 @@ const TRACKS = [
     melody: ['G5','-','B5','D6','-','B5','G5','-',  'E5','-','G5','C6','-','G5','E5','-',  'F#5','-','A5','D6','-','C6','A5','-',  'G5','-','D5','-','G5','-','-','-',
              'B5','-','G5','E5','-','G5','B5','-',  'C6','-','E5','G5','-','E5','C6','-',  'D6','-','C6','B5','A5','-','F#5','-',  'G5','-','-','-','D5','-','-','-'],
     drums: { kick: 'x...x...', tomLow: '..x...x.', shaker: 'x.x.x.x.' } },
+  { name: 'Shady Business', bpm: 104,              // Mob Hideout: a sneaky, jazzy song for a gangster cave (Tim made it)
+    chords: ['Am', 'Dm', 'E', 'Am', 'F', 'Dm', 'E', 'E'],
+    lead: 'organ', stab: true, bassSteps: [0, 2, 4, 6],
+    melody: ['A4','-','C5','E5','-','D#5','E5','-',  'D5','-','F5','A5','-','G#5','A5','-',  'G#5','-','B4','D5','-','E5','-','-',  'A4','-','-','-','E4','-','A4','-',
+             'C5','-','F5','A5','-','G5','F5','-',  'D5','-','F5','A5','-','F5','D5','-',  'E5','-','G#5','B5','-','G#5','E5','-',  'B4','-','D5','E5','-','-','-','-'],
+    drums: { kick: 'x...x...', clap: '....x...', shaker: 'x.xxx.xx' } },
 ];
 // the song that plays when you are out on the open sea on your ship (the designer asked for an ADVENTUROUS one!)
 const SEA_SONG = { name: 'High Seas Adventure', bpm: 140,   // a brave pirate-y gallop with a trumpet synth and big drums
@@ -1976,7 +1995,7 @@ function bossQuest(island = isl()) {
   return { id: 'boss' + i, text: `Beat ${theName(ENEMY[island.boss.type].name)}`, need: 1, rewardXp: island.boss.rewardXp, boss: true };
 }
 const bossQuestActive = () => !!(save.q[bossQuest().id] && save.q[bossQuest().id].accepted);
-function bossReady() { return !!isl().boss && allQuestsDone(isl()) && save.level >= isl().boss.level && (!isl().prophet || !!save.millQuest); }
+function bossReady() { return !!isl().boss && allQuestsDone(isl()) && save.level >= isl().boss.level && (!isl().prophet || !!save.millQuest) && (!isl().mob || !!(save.saber && save.saber.richQuest)); }   // (Mob Hideout: only after you take Rich Man's quest)
 function bossCheck(silent) {
   if (!bossReady() || bossTimer > 0 || enemies.some(e => e.def.boss && !e.dead)) return;
   for (const e of enemies) if (e.def.boss) removeEnemyMesh(e);
@@ -2005,7 +2024,8 @@ function gainXp(n) {
 function onKill(e) {
   save.kills++;
   if (e.def.sea) seaKill(e);   // the Ocean Heart halves
-  if (e.type === 'rodanielBoss') rodaBeaten(e);   // the Triple Dark Blade quest: he turns back to normal
+  if (e.type === 'rodanielBoss') rodaBeaten(e);
+  if (e.type === 'mobLeader') mobBeaten(e);   // 💰 Rich Man's money!   // the Triple Dark Blade quest: he turns back to normal
   if (ITEMS[save.equipped] && ITEMS[save.equipped].type === 'style') { save.sk = save.sk || {}; save.sk[save.equipped] = (save.sk[save.equipped] || 0) + 1; }   // kills with each fighting style (for Static Horn and Godhuman)
   if (save.equipped === 'voidStep') save.voidKills = (save.voidKills || 0) + 1;
   if (save.equipped === 'oceanKungFu') save.okfKills = (save.okfKills || 0) + 1;
@@ -2417,6 +2437,7 @@ function update(dt) {
   iceCaveTick(dt);   // the Ice Cave on Frost Island
   iglooTick();   // the big igloo in Frost Village
   saberTick(dt);   // ⚔️ the Saber Quest
+  mobCaveTick();   // 🕴️ the Mob's Cave
   const deckH = shipDeckAt(p.x, p.y), onDeck = deckH != null && p.h >= deckH - 30;   // on your ship's deck
   const overSea = !onDeck && !isl().uw && !isl().mid && !p.boat && !p.flying && !p.surf && !iceWalker() && !insideIsland(p.x, p.y, 1.0) && !onDock(p.x, p.y);
   p.swimming = overSea && p.h <= SWIM_H + 8;   // the designer: only IN the water counts. Jumping or flying ABOVE the sea doesn't hurt you
@@ -2447,7 +2468,7 @@ function update(dt) {
   if (here !== p.area) { p.area = here; if (here) toast((here.icon || (here.boss ? '👑' : '🦀')) + ' ' + here.name, here.boss ? '#ffd54f' : '#ffccbc', 2); }
   if (!$('talk').hidden && dist(p, npcPos()) > 140 && !(npc2Pos() && dist(p, npc2Pos()) <= 140) && !(talkAt && dist(p, talkAt) <= 140)) closeTalk();   // (talkAt = another NPC you're talking to, like Granny Gumdrop)   // (Hydra Island has a 2nd O'll Jim Bob)
   forgotTick();
-  if (!$('shop').hidden && dist(p, shopMode === 'abil' ? teacherPos() : shopMode === 'style' ? (styleShopPos() || p) : shopMode === 'gun' ? (gunShopPos() || p) : shopMode === 'ship' ? shipSellerPos() : shopMode === 'tp' ? p : shopMode === 'osahi' ? (osahiPos() || p) : shopMode === 'osahi2' ? (osahi2Pos() || p) : shopMode === 'bastion' ? (bastionPos(bastionWho) || p) : shopMode === 'kshrine' ? (shrinePos() || p) : shopMode === 'kisle' ? (kuroIslePos() || p) : shopMode === 'dhunter' ? (hunterPos() || p) : shopMode === 'shiho' ? (shihoPos() || p) : shopMode === 'sick' ? (sickPos() || p) : shopMode === 'verse' ? p : shopMode === 'bhunter' ? (bhunterPos() || p) : shopMode === 'dealer' ? (dealerPos() || p) : shopMode === 'mirror' ? (mirrorPos() || p) : shopMode === 'ghost' ? (ghostPos() || p) : shopMode === 'roda' ? (rodaPos() || p) : shopMode === 'rodaw' ? (fddHidePos() || p) : shopMode === 'piri' ? (piriPos() || p) : shopMode === 'fishy' ? (fishyPos() || p) : shopMode === 'uxon' ? (uxonPos() || p) : shopMode === 'barista' || shopMode === 'mix' ? (baristaPos() || p) : shopMode === 'hk' ? (hkPos() || p) : shopMode === 'naka' ? (nakaPos() || p) : shopMode === 'being' ? npcPos() : shopPos()) > 160) $('shop').hidden = true;
+  if (!$('shop').hidden && dist(p, shopMode === 'abil' ? teacherPos() : shopMode === 'style' ? (styleShopPos() || p) : shopMode === 'gun' ? (gunShopPos() || p) : shopMode === 'ship' ? shipSellerPos() : shopMode === 'tp' ? p : shopMode === 'osahi' ? (osahiPos() || p) : shopMode === 'osahi2' ? (osahi2Pos() || p) : shopMode === 'bastion' ? (bastionPos(bastionWho) || p) : shopMode === 'kshrine' ? (shrinePos() || p) : shopMode === 'kisle' ? (kuroIslePos() || p) : shopMode === 'dhunter' ? (hunterPos() || p) : shopMode === 'shiho' ? (shihoPos() || p) : shopMode === 'sick' ? (sickPos() || p) : shopMode === 'rich' ? (richPos() || p) : shopMode === 'verse' ? p : shopMode === 'bhunter' ? (bhunterPos() || p) : shopMode === 'dealer' ? (dealerPos() || p) : shopMode === 'mirror' ? (mirrorPos() || p) : shopMode === 'ghost' ? (ghostPos() || p) : shopMode === 'roda' ? (rodaPos() || p) : shopMode === 'rodaw' ? (fddHidePos() || p) : shopMode === 'piri' ? (piriPos() || p) : shopMode === 'fishy' ? (fishyPos() || p) : shopMode === 'uxon' ? (uxonPos() || p) : shopMode === 'barista' || shopMode === 'mix' ? (baristaPos() || p) : shopMode === 'hk' ? (hkPos() || p) : shopMode === 'naka' ? (nakaPos() || p) : shopMode === 'being' ? npcPos() : shopPos()) > 160) $('shop').hidden = true;
   const inFight = enemies.some(e => e.aggro && !e.dead);
   if (!inFight && !(p.swimming && save.power && !leviSwim())) p.hp = Math.min(maxHp, p.hp + maxHp * 0.06 * dt);
 
@@ -2473,6 +2494,7 @@ function update(dt) {
       if (e.type === 'rodanielBoss') rodaBossTick(e, dt);
       if (e.type === 'skrillSkeleton' || e.type === 'soulReaper') citadelFoeTick(e, dt);
       if (e.type === 'longma') longmaTick(e, dt);
+      if (e.type === 'mobLeader') mobLeaderTick(e, dt);
       if (e.type === 'teParata') teParataTick(e, dt);   // TENTACLE SLAM, ICE BREATH, GIANT WAVE   // FIRE METEORS + DRAGON CHARGE
       if (TREAT_BOSSES.includes(e.type)) treatFoeTick(e, dt);
       if (e.def.sea) seaFoeTick(e, dt);   // DEEP DIVE, WHIRLPOOL PULL, WATER BLAST   // SCOOP STORM, CANDY RAIN, COOKIE CRUMBLE   // BONE RAIN, SOUL STORM   // DARK DRAGON FISTS   // STOMP! and the AWAKENED MAMMOTH
@@ -2647,7 +2669,7 @@ function farIsland3D(j) {
 function buildIsland3D() {
   if (islandGroup) disposeGroup(islandGroup);
   flickers.length = 0;
-  bridgePlanks = []; whirls = []; jungleLodge = null; iceCave = null; bigIgloo = null; redHouse = null; saberObjs = null; saberBtnMeshes = []; saberRoomCache.j = -1;
+  bridgePlanks = []; whirls = []; jungleLodge = null; iceCave = null; bigIgloo = null; mobCave = null; redHouse = null; saberObjs = null; saberBtnMeshes = []; saberRoomCache.j = -1;
   const g = islandGroup = new THREE.Group(); scene.add(g);
   const il = isl(), th = il.theme, jungle = save.island === 1;
   const sky = il.trial ? (trial && trial.kind === 'kuro' ? 0xffe0b2 : 0x2a0a4a) : il.wreck ? 0x08231f : il.uw ? 0x0d5c8f : il.death ? 0x5e5873 : il.cursed ? 0x6f8a7e : il.frozen ? 0xbfdcf0 : il.forgot ? 0x9ec9d6 : il.raidIsl ? 0x6a5a86 : il.treat ? 0xffc8e6 : il.creepy ? 0x4a3b5c : il.turtle ? 0x80deea : il.holyTree ? 0xb3e5fc : il.hydra ? 0x81d4fa : il.billion ? 0x90caf9 : il.volc || il.hot ? 0xd9a08a : il.upper ? 0x7986cb : il.mid ? 0xa8dcff : il.sky ? 0xc6ecff : 0x8fd3ff; scene.background.set(sky); scene.fog.color.set(sky);   // Death Island has a dark, gloomy sky
@@ -2805,7 +2827,7 @@ function buildIsland3D() {
   // boss arena ring
   arenaRing = new THREE.Mesh(new THREE.RingGeometry(160, 170, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffd54f, transparent: true, opacity: 0.5 }));
   const bh = bossHome(); arenaRing.position.set(bh.x, 3 + platH(bh.x, bh.y), bh.y); g.add(arenaRing); arenaRing.visible = !!il.boss;
-  const AREA3D = { desertvillage: desertVillage3D, igloos: iglooTown3D, tiki: tiki3D, kurodojo: kuroDojo3D, kitsune: kitsune3D, treat: treat3D, citadel: citadel3D, bastion: bastion3D, turtle: turtle3D, holy: holy3D, hydra: hydra3D, billion: billion3D, raid2: raidIsland3D, forgot: forgotten3D, frozen: frozenCastle3D, cursed: cursedShip3D, hotside: hotSide3D, coldhot: coldHot3D, frostmtn: frostMtn3D, wreck: wreck3D, lime: lime3D, trial: trial3D, gem: gem3D, prophet: prophet3D, well: well3D, storm: storm3D, heaven: heaven3D, reef: reef3D, lava: lava3D, roman: roman3D, prison: prison3D, cloud: cloud3D, barracks: barracks3D, fortress: fortress3D, skullrock: skullRock3D, sandcamp: sandCamp3D, fort: fort3D, oasis: oasis3D, hideout: hideout3D, valley: valley3D, icepeak: icePeak3D, camp: crabCamp3D, town: town3D, lair: kingLair3D, bigtown: bigTown3D, factory: factory3D, lab: lab3D, kitchen: kitchen3D };
+  const AREA3D = { mobcave: mobCave3D, desertvillage: desertVillage3D, igloos: iglooTown3D, tiki: tiki3D, kurodojo: kuroDojo3D, kitsune: kitsune3D, treat: treat3D, citadel: citadel3D, bastion: bastion3D, turtle: turtle3D, holy: holy3D, hydra: hydra3D, billion: billion3D, raid2: raidIsland3D, forgot: forgotten3D, frozen: frozenCastle3D, cursed: cursedShip3D, hotside: hotSide3D, coldhot: coldHot3D, frostmtn: frostMtn3D, wreck: wreck3D, lime: lime3D, trial: trial3D, gem: gem3D, prophet: prophet3D, well: well3D, storm: storm3D, heaven: heaven3D, reef: reef3D, lava: lava3D, roman: roman3D, prison: prison3D, cloud: cloud3D, barracks: barracks3D, fortress: fortress3D, skullrock: skullRock3D, sandcamp: sandCamp3D, fort: fort3D, oasis: oasis3D, hideout: hideout3D, valley: valley3D, icepeak: icePeak3D, camp: crabCamp3D, town: town3D, lair: kingLair3D, bigtown: bigTown3D, factory: factory3D, lab: lab3D, kitchen: kitchen3D };
   for (const a of il.areas || []) g.add(AREA3D[a.look](a));
   saberWorld3D(g, il);   // ⚔️ the Saber Quest: hidden buttons, holes and secret rooms
   for (const l of il.ladders || []) g.add(ladder3D(l));
@@ -2829,6 +2851,7 @@ function buildIsland3D() {
   bhunterMesh = null; if (bhunterPos()) { const b3 = bhunterPos(); bhunterMesh = beastHunter3D(); bhunterMesh.position.set(b3.x, 2 + groundAt(b3.x, b3.y), b3.y); bhunterMesh.rotation.y = b3.rot; g.add(bhunterMesh); }   // the Beast Hunter on Tiki Outpost
   dojoNpcs(g);   // Sensei Kuro on his Dojo island, and the Dragon Hunter on Hydra Island
   shrineFoxMesh = null; if (shrinePos()) { const sp2 = shrinePos(); shrineFoxMesh = shrineFox3D(); shrineFoxMesh.position.set(sp2.x, 2, sp2.y); g.add(shrineFoxMesh); }   // Old Nine-Tails at the Kitsune Shrine
+  if (richPos()) { const rp = richPos(), m = richMan3D(); m.position.set(rp.x, groundAt(rp.x, rp.y), rp.y); m.rotation.y = Math.atan2(CX - rp.x, CY + RY - rp.y); g.add(m); }   // 💰 Rich Man
   if (dealerPos()) { const dp = dealerPos(), m = dealer3D(isl().swordDealer.side); m.position.set(dp.x, 2 + groundAt(dp.x, dp.y), dp.y); m.rotation.y = dp.rot; g.add(m); }   // the Sword Dealer's stall
   if (il.swordDealer && il.swordDealer.side === 'east') { const c = iceCaveSpot(il); iceCave = iceCave3D(); iceCave.position.set(c.x, 0, c.y); iceCave.rotation.y = c.rot; g.add(iceCave);   // 🧊 his ice cave
     const u = iceCave.userData; u.c = c; u.drip = { x: c.x + u.ix * Math.cos(c.rot) + u.iz * Math.sin(c.rot), y: c.y - u.ix * Math.sin(c.rot) + u.iz * Math.cos(c.rot) }; }
@@ -4838,6 +4861,8 @@ function buildEnemy(type) {
     seaMesh(type, r, g, parts);
   } else if (TREAT_TYPES.includes(type)) {
     treatMesh(type, r, g, parts);
+  } else if (type === 'mobLeader' || type === 'mobGoon') {
+    mobMesh(type, r, g, parts);
   } else if (TIKI_TYPES.includes(type)) {
     tikiMesh(type, r, g, parts);
   } else if (['rebornSkeleton', 'livingZombie', 'demonicSoul', 'possessedMummy', 'skrillSkeleton', 'soulReaper'].includes(type)) {
@@ -5808,7 +5833,7 @@ function drawHUD() {
   if (npc2Pos()) { const np = npc2Pos(), d = dist(player, np), q = d < 1200 && proj(np.x, np.y, 66);
     if (q) { const st = npcState(2), hop = Math.abs(Math.sin(clock * 4)) * 5; if (st === 'new') label('!', q.x, q.y - 22 - hop, 30, '#ffd54f', 900, 5); else if (st === 'busy') label('?', q.x, q.y - 22, 24, '#cfd8dc', 900, 4);
       label(npc2Name(), q.x, q.y, 13, '#ffe082', 800, 3); if (d < 90 && $('talk').hidden) label('Press E to talk', q.x, q.y + 18, 14, '#ffffff', 800, 4); } }
-  bastionLabels(); shrineLabels(); dojoLabels(); shihoLabel(); bhunterLabel(); cabinLabels(); dealerLabel(); iceCaveLabel(); sickLabel(); saberLabels(); ghostLabel(); reaperLabel(); mirrorLabel(); grannyLabel();
+  bastionLabels(); shrineLabels(); dojoLabels(); shihoLabel(); bhunterLabel(); cabinLabels(); dealerLabel(); iceCaveLabel(); sickLabel(); saberLabels(); richLabel(); ghostLabel(); reaperLabel(); mirrorLabel(); grannyLabel();
   { const op = piriPos(); if (op) { const d = dist(player, op), q = d < 1400 && proj(op.x, op.y, 90);
     if (q) { label('🌌 Pirishima the Reformed', q.x, q.y, 15, '#b388ff', 900, 4); if (d < 80 && $('shop').hidden) label('Press E to talk', q.x, q.y + 18, 14, '#ffffff', 800, 4); } } }
   { const op = rodaPos(); if (op && !fddGone()) { const d = dist(player, op), q = d < 1400 && proj(op.x, op.y, 90);
@@ -5926,7 +5951,7 @@ window.addEventListener('keydown', e => {
     if (player.boat) leaveShip();
     else if (cabinBed()) {}   // 🛏️ rest in the Beast Hunter's cabin
     else if (nearShip()) boardShip();
-    else if (!saberE() && !openChest() && !openLift() && !openShop() && !openNaka() && !openOsahi() && !openOsahi2() && !openFddHide() && !openRoda() && !openPiri() && !openFishy() && !openUxon() && !openBarista() && !openHk() && !summonDarkbeard() && !openBastion() && !openShrine() && !openKuroIsle() && !openHunter() && !openShiho() && !openSick() && !openBHunter() && !openDealer() && !openGhost() && !summonReaper() && !openMirror() && !openGranny() && !openStyleShop() && !openGunShop() && !openShipShop() && !openTeacher()) talk();
+    else if (!saberE() && !openChest() && !openLift() && !openShop() && !openNaka() && !openOsahi() && !openOsahi2() && !openFddHide() && !openRoda() && !openPiri() && !openFishy() && !openUxon() && !openBarista() && !openHk() && !summonDarkbeard() && !openBastion() && !openShrine() && !openKuroIsle() && !openHunter() && !openShiho() && !openSick() && !openRich() && !openBHunter() && !openDealer() && !openGhost() && !summonReaper() && !openMirror() && !openGranny() && !openStyleShop() && !openGunShop() && !openShipShop() && !openTeacher()) talk();
   }
   if (['z', 'x', 'c', 'v', 'y'].includes(k) && !e.repeat) {
     if (save.equipped === 'power') usePower(k);
@@ -6953,8 +6978,10 @@ $('shop').addEventListener('click', e => {
   const kis = e.target.closest('[data-kisle]'); if (kis) { kuroIsleTrain(); return; }   // Sensei Kuro's Dojo island
   const bh = e.target.closest('[data-bhunter]'); if (bh) { bhunterAct(bh.dataset.bhunter); return; }   // the Beast Hunter
   if (e.target.closest('[data-shiho]')) { $('shop').hidden = true; return; }   // Shiho: OK
+  { const rb = e.target.closest('[data-rich]'); if (rb) { richAct(rb.dataset.rich); return; } }   // Rich Man
   if (e.target.closest('[data-verse]')) { $('shop').hidden = true; return; }   // the cryptic saying: OK
-  if (e.target.closest('[data-sick]')) { $('shop').hidden = true; toast('💐 Get well soon, Sick Man!', '#c5e1a5', 2); return; }   // the Sick Man
+  { const sb = e.target.closest('[data-sick]'); if (sb) { if (sb.dataset.sick === 'give' && SQ().filled && !SQ().cured) { SQ().cured = 1; persist(); const sp = sickPos(); burst(sp.x, sp.y, ['#fffde7', '#80deea', '#ffd54f', '#ffffff'], 40, 160, 30); toast('✨ The Sick Man drank the Mystic Drops of Heaven... he is ALL BETTER!', '#fff59d', 4); renderSick(); return; }
+    $('shop').hidden = true; if (!SQ().cured) toast('💐 Get well soon, Sick Man!', '#c5e1a5', 2); return; } }   // the Sick Man
   const dh = e.target.closest('[data-dhunter]'); if (dh) { hunterAct(dh.dataset.dhunter); return; }   // the Dragon Hunter   // the Kitsune Shrine
   const db = e.target.closest('[data-dealer]'); if (db) { buyDealer(db.dataset.dealer); return; }
   if (e.target.closest('[data-ghost-buy]')) { buyGuitar(); return; }
@@ -15489,9 +15516,10 @@ function slamAround(e, name, col, mult) {   // a big shockwave all around the bo
   ring(e.x, e.y, R, col, 0.6); burst(e.x, e.y, [col, '#ffffff'], 40, 320, 40); floatText(name, e.x, e.y, col, e.r * 3); shake = Math.max(shake, 8);
   if (!(p.god > 0) && dist(e, p) < R) { const d = Math.round(e.def.dmg * mult); p.hp -= d; p.hurt = 0.3; floatText(`-${d}`, p.x, p.y, '#ff8a80', 50); }
 }
-const TREAT_FALL = { icicle: { col: 0x80d8ff, burst: ['#e1f5fe', '#80d8ff', '#ffffff'] }, tentacle: { col: 0xb388ff, burst: ['#b388ff', '#e1f5fe', '#ffffff'] }, scoop: { col: 0xf48fb1, burst: ['#f8bbd0', '#ffffff', '#fff59d'] }, candy: { col: 0xff4081, burst: ['#ff4081', '#ffeb3b', '#69f0ae'] }, cookie: { col: 0xffab40, burst: ['#8d5524', '#ffab40', '#ffffff'] }, splash: { col: 0x4fc3f7, burst: ['#e1f5fe', '#4fc3f7', '#ffffff'] } };   // (splash = Charybdis's WATER BLAST)
+const TREAT_FALL = { coin: { col: 0xffc107, burst: ['#ffd54f', '#ffecb3', '#ffffff'] }, icicle: { col: 0x80d8ff, burst: ['#e1f5fe', '#80d8ff', '#ffffff'] }, tentacle: { col: 0xb388ff, burst: ['#b388ff', '#e1f5fe', '#ffffff'] }, scoop: { col: 0xf48fb1, burst: ['#f8bbd0', '#ffffff', '#fff59d'] }, candy: { col: 0xff4081, burst: ['#ff4081', '#ffeb3b', '#69f0ae'] }, cookie: { col: 0xffab40, burst: ['#8d5524', '#ffab40', '#ffffff'] }, splash: { col: 0x4fc3f7, burst: ['#e1f5fe', '#4fc3f7', '#ffffff'] } };   // (splash = Charybdis's WATER BLAST)
 function treatFall(kind) {          // what falls from the sky: a giant ice-cream scoop, a wrapped candy or a giant cookie
   const m = new THREE.Group();
+  if (kind === 'coin') { const c = addTo(m, new THREE.CylinderGeometry(20, 20, 5, 18), new THREE.MeshStandardMaterial({ color: 0xffc107, metalness: 0.8, roughness: 0.25, emissive: 0x4a3500 }), 0, 30, 0); c.rotation.x = 1.2; addTo(c, new THREE.BoxGeometry(5, 6.2, 14), flatMat(0xffa000), 0, 0, 0); return m; }   // the Mob Leader's MONEY RAIN: giant gold coins
   if (kind === 'icicle') { addTo(m, new THREE.ConeGeometry(16, 90, 6).rotateX(Math.PI), new THREE.MeshStandardMaterial({ color: 0xe1f5fe, emissive: 0x4fc3f7, emissiveIntensity: 0.5, roughness: 0.1 }), 0, 30, 0); return m; }   // Te Parata's giant icicles
   if (kind === 'tentacle') { for (let s = 0; s < 7; s++) addTo(m, new THREE.SphereGeometry(30 - s * 3.5, 8, 6), flatMat(s % 2 ? 0x6a4c9c : 0x4a3570), 0, s * 40, 0); return m; }   // a giant tentacle slamming down
   if (kind === 'scoop') { addTo(m, new THREE.SphereGeometry(24, 12, 10), candyMat([0xf48fb1, 0xfff59d, 0x80deea][Math.floor(Math.random() * 3)]), 0, 0, 0); sprinkles(m, 0, 0, 0, 24, 10); addTo(m, new THREE.SphereGeometry(7, 8, 6), candyMat(0xd50000), 0, 26, 0); }
@@ -15939,17 +15967,8 @@ function saberTick(dt) {
     const glow = addTo(c, new THREE.SphereGeometry(7, 10, 8), new THREE.MeshBasicMaterial({ color: 0x80deea, transparent: true, opacity: 0.25, depthWrite: false }), 0, 8, 0);
     c.userData = { water, glow };
   }
-  u.saberCup.visible = !!q.chalice; u.saberCup.userData.water.visible = u.saberCup.userData.glow.visible = !!q.filled;
+  u.saberCup.visible = !!(q.chalice && !q.cured); u.saberCup.userData.water.visible = u.saberCup.userData.glow.visible = !!q.filled;
   if (q.filled) u.saberCup.userData.glow.scale.setScalar(1 + Math.sin(clock * 4) * 0.12);   // it glows and pulses
-  const bar = $('saberBar'), n = q.btn.length;   // the quest tracker
-  let txt = '';
-  if (q.filled) txt = '🏆💧 The chalice is full of <b>Mystic Drops of Heaven</b>! ...to be continued!';
-  else if (q.chalice) txt = '🏆 You have the chalice! Read verse 2... 📜';
-  else if (q.moss) txt = '🕳️ The moss is gone! Go down the hole behind it.';
-  else if (q.torch) txt = '🔥 You have the torch! Read verse 1... 📜';
-  else if (saberAll()) txt = '🕳️ A hole opened in the tall Jungle Lodge!';
-  else if (n > 0) txt = `🔘 Hidden buttons: <b>${n}/25</b>` + (save.island < SABER.ISL ? ` (this island: ${(isl().saberBtns || []).filter(x => q.btn.includes(x.k)).length}/5)` : '');
-  bar.hidden = !txt; if (txt) { const h = '⚔️ <b>Saber Quest</b><br>' + txt; if (bar.innerHTML !== h) bar.innerHTML = h; }
 }
 function saberLabels() {
   const p = player, q = SQ(), F = SABER.floor;
@@ -15995,6 +16014,130 @@ function saberE() {                // the E key for the Saber Quest
   return false;
 }
 const F_ = h => SABER.floor + h;
+// ================= 💰 RICH MAN (Big Town) and 🕴️ MOB HIDEOUT (the designer's design, Saber Quest part 2) =================
+// The Sick Man (cured) sends you to his son RICH MAN in Big Town. The MOB LEADER took all his money! Take his quest (level 325),
+// sail to MOB HIDEOUT (an island that is just a cave), beat the MOB LEADER (lv 350), and bring the money back.   ...to be continued!
+const MOB_ISLE = () => ISLANDS.findIndex(i => i.mob);
+function richPos() { const I = isl(); if (!I.richMan) return null; return { x: CX + I.richMan.x * RX, y: CY + I.richMan.y * RY, h: 0 }; }
+function richMan3D() {             // a fancy rich man... who lost all his money: top hat, monocle, gold cane, and his pockets are EMPTY (Tim made the looks)
+  const g = new THREE.Group(), suit = flatMat(0x4a148c), skin = flatMat(0xe0ac69), black = flatMat(0x111111), gold = flatMat(0xffc107, { metalness: 0.7, roughness: 0.3 }), white = flatMat(0xfafafa);
+  for (const sx of [-1, 1]) { addTo(g, new THREE.CapsuleGeometry(3.4, 13, 2, 6), suit, sx * 4.5, 10, 0); addTo(g, new THREE.BoxGeometry(5, 3, 8), black, sx * 4.5, 1.5, 1.5); }   // legs and shiny shoes
+  addTo(g, new THREE.CapsuleGeometry(8, 12, 3, 8), suit, 0, 28, 0); addTo(g, new THREE.BoxGeometry(5, 14, 1), white, 0, 30, 7.6); addTo(g, new THREE.BoxGeometry(2.4, 9, 1.2), flatMat(0xd50000), 0, 30, 8.2);   // suit, shirt and a red tie
+  for (const sx of [-1, 1]) { addTo(g, new THREE.CapsuleGeometry(2.8, 11, 2, 6), suit, sx * 11, 29, 0).rotation.z = sx * 0.15; addTo(g, new THREE.BoxGeometry(4, 5, 1.5), white, sx * 6, 19, 7.4).rotation.z = sx * 0.4; }   // arms, and his pockets turned out: EMPTY!
+  addTo(g, new THREE.SphereGeometry(7.5, 12, 10), skin, 0, 44, 0);
+  for (const sx of [-1, 1]) { addTo(g, new THREE.SphereGeometry(1.1, 6, 6), black, sx * 2.6, 45, 6.8); addTo(g, new THREE.BoxGeometry(3.2, 0.7, 0.7), black, sx * 2.8, 48, 6.6).rotation.z = -sx * 0.35; }   // sad eyes and eyebrows
+  addTo(g, new THREE.TorusGeometry(2, 0.35, 4, 12), gold, 2.6, 45, 7.2);   // a monocle
+  addTo(g, new THREE.BoxGeometry(7, 1.4, 1.4), flatMat(0x6d4c41), 0, 41.5, 7);   // a curly mustache
+  addTo(g, new THREE.CylinderGeometry(10, 10, 1, 16), black, 0, 50.5, 0); addTo(g, new THREE.CylinderGeometry(6, 6, 13, 14), black, 0, 57.5, 0); addTo(g, new THREE.CylinderGeometry(6.1, 6.1, 2.2, 14), flatMat(0x7b1fa2), 0, 52.5, 0);   // a tall top hat
+  addTo(g, new THREE.CylinderGeometry(0.9, 0.9, 30, 6), black, 15, 14, 3); addTo(g, new THREE.SphereGeometry(2.4, 8, 6), gold, 15, 30, 3);   // a gold-topped cane
+  addTo(g, new THREE.BoxGeometry(10, 7, 1.5), flatMat(0x6d4c41), -14, 22, 4).rotation.z = 0.3;   // an empty wallet...
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; }); return g;
+}
+function richLabel() {
+  const rp = richPos(); if (!rp) return;
+  const d = dist(player, rp), q = d < 1400 && proj(rp.x, rp.y, 75);
+  if (q) { label(SQ().richDone ? '🤑 Rich Man' : '💰 Rich Man', q.x, q.y, 15, '#ffd54f', 900, 4); if (d < 90 && $('shop').hidden) label('Press E to talk', q.x, q.y + 18, 14, '#ffffff', 800, 4); }
+}
+function openRich() {
+  const rp = richPos(); if (!rp || sailing || dist(player, rp) > 90) return false;
+  shopMode = 'rich'; closeTalk(); $('inv').hidden = true; $('shop').hidden = false; renderRich(); return true;
+}
+function renderRich() {
+  const q = SQ(), row = (ic, t, sub, btn) => `<div class="item"><div class="ic">${ic}</div><div class="info"><b>${t}</b> <span style="color:#ffd54f;font-size:12px">${sub}</span></div>${btn}</div>`;
+  let talk, rows = '';
+  if (q.richDone) talk = `"I'm RICH again! 🤑💰 THANK YOU, hero! You saved my dad AND my money! I'll never forget this..."<br><i>...to be continued!</i>`;
+  else if (q.money) { talk = `"Is that... MY MONEY?! 😲 You beat the Mob Leader?!"`; rows = row('💰', "Give back Rich Man's money", '· Saber Quest', '<button data-rich="give">Give 💰</button>'); }
+  else if (q.richQuest) talk = `"The <b>Mob Leader</b> hides in a cave on <b>MOB HIDEOUT</b> island, next to Big Town. Be careful, he's <b>level 350</b>! Please get my money back! 💰"`;
+  else if (q.cured) { talk = `"You... you CURED my dad?! 😭 THANK YOU! I'm <b>Rich Man</b>, his son.<br>But I have a BIG problem... The <b>MOB LEADER</b> took ALL my money! 💸 He hides in a cave on <b>MOB HIDEOUT</b> island. I need help!"`;
+    rows = row('🕴️', 'Beat the Mob Leader (lv 350)', '· get Rich Man\'s money back', save.level >= 325 ? '<button data-rich="take">Take quest</button>' : '<button disabled>Need level 325</button>'); }
+  else talk = `"Hmph... I'm <b>Rich Man</b>. Well... I USED to be rich. 😢 And my poor dad is sick, far away in an igloo on Frost Island... *sigh*"`;
+  $('shopBody').innerHTML = `<h2>${q.richDone ? '🤑' : '💰'} Rich Man</h2><div class="mats">${talk}</div>` + rows + row('👋', 'Bye', '', '<button data-rich="bye">OK</button>');
+}
+function richAct(a) {
+  const q = SQ();
+  if (a === 'take' && q.cured && !q.richQuest && save.level >= 325) { q.richQuest = 1; persist(); toast('🕴️ Quest: beat the MOB LEADER on Mob Hideout and get Rich Man\'s money back!', '#ffd54f', 4.5); renderRich(); return; }
+  if (a === 'give' && q.money && !q.richDone) { q.richDone = 1; persist(); const rp = richPos(); burst(rp.x, rp.y, ['#ffd54f', '#69f0ae', '#ffffff'], 40, 180, 40); toast('💰 You gave Rich Man his money back! He is RICH again! 🤑', '#ffd54f', 4); renderRich(); return; }
+  $('shop').hidden = true;
+}
+function mobCaveSolids(isl, a) {    // the cave's walls (a ring of rock), open to the south where the dock is
+  const c = { x: CX + a.x * RX, y: CY + a.y * RY }, R = a.r, n = 28;
+  for (let i = 0; i < n; i++) {
+    const an = i / n * Math.PI * 2, off = Math.abs(Math.atan2(Math.sin(an), Math.cos(an)));   // an = 0 is south (the doorway)
+    if (off < 0.42) continue;
+    isl.solids.push({ x: c.x + Math.sin(an) * R, y: c.y + Math.cos(an) * R, c: Math.cos(an), s: Math.sin(an), hw: Math.PI * R / n + 3, hd: 14, top: 300, lx: 0, ly: 0 });
+  }
+}
+function mobCave3D(a) {            // the Mob's Cave: a big dark rock cave with the gang's stolen money inside (Tim made the looks)
+  const g = new THREE.Group(), c = { x: CX + a.x * RX, y: CY + a.y * RY }, R = a.r, shell = new THREE.Group(); g.position.set(c.x, 0, c.y); g.add(shell);
+  const rock = new THREE.MeshStandardMaterial({ color: 0x5d5a55, flatShading: true, roughness: 1, side: THREE.DoubleSide });
+  const dome = addTo(shell, new THREE.SphereGeometry(R + 14, 22, 12, Math.PI * 0.87, Math.PI * 1.26, 0, Math.PI / 2), rock, 0, 0, 0); dome.scale.y = 0.62;   // the dome, open to the south
+  for (let i = 0; i < 22; i++) { const an = Math.PI * 0.6 + i / 21 * Math.PI * 0.8 + Math.PI / 2; addTo(shell, new THREE.DodecahedronGeometry(rand(40, 70), 0), flatMat(i % 2 ? 0x6d6a64 : 0x4e4b47), -Math.cos(an) * (R + 20), rand(10, 50), Math.sin(an) * (R + 20)); }   // boulders around it
+  for (const sx of [-1, 1]) addTo(shell, new THREE.DodecahedronGeometry(70, 0), flatMat(0x4e4b47), sx * R * 0.42, 50, R * 0.9);   // the doorway's sides
+  addTo(g, new THREE.CircleGeometry(R, 40).rotateX(-Math.PI / 2), mat(0x3e3b38), 0, 2.2, 0);   // the cave floor
+  addTo(g, new THREE.BoxGeometry(60, 0.8, R * 1.3), flatMat(0xb71c1c), 0, 2.8, R * 0.2);   // a red carpet to the boss
+  const gold = new THREE.MeshStandardMaterial({ color: 0xffc107, metalness: 0.8, roughness: 0.3, emissive: 0x3e2a00 }), bills = flatMat(0x66bb6a);
+  for (let i = 0; i < 9; i++) { const an = rand(-2.4, 2.4) + Math.PI, d = rand(R * 0.45, R * 0.8), x = Math.sin(an) * d, z = Math.cos(an) * d;   // piles of stolen money and gold coins
+    addTo(g, new THREE.ConeGeometry(rand(22, 38), rand(18, 34), 9), gold, x, 10, z);
+    for (let k = 0; k < 4; k++) addTo(g, new THREE.BoxGeometry(22, 4, 11), bills, x + rand(-26, 26), 3 + k * 4, z + rand(-26, 26)).rotation.y = rand(0, 3); }
+  const safe = new THREE.Group(); safe.position.set(-R * 0.55, 0, -R * 0.35); g.add(safe);   // a big safe, wide open (empty!)
+  addTo(safe, new THREE.BoxGeometry(60, 70, 50), flatMat(0x546e7a), 0, 35, 0); addTo(safe, new THREE.BoxGeometry(4, 60, 46), flatMat(0x607d8b), 30, 35, 26).rotation.y = -1.1; addTo(safe, new THREE.CylinderGeometry(7, 7, 3, 12).rotateX(Math.PI / 2), gold, 34, 40, 46);
+  const desk = new THREE.Group(); desk.position.set(0, 0, -R * 0.6); g.add(desk);   // the boss's desk and his big red chair
+  addTo(desk, new THREE.BoxGeometry(110, 34, 44), flatMat(0x4e342e), 0, 17, 0); addTo(desk, new THREE.BoxGeometry(116, 4, 50), flatMat(0x3e2723), 0, 36, 0);
+  addTo(desk, new THREE.BoxGeometry(48, 70, 10), flatMat(0xc62828), 0, 45, -40); addTo(desk, new THREE.BoxGeometry(48, 10, 40), flatMat(0xc62828), 0, 24, -24);
+  addTo(desk, new THREE.BoxGeometry(26, 14, 16), flatMat(0x795548), -30, 45, 4); addTo(desk, new THREE.ConeGeometry(14, 14, 8), gold, 30, 45, 0);   // a briefcase and a pile of gold on the desk
+  for (const [x, z] of [[-R * 0.3, -R * 0.2], [R * 0.3, -R * 0.2], [0, R * 0.35], [-R * 0.5, R * 0.3], [R * 0.5, R * 0.3]]) {   // hanging lamps
+    addTo(g, new THREE.CylinderGeometry(0.8, 0.8, 70, 4), flatMat(0x212121), x, R * 0.62 * 0.9 - 35, z);
+    addTo(g, new THREE.ConeGeometry(12, 10, 10, 1, true), flatMat(0x263238), x, R * 0.62 * 0.9 - 72, z).material.side = THREE.DoubleSide;
+    addTo(g, new THREE.SphereGeometry(4, 8, 6), new THREE.MeshBasicMaterial({ color: 0xfff59d }), x, R * 0.62 * 0.9 - 76, z);
+    const l = new THREE.PointLight(0xffe082, 1.1, 360); l.position.set(x, R * 0.62 * 0.9 - 80, z); g.add(l); }
+  mobCave = g; g.userData = { shell, c, R };
+  g.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = true; } });
+  return g;
+}
+function mobCaveTick() {           // inside the cave, its roof goes away so you can see
+  if (!mobCave) return;
+  const u = mobCave.userData, p = player, inside = Math.hypot(p.x - u.c.x, p.y - u.c.y) < u.R && p.h < 220;
+  if (inside && !p.inMobCave) toast(save.saber && save.saber.richQuest ? "🕴️ You walked into the MOB'S CAVE... the Mob Leader is waiting!" : "🕴️ The MOB'S CAVE... it's quiet. Too quiet. (Rich Man's quest wakes up the Mob Leader)", '#b0bec5', 3);
+  p.inMobCave = inside; u.shell.visible = !inside;
+}
+function mobMesh(type, r, g, parts) {   // the mob: dark suits, fedora hats and sunglasses (Tim made the looks)
+  const boss = type === 'mobLeader', suit = flatMat(boss ? 0x212121 : 0x455a64), skin = flatMat(0xe0ac69), black = flatMat(0x111111), white = flatMat(0xfafafa), gold = flatMat(0xffc107, { metalness: 0.7, roughness: 0.3 });
+  for (const sx of [-1, 1]) { addTo(g, new THREE.CapsuleGeometry(r * 0.13, r * 0.6, 2, 6), suit, sx * r * 0.2, r * 0.45, 0); addTo(g, new THREE.BoxGeometry(r * 0.2, r * 0.1, r * 0.32), black, sx * r * 0.2, r * 0.05, r * 0.05); }
+  addTo(g, new THREE.CapsuleGeometry(r * 0.34, r * 0.5, 3, 8), suit, 0, r * 1.3, 0);
+  addTo(g, new THREE.BoxGeometry(r * 0.22, r * 0.55, r * 0.05), white, 0, r * 1.38, r * 0.33); addTo(g, new THREE.BoxGeometry(r * 0.08, r * 0.42, r * 0.06), flatMat(boss ? 0xd50000 : 0x212121), 0, r * 1.35, r * 0.36);   // shirt and tie
+  parts.armL = addTo(g, new THREE.CapsuleGeometry(r * 0.12, r * 0.7, 2, 6), suit, -r * 0.5, r * 1.35, 0); parts.armR = addTo(g, new THREE.CapsuleGeometry(r * 0.12, r * 0.7, 2, 6), suit, r * 0.5, r * 1.35, 0);
+  addTo(g, new THREE.SphereGeometry(r * 0.3, 12, 10), skin, 0, r * 2.0, 0);
+  addTo(g, new THREE.BoxGeometry(r * 0.42, r * 0.09, r * 0.05), black, 0, r * 2.04, r * 0.28);   // sunglasses
+  addTo(g, new THREE.CylinderGeometry(r * 0.46, r * 0.46, r * 0.04, 16), flatMat(boss ? 0x3e2723 : 0x37474f), 0, r * 2.22, 0);   // fedora hat: brim...
+  addTo(g, new THREE.CylinderGeometry(r * 0.24, r * 0.3, r * 0.26, 14), flatMat(boss ? 0x3e2723 : 0x37474f), 0, r * 2.36, 0); addTo(g, new THREE.CylinderGeometry(r * 0.305, r * 0.305, r * 0.07, 14), black, 0, r * 2.27, 0);   // ...and crown with a band
+  const held = new THREE.Group(); held.position.set(0, -r * 0.4, 0); parts.armR.add(held);
+  if (boss) {                      // the MOB LEADER: a gold chain, gold rings, a white flower, and a big bag of STOLEN MONEY
+    addTo(g, new THREE.TorusGeometry(r * 0.3, r * 0.035, 5, 16).rotateX(Math.PI / 2.6), gold, 0, r * 1.62, r * 0.08);
+    addTo(g, new THREE.SphereGeometry(r * 0.06, 6, 6), white, -r * 0.2, r * 1.62, r * 0.33);
+    addTo(held, new THREE.SphereGeometry(r * 0.3, 10, 8), flatMat(0x8d6e63), 0, -r * 0.2, r * 0.15); addTo(held, new THREE.CylinderGeometry(r * 0.08, r * 0.12, r * 0.14, 8), flatMat(0x6d4c41), 0, r * 0.08, r * 0.15);
+    addTo(held, new THREE.BoxGeometry(r * 0.05, r * 0.22, r * 0.02), gold, 0, -r * 0.2, r * 0.45);   // a $ sign
+  } else addTo(held, new THREE.CylinderGeometry(r * 0.05, r * 0.08, r * 0.9, 6).rotateX(Math.PI / 2), flatMat(0x8d6e63), 0, 0, r * 0.45);   // the goons have baseball bats
+}
+function mobLeaderTick(e, dt) {    // 💰 MONEY RAIN (giant gold coins fall on you) and 📞 CALL THE GOONS
+  const p = player, angry = e.hp < e.def.hp * 0.5;
+  e.coinCd = (e.coinCd ?? 3) - dt; e.goonCd = (e.goonCd ?? 6) - dt;
+  if (e.coinCd <= 0 && e.aggro && dist(e, p) < 700) { e.coinCd = angry ? 4 : 5.5; floatText('💰 MONEY RAIN!', e.x, e.y, '#ffd54f', e.r * 3);
+    for (let i = 0; i < (angry ? 8 : 5); i++) fallHit(p.x + (i ? rand(-150, 150) : 0), p.y + (i ? rand(-150, 150) : 0), 'coin', Math.round(e.def.dmg * 0.55), i * 0.14); }
+  if (e.goonCd <= 0 && e.aggro) {
+    e.goonCd = angry ? 10 : 14;
+    for (const b of enemies) if (b.type === 'mobGoon' && b.dead) removeEnemyMesh(b);
+    enemies = enemies.filter(b => !(b.type === 'mobGoon' && b.dead));
+    const alive = enemies.filter(b => b.type === 'mobGoon').length; if (alive >= 4) return;
+    floatText('📞 GET IN HERE, BOYS!', e.x, e.y, '#b0bec5', e.r * 3);
+    for (let i = 0; i < Math.min(2, 4 - alive); i++) { const an = rand(0, 6.28), x = e.x + Math.cos(an) * 120, y = e.y + Math.sin(an) * 120;
+      const b = makeEnemy('mobGoon', { x, y }); b.trial = true; b.aggro = true; b.spawn = 0.8; enemies.push(b); burst(x, y, ['#455a64', '#b0bec5', '#ffffff'], 16, 120, 20); }   // (trial = goons don't come back by themselves)
+  }
+}
+function mobBeaten(e) {
+  for (const b of enemies) if (b.type === 'mobGoon' && !b.dead) { b.dead = true; removeEnemyMesh(b); }   // the goons run away!
+  enemies = enemies.filter(b => b.type !== 'mobGoon');
+  const q = SQ(); if (q.richQuest && !q.money) { q.money = 1; persist(); setTimeout(() => toast("💰 You got RICH MAN's money back! Bring it to him in Big Town!", '#ffd54f', 5), 1200); }
+}
 // ================= 🛖 FROST VILLAGE (the designer): an igloo town on Frost Island. You can go into the BIG igloo, where the SICK MAN lives =================
 function iglooC(a) { return { x: CX + a.x * RX, y: CY + a.y * RY }; }
 function bigIglooC(a) { const c = iglooC(a); return { x: c.x, y: c.y - 150 }; }   // the big igloo is on the north side of the snowy square, its door faces the square
@@ -16040,18 +16183,18 @@ function iglooTown3D(a) {          // (Tim made the looks)
   addTo(big, new THREE.BoxGeometry(34, 10, 64), flatMat(0x795548), bx, 5, bz); addTo(big, new THREE.BoxGeometry(32, 4, 62), flatMat(0xeceff1), bx, 12, bz);   // the bed
   addTo(big, new THREE.BoxGeometry(24, 6, 14), flatMat(0xffffff), bx, 16, bz - 22);   // pillow
   const blanket = addTo(big, new THREE.CapsuleGeometry(11, 30, 3, 8), flatMat(0x7e57c2), bx, 18, bz + 6); blanket.rotation.x = Math.PI / 2;   // under a purple blanket
-  addTo(big, new THREE.SphereGeometry(8, 12, 10), flatMat(0xc5e1a5), bx, 22, bz - 20);   // his face is a bit GREEN (he's sick!)
+  const face = addTo(big, new THREE.SphereGeometry(8, 12, 10), flatMat(0xc5e1a5), bx, 22, bz - 20);   // his face is a bit GREEN (he's sick!)
   for (const sx of [-1, 1]) addTo(big, new THREE.BoxGeometry(2.4, 0.6, 0.6), flatMat(0x33691e), bx + sx * 3, 26, bz - 13.5);   // tired, closed eyes
-  addTo(big, new THREE.BoxGeometry(10, 3, 7), flatMat(0x81d4fa), bx, 30, bz - 21);   // an ice pack on his head
+  const pack = addTo(big, new THREE.BoxGeometry(10, 3, 7), flatMat(0x81d4fa), bx, 30, bz - 21);   // an ice pack on his head
   const th = addTo(big, new THREE.CylinderGeometry(0.6, 0.6, 9, 5), flatMat(0xffffff), bx + 2, 23, bz - 10); th.rotation.x = 1.2;   // a thermometer in his mouth
-  addTo(big, new THREE.SphereGeometry(1, 6, 6), flatMat(0xe53935), bx + 2, 25, bz - 6);
+  const tip = addTo(big, new THREE.SphereGeometry(1, 6, 6), flatMat(0xe53935), bx + 2, 25, bz - 6);
   addTo(big, new THREE.CylinderGeometry(6, 5, 9, 10), flatMat(0x90a4ae), bx + 24, 4.5, bz - 20);   // a bucket
   addTo(big, new THREE.CylinderGeometry(8, 8, 14, 10), flatMat(0x8d6e63), bx + 22, 7, bz + 10); addTo(big, new THREE.CylinderGeometry(3, 3, 5, 8), flatMat(0xffffff), bx + 22, 16, bz + 10);   // a little table with a cup of tea
   // a stove to keep warm (right side)
   addTo(big, new THREE.BoxGeometry(24, 26, 20), flatMat(0x37474f), 50, 13, -20); addTo(big, new THREE.BoxGeometry(14, 8, 1), new THREE.MeshStandardMaterial({ color: 0xff9100, emissive: 0xff6d00, emissiveIntensity: 1 }), 50, 10, -9.5);
   addTo(big, new THREE.CylinderGeometry(3, 3, 60, 6), flatMat(0x37474f), 50, 56, -24);
   const warm = new THREE.PointLight(0xffb74d, 1.1, 200); warm.position.set(20, 50, 0); big.add(warm);
-  bigIgloo = big; big.userData = { shell, c: bigIglooC(a) };
+  bigIgloo = big; big.userData = { shell, c: bigIglooC(a), face, sickBits: [pack, th, tip] };
   g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   return g;
 }
@@ -16060,19 +16203,24 @@ function iglooTick() {             // inside the big igloo, its dome goes away s
   const c = bigIgloo.userData.c, p = player, inside = Math.hypot(p.x - c.x, p.y - c.y) < IGLOO.R && p.h < 100;
   if (inside && !p.inIgloo) toast('🛖 You crawled into the BIG IGLOO! Someone is in bed...', '#e1f5fe', 2);
   p.inIgloo = inside; bigIgloo.userData.shell.visible = !inside;
+  const u = bigIgloo.userData, cured = !!SQ().cured; u.face.material.color.set(cured ? 0xe0ac69 : 0xc5e1a5); for (const m of u.sickBits) m.visible = !cured;   // all better: no more green face, ice pack or thermometer
 }
 function sickPos() { if (!bigIgloo || !isl().areas) return null; const c = bigIgloo.userData.c; return { x: c.x - 42, y: c.y - 15, h: 0 }; }
 function sickLabel() {
   const sp = sickPos(); if (!sp) return;
   const d = dist(player, sp), q = d < 600 && (player.inIgloo || d < 200) && proj(sp.x, sp.y, 50);
-  if (q) { label('🤒 Sick Man', q.x, q.y, 15, '#c5e1a5', 900, 4); if (d < 90 && $('shop').hidden) label('Press E to talk', q.x, q.y + 18, 14, '#ffffff', 800, 4); }
+  if (q) { label(SQ().cured ? '😊 Sick Man' : '🤒 Sick Man', q.x, q.y, 15, '#c5e1a5', 900, 4); if (d < 90 && $('shop').hidden) label('Press E to talk', q.x, q.y + 18, 14, '#ffffff', 800, 4); }
 }
 function openSick() {
   const sp = sickPos(); if (!sp || sailing || dist(player, sp) > 90) return false;
-  shopMode = 'sick'; closeTalk(); $('inv').hidden = true; $('shop').hidden = false;
-  $('shopBody').innerHTML = `<h2>🤒 Sick Man</h2><div class="mats">"*cough cough*... Oh... a visitor... 🤧<br>I've been sick for SO long... *cough*... Doctors from every island tried to help me... nothing works...<br>They say only something from <b>HEAVEN</b> could make me better... *cough cough*..."</div>` +
+  shopMode = 'sick'; closeTalk(); $('inv').hidden = true; $('shop').hidden = false; renderSick(); return true;
+}
+function renderSick() {
+  const q = SQ();
+  if (q.cured) { $('shopBody').innerHTML = `<h2>😊 Sick Man</h2><div class="mats">"*gulp gulp*... ✨ WOW! I... I feel... AMAZING! My cough is GONE! My head doesn't hurt! I can feel my toes again! 🦶<br>Thank you, thank you, THANK YOU, hero! 😄<br><br>Now... I have one more favor to ask. Go to <b>BIG TOWN</b> and meet my son. He needs some help lately."</div><div class="item"><div class="ic">🏙️</div><div class="info"><b>Go to Big Town</b> <span style="color:#c5e1a5;font-size:12px">· meet his son</span></div><button data-sick="ok">OK</button></div>`; return; }
+  const give = q.filled ? `<div class="item"><div class="ic">🏆</div><div class="info"><b>Give him the Mystic Drops of Heaven</b> <span style="color:#fff59d;font-size:12px">· the glowing chalice</span></div><button data-sick="give">Give 🏆</button></div>` : '';
+  $('shopBody').innerHTML = give + `<h2>🤒 Sick Man</h2><div class="mats">"*cough cough*... Oh... a visitor... 🤧<br>I've been sick for SO long... *cough*... Doctors from every island tried to help me... nothing works...<br>They say only something from <b>HEAVEN</b> could make me better... *cough cough*..."</div>` +
     `<div class="item"><div class="ic">💐</div><div class="info"><b>Get well soon!</b> <span style="color:#c5e1a5;font-size:12px">· maybe you can help him one day...</span></div><button data-sick="ok">OK</button></div>`;
-  return true;
 }
 // ================= 🧊 The ICE CAVE on Frost Island (the designer): the Sword Dealer of the East lives in a cave, with an icicle dripping MYSTIC DROPS OF HEAVEN =================
 function iceCaveSpot(isl) {        // the middle of the cave, and which way its doorway faces (toward the middle of the island, like the stall)
