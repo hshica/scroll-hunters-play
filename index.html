@@ -176,7 +176,8 @@ const MAX_LEVEL = 4000;   // the designer: the max level is 4000!
 const xpToNext = L => Math.round(100 + L * 10 + L * L * 0.4);   // XP needed to go from level L to L+1 (the designer: WAY harder! about 2-4 enemies per level, more the higher you go)
 // the TALL Jungle Lodge's size (the designer: you can go into it). Floor 1 = the porch (h 43), floor 2 = h 108.
 const LODGE = { deckHW: 145, deckHD: 110, deck: 43, hw: 105, hd: 65, wallH: 130, door: 28, doorH: 70, up: 108 };
-let jungleLodge = null, bridgeSag = 26;   // bridgeSag: how much the rope bridge droops right now (it sways)
+let jungleLodge = null, bridgeSag = 26, iceCave = null;
+const ICE_CAVE = { R: 140, off: 30, open: 1.05, top: 98 };   // the Sword Dealer of the East's ICE CAVE (the designer): size, how far in front of the stall, the doorway, how tall   // bridgeSag: how much the rope bridge droops right now (it sways)
 const playerDmg = L => 8 + L * 3;
 const playerMaxHp = L => 100 + L * 12;
 
@@ -1301,7 +1302,8 @@ ISLANDS.forEach(isl => {
       if (isl.huts.every(o => Math.hypot(o.x - x, o.y - y) > 75) && clearOfPaths(x, y, 30)) isl.huts.push({ x, y, rot: r() * 6.28 });
     }
   }
-  if (isl.lodges) { for (const h of isl.huts) addSolid(isl, h, 0, 0, 22, 17, 60); lodgeSolids(isl); }   // the designer: the Jungle buildings are SOLID
+  if (isl.lodges) { for (const h of isl.huts) addSolid(isl, h, 0, 0, 22, 17, 60); lodgeSolids(isl); }
+  if (isl.swordDealer && isl.swordDealer.side === 'east') iceCaveSolids(isl);   // the designer: the Jungle buildings are SOLID
   isl.deco = [];
   for (let i = 0; i < 8000 * S * S && isl.deco.length < 150 * S * S * (isl.trees ?? 1); i++) {
     const { x, y } = spot(0.12, 0.86);
@@ -1319,7 +1321,7 @@ ISLANDS.forEach(isl => {
     if (isl.piri && Math.hypot(CX + isl.piri.x * RX - x, CY + isl.piri.y * RY - y) < 300) continue;
     if (isl.ghost && Math.hypot(CX + isl.ghost.x * RX - x, CY + isl.ghost.y * RY - y) < 200) continue;   // room for the Ghost Guitarist
     if (isl.mirror && Math.hypot(CX + isl.mirror.x * RX - x, CY + isl.mirror.y * RY - y) < 160) continue;   // room for the magic mirror
-    if (isl.swordDealer && Math.hypot(CX + isl.swordDealer.x * RX - x, CY + isl.swordDealer.y * RY - y) < 220) continue;   // room for the Sword Dealer's stall
+    if (isl.swordDealer && Math.hypot(CX + isl.swordDealer.x * RX - x, CY + isl.swordDealer.y * RY - y) < (isl.swordDealer.side === 'east' ? 300 : 220)) continue;   // room for the Sword Dealer's stall
     if (isl.roda && Math.hypot(CX + isl.roda.x * RX - x, CY + isl.roda.y * RY - y) < 300) continue;
     if (isl.osahi2 && Math.hypot(CX + isl.osahi2.x * RX - x, CY + isl.osahi2.y * RY - y) < 300) continue;
     if (isl.osahi && Math.hypot(CX + isl.osahi.x * RX - x, CY + isl.osahi.y * RY - y) < 300) continue;
@@ -2400,6 +2402,7 @@ function update(dt) {
   const wasSwim = p.swimming;
   cabinTick();   // the Beast Hunter's cabin walls
   lodgeTick();   // the tall Jungle Lodge
+  iceCaveTick(dt);   // the Ice Cave on Frost Island
   const deckH = shipDeckAt(p.x, p.y), onDeck = deckH != null && p.h >= deckH - 30;   // on your ship's deck
   const overSea = !onDeck && !isl().uw && !isl().mid && !p.boat && !p.flying && !p.surf && !iceWalker() && !insideIsland(p.x, p.y, 1.0) && !onDock(p.x, p.y);
   p.swimming = overSea && p.h <= SWIM_H + 8;   // the designer: only IN the water counts. Jumping or flying ABOVE the sea doesn't hurt you
@@ -2630,7 +2633,7 @@ function farIsland3D(j) {
 function buildIsland3D() {
   if (islandGroup) disposeGroup(islandGroup);
   flickers.length = 0;
-  bridgePlanks = []; whirls = []; jungleLodge = null;
+  bridgePlanks = []; whirls = []; jungleLodge = null; iceCave = null;
   const g = islandGroup = new THREE.Group(); scene.add(g);
   const il = isl(), th = il.theme, jungle = save.island === 1;
   const sky = il.trial ? (trial && trial.kind === 'kuro' ? 0xffe0b2 : 0x2a0a4a) : il.wreck ? 0x08231f : il.uw ? 0x0d5c8f : il.death ? 0x5e5873 : il.cursed ? 0x6f8a7e : il.frozen ? 0xbfdcf0 : il.forgot ? 0x9ec9d6 : il.raidIsl ? 0x6a5a86 : il.treat ? 0xffc8e6 : il.creepy ? 0x4a3b5c : il.turtle ? 0x80deea : il.holyTree ? 0xb3e5fc : il.hydra ? 0x81d4fa : il.billion ? 0x90caf9 : il.volc || il.hot ? 0xd9a08a : il.upper ? 0x7986cb : il.mid ? 0xa8dcff : il.sky ? 0xc6ecff : 0x8fd3ff; scene.background.set(sky); scene.fog.color.set(sky);   // Death Island has a dark, gloomy sky
@@ -2812,6 +2815,8 @@ function buildIsland3D() {
   dojoNpcs(g);   // Sensei Kuro on his Dojo island, and the Dragon Hunter on Hydra Island
   shrineFoxMesh = null; if (shrinePos()) { const sp2 = shrinePos(); shrineFoxMesh = shrineFox3D(); shrineFoxMesh.position.set(sp2.x, 2, sp2.y); g.add(shrineFoxMesh); }   // Old Nine-Tails at the Kitsune Shrine
   if (dealerPos()) { const dp = dealerPos(), m = dealer3D(isl().swordDealer.side); m.position.set(dp.x, 2 + groundAt(dp.x, dp.y), dp.y); m.rotation.y = dp.rot; g.add(m); }   // the Sword Dealer's stall
+  if (il.swordDealer && il.swordDealer.side === 'east') { const c = iceCaveSpot(il); iceCave = iceCave3D(); iceCave.position.set(c.x, 0, c.y); iceCave.rotation.y = c.rot; g.add(iceCave);   // 🧊 his ice cave
+    const u = iceCave.userData; u.c = c; u.drip = { x: c.x + u.ix * Math.cos(c.rot) + u.iz * Math.sin(c.rot), y: c.y - u.ix * Math.sin(c.rot) + u.iz * Math.cos(c.rot) }; }
   mirrorMesh = null; if (mirrorPos()) { const mp = mirrorPos(); mirrorMesh = mirror3D(); mirrorMesh.position.set(mp.x, 2 + groundAt(mp.x, mp.y), mp.y); mirrorMesh.rotation.y = mp.rot; g.add(mirrorMesh); }   // the magic mirror (Sea of Treats)
   grannyMesh = null; if (grannyPos()) { const gp = grannyPos(); grannyMesh = granny3D(); grannyMesh.position.set(gp.x, 3.5, gp.y); grannyMesh.rotation.y = gp.rot; g.add(grannyMesh); }   // Granny Gumdrop
   guitaristMesh = null; if (ghostPos()) { const gp = ghostPos(); guitaristMesh = ghost3D(); guitaristMesh.position.set(gp.x, 2, gp.y); guitaristMesh.rotation.y = gp.rot; g.add(guitaristMesh); }   // the Ghost Guitarist   // the teachers of Bastion on the Sea   // El Rodaniel's hiding spot in the Haunted Shipwreck   // El Rodaniel at the Cursed Docks
@@ -5784,7 +5789,7 @@ function drawHUD() {
   if (npc2Pos()) { const np = npc2Pos(), d = dist(player, np), q = d < 1200 && proj(np.x, np.y, 66);
     if (q) { const st = npcState(2), hop = Math.abs(Math.sin(clock * 4)) * 5; if (st === 'new') label('!', q.x, q.y - 22 - hop, 30, '#ffd54f', 900, 5); else if (st === 'busy') label('?', q.x, q.y - 22, 24, '#cfd8dc', 900, 4);
       label(npc2Name(), q.x, q.y, 13, '#ffe082', 800, 3); if (d < 90 && $('talk').hidden) label('Press E to talk', q.x, q.y + 18, 14, '#ffffff', 800, 4); } }
-  bastionLabels(); shrineLabels(); dojoLabels(); shihoLabel(); bhunterLabel(); cabinLabels(); dealerLabel(); ghostLabel(); reaperLabel(); mirrorLabel(); grannyLabel();
+  bastionLabels(); shrineLabels(); dojoLabels(); shihoLabel(); bhunterLabel(); cabinLabels(); dealerLabel(); iceCaveLabel(); ghostLabel(); reaperLabel(); mirrorLabel(); grannyLabel();
   { const op = piriPos(); if (op) { const d = dist(player, op), q = d < 1400 && proj(op.x, op.y, 90);
     if (q) { label('🌌 Pirishima the Reformed', q.x, q.y, 15, '#b388ff', 900, 4); if (d < 80 && $('shop').hidden) label('Press E to talk', q.x, q.y + 18, 14, '#ffffff', 800, 4); } } }
   { const op = rodaPos(); if (op && !fddGone()) { const d = dist(player, op), q = d < 1400 && proj(op.x, op.y, 90);
@@ -15724,6 +15729,53 @@ function heartTick(dt) {
   else { const k = (t - 1.8) / 1.6; f.g.rotation.y += dt * 4; f.glow.material.opacity = 0.35 * (1 - k); f.g.scale.setScalar(Math.max(0.01, 1 + Math.sin(k * Math.PI) * 0.4 - k * 0.9));
     if (k >= 1) { scene.remove(f.g); heartFx = null; } }
 }
+// ================= 🧊 The ICE CAVE on Frost Island (the designer): the Sword Dealer of the East lives in a cave, with an icicle dripping MYSTIC DROPS OF HEAVEN =================
+function iceCaveSpot(isl) {        // the middle of the cave, and which way its doorway faces (toward the middle of the island, like the stall)
+  const x = CX + isl.swordDealer.x * RX, y = CY + isl.swordDealer.y * RY, rot = Math.atan2(CX - x, CY - y);
+  return { x: x + ICE_CAVE.off * Math.sin(rot), y: y + ICE_CAVE.off * Math.cos(rot), rot };
+}
+function iceCaveSolids(isl) {      // a ring of ice walls, with a gap for the doorway
+  const c = iceCaveSpot(isl), n = 22, R = ICE_CAVE.R;
+  for (let i = 0; i < n; i++) {
+    const a = i / n * Math.PI * 2, off = Math.abs(Math.atan2(Math.sin(a), Math.cos(a)));   // a = 0 is the doorway
+    if (off < ICE_CAVE.open) continue;
+    const r = c.rot + a;
+    isl.solids.push({ x: c.x + Math.sin(r) * R, y: c.y + Math.cos(r) * R, c: Math.cos(r), s: Math.sin(r), hw: Math.PI * R / n + 2, hd: 10, top: 130, lx: 0, ly: 0 });
+  }
+}
+function iceCave3D() {             // (local: +z = the doorway) Tim made the looks
+  const C = ICE_CAVE, g = new THREE.Group(), shell = new THREE.Group(); g.add(shell);
+  const ice = new THREE.MeshStandardMaterial({ color: 0xb3e5fc, flatShading: true, roughness: 0.35, side: THREE.DoubleSide });
+  const dome = addTo(shell, new THREE.SphereGeometry(C.R + 8, 18, 10, Math.PI * 0.85, Math.PI * 1.3, 0, Math.PI / 2), ice, 0, 0, 0); dome.scale.y = C.top / C.R;   // the dome, open at the front
+  for (let i = 0; i < 16; i++) { const a = Math.PI * 0.6 + i / 15 * Math.PI * 0.8 + Math.PI / 2, rr = rand(22, 36); addTo(shell, new THREE.DodecahedronGeometry(rr, 0), flatMat(i % 2 ? 0xe1f5fe : 0x81d4fa), -Math.cos(a) * (C.R + 12), rand(4, 22), Math.sin(a) * (C.R + 12)); }   // icy rocks around the bottom
+  for (const sx of [-1, 1]) { addTo(shell, new THREE.DodecahedronGeometry(30, 0), flatMat(0x81d4fa), sx * C.R * 0.86, 20, C.R * 0.52); addTo(shell, new THREE.ConeGeometry(9, 40, 5).rotateX(Math.PI), flatMat(0xe1f5fe), sx * 50, C.top * 0.82, C.R * 0.85); }   // the doorway's sides, and icicles over it
+  for (let i = 0; i < 14; i++) { const a = rand(0, 6.28), d = rand(20, C.R * 0.75), x = Math.sin(a) * d, z = Math.cos(a) * d, h = C.top * Math.sqrt(1 - (d / (C.R + 8)) ** 2); addTo(shell, new THREE.ConeGeometry(rand(3, 6), rand(14, 28), 5).rotateX(Math.PI), flatMat(0xe1f5fe), x, h - 10, z); }   // little icicles on the ceiling
+  addTo(g, new THREE.CircleGeometry(C.R, 32).rotateX(-Math.PI / 2), mat(0xe1f5fe), 0, 2.2, 0);   // an icy floor
+  // ✨ the MAGIC ICICLE and its glowing bowl (on the left side of the cave)
+  const ix = -78, iz = 25, ih = C.top * Math.sqrt(1 - (Math.hypot(ix, iz) / (C.R + 8)) ** 2);
+  const magic = new THREE.MeshStandardMaterial({ color: 0xe0f7fa, emissive: 0x4dd0e1, emissiveIntensity: 0.9, transparent: true, opacity: 0.9 });
+  addTo(g, new THREE.ConeGeometry(9, 46, 7).rotateX(Math.PI), magic, ix, ih - 22, iz);
+  for (const [dx, dz] of [[-9, 4], [8, -5], [3, 9]]) addTo(g, new THREE.ConeGeometry(3.5, 20, 5).rotateX(Math.PI), magic, ix + dx, ih - 10, iz + dz);
+  const drops = []; for (let i = 0; i < 3; i++) { const d = addTo(g, new THREE.SphereGeometry(2.4, 8, 6), new THREE.MeshBasicMaterial({ color: 0xfffde7 }), ix, 0, iz); d.userData.t = i / 3; drops.push(d); }
+  const glow = new THREE.PointLight(0x80deea, 1.6, 220); glow.position.set(ix, 40, iz); g.add(glow);
+  const lamp = new THREE.PointLight(0xb3e5fc, 0.8, 300); lamp.position.set(0, 70, 0); g.add(lamp);
+  g.userData = { shell, drops, dripTop: ih - 46, dripBot: 3, ix, iz };
+  g.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = true; } });
+  return g;
+}
+function iceCaveTick(dt) {         // the drops fall from the magic icicle onto the floor; inside, the roof goes away so you can see
+  if (!iceCave) return;
+  const u = iceCave.userData, c = u.c, p = player;
+  for (const d of u.drops) { d.userData.t = (d.userData.t + dt * 0.7) % 1; d.position.y = u.dripTop - (u.dripTop - u.dripBot) * d.userData.t * d.userData.t; }
+  const inside = Math.hypot(p.x - c.x, p.y - c.y) < ICE_CAVE.R && p.h < 120;
+  if (inside && !p.inIceCave) toast('🧊 You walked into the ICE CAVE!', '#b3e5fc', 1.8);
+  p.inIceCave = inside; u.shell.visible = !inside;
+}
+function iceCaveLabel() {
+  if (!iceCave) return;
+  const u = iceCave.userData, d = Math.hypot(player.x - u.drip.x, player.y - u.drip.y), q = d < 500 && proj(u.drip.x, u.drip.y, 60);
+  if (q && (player.inIceCave || d < 160)) label('💧 Mystic Drops of Heaven', q.x, q.y, 14, '#e0f7fa', 900, 4);
+}
 // ================= ⚔️ The Sword Dealers (the designer's idea): the Sword Dealer of the West (Big Town) and of the East (Frost Island) =================
 function dealerShop(side) { return side === 'town' ? [{ id: 'katana', price: 1000 }, { id: 'cutlass', price: 1000 }] : side === 'west' ? [{ id: 'dualKatana', price: 12000 }, { id: 'mace', price: 25000 }] : [{ id: 'bombomclad', price: 60000 }, { id: 'firePipe', price: 1000000 }]; }
 function dealerName(side) { return side === 'town' ? '⚔️ The Sword Dealer' : side === 'west' ? '⚔️ Sword Dealer of the West' : '⚔️ Sword Dealer of the East'; }
@@ -15766,7 +15818,7 @@ function openDealer() {
 }
 function renderDealer() {
   const side = isl().swordDealer.side, money = save.infAcorns ? '∞' : (save.acorns || 0).toLocaleString();
-  const say = side === 'town' ? "Ahoy there, new adventurer! ⚔️ Every hero needs a good sword. A Katana or a Cutlass, only 1,000 acorns each!" : side === 'west' ? "Howdy, partner! 🤠 Finest blades in the whole WEST! Take a look." : "Brrr! ❄️ Welcome, traveler! I sell weapons that go BOOM and weapons that BURN. Perfect for warming up!";
+  const say = side === 'town' ? "Ahoy there, new adventurer! ⚔️ Every hero needs a good sword. A Katana or a Cutlass, only 1,000 acorns each!" : side === 'west' ? "Howdy, partner! 🤠 Finest blades in the whole WEST! Take a look." : "Brrr! ❄️ Welcome to my ICE CAVE, traveler! I sell weapons that go BOOM and weapons that BURN. Perfect for warming up! (Don't touch the glowing icicle... they say its drops come from HEAVEN.)";
   $('shopBody').innerHTML = `<h2>${dealerName(side)}</h2><div class="mats">"${say}" Your acorns: 🪙 <b>${money}</b></div>` +
     dealerShop(side).map(({ id, price }) => {
       const it = ITEMS[id], owned = !!save.inv[id], can = save.infAcorns || (save.acorns || 0) >= price;
