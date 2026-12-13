@@ -2060,7 +2060,7 @@ function onKill(e) {
       save.thirdSea = true; persist(); setTimeout(() => { toast('🌀 The way to the THIRD SEA is OPEN! A portal opened in the Meme Raid Arena. Walk into it!', '#b388ff', 6); if (seaPortal) seaPortal.userData.born = clock; }, 2500); }
     if (e.type === 'darkbeard' && !save.soulHolderGot) {   // the Soul Holder: ONLY the first time you ever beat Darkbeard (the designer's rule)
       save.soulHolderGot = true; giveItem('soulHolder', 1); floatText('+1 🏺 SOUL HOLDER', e.x, e.y, '#b388ff', e.r * 2 + 140); setTimeout(() => toast('🏺 You got the SOUL HOLDER! Darkbeard only drops it ONCE, ever!', '#b388ff', 5), 2500); }
-    if (Math.random() < 0.005) { giveItem('cheeseAcorn', 1); setTimeout(() => toast('🧀🌰 WOW!!! The raid boss dropped a SUPER RARE CHEESE ACORN!', '#ffeb3b', 6), 1500); floatText('+1 🧀 CHEESE ACORN!!!', e.x, e.y, '#ffeb3b', e.r * 2 + 110); }   // 0.5%!
+    if (Math.random() < 0.005 * luckMult()) { giveItem('cheeseAcorn', 1); setTimeout(() => toast('🧀🌰 WOW!!! The raid boss dropped a SUPER RARE CHEESE ACORN!', '#ffeb3b', 6), 1500); floatText('+1 🧀 CHEESE ACORN!!!', e.x, e.y, '#ffeb3b', e.r * 2 + 110); }   // 0.5%!
     burst(e.x, e.y, ['#ffd54f', '#ffffff', '#ff5252'], 90, 360, 40); ring(e.x, e.y, e.r * 4, '#ffd54f', 0.9); shake = 14;
   }
   floatText(`+${e.def.xp} XP`, e.x, e.y, '#ffe082', e.r * 2 + 30);
@@ -8162,7 +8162,7 @@ function spawnBerry(id, at) {
   berry = { id, x: pt.x, y: pt.y, h, mesh };
   if (!at) toast(`${B.icon} A ${B.name} grew somewhere on this island! Look for the beam of light.`, B.css, 3.5);
 }
-function rollBerry() { if (isl().trial || isl().uw || Math.random() >= BERRY_CHANCE) return; spawnBerry(BERRIES[Math.floor(Math.random() * BERRIES.length)].id); }
+function rollBerry() { if (isl().trial || isl().uw || Math.random() >= BERRY_CHANCE * luckMult()) return; spawnBerry(BERRIES[Math.floor(Math.random() * BERRIES.length)].id); }
 function berryTick(dt) {
   if (sailing) return;
   if (berryIsl !== save.island) { removeBerry(); berryIsl = save.island; berryRoll = 0; rollBerry(); }
@@ -17116,7 +17116,7 @@ function frostRoll(dt) {           // every minute you sail on the open sea, the
   const p = player;
   if (frost || frostPortal || !p.boat || !ship || sailing || isl().trial || isl().uw || isl().mid || islandNd(save.island, p.x, p.y) < 1.6) return;
   frostRollT -= dt; if (frostRollT > 0) return; frostRollT = FROST_ROLL;
-  if (Math.random() < FROST_CHANCE) makeFrostPortal();
+  if (Math.random() < FROST_CHANCE * luckMult()) makeFrostPortal();   // (luck makes the Cool Portal come more often too)
 }
 function makeFrostPortal() {
   const s = seaSpot(1100, 1500) || { x: player.x + 1300, y: player.y }; if (frostPortal) scene.remove(frostPortal.mesh);
