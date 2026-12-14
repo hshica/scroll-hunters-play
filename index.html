@@ -615,7 +615,7 @@ const ISLANDS = [
     bossTalk: "There's no boss up here. But inside the temple in the middle there's a glowing blue pad. Reach level 475 and step on it to go to the Upper Skylands! The Ability Teacher in there can teach you Leg Aura and Instinct too.",
   },
   {
-    name: 'Upper Skylands', levelToGo: 475, seed: 241, mid: true, upper: true,   // the designer's design: the Thunder God's stormy cloud kingdom. Get there with the blue Teleport Pad in the Middle Skylands
+    name: 'Upper Skylands', levelToGo: 475, seed: 241, mid: true, upper: true, swordDealer: { x: 0.02, y: 0.42, side: 'master' },   // the designer: the MASTER SWORD DEALER   // the designer's design: the Thunder God's stormy cloud kingdom. Get there with the blue Teleport Pad in the Middle Skylands
     theme: { sand: 0xe8eaf6, grass: 0xc5cae9 },
     minions: [{ type: 'scronda', count: 18 }, { type: 'wsker', count: 1 }, { type: 'royalSquad', count: 16 }, { type: 'royalGeneral', count: 14 }], villages: 0, size: 2.3, trees: 0.3,
     areas: [
@@ -3493,7 +3493,7 @@ function buildNpc() {
   addTo(head, new THREE.BoxGeometry(6, 1.5, 6), white, 0, 9.5, 8);                              // anchor badge
   return g;
 }
-const HELD_IDS = ['cavander', 'buddySword', 'redSaber', 'katana', 'cutlass', 'dragonhearth', 'kitsuneLantern', 'skullGuitar', 'hallowScythe', 'dualKatana', 'mace', 'bombomclad', 'firePipe', 'tripleDarkBlade', 'elephantAxe', 'raiderHarpoon', 'roseRapier', 'commodoreCutlass', 'pdsAnchor', 'crewGlaive', 'empressFan', 'refinedSlingshot', 'refinedMusket', 'dualFlintlock', 'cannonGun', 'venomBow', 'dragonTalon', 'controlRod', 'abyssTrident', 'warlordTrident', 'crabKatana', 'gorillaHammer', 'waxSword', 'cyborgSpear', 'chefCutlass', 'slingshot', 'musket', 'dragonBreath', 'iceDagger', 'frostbiteBlade', 'scimitar', 'crocChomper', 'sandBlaster', 'tidebreaker', 'lightSpear', 'iceTrident', 'bayonet', 'commandSaber', 'cloudCutter', 'rulerStaff', 'monarchScepter', 'tripleKatana', 'bigento', 'ballAndChain', 'keeperBaton', 'chiefMace', 'flamingoBlade', 'gladius', 'gladiatorAxe', 'championSpear', 'magmaDagger', 'spyKnife', 'magmaSword', 'deathCane', 'darkDaggers', 'rubberFist', 'magmaSaber', 'maestroBaton', 'thunderboltBlade', 'blizzardScythe', 'silkWhip', 'heavenSpear', 'stormBlade', 'royalGreatsword', 'thunderHammer', 'pirateHook', 'lieutenantSaber', 'wellspringBlade', 'thiefDagger', 'mercAxe', 'crystalBlade', 'laserSword', 'oceanCutlass', 'captainAnchor', 'sizzleSkillet', 'sheshi', 'oneshi', 'shinzu', 'tyrantKatana', 'vampireBlade', 'zombieCleaver', 'ghostCutlass', 'yamanbagiri', 'silentSea', 'midnightBlade', 'earthHammer', 'koko', 'cdk', 'darkDagger', 'frostSpear', 'winterAxe', 'glacierBlade', 'phoenixFeather', 'gravityMace', 'fangAxe', 'doughMallet', 'spiritScythe', 'plasmaBlade', 'shockRod', 'spikedClub', 'smokeJitte', 'lavaKatana', 'magmaPistol', 'sageStaff', 'shadowBlade', 'creationLance', 'voidKatana', 'venomFang', 'mammothTusk', 'rustyCutlass', 'shipwrightHammer', 'carvingKnife', 'generalSaber', 'cursedAnchor', 'weirdoRevolver', 'darkBlade', 'tigerClaws', 'frostbiteClub', 'polarityBlade', 'smogScythe', 'foxfireFan', 'arcticSword', 'lurkerClaws', 'admiralIceBlade', 'tideSpear', 'aquaSaber', 'tideTrident', 'memeHammer', 'billionCutlass', 'goldenRevolver', 'stonesSaber'];   // every weapon that has a 3D model in your hand
+const HELD_IDS = ['dualHeaded', 'flail', 'wardenSword', 'cavander', 'buddySword', 'redSaber', 'katana', 'cutlass', 'dragonhearth', 'kitsuneLantern', 'skullGuitar', 'hallowScythe', 'dualKatana', 'mace', 'bombomclad', 'firePipe', 'tripleDarkBlade', 'elephantAxe', 'raiderHarpoon', 'roseRapier', 'commodoreCutlass', 'pdsAnchor', 'crewGlaive', 'empressFan', 'refinedSlingshot', 'refinedMusket', 'dualFlintlock', 'cannonGun', 'venomBow', 'dragonTalon', 'controlRod', 'abyssTrident', 'warlordTrident', 'crabKatana', 'gorillaHammer', 'waxSword', 'cyborgSpear', 'chefCutlass', 'slingshot', 'musket', 'dragonBreath', 'iceDagger', 'frostbiteBlade', 'scimitar', 'crocChomper', 'sandBlaster', 'tidebreaker', 'lightSpear', 'iceTrident', 'bayonet', 'commandSaber', 'cloudCutter', 'rulerStaff', 'monarchScepter', 'tripleKatana', 'bigento', 'ballAndChain', 'keeperBaton', 'chiefMace', 'flamingoBlade', 'gladius', 'gladiatorAxe', 'championSpear', 'magmaDagger', 'spyKnife', 'magmaSword', 'deathCane', 'darkDaggers', 'rubberFist', 'magmaSaber', 'maestroBaton', 'thunderboltBlade', 'blizzardScythe', 'silkWhip', 'heavenSpear', 'stormBlade', 'royalGreatsword', 'thunderHammer', 'pirateHook', 'lieutenantSaber', 'wellspringBlade', 'thiefDagger', 'mercAxe', 'crystalBlade', 'laserSword', 'oceanCutlass', 'captainAnchor', 'sizzleSkillet', 'sheshi', 'oneshi', 'shinzu', 'tyrantKatana', 'vampireBlade', 'zombieCleaver', 'ghostCutlass', 'yamanbagiri', 'silentSea', 'midnightBlade', 'earthHammer', 'koko', 'cdk', 'darkDagger', 'frostSpear', 'winterAxe', 'glacierBlade', 'phoenixFeather', 'gravityMace', 'fangAxe', 'doughMallet', 'spiritScythe', 'plasmaBlade', 'shockRod', 'spikedClub', 'smokeJitte', 'lavaKatana', 'magmaPistol', 'sageStaff', 'shadowBlade', 'creationLance', 'voidKatana', 'venomFang', 'mammothTusk', 'rustyCutlass', 'shipwrightHammer', 'carvingKnife', 'generalSaber', 'cursedAnchor', 'weirdoRevolver', 'darkBlade', 'tigerClaws', 'frostbiteClub', 'polarityBlade', 'smogScythe', 'foxfireFan', 'arcticSword', 'lurkerClaws', 'admiralIceBlade', 'tideSpear', 'aquaSaber', 'tideTrident', 'memeHammer', 'billionCutlass', 'goldenRevolver', 'stonesSaber'];   // every weapon that has a 3D model in your hand
 function buildPlayer() {
   const g = new THREE.Group(), skin = flatMat(0xf1c27d), shirt = flatMat(0x2979ff), dark = flatMat(0x37474f), hair = flatMat(0x6d4c41);
   g.userData.legL = addTo(g, new THREE.CapsuleGeometry(3, 6, 2, 6), dark, -4, 6, 0);
@@ -3662,6 +3662,23 @@ function buildPlayer() {
     addTo(w, new THREE.CylinderGeometry(1.5, 1.8, 30, 6).rotateX(Math.PI / 2), flatMat(0x6d4c41), 0, 0, 10); addTo(w, new THREE.SphereGeometry(6.5, 10, 8), iron, 0, 0, 29);
     for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2, b = i % 2 ? 0.5 : -0.5, v = new THREE.Vector3(Math.cos(a) * Math.cos(b), Math.sin(b), Math.sin(a) * Math.cos(b)); const c = addTo(w, new THREE.ConeGeometry(1.6, 6, 5), flatMat(0xcfd8dc, { metalness: 0.8 }), v.x * 7, v.y * 7, 29 + v.z * 7); c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v); }
     addTo(w, new THREE.ConeGeometry(1.6, 7, 5).rotateX(Math.PI / 2), flatMat(0xcfd8dc, { metalness: 0.8 }), 0, 0, 37); }
+  { const steel = flatMat(0xe0e0e0, { metalness: 0.85, roughness: 0.2 }), gold = flatMat(0xffc107, { metalness: 0.8, roughness: 0.3 });
+    { const w = new THREE.Group(); w.position.set(0, -15, 0); g.userData.armR.add(w); g.userData.dualHeaded = w;   // Dual-Headed Blade: a long handle with a blade sticking out of EACH end
+      addTo(w, new THREE.CylinderGeometry(1.6, 1.6, 26, 8).rotateX(Math.PI / 2), flatMat(0x4e342e), 0, 0, 4);
+      for (const s of [1, -1]) { addTo(w, new THREE.BoxGeometry(5, 1.4, 4), gold, 0, 0, 4 + s * 13); addTo(w, new THREE.BoxGeometry(3.4, 0.8, 24), steel, 0, 0, 4 + s * 27); addTo(w, new THREE.ConeGeometry(1.7, 6, 4).rotateX(s * Math.PI / 2).scale(1, 0.25, 1), steel, 0, 0, 4 + s * 42); } }
+    { const w = new THREE.Group(); w.position.set(0, -15, 0); g.userData.armR.add(w); g.userData.flail = w;   // Flail: a short handle, a chain, and a spiky iron ball
+      const iron = flatMat(0x546e7a, { metalness: 0.75, roughness: 0.35 });
+      addTo(w, new THREE.CylinderGeometry(1.7, 2, 16, 8).rotateX(Math.PI / 2), flatMat(0x5d4037), 0, 0, 4); addTo(w, new THREE.SphereGeometry(2.4, 8, 6), gold, 0, 0, 12.5);
+      for (let i = 0; i < 6; i++) addTo(w, new THREE.TorusGeometry(1.4, 0.45, 4, 8), iron, 0, -i * 0.9, 15 + i * 2.4).rotation.y = i % 2 ? Math.PI / 2 : 0;
+      addTo(w, new THREE.SphereGeometry(5.5, 10, 8), iron, 0, -6, 33);
+      for (let i = 0; i < 12; i++) { const v = new THREE.Vector3().setFromSphericalCoords(1, Math.acos(1 - 2 * (i + 0.5) / 12), i * 2.4); const c = addTo(w, new THREE.ConeGeometry(1.3, 5, 5), flatMat(0xcfd8dc, { metalness: 0.8 }), v.x * 6.5, -6 + v.y * 6.5, 33 + v.z * 6.5); c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v); } }
+    { const w = new THREE.Group(); w.position.set(0, -15, 0); g.userData.armR.add(w); g.userData.wardenSword = w;   // Warden's Sword: a big wide steel blade, a dark blue guard and a glowing blue gem
+      const navy = flatMat(0x1a237e, { metalness: 0.5, roughness: 0.4 });
+      addTo(w, new THREE.CylinderGeometry(1.6, 1.6, 12, 8).rotateX(Math.PI / 2), flatMat(0x263238), 0, 0, -1); addTo(w, new THREE.SphereGeometry(2.4, 8, 6), navy, 0, 0, -7.5);
+      addTo(w, new THREE.BoxGeometry(16, 2.6, 4), navy, 0, 0, 6); for (const sx of [-1, 1]) addTo(w, new THREE.ConeGeometry(1.8, 5, 6).rotateZ(-sx * Math.PI / 2), navy, sx * 10, 0, 6);
+      addTo(w, new THREE.OctahedronGeometry(2.2), new THREE.MeshBasicMaterial({ color: 0x40c4ff }), 0, 1.8, 6);
+      addTo(w, new THREE.BoxGeometry(6.5, 1.2, 46), steel, 0, 0, 31); addTo(w, new THREE.BoxGeometry(1.2, 1.5, 40), flatMat(0x90caf9, { metalness: 0.6 }), 0, 0, 29);   // the blade and its blue line
+      addTo(w, new THREE.ConeGeometry(3.25, 9, 4).rotateX(Math.PI / 2).scale(1, 0.2, 1), steel, 0, 0, 58.5); } }
   { const w = new THREE.Group(); w.position.set(0, -15, 0); g.userData.armR.add(w); g.userData.bombomclad = w;   // Bombomclad: a fat wooden club with little black bombs stuck all over it
     addTo(w, new THREE.CylinderGeometry(5, 2, 40, 8).rotateX(Math.PI / 2), flatMat(0x8d6e63), 0, 0, 18); addTo(w, new THREE.TorusGeometry(2.4, 0.7, 4, 10), flatMat(0x3e2723), 0, 0, 2);
     for (let i = 0; i < 6; i++) { const a = i * 2.1, z = 22 + (i % 3) * 7, r = 4.3 + (z - 22) * 0.1, bx = Math.cos(a) * r, by = Math.sin(a) * r;
@@ -6128,6 +6145,9 @@ const ITEMS = {
   caspianHeart: { name: 'Caspian Heart', icon: '💎', type: 'item', color: '#18ffff', desc: 'A SUPER RARE heart made from the two halves of the Ocean Heart. It glows like the deep sea. (What it is used for: coming later!)' },
   dualKatana:  { name: 'Dual Katana',      icon: '⚔️', type: 'weapon', dmg: 2.4, reach: 22, cd: 0.3, twin: true, desc: 'TWO katanas, one in each hand! Every swing hits twice. Sold by the Sword Dealer of the West in Big Town.' },
   mace:        { name: 'Mace',             icon: '🔨', type: 'weapon', dmg: 3.6, reach: 22, cd: 0.55, slam: true, desc: 'A heavy iron ball covered in spikes! Every hit SLAMS the ground. Sold by the Sword Dealer of the West in Big Town.' },
+  dualHeaded:  { name: 'Dual-Headed Blade', icon: '🗡️', type: 'weapon', dmg: 10, reach: 36, cd: 0.2, desc: 'Two blades on ONE handle, one on each end! Spin it super fast. Sold by the Master Sword Dealer (Upper Skylands) for 450,000 acorns.' },
+  flail:       { name: 'Flail',            icon: '⛓️', type: 'weapon', dmg: 12, reach: 34, cd: 0.5, slam: true, desc: 'A spiky iron ball on a chain! Slow, but every hit SLAMS the ground and hurts everyone around you. Sold by the Master Sword Dealer (Upper Skylands) for 300,000 acorns.' },
+  wardenSword: { name: "Warden's Sword",   icon: '⚔️', type: 'weapon', dmg: 14, reach: 42, cd: 0.28, storm: true, desc: "A huge steel sword with a dark blue guard and a glowing blue gem. Every hit crackles with lightning! The best blade of the Master Sword Dealer (Upper Skylands): 500,000 acorns." },
   bombomclad:  { name: 'Bombomclad',       icon: '💣', type: 'weapon', dmg: 4.4, reach: 24, cd: 0.5, bomb: true, desc: 'A big wooden club covered in little bombs! Every hit makes an EXPLOSION that hurts everyone close by. Sold by the Sword Dealer of the East on Frost Island.' },
   firePipe:    { name: 'Fire Pipe',        icon: '🔥', type: 'weapon', dmg: 7.5, reach: 26, cd: 0.34, fire: true, desc: 'A metal pipe with FIRE blasting out of the end! Every hit sets enemies on fire. Sold by the Sword Dealer of the East on Frost Island.' },
   katana:      { name: 'Katana',          icon: '🗡️', type: 'weapon', dmg: 1.3, reach: 18, cd: 0.32, desc: 'A sharp, fast katana with a black handle and a gold guard. Sold by the Sword Dealer in Seashell Town on Starter Island.' },
@@ -16484,8 +16504,8 @@ function iceCaveLabel() {
   if (q && (player.inIceCave || d < 160)) label('💧 Mystic Drops of Heaven', q.x, q.y, 14, '#e0f7fa', 900, 4);
 }
 // ================= ⚔️ The Sword Dealers (the designer's idea): the Sword Dealer of the West (Big Town) and of the East (Frost Island) =================
-function dealerShop(side) { return side === 'town' ? [{ id: 'katana', price: 1000 }, { id: 'cutlass', price: 1000 }] : side === 'west' ? [{ id: 'dualKatana', price: 12000 }, { id: 'mace', price: 25000 }] : [{ id: 'bombomclad', price: 60000 }, { id: 'firePipe', price: 1000000 }]; }
-function dealerName(side) { return side === 'town' ? '⚔️ The Sword Dealer' : side === 'west' ? '⚔️ Sword Dealer of the West' : '⚔️ Sword Dealer of the East'; }
+function dealerShop(side) { return side === 'town' ? [{ id: 'katana', price: 1000 }, { id: 'cutlass', price: 1000 }] : side === 'west' ? [{ id: 'dualKatana', price: 12000 }, { id: 'mace', price: 25000 }] : side === 'master' ? [{ id: 'flail', price: 300000 }, { id: 'dualHeaded', price: 450000 }, { id: 'wardenSword', price: 500000 }] : [{ id: 'bombomclad', price: 60000 }, { id: 'firePipe', price: 1000000 }]; }
+function dealerName(side) { return side === 'master' ? '👑 Master Sword Dealer' : side === 'town' ? '⚔️ The Sword Dealer' : side === 'west' ? '⚔️ Sword Dealer of the West' : '⚔️ Sword Dealer of the East'; }
 function dealerPos() {
   const I = isl(); if (!I.swordDealer) return null;
   const x = CX + I.swordDealer.x * RX, y = CY + I.swordDealer.y * RY;
@@ -16493,22 +16513,25 @@ function dealerPos() {
 }
 function dealer3D(side) {          // a weapon stall with a striped roof, a rack of swords and the dealer behind the counter (Tim made the looks)
   const g = new THREE.Group(), wood = flatMat(0x8d6e63), dark = flatMat(0x5d4037), west = side === 'west', town = side === 'town';
-  const c1 = flatMat(town ? 0x2e7d32 : west ? 0xc62828 : 0x1565c0), c2 = flatMat(0xfafafa), steel = flatMat(0xcfd8dc, { metalness: 0.8, roughness: 0.25 });
+  const master = side === 'master', c1 = flatMat(master ? 0x6a1b9a : town ? 0x2e7d32 : west ? 0xc62828 : 0x1565c0), c2 = flatMat(0xfafafa), steel = flatMat(0xcfd8dc, { metalness: 0.8, roughness: 0.25 });
   addTo(g, new THREE.BoxGeometry(56, 20, 14), wood, 0, 10, 12); addTo(g, new THREE.BoxGeometry(60, 3, 18), dark, 0, 21.5, 12);   // the counter
   for (const sx of [-1, 1]) for (const z of [-18, 18]) addTo(g, new THREE.CylinderGeometry(1.6, 1.6, 66, 6), dark, sx * 28, 33, z);   // 4 posts
-  for (let i = 0; i < 6; i++) addTo(g, new THREE.BoxGeometry(10, 2.5, 44), i % 2 ? c2 : c1, -25 + i * 10, 67, 0).rotation.x = 0.12;   // the striped roof
+  for (let i = 0; i < 6; i++) addTo(g, new THREE.BoxGeometry(10, 2.5, 44), i % 2 ? (master ? flatMat(0xffd54f, { metalness: 0.7, roughness: 0.3 }) : c2) : c1, -25 + i * 10, 67, 0).rotation.x = 0.12;   // the striped roof (purple and GOLD for the Master)
   if (side === 'east') addTo(g, new THREE.BoxGeometry(62, 2, 46), flatMat(0xffffff), 0, 69.5, 0).rotation.x = 0.12;   // snow on the roof
   addTo(g, new THREE.BoxGeometry(54, 30, 2), dark, 0, 40, -18);                                         // the sword rack at the back
   for (let i = 0; i < 5; i++) { const x = -20 + i * 10; addTo(g, new THREE.BoxGeometry(1.6, 26, 0.8), steel, x, 42, -16.6); addTo(g, new THREE.BoxGeometry(6, 1.4, 1.4), flatMat(0xffc107), x, 30, -16.5); addTo(g, new THREE.CylinderGeometry(0.9, 0.9, 6, 5), flatMat(0x3e2723), x, 26, -16.5); }
   addTo(g, new THREE.SphereGeometry(4, 8, 6), flatMat(0x607d8b), 18, 26, 14); addTo(g, new THREE.SphereGeometry(3, 8, 6), flatMat(0x212121), -18, 25, 14);   // a mace ball and a bomb on the counter
   const t = new THREE.Group(); t.position.z = -4; g.add(t);                                             // the dealer
-  const skin = flatMat(0xe0ac69), shirt = flatMat(town ? 0x81c784 : west ? 0xffb74d : 0x4fc3f7);
+  const skin = flatMat(0xe0ac69), shirt = flatMat(master ? 0xab47bc : town ? 0x81c784 : west ? 0xffb74d : 0x4fc3f7);
   addTo(t, new THREE.CapsuleGeometry(8, 12, 3, 8), shirt, 0, 27, 0); addTo(t, new THREE.BoxGeometry(14, 16, 1.5), flatMat(0x795548), 0, 25, 8);   // shirt and a leather apron
   for (const sx of [-1, 1]) addTo(t, new THREE.CapsuleGeometry(2.8, 9, 2, 6), shirt, sx * 11, 29, 2).rotation.z = sx * 0.3;
   addTo(t, new THREE.SphereGeometry(7.5, 12, 10), skin, 0, 44, 0);
   for (const sx of [-1, 1]) addTo(t, new THREE.SphereGeometry(1.2, 6, 6), flatMat(0x1a1a1a), sx * 2.6, 45, 6.8);
   addTo(t, new THREE.BoxGeometry(9, 2, 2), flatMat(0x4e342e), 0, 41.5, 7);                              // a big mustache
-  if (town) { addTo(t, new THREE.CylinderGeometry(13, 13, 1, 16), flatMat(0xf9e79f), 0, 50, 0); addTo(t, new THREE.ConeGeometry(7, 7, 14), flatMat(0xf9e79f), 0, 54, 0); addTo(t, new THREE.TorusGeometry(6.6, 0.7, 4, 14).rotateX(Math.PI / 2), flatMat(0x1565c0), 0, 51.2, 0); }   // a straw hat with a blue band
+  if (master) { const gold = flatMat(0xffd54f, { metalness: 0.8, roughness: 0.25 });   // the Master: a tall golden hat with a purple gem, and a long white beard
+    addTo(t, new THREE.CylinderGeometry(5, 8, 14, 12), gold, 0, 56, 0); addTo(t, new THREE.TorusGeometry(8, 1.2, 6, 16).rotateX(Math.PI / 2), gold, 0, 49.5, 0);
+    addTo(t, new THREE.OctahedronGeometry(2.4), new THREE.MeshBasicMaterial({ color: 0xe040fb }), 0, 56, 6.6); addTo(t, new THREE.ConeGeometry(5, 12, 8).rotateX(Math.PI), flatMat(0xfafafa), 0, 34, 6.5); }
+  else if (town) { addTo(t, new THREE.CylinderGeometry(13, 13, 1, 16), flatMat(0xf9e79f), 0, 50, 0); addTo(t, new THREE.ConeGeometry(7, 7, 14), flatMat(0xf9e79f), 0, 54, 0); addTo(t, new THREE.TorusGeometry(6.6, 0.7, 4, 14).rotateX(Math.PI / 2), flatMat(0x1565c0), 0, 51.2, 0); }   // a straw hat with a blue band
   else if (west) { addTo(t, new THREE.CylinderGeometry(14, 14, 1.2, 16), flatMat(0x6d4c41), 0, 50, 0); addTo(t, new THREE.CylinderGeometry(6.5, 7.5, 8, 12), flatMat(0x6d4c41), 0, 55, 0); addTo(t, new THREE.TorusGeometry(7.4, 0.8, 4, 14).rotateX(Math.PI / 2), flatMat(0xc62828), 0, 52, 0); }   // a cowboy hat
   else { addTo(t, new THREE.CylinderGeometry(8.5, 8.5, 9, 12), flatMat(0xefebe9), 0, 53, 0); addTo(t, new THREE.TorusGeometry(8.4, 1.6, 6, 14).rotateX(Math.PI / 2), flatMat(0xbcaaa4), 0, 49, 0); }   // a fluffy fur hat
   return g;
@@ -16525,7 +16548,7 @@ function openDealer() {
 }
 function renderDealer() {
   const side = isl().swordDealer.side, money = save.infAcorns ? '∞' : (save.acorns || 0).toLocaleString();
-  const say = side === 'town' ? "Ahoy there, new adventurer! ⚔️ Every hero needs a good sword. A Katana or a Cutlass, only 1,000 acorns each!" : side === 'west' ? "Howdy, partner! 🤠 Finest blades in the whole WEST! Take a look." : "Brrr! ❄️ Welcome to my ICE CAVE, traveler! I sell weapons that go BOOM and weapons that BURN. Perfect for warming up! (Don't touch the glowing icicle... they say its drops come from HEAVEN.)";
+  const say = side === 'master' ? "Ah, a traveler who climbed all the way up to the clouds! 👑 I am the MASTER SWORD DEALER. Only the greatest blades in all the skies... for the greatest prices." : side === 'town' ? "Ahoy there, new adventurer! ⚔️ Every hero needs a good sword. A Katana or a Cutlass, only 1,000 acorns each!" : side === 'west' ? "Howdy, partner! 🤠 Finest blades in the whole WEST! Take a look." : "Brrr! ❄️ Welcome to my ICE CAVE, traveler! I sell weapons that go BOOM and weapons that BURN. Perfect for warming up! (Don't touch the glowing icicle... they say its drops come from HEAVEN.)";
   $('shopBody').innerHTML = `<h2>${dealerName(side)}</h2><div class="mats">"${say}" Your acorns: 🪙 <b>${money}</b></div>` +
     dealerShop(side).map(({ id, price }) => {
       const it = ITEMS[id], owned = !!save.inv[id], can = save.infAcorns || (save.acorns || 0) >= price;
