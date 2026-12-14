@@ -3493,7 +3493,7 @@ function buildNpc() {
   addTo(head, new THREE.BoxGeometry(6, 1.5, 6), white, 0, 9.5, 8);                              // anchor badge
   return g;
 }
-const HELD_IDS = ['longsword', 'dualHeaded', 'flail', 'wardenSword', 'cavander', 'buddySword', 'redSaber', 'katana', 'cutlass', 'dragonhearth', 'kitsuneLantern', 'skullGuitar', 'hallowScythe', 'dualKatana', 'mace', 'bombomclad', 'firePipe', 'tripleDarkBlade', 'elephantAxe', 'raiderHarpoon', 'roseRapier', 'commodoreCutlass', 'pdsAnchor', 'crewGlaive', 'empressFan', 'refinedSlingshot', 'refinedMusket', 'dualFlintlock', 'cannonGun', 'venomBow', 'dragonTalon', 'controlRod', 'abyssTrident', 'warlordTrident', 'crabKatana', 'gorillaHammer', 'waxSword', 'cyborgSpear', 'chefCutlass', 'slingshot', 'musket', 'dragonBreath', 'iceDagger', 'frostbiteBlade', 'scimitar', 'crocChomper', 'sandBlaster', 'tidebreaker', 'lightSpear', 'iceTrident', 'bayonet', 'commandSaber', 'cloudCutter', 'rulerStaff', 'monarchScepter', 'tripleKatana', 'bigento', 'ballAndChain', 'keeperBaton', 'chiefMace', 'flamingoBlade', 'gladius', 'gladiatorAxe', 'championSpear', 'magmaDagger', 'spyKnife', 'magmaSword', 'deathCane', 'darkDaggers', 'rubberFist', 'magmaSaber', 'maestroBaton', 'thunderboltBlade', 'blizzardScythe', 'silkWhip', 'heavenSpear', 'stormBlade', 'royalGreatsword', 'thunderHammer', 'pirateHook', 'lieutenantSaber', 'wellspringBlade', 'thiefDagger', 'mercAxe', 'crystalBlade', 'laserSword', 'oceanCutlass', 'captainAnchor', 'sizzleSkillet', 'sheshi', 'oneshi', 'shinzu', 'tyrantKatana', 'vampireBlade', 'zombieCleaver', 'ghostCutlass', 'yamanbagiri', 'silentSea', 'midnightBlade', 'earthHammer', 'koko', 'cdk', 'darkDagger', 'frostSpear', 'winterAxe', 'glacierBlade', 'phoenixFeather', 'gravityMace', 'fangAxe', 'doughMallet', 'spiritScythe', 'plasmaBlade', 'shockRod', 'spikedClub', 'smokeJitte', 'lavaKatana', 'magmaPistol', 'sageStaff', 'shadowBlade', 'creationLance', 'voidKatana', 'venomFang', 'mammothTusk', 'rustyCutlass', 'shipwrightHammer', 'carvingKnife', 'generalSaber', 'cursedAnchor', 'weirdoRevolver', 'darkBlade', 'tigerClaws', 'frostbiteClub', 'polarityBlade', 'smogScythe', 'foxfireFan', 'arcticSword', 'lurkerClaws', 'admiralIceBlade', 'tideSpear', 'aquaSaber', 'tideTrident', 'memeHammer', 'billionCutlass', 'goldenRevolver', 'stonesSaber'];   // every weapon that has a 3D model in your hand
+const HELD_IDS = ['gravityCane', 'longsword', 'dualHeaded', 'flail', 'wardenSword', 'cavander', 'buddySword', 'redSaber', 'katana', 'cutlass', 'dragonhearth', 'kitsuneLantern', 'skullGuitar', 'hallowScythe', 'dualKatana', 'mace', 'bombomclad', 'firePipe', 'tripleDarkBlade', 'elephantAxe', 'raiderHarpoon', 'roseRapier', 'commodoreCutlass', 'pdsAnchor', 'crewGlaive', 'empressFan', 'refinedSlingshot', 'refinedMusket', 'dualFlintlock', 'cannonGun', 'venomBow', 'dragonTalon', 'controlRod', 'abyssTrident', 'warlordTrident', 'crabKatana', 'gorillaHammer', 'waxSword', 'cyborgSpear', 'chefCutlass', 'slingshot', 'musket', 'dragonBreath', 'iceDagger', 'frostbiteBlade', 'scimitar', 'crocChomper', 'sandBlaster', 'tidebreaker', 'lightSpear', 'iceTrident', 'bayonet', 'commandSaber', 'cloudCutter', 'rulerStaff', 'monarchScepter', 'tripleKatana', 'bigento', 'ballAndChain', 'keeperBaton', 'chiefMace', 'flamingoBlade', 'gladius', 'gladiatorAxe', 'championSpear', 'magmaDagger', 'spyKnife', 'magmaSword', 'deathCane', 'darkDaggers', 'rubberFist', 'magmaSaber', 'maestroBaton', 'thunderboltBlade', 'blizzardScythe', 'silkWhip', 'heavenSpear', 'stormBlade', 'royalGreatsword', 'thunderHammer', 'pirateHook', 'lieutenantSaber', 'wellspringBlade', 'thiefDagger', 'mercAxe', 'crystalBlade', 'laserSword', 'oceanCutlass', 'captainAnchor', 'sizzleSkillet', 'sheshi', 'oneshi', 'shinzu', 'tyrantKatana', 'vampireBlade', 'zombieCleaver', 'ghostCutlass', 'yamanbagiri', 'silentSea', 'midnightBlade', 'earthHammer', 'koko', 'cdk', 'darkDagger', 'frostSpear', 'winterAxe', 'glacierBlade', 'phoenixFeather', 'gravityMace', 'fangAxe', 'doughMallet', 'spiritScythe', 'plasmaBlade', 'shockRod', 'spikedClub', 'smokeJitte', 'lavaKatana', 'magmaPistol', 'sageStaff', 'shadowBlade', 'creationLance', 'voidKatana', 'venomFang', 'mammothTusk', 'rustyCutlass', 'shipwrightHammer', 'carvingKnife', 'generalSaber', 'cursedAnchor', 'weirdoRevolver', 'darkBlade', 'tigerClaws', 'frostbiteClub', 'polarityBlade', 'smogScythe', 'foxfireFan', 'arcticSword', 'lurkerClaws', 'admiralIceBlade', 'tideSpear', 'aquaSaber', 'tideTrident', 'memeHammer', 'billionCutlass', 'goldenRevolver', 'stonesSaber'];   // every weapon that has a 3D model in your hand
 function buildPlayer() {
   const g = new THREE.Group(), skin = flatMat(0xf1c27d), shirt = flatMat(0x2979ff), dark = flatMat(0x37474f), hair = flatMat(0x6d4c41);
   g.userData.legL = addTo(g, new THREE.CapsuleGeometry(3, 6, 2, 6), dark, -4, 6, 0);
@@ -3543,6 +3543,16 @@ function buildPlayer() {
     const hg = addTo(cv, new THREE.ExtrudeGeometry(hs, { depth: 1.6, bevelEnabled: false }), rose, 0, 0, 7); hg.rotation.x = Math.PI / 2; hg.position.y = 0.8;
     addTo(cv, new THREE.BoxGeometry(0.8, 2.4, 40), blade, 0, 0, 28); addTo(cv, new THREE.BoxGeometry(0.9, 0.5, 39), new THREE.MeshStandardMaterial({ color: 0xff80ab, emissive: 0xff4081, emissiveIntensity: 0.5 }), 0, 0.2, 28);   // a long thin blade with a pink shine line
     addTo(cv, new THREE.ConeGeometry(1.4, 5, 4).rotateX(Math.PI / 2), blade, 0, 0, 50.5).scale.set(0.5, 1, 1); }
+  { const w = new THREE.Group(); w.position.set(0, -15, 0); g.userData.armR.add(w); g.userData.gravityCane = w;   // 🪐 the GRAVITY CANE (the designer): a black cane, a purple hook, a gravity orb with floating rocks
+    const blk = flatMat(0x212121, { metalness: 0.4, roughness: 0.4 }), purple = flatMat(0x7c4dff, { metalness: 0.5, roughness: 0.3 }), gold = flatMat(0xffd54f, { metalness: 0.8, roughness: 0.3 });
+    addTo(w, new THREE.CylinderGeometry(1.6, 1.2, 52, 8).rotateX(Math.PI / 2), blk, 0, 0, 20);   // the long cane
+    for (const z of [-4, 10, 30]) addTo(w, new THREE.CylinderGeometry(2.1, 2.1, 1.6, 10).rotateX(Math.PI / 2), gold, 0, 0, z);   // gold rings
+    addTo(w, new THREE.TorusGeometry(5.5, 1.5, 6, 14, Math.PI * 1.3), purple, 0, 5.5, 47).rotation.y = Math.PI / 2;   // the curly hook at the top
+    addTo(w, new THREE.SphereGeometry(4.2, 14, 10), new THREE.MeshBasicMaterial({ color: 0x311b92 }), 0, 0, 47);   // the gravity orb...
+    addTo(w, new THREE.SphereGeometry(5.6, 14, 10), new THREE.MeshBasicMaterial({ color: 0xb388ff, transparent: true, opacity: 0.35, depthWrite: false }), 0, 0, 47);   // ...glowing purple
+    const orbit = new THREE.Group(); orbit.position.set(0, 0, 47); w.add(orbit); w.userData.orbit = orbit;
+    for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI * 2; addTo(orbit, new THREE.DodecahedronGeometry(1.3), flatMat(0x78909c), Math.cos(a) * 9, Math.sin(a) * 9, 0); }   // little rocks floating around it
+    addTo(orbit, new THREE.TorusGeometry(9, 0.25, 4, 28), new THREE.MeshBasicMaterial({ color: 0xb388ff, transparent: true, opacity: 0.6, depthWrite: false }), 0, 0, 0); }
   { const w = new THREE.Group(); w.position.set(0, -15, 0); g.userData.armR.add(w); g.userData.longsword = w;   // 🌿 the LONGSWORD (the designer: a long sword with grass details)
     const steel = flatMat(0xeceff1, { metalness: 0.85, roughness: 0.2 }), leaf = flatMat(0x43a047), leaf2 = flatMat(0x7cb342), wood = flatMat(0x5d4037);
     addTo(w, new THREE.CylinderGeometry(1.7, 1.7, 16, 8).rotateX(Math.PI / 2), wood, 0, 0, 0);   // a long two-hand grip...
@@ -5616,6 +5626,7 @@ function sync3D() {
   u.tripleL.visible = u.tripleM.visible = heldWeaponId() === 'tripleKatana';
   u.tdbL.visible = u.tdbM.visible = heldWeaponId() === 'tripleDarkBlade';
   u.dualKL.visible = heldWeaponId() === 'dualKatana';   // Dual Katana: the 2nd katana in your left hand
+  if (u.gravityCane.visible) u.gravityCane.userData.orbit.rotation.z += 0.05;   // the rocks float around the gravity orb
   if (u.firePipe.visible) u.firePipe.userData.flame.scale.set(0.8 + Math.random() * 0.4, 0.8 + Math.random() * 0.4, 0.7 + Math.random() * 0.7);   // Triple Dark Blade: one in each hand AND one in your mouth (like the Triple Katana)
   if (u.tdbL.visible) for (const k of [u.tripleDarkBlade, u.tdbL, u.tdbM]) k.userData.rings.forEach((r, i) => { r.rotation.z += (i ? -0.08 : 0.06); r.scale.setScalar(1 + Math.sin(clock * 6 + i) * 0.08); });   // Triple Katana: one in each hand AND one in your mouth!
   u.darkDaggerL.visible = heldWeaponId() === 'darkDaggers';
@@ -6165,6 +6176,7 @@ const ITEMS = {
   cutlass:     { name: 'Cutlass',         icon: '🏴‍☠️', type: 'weapon', dmg: 1.5, reach: 16, cd: 0.4, desc: 'A curved pirate sword with a shiny hand guard. A bit slower than the Katana, but it hits harder! Sold by the Sword Dealer in Seashell Town on Starter Island.' },
   slayMirror:  { name: 'Slay Mirror',      icon: '🪞', type: 'item',   desc: "A sparkly pink mirror that makes everyone look AMAZING. The Beautiful Pirate drops it (9% chance). The Legendary Crafter on Gem Harbor needs one for the Cavander!" },
   cavander:    { name: 'Cavander',         icon: '💗', type: 'weapon', dmg: 420, reach: 54, cd: 0.24, desc: 'Crafted by the Legendary Crafter on Gem Harbor! A long, thin silver blade with a pink shine, a rose-gold HEART guard and a little mirror gem on the handle. Beautiful AND deadly.' },
+  gravityCane: { name: 'Gravity Cane',     icon: '🪐', type: 'weapon', dmg: 600, reach: 44, cd: 0.28, grav: true, desc: "A black cane with a curly purple hook and a swirling GRAVITY orb, with little rocks floating around it. Every hit PULLS the enemies around into the one you hit! Sold by the Ghost Guitarist (Creepy Citadel) ONLY to max level players: 4,500,000 acorns + 3 Mythical Scrolls." },
   longsword:   { name: 'Longsword',        icon: '🌿', type: 'weapon', dmg: 450, reach: 60, cd: 0.28, desc: 'Crafted by the Legendary Crafter on Gem Harbor! A super LONG steel blade with grass growing on it: a green vine wrapped around the handle, leaves on the guard, and a line of grass down the blade. Recipe: 25 Lava Rock, 20 Jungle Vine, 1 Golden Egg (from a Gilded Chark) and 30 Pearls.' },
   buddySword:  { name: 'Buddy Sword',      icon: '🛞', type: 'weapon', dmg: 300, reach: 48, cd: 0.24, desc: "Crafted by the Legendary Crafter on Gem Harbor! Its guard is a ship's STEERING WHEEL, so every sailor's best buddy. A wide shiny blade with a sea-blue edge and a little gold anchor." },
   redSaber:    { name: 'The Saber',        icon: '⚔️', type: 'weapon', dmg: 9.6, reach: 34, cd: 0.26, desc: 'A sleek RED saber with smooth silver lines. It looks high-tech... but there is no tech in it at all! Super fast and super sharp. You won it by beating SABER PRO at the end of the Saber Quest.' },
@@ -7087,6 +7099,7 @@ $('shop').addEventListener('click', e => {
   const dh = e.target.closest('[data-dhunter]'); if (dh) { hunterAct(dh.dataset.dhunter); return; }   // the Dragon Hunter   // the Kitsune Shrine
   const db = e.target.closest('[data-dealer]'); if (db) { buyDealer(db.dataset.dealer); return; }
   if (e.target.closest('[data-ghost-buy]')) { buyGuitar(); return; }
+  if (e.target.closest('[data-ghost-cane]')) { buyCane(); return; }   // 🪐 the Gravity Cane
   { const b = e.target.closest('[data-mirror-go]'); if (b) { mirrorGo(+b.dataset.mirrorGo); return; } }
   if (e.target.closest('[data-osahi-pay]')) { payOsahi(); return; }
   if (e.target.closest('[data-osahi-learn]')) { learnSuper(); return; }
@@ -15323,12 +15336,27 @@ function openGhost() {
   if (save.level < GUITAR_LEVEL) { talkAt = gp; showTalk('👻 The Ghost Guitarist', 'What a lovely day today, right? 🎶', [['OK', closeTalk]]); return true; }   // the designer's rule: below level 2000 he only talks about the weather
   shopMode = 'ghost'; closeTalk(); $('inv').hidden = true; $('shop').hidden = false; renderGhost(); return true;
 }
-const GUITAR_LEVEL = 2000, GUITAR_PRICE = 25000000;
+const GUITAR_LEVEL = 2000, GUITAR_PRICE = 25000000, CANE_PRICE = 4500000, CANE_SCROLLS = 3;   // the designer: the Gravity Cane = max level only, 4,500,000 acorns + 3 Mythical Scrolls
 function renderGhost() {
   const money = save.infAcorns ? '∞' : (save.acorns || 0).toLocaleString(), it = ITEMS.skullGuitar, owned = !!save.inv.skullGuitar, can = save.infAcorns || (save.acorns || 0) >= GUITAR_PRICE;
   const btn = owned ? '<button disabled>✔ Owned</button>' : can ? `<button data-ghost-buy="1">Buy 🪙${GUITAR_PRICE.toLocaleString()}</button>` : `<button disabled>Need 🪙${(GUITAR_PRICE - (save.acorns || 0)).toLocaleString()} more</button>`;
   $('shopBody').innerHTML = `<h2>👻 The Ghost Guitarist</h2><div class="mats">"Oooooh... You're strong enough to hear my music! 🎸 This is my SKULL GUITAR. Play it, and a teal laser beam comes down from HEAVEN. I call it... <b>EL DIABLO</b>!" Your acorns: 🪙 <b>${money}</b></div>` +
-    `<div class="item"><div class="ic">${it.icon}</div><div class="info"><b>${it.name}</b> <span style="color:#ffcc80;font-size:12px">· damage ×${it.dmg}</span><div class="mvs">${it.desc}</div></div>${btn}</div>`;
+    `<div class="item"><div class="ic">${it.icon}</div><div class="info"><b>${it.name}</b> <span style="color:#ffcc80;font-size:12px">· damage ×${it.dmg}</span><div class="mvs">${it.desc}</div></div>${btn}</div>` + caneRow();
+}
+function caneRow() {               // 🪐 the GRAVITY CANE: only for MAX LEVEL players
+  const it = ITEMS.gravityCane, sc = save.inv.mythicalScroll || 0, cash = save.infAcorns || (save.acorns || 0) >= CANE_PRICE;
+  const btn = save.inv.gravityCane ? '<button disabled>✔ Owned</button>' : save.level < MAX_LEVEL ? `<button disabled>🔒 Max level (${MAX_LEVEL}) only</button>`
+    : sc < CANE_SCROLLS ? `<button disabled>Need ${CANE_SCROLLS - sc} more 📜 Mythical</button>` : !cash ? `<button disabled>Need 🪙${(CANE_PRICE - (save.acorns || 0)).toLocaleString()} more</button>`
+    : `<button data-ghost-cane="1">Buy 🪙${CANE_PRICE.toLocaleString()} + 📜×${CANE_SCROLLS}</button>`;
+  return `<div class="mats" style="margin-top:10px">"And for the strongest heroes of all... my secret treasure. 🪐"</div><div class="item"><div class="ic">${it.icon}</div><div class="info"><b>${it.name}</b> <span style="color:#ffcc80;font-size:12px">· damage ${it.dmg}</span><div class="mvs">${it.desc} (You have ${sc} Mythical Scroll${sc === 1 ? '' : 's'}.)</div></div>${btn}</div>`;
+}
+function buyCane() {
+  if (save.inv.gravityCane || save.level < MAX_LEVEL || (save.inv.mythicalScroll || 0) < CANE_SCROLLS || !(save.infAcorns || (save.acorns || 0) >= CANE_PRICE)) return;
+  if (!save.infAcorns) save.acorns -= CANE_PRICE;
+  save.inv.mythicalScroll -= CANE_SCROLLS; if (!save.inv.mythicalScroll) delete save.inv.mythicalScroll;
+  save.inv.gravityCane = 1; persist(); equip('gravityCane'); renderHotbar(); renderGhost();
+  const p = player; ring(p.x, p.y, 160, '#7c4dff', 0.8); burst(p.x, p.y, ['#7c4dff', '#b388ff', '#ffffff'], 50, 260, 30);
+  toast('🪐 You got the GRAVITY CANE! Every hit pulls enemies together!', '#b388ff', 4);
 }
 function buyGuitar() {
   if (save.inv.skullGuitar || save.level < GUITAR_LEVEL || !(save.infAcorns || (save.acorns || 0) >= GUITAR_PRICE)) return;
