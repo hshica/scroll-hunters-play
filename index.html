@@ -137,7 +137,7 @@
     <div class="help">
       <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> walk ·
       <b>Left click</b> or <kbd>F</kbd> punch / swing / shoot ·
-      <b>Hold right mouse + drag</b> (or <kbd>←</kbd> <kbd>→</kbd>) turn the camera · <kbd>E</kbd> talk · <kbd>I</kbd> inventory · <kbd>M</kbd> music · <kbd>H</kbd> go home ·<span id="adminHelp"> <kbd>P</kbd> admin ·</span> <kbd>1</kbd>–<kbd>4</kbd> hotbar (1 = fighting style, 2 = power, 3 = sword, 4 = gun) ·
+      <b>Hold right mouse + drag</b> (or <kbd>←</kbd> <kbd>→</kbd>) turn the camera · <kbd>E</kbd> talk · <kbd>I</kbd> inventory · <kbd>M</kbd> music · <kbd>H</kbd> go home · <kbd>R</kbd> race move ·<span id="adminHelp"> <kbd>P</kbd> admin ·</span> <kbd>1</kbd>–<kbd>4</kbd> hotbar (1 = fighting style, 2 = power, 3 = sword, 4 = gun) ·
       <kbd>Space</kbd> jump · <b>Mouse wheel</b> zoom. Abilities (from the 🏛️ Ability Teacher on Colosseum Island): <kbd>Space</kbd> in the air = Air Jump · <kbd>Q</kbd> Dash · <kbd>T</kbd> Aura on/off.<br>
       Read a scroll in your inventory to get a power, then use its moves with <kbd>Z</kbd> <kbd>X</kbd> <kbd>C</kbd> <kbd>V</kbd> <kbd>Y</kbd>. Flying: <kbd>Space</kbd> up, <kbd>Shift</kbd> down.<br>
       Talk to the <b>Quest Giver</b> (O'll Jim Bob) at the dock to get quests. Finish them and reach the boss level, and the boss will appear! To go to another island, get a ship from the <b>⚓ Ship Seller</b> by the dock and sail there.
@@ -160,6 +160,7 @@
       <div>👑 Bosses beaten <b id="sBoss"></b></div>
       <div style="grid-column: span 2">⚔️ Equipped <b id="sEquip">🥊 Combat</b></div>
       <div style="grid-column: span 2">✨ Power <b id="sPower">None</b></div>
+      <div style="grid-column: span 2">🧬 Race <b id="sRace">🧑 Normal V1</b></div>
       <div style="grid-column: span 2">🏛️ Abilities <b id="sAbil">None</b></div>
     </div>
     <h3>Quests</h3><div id="quests"></div>
@@ -182,7 +183,7 @@ const SABER = { N: 5, ISL: 5, floor: -220, ceil: -40 };   // ⚔️ the SABER QU
 let saberBtnMeshes = [], saberObjs = null, redHouse = null, saberRoomCache = { j: -1, rooms: [] };
 const IGLOO = { R: 95, open: 0.42, small: [[-210, -50], [210, -50], [-240, 120], [240, 120], [-95, 235], [105, 240]] };   // Frost Village (the designer): the big igloo you can go into, and where the small ones are
 const ICE_CAVE = { R: 140, off: 30, open: 1.05, top: 98 };   // the Sword Dealer of the East's ICE CAVE (the designer): size, how far in front of the stall, the doorway, how tall   // bridgeSag: how much the rope bridge droops right now (it sways)
-const playerDmg = L => 8 + L * 3;
+const playerDmg = L => 8 + L * 3 + raceAtk();   // (+ your race's attack bonus)
 const playerMaxHp = L => 100 + L * 12;
 
 const ENEMY = {
@@ -724,7 +725,7 @@ const ISLANDS = [
   },
   // ===== 🌊 more Second Sea islands go here (after the Trial), so no saves have to move =====
   {
-    name: 'Lime Zone', levelToGo: 875, seed: 311, sea: 2,   // the designer's design: the 2nd island of the Second Sea, where the Ocean Navy guards Fajita's lime groves
+    name: 'Lime Zone', levelToGo: 875, seed: 311, sea: 2, martillo: { x: -0.05, y: 0.5 },   // the designer's design: the 2nd island of the Second Sea, where the Ocean Navy guards Fajita's lime groves
     theme: { sand: 0xf0f4c3, grass: 0x9ccc65 },
     minions: [{ type: 'oceanLieutenant', count: 18 }, { type: 'oceanCaptain', count: 17 }], villages: 4, size: 2.6, trees: 0.4,
     areas: [
@@ -2028,6 +2029,7 @@ function gainXp(n) {
 function onKill(e) {
   save.kills++;
   if (e.def.sea) seaKill(e);   // the Ocean Heart halves
+  raceKill(e);   // 🧬 race quest kills
   if (e.type === 'rodanielBoss') rodaBeaten(e);
   if (e.type === 'mobLeader') mobBeaten(e);   // 💰 Rich Man's money!
   if (e.type === 'saberPro') saberProBeaten(e);   // ⚔️ THE SABER!   // the Triple Dark Blade quest: he turns back to normal
@@ -2117,6 +2119,10 @@ function swing() {
     if (near) { p.dir = Math.atan2(near.x - p.x, near.y - p.y); hits = [near]; }
   }
   for (const e of hits) { attack(e, w.dmg); if (w.dark && !e.dead) { attack(e, w.dmg * 0.4); burst(e.x, e.y, DARK_COLORS, 8, 120, 24); } if (w.light) burst(e.x, e.y, LIGHT_COLORS, 8, 120, 24); if (w.freeze && !e.dead) { e.stuck = Math.max(e.stuck || 0, e.def.boss ? 0.4 : 0.9); burst(e.x, e.y, ['#e1f5fe', '#81d4fa', '#ffffff'], 8, 100, 20); } }
+  if (w.bgart && hits.length) {  // Bloodguine Art: every punch heals you a little (and shoots crimson sparks)
+    const mh = playerMaxHp(save.level); p.hp = Math.min(mh, p.hp + mh * 0.03 * hits.length);
+    for (const e of hits) burst(e.x, e.y, BG_COLS, 10, 140, 24);
+  }
   if (w.soul && hits.length) {   // Death Cane: every hit steals a little soul and heals you
     const mh = playerMaxHp(save.level); p.hp = Math.min(mh, p.hp + mh * 0.02 * hits.length);
     for (const e of hits) burst(e.x, e.y, ['#b9f6ca', '#69f0ae', '#e1bee7'], 8, 110, 24);
@@ -2473,7 +2479,7 @@ function update(dt) {
   if (here !== p.area) { p.area = here; if (here) toast((here.icon || (here.boss ? '👑' : '🦀')) + ' ' + here.name, here.boss ? '#ffd54f' : '#ffccbc', 2); }
   if (!$('talk').hidden && dist(p, npcPos()) > 140 && !(npc2Pos() && dist(p, npc2Pos()) <= 140) && !(talkAt && dist(p, talkAt) <= 140)) closeTalk();   // (talkAt = another NPC you're talking to, like Granny Gumdrop)   // (Hydra Island has a 2nd O'll Jim Bob)
   forgotTick();
-  if (!$('shop').hidden && dist(p, shopMode === 'abil' ? teacherPos() : shopMode === 'style' ? (styleShopPos() || p) : shopMode === 'gun' ? (gunShopPos() || p) : shopMode === 'ship' ? shipSellerPos() : shopMode === 'tp' || shopMode === 'bossloot' ? p : shopMode === 'osahi' ? (osahiPos() || p) : shopMode === 'osahi2' ? (osahi2Pos() || p) : shopMode === 'bastion' ? (bastionPos(bastionWho) || p) : shopMode === 'kshrine' ? (shrinePos() || p) : shopMode === 'kisle' ? (kuroIslePos() || p) : shopMode === 'dhunter' ? (hunterPos() || p) : shopMode === 'shiho' ? (shihoPos() || p) : shopMode === 'sick' ? (sickPos() || p) : shopMode === 'rich' ? (richPos() || p) : shopMode === 'crafter' ? (crafterPos() || p) : shopMode === 'verse' ? p : shopMode === 'bhunter' ? (bhunterPos() || p) : shopMode === 'dealer' ? (dealerPos() || p) : shopMode === 'mirror' ? (mirrorPos() || p) : shopMode === 'ghost' ? (ghostPos() || p) : shopMode === 'roda' ? (rodaPos() || p) : shopMode === 'rodaw' ? (fddHidePos() || p) : shopMode === 'piri' ? (piriPos() || p) : shopMode === 'fishy' ? (fishyPos() || p) : shopMode === 'uxon' ? (uxonPos() || p) : shopMode === 'barista' || shopMode === 'mix' ? (baristaPos() || p) : shopMode === 'hk' ? (hkPos() || p) : shopMode === 'naka' ? (nakaPos() || p) : shopMode === 'being' ? npcPos() : shopPos()) > 160) $('shop').hidden = true;
+  if (!$('shop').hidden && dist(p, shopMode === 'abil' ? teacherPos() : shopMode === 'style' ? (styleShopPos() || p) : shopMode === 'gun' ? (gunShopPos() || p) : shopMode === 'ship' ? shipSellerPos() : shopMode === 'tp' || shopMode === 'bossloot' ? p : shopMode === 'osahi' ? (osahiPos() || p) : shopMode === 'osahi2' ? (osahi2Pos() || p) : shopMode === 'bastion' ? (bastionPos(bastionWho) || p) : shopMode === 'kshrine' ? (shrinePos() || p) : shopMode === 'kisle' ? (kuroIslePos() || p) : shopMode === 'dhunter' ? (hunterPos() || p) : shopMode === 'shiho' ? (shihoPos() || p) : shopMode === 'martillo' ? (martilloPos() || p) : shopMode === 'rcwall' ? (rcWallPos() || p) : shopMode === 'sick' ? (sickPos() || p) : shopMode === 'rich' ? (richPos() || p) : shopMode === 'crafter' ? (crafterPos() || p) : shopMode === 'verse' ? p : shopMode === 'bhunter' ? (bhunterPos() || p) : shopMode === 'dealer' ? (dealerPos() || p) : shopMode === 'mirror' ? (mirrorPos() || p) : shopMode === 'ghost' ? (ghostPos() || p) : shopMode === 'roda' ? (rodaPos() || p) : shopMode === 'rodaw' ? (fddHidePos() || p) : shopMode === 'piri' ? (piriPos() || p) : shopMode === 'fishy' ? (fishyPos() || p) : shopMode === 'uxon' ? (uxonPos() || p) : shopMode === 'barista' || shopMode === 'mix' ? (baristaPos() || p) : shopMode === 'hk' ? (hkPos() || p) : shopMode === 'naka' ? (nakaPos() || p) : shopMode === 'being' ? npcPos() : shopPos()) > 160) $('shop').hidden = true;
   const inFight = enemies.some(e => e.aggro && !e.dead);
   if (!inFight && !(p.swimming && save.power && !leviSwim())) p.hp = Math.min(maxHp, p.hp + maxHp * 0.06 * dt);
 
@@ -2853,6 +2859,7 @@ function buildIsland3D() {
   rodaMesh = null; if (rodaPos()) { const op = rodaPos(); rodaMesh = roda3D(); rodaMesh.position.set(op.x, 2, op.y); rodaMesh.rotation.y = op.rot + Math.PI; g.add(rodaMesh); }
   fddIsland(g);
   bastionNpcs(g);
+  raceIsland(g);   // 🧬 Martillo, the note and the old wall
   shihoMesh = null; if (shihoPos()) { const sp3 = shihoPos(); shihoMesh = shiho3D(); shihoMesh.position.set(sp3.x, 2 + groundAt(sp3.x, sp3.y), sp3.y); shihoMesh.rotation.y = sp3.rot; g.add(shihoMesh); }   // Shiho on Tiki Outpost
   bhunterMesh = null; if (bhunterPos()) { const b3 = bhunterPos(); bhunterMesh = beastHunter3D(); bhunterMesh.position.set(b3.x, 2 + groundAt(b3.x, b3.y), b3.y); bhunterMesh.rotation.y = b3.rot; g.add(bhunterMesh); }   // the Beast Hunter on Tiki Outpost
   dojoNpcs(g);   // Sensei Kuro on his Dojo island, and the Dragon Hunter on Hydra Island
@@ -5885,7 +5892,7 @@ function drawHUD() {
   ISLANDS.forEach((il2, j) => {                 // names over the far-away islands
     if (j === save.island || seaOf(j) !== seaOf(save.island) || isl().uw || isl().mid || il2.upper) return;
     const c = islandCenter(j), d = dist(player, c), q = d < 14000 && proj(c.x, c.y, il2.mid ? MID_UP + 120 : 420);
-    if (q) label(`${il2.uw ? '🌀' : il2.mid ? '☁️' : il2.mirrorOnly ? '🪞' : '🏝️'} ${il2.name}${save.level < il2.levelToGo ? ` · 🔒 Lv ${il2.levelToGo}` : ''}`, q.x, q.y, 18, '#ffffff', 900, 4);
+    if (q) label(`${il2.uw ? '🌀' : il2.mid ? '☁️' : il2.mirrorOnly ? '🪞' : '🏝️'} ${il2.name}${save.level < il2.levelToGo ? ` · ⚠️ Lv ${il2.levelToGo}` : ''}`, q.x, q.y, 18, '#ffffff', 900, 4);
   });
   { const gp = gunShopPos();
     if (gp) { const d = dist(player, gp), q = d < 1500 && proj(gp.x, gp.y, 110 + gp.h);
@@ -5904,7 +5911,7 @@ function drawHUD() {
   if (npc2Pos()) { const np = npc2Pos(), d = dist(player, np), q = d < 1200 && proj(np.x, np.y, 66);
     if (q) { const st = npcState(2), hop = Math.abs(Math.sin(clock * 4)) * 5; if (st === 'new') label('!', q.x, q.y - 22 - hop, 30, '#ffd54f', 900, 5); else if (st === 'busy') label('?', q.x, q.y - 22, 24, '#cfd8dc', 900, 4);
       label(npc2Name(), q.x, q.y, 13, '#ffe082', 800, 3); if (d < 90 && $('talk').hidden) label('Press E to talk', q.x, q.y + 18, 14, '#ffffff', 800, 4); } }
-  bastionLabels(); shrineLabels(); dojoLabels(); shihoLabel(); bhunterLabel(); cabinLabels(); dealerLabel(); iceCaveLabel(); sickLabel(); saberLabels(); richLabel(); crafterLabel(); ghostLabel(); reaperLabel(); mirrorLabel(); grannyLabel();
+  bastionLabels(); shrineLabels(); dojoLabels(); shihoLabel(); raceLabels(); bhunterLabel(); cabinLabels(); dealerLabel(); iceCaveLabel(); sickLabel(); saberLabels(); richLabel(); crafterLabel(); ghostLabel(); reaperLabel(); mirrorLabel(); grannyLabel();
   { const op = piriPos(); if (op) { const d = dist(player, op), q = d < 1400 && proj(op.x, op.y, 90);
     if (q) { label('🌌 Pirishima the Reformed', q.x, q.y, 15, '#b388ff', 900, 4); if (d < 80 && $('shop').hidden) label('Press E to talk', q.x, q.y + 18, 14, '#ffffff', 800, 4); } } }
   { const op = rodaPos(); if (op && !fddGone()) { const d = dist(player, op), q = d < 1400 && proj(op.x, op.y, 90);
@@ -5921,7 +5928,7 @@ function drawHUD() {
     if (ss && (!ss.secret || dist(player, ss) < 260)) { const d = dist(player, ss), q = d < 1500 && proj(ss.x, ss.y, ss.h + 80);   // the secret shop: you only see its sign when you find it
       if (q) { label(ss.cave ? '🕳️ Sky Cave Fighting Style Shop' : ss.secret ? '🤫 Secret Fighting Style Shop' : '🥋 Fighting Style Shop', q.x, q.y, 15, '#d1c4e9', 900, 4); if (d < 70 && Math.abs(player.h - ss.h) < 30 && $('shop').hidden) label('Press E to shop', q.x, q.y + 18, 14, '#ffffff', 800, 4); } } }
   if (isl().mid && !isl().upper) { const pp = padPos(), d = dist(player, pp), q = d < 1400 && proj(pp.x, pp.y, 60);
-    if (q) { label('🔵 Teleport Pad', q.x, q.y, 15, '#80d8ff', 900, 4); if (d < 120) label(save.level >= 475 ? 'Step on it to go to the Upper Skylands!' : '🔒 Reach level 475 to use it', q.x, q.y + 18, 14, '#ffffff', 800, 4); }
+    if (q) { label('🔵 Teleport Pad', q.x, q.y, 15, '#80d8ff', 900, 4); if (d < 120) label('Step on it to go to the Upper Skylands!', q.x, q.y + 18, 14, '#ffffff', 800, 4); }
     const tc = { x: CX, y: CY }, q2 = dist(player, tc) < 2500 && dist(player, tc) > 300 && proj(tc.x, tc.y, 260); if (q2) label('🏛️ Sky Temple', q2.x, q2.y, 16, '#fff59d', 900, 4); }
   if (isl().uw) { const lp = liftPos(), d = dist(player, lp), q = d < 1400 && proj(lp.x, lp.y, 110);
     if (q) { label('🫧 Bubble Lift', q.x, q.y, 15, '#b3e5fc', 900, 4); if (d < 80 && $('shop').hidden) label('Press E to go up to the top of the sea', q.x, q.y + 18, 14, '#ffffff', 800, 4); } }
@@ -5930,7 +5937,7 @@ function drawHUD() {
     if (q) { label('💜 Special Chest', q.x, q.y, 15, '#e1bee7', 900, 4); label('Press E to open', q.x, q.y + 18, 14, '#ffffff', 800, 4); } }
   // your own HP + level
   const pq = proj(player.x, player.y, 58 + player.h);
-  if (pq) { bar(pq.x, pq.y, 40, player.hp / playerMaxHp(save.level), '#66bb6a'); label(`Lv ${save.level}`, pq.x, pq.y - 12, 12, '#fff', 800, 3); }
+  if (pq) { bar(pq.x, pq.y, 40, player.hp / playerMaxHp(save.level), '#66bb6a'); label(`Lv ${save.level}`, pq.x, pq.y - 12, 12, '#fff', 800, 3); if (raceTitle()) label(`🏷️ ${raceTitle()}`, pq.x, pq.y - 27, 12, '#ffd54f', 800, 3); }
   // particles, rings, floating numbers
   for (const f of floaters) {
     const q = proj(f.x, f.y, f.h); if (!q) continue;
@@ -6017,12 +6024,13 @@ window.addEventListener('keydown', e => {
   if (k === ' ') { e.preventDefault(); if (player.onGround && !player.swimming) player.vh = hasAbil('legAura') ? 470 : 320; else if (!e.repeat) airJump(); }
   if (k === 'q' && !e.repeat) dash();
   if (k === 't' && !e.repeat) toggleAura();
+  if (k === 'r' && !e.repeat) raceMove();   // 🧬 race move
   if (k === 'f') swing();
   if (k === 'e') {
     if (player.boat) leaveShip();
     else if (cabinBed()) {}   // 🛏️ rest in the Beast Hunter's cabin
     else if (nearShip()) boardShip();
-    else if (!saberE() && !openChest() && !openLift() && !openShop() && !openNaka() && !openOsahi() && !openOsahi2() && !openFddHide() && !openRoda() && !openPiri() && !openFishy() && !openUxon() && !openBarista() && !openHk() && !summonDarkbeard() && !openBastion() && !openShrine() && !openKuroIsle() && !openHunter() && !openShiho() && !openSick() && !openRich() && !openCrafter() && !openBHunter() && !openDealer() && !openGhost() && !summonReaper() && !openMirror() && !openGranny() && !openStyleShop() && !openGunShop() && !openShipShop() && !openTeacher()) talk();
+    else if (!saberE() && !openChest() && !openLift() && !openShop() && !openNaka() && !openOsahi() && !openOsahi2() && !openFddHide() && !openRoda() && !openPiri() && !openFishy() && !openUxon() && !openBarista() && !openHk() && !summonDarkbeard() && !openBastion() && !openShrine() && !openKuroIsle() && !openHunter() && !openShiho() && !openMartillo() && !openRaceNote() && !openRaceWall() && !openSick() && !openRich() && !openCrafter() && !openBHunter() && !openDealer() && !openGhost() && !summonReaper() && !openMirror() && !openGranny() && !openStyleShop() && !openGunShop() && !openShipShop() && !openTeacher()) talk();
   }
   if (['z', 'x', 'c', 'v', 'y'].includes(k) && !e.repeat) {
     if (save.equipped === 'power') usePower(k);
@@ -6030,6 +6038,7 @@ window.addEventListener('keydown', e => {
     else if (save.equipped === 'oceanKungFu' || save.equipped === 'sharkmanKarate') okfMove(k);
     else if (save.equipped === 'static' || save.equipped === 'dracoBreath' || save.equipped === 'dracoWhisker' || save.equipped === 'superhuman' || save.equipped === 'staticHorn' || save.equipped === 'godhuman') xStyleMove(save.equipped, k);
     else if (save.equipped === 'wayKitsune') kitStyleMove(k);   // 🦊 Way of the Kitsune
+    else if (save.equipped === 'bloodguineArt') bgStyleMove(k);   // 🩸 Bloodguine Art
     else if (save.power && clock - (window.__hintT || -9) > 4) { window.__hintT = clock; toast(`Press 2 to hold your ${POWERS[save.power].icon} power, then use its moves!`, '#cfd8dc', 2.5); }
   }
   if (k === 'escape') { closeTalk(); $('inv').hidden = true; $('shop').hidden = true; $('admin').hidden = true; }
@@ -6053,7 +6062,7 @@ $('panel').addEventListener('click', e => {
   const b = e.target.closest('button[data-island]');
   if (!b || b.disabled || sailing) return;
   const to = +b.dataset.island;
-  if (to !== save.island && save.level >= ISLANDS[to].levelToGo) sailing = { to, t: 0, switched: false };
+  if (to !== save.island) sailing = { to, t: 0, switched: false };
 });
 $('btnScroll').addEventListener('click', () => giveItem('commonScroll', 1));
 $('btnRare').addEventListener('click', () => giveItem('rareScroll', 1));
@@ -6148,7 +6157,7 @@ const ITEMS = {
   surfShell:    { name: 'Surf Shell',     icon: '🐚', type: 'item', desc: 'A shiny shell from an Island Boy\'s necklace. Tiki Outpost.' },
   sunStone:     { name: 'Sun Stone',      icon: '🌞', type: 'item', desc: 'A warm orange stone. Dropped by Heat-Kissed Warriors on Tiki Outpost.' },
   championBelt: { name: 'Champion Belt',  icon: '🥇', type: 'item', desc: 'A gold belt piece from an Isle Champion. Tiki Outpost.' },
-  parataHeart:  { name: "Te Parata's Frozen Heart", icon: '🧊', type: 'trophy', desc: "The frozen heart of TE PARATA, THE LAKEN (half Leviathan, half Kraken). It's so cold it steams! Proof that you beat the beast of the Frost Dimension." },
+  parataHeart:  { name: "Te Parata's Frozen Heart", icon: '🩵', type: 'trophy', desc: "The frozen heart of TE PARATA, THE LAKEN (half Leviathan, half Kraken). It's so cold it steams! Proof that you beat the beast of the Frost Dimension." },
   longmaMane:   { name: "Longma's Fire Mane", icon: '🔥', type: 'trophy', desc: "A lock of Longma's burning mane. It never stops glowing! Proof that you beat the dragon-horse of Tiki Outpost." },
   rebornBone:   { name: 'Reborn Bone',    icon: '🦴', type: 'item', desc: 'A bone that still wiggles a little... Dropped by Reborn Skeletons in the Creepy Citadel.' },
   zombieTooth:  { name: 'Zombie Tooth',   icon: '🦷', type: 'item', desc: 'A wobbly green tooth. Dropped by Living Zombies.' },
@@ -6280,7 +6289,7 @@ const ITEMS = {
   elephantHat:  { name: "Captain Elephant's Hat", icon: '🐘', type: 'trophy', desc: "Captain Elephant's huge tricorn hat. Proof that you beat him, even in his Mammoth form!" },
   beautyMirror: { name: "The Beautiful Pirate's Mirror", icon: '🪞', type: 'trophy', desc: "The Beautiful Pirate's golden hand mirror. Proof that you beat her!" },
   dragonClaw:   { name: 'Dragon Claw',    icon: '🐾', type: 'item',   desc: 'A huge black dragon claw. Extremely rare! The Sky Cave seller gave it to you. Uxon wants it.' },
-  mysticDrop:   { name: 'Mystic Drop of Heaven', icon: '💧', type: 'item', desc: 'A glowing drop of water from the sky. You get 50 for every NEW aura color you mix at the Barista. Uxon wants 500 of them.' },
+  mysticDrop:   { name: 'Mystic Drop of Heaven', icon: '💧', type: 'item', desc: 'A glowing drop of water from the sky. You get 50 for every NEW aura color you mix at the Barista, and Danger Sea monsters drop them too (10 from sharks and charks, 20 from Genesius and Charybdis). Uxon wants 500 of them.' },
   fistDragonDarkness: { name: 'Fist of Dragon Darkness', icon: '👊', type: 'item', desc: 'A PRICELESS, one-of-a-kind artifact made long ago by Sensei Kuro. A black dragon fist with a purple glow. El Rodaniel wants it...' },
   tripleDarkBlade: { name: 'Triple Dark Blade', icon: '⚔️', type: 'weapon', dmg: 345, reach: 64, cd: 0.26, dblade: true, triple: true, desc: "The Dark Blade times THREE! Three high-tech energy katanas at once: one in each hand and one in your mouth, like the Triple Katana! Every swing shoots THREE energy slashes, and the hits chain lightning. From El Rodaniel, the humble thief, at the end of the Triple Dark Blade quest." },
   elephantAxe:  { name: 'Elephant Tusk Axe', icon: '🪓', type: 'weapon', dmg: 48, reach: 50, cd: 0.32, tusk: true, slam: true, desc: "Captain Elephant's giant axe with a blade made from an elephant tusk. Every hit knocks enemies flying and shakes the ground! Dropped by Captain Elephant (rare)." },
@@ -6316,6 +6325,9 @@ const ITEMS = {
   godhuman:    { name: 'Godhuman',        icon: '🔱', type: 'style',  dmg: 100, reach: 40, cd: 0.18, desc: 'The UPGRADED Superhuman! Red and gold fists of a god and a golden halo. The same moves, but 3× stronger, plus a new one: Fist of the Gods. Osahi Sr. teaches it at Bastion on the Sea (you need 600 kills with EVERY fighting style).' },
   dragonhearth: { name: 'Dragonhearth', icon: '🐉', type: 'weapon', dmg: 480, reach: 52, cd: 0.26, dhearth: true, desc: 'A spear AND a sword, crafted by the Dragon Hunter on Hydra Island! It looks super high-tech, but it is all DRAGON MAGIC: a red dragon-crystal blade with glowing gold runes, dragon-bone horns and a burning dragon heart-fire (the "hearth") inside. Every hit sets enemies on fire, and sometimes it shoots a DRAGON-FIRE LASER.' },
   // 🦊 KITSUNE ISLE (the designer's design): things from the Kitsune Shrine, paid with Blazing Blue Embers
+  strangeNote: { name: 'Strange Note', icon: '📜', type: 'item', desc: 'An old note in a strange language, found on the ground in The Grand Colosseum. Who can read it?' },
+  crimsonFeatherHat: { name: 'Crimson Feather Hat', icon: '🪶', type: 'item', desc: 'A fancy red hat with a long crimson feather. A gift from Martillo. Someone cold might need it...' },
+  bloodguineArt: { name: 'Bloodguine Art', icon: '🩸', type: 'style', dmg: 150, reach: 46, cd: 0.16, bgart: true, desc: 'The most OVERPOWERED fighting style of all! Your fists glow with CRIMSON energy, and every punch heals you. Moves: Crimson Claw, Scarlet Spears, Red Step, Crimson Vortex and Bloodguine Eclipse. Taught by Shiho on Tiki Outpost for 3 Caspian Hearts, 1 Te Parata\'s Frozen Heart, 5 Longma\'s Fire Manes and 100 Mystic Drops of Heaven.' },
   wayKitsune:  { name: 'Way of the Kitsune', icon: '🦊', type: 'style', dmg: 85, reach: 40, cd: 0.2, kfire: true, desc: 'The fighting style of the fox spirits! Your fists burn with BLUE FOXFIRE, every punch burns, and a foxfire jumps to another enemy. Moves: Foxfire Palm, Fox Spirit Rush, Nine-Tail Dash, Foxfire Ring and Kitsune\'s Judgment. Costs 300 💙 embers at the Kitsune Shrine.' },
   kitsuneLantern: { name: 'Kitsune Lantern', icon: '🏮', type: 'weapon', dmg: 62, reach: 40, cd: 0.26, klantern: true, desc: 'A red paper lantern on a stick, with a blue foxfire inside! Every hit makes the foxfire BURST out and burn everyone close by. From the Fox Fortune at the Kitsune Shrine.' },
   kitsuneMask: { name: 'Kitsune Mask', icon: '🎭', type: 'acc', desc: 'A white fox mask with red markings. Wear it and the fox spirits protect you: you take 15% less damage from enemy hits! From the Fox Fortune at the Kitsune Shrine.' },
@@ -7090,7 +7102,8 @@ $('shop').addEventListener('click', e => {
   const ks = e.target.closest('[data-kshrine]'); if (ks) { shrineBuy(ks.dataset.kshrine); return; }
   const kis = e.target.closest('[data-kisle]'); if (kis) { kuroIsleTrain(); return; }   // Sensei Kuro's Dojo island
   const bh = e.target.closest('[data-bhunter]'); if (bh) { bhunterAct(bh.dataset.bhunter); return; }   // the Beast Hunter
-  if (e.target.closest('[data-shiho]')) { $('shop').hidden = true; return; }   // Shiho: OK
+  { const rb = e.target.closest('[data-race]'); if (rb) { raceAct(rb.dataset.race); return; } }   // 🧬 race quest
+  { const sh = e.target.closest('[data-shiho]'); if (sh) { if (sh.dataset.shiho === 'learn') learnBloodguine(); else $('shop').hidden = true; return; } }   // Shiho
   { const rb = e.target.closest('[data-rich]'); if (rb) { richAct(rb.dataset.rich); return; } }   // Rich Man
   { const cb = e.target.closest('[data-craft]'); if (cb) { craftSword(cb.dataset.craft); return; } }   // the Legendary Crafter
   if (e.target.closest('[data-verse]')) { $('shop').hidden = true; return; }   // the cryptic saying: OK
@@ -7266,7 +7279,7 @@ function powerTick(dt) {
     if (p.awkAura > 0) { p.awkAura -= dt; if (Math.random() < dt * 30) { const a = rand(0, 6.28); burst(p.x + Math.cos(a) * 26, p.y + Math.sin(a) * 26, AWK_COLORS, 2, 60, p.h + rand(5, 60)); } }
     if (p.surf && p.surf.awk && Math.random() < dt * 20) burst(p.x + rand(-20, 20), p.y + rand(-20, 20), AWK_COLORS, 2, 80, p.h + 15);
   }
-  for (const k of MOVE_KEYS) { if (moveCd[k] > 0) moveCd[k] = Math.max(0, moveCd[k] - dt); if (voidCd[k] > 0) voidCd[k] = Math.max(0, voidCd[k] - dt); if (usCd[k] > 0) usCd[k] = Math.max(0, usCd[k] - dt); if (skCd[k] > 0) skCd[k] = Math.max(0, skCd[k] - dt); if (okfCd[k] > 0) okfCd[k] = Math.max(0, okfCd[k] - dt); if (stCd[k] > 0) stCd[k] = Math.max(0, stCd[k] - dt); if (drCd[k] > 0) drCd[k] = Math.max(0, drCd[k] - dt); if (shCd[k] > 0) shCd[k] = Math.max(0, shCd[k] - dt); if (ktCd[k] > 0) ktCd[k] = Math.max(0, ktCd[k] - dt); }
+  for (const k of MOVE_KEYS) { if (moveCd[k] > 0) moveCd[k] = Math.max(0, moveCd[k] - dt); if (voidCd[k] > 0) voidCd[k] = Math.max(0, voidCd[k] - dt); if (usCd[k] > 0) usCd[k] = Math.max(0, usCd[k] - dt); if (skCd[k] > 0) skCd[k] = Math.max(0, skCd[k] - dt); if (okfCd[k] > 0) okfCd[k] = Math.max(0, okfCd[k] - dt); if (stCd[k] > 0) stCd[k] = Math.max(0, stCd[k] - dt); if (drCd[k] > 0) drCd[k] = Math.max(0, drCd[k] - dt); if (shCd[k] > 0) shCd[k] = Math.max(0, shCd[k] - dt); if (ktCd[k] > 0) ktCd[k] = Math.max(0, ktCd[k] - dt); if (bgCd[k] > 0) bgCd[k] = Math.max(0, bgCd[k] - dt); }
   if (okfAnim && (okfAnim.t += dt) > okfAnim.dur) okfAnim = null;
   if (xsAnim && (xsAnim.t += dt) > xsAnim.dur) xsAnim = null;
   if (player.invis > 0) player.invis -= dt;
@@ -7422,6 +7435,10 @@ function slimeTick(dt) {
       osahiRunTick(o, dt);
     } else if (o.kind === 'myform') {
       myFormTick(o, dt);
+    } else if (o.kind === 'raceFx') {
+      o.tick(o, dt);   // 🧬 race quest animations
+    } else if (['bgspear', 'bgvortex', 'bgeclipse', 'bgcircle', 'bgclaw', 'bgghost', 'bgpillar'].includes(o.kind)) {
+      bgTick(o, dt);   // 🩸 Bloodguine Art
     } else if (['ktfox', 'ktring', 'ktjudge'].includes(o.kind)) {
       kitTick(o, dt);   // 🦊 Way of the Kitsune
     } else if (o.kind === 'hornstorm' || o.kind === 'godfist') {
@@ -8327,6 +8344,7 @@ function openBarista() {
   const bp = baristaPos();
   if (!bp || sailing || dist(player, bp) > 90 || Math.abs(player.h - bp.h) > 60) return false;
   closeTalk(); $('inv').hidden = true; $('shop').hidden = false;
+  if (raceBarista()) return true;   // 🧬 he translates the strange note
   if (save.baristaOk) renderMix(); else renderBarista(); return true;
 }
 function renderBarista(reply) {
@@ -9138,7 +9156,7 @@ function stoneVisual(e) {           // Stone's gold coins circle around him
 }
 function goThirdSea() {             // the portal in the Meme Raid Arena: off to the Third Sea!
   const j = ISLANDS.findIndex(il => il.sea === 3);
-  if (save.level < ISLANDS[j].levelToGo) { standByPortal(); toast(`🔒 The Third Sea needs level ${ISLANDS[j].levelToGo}. Come back when you're stronger!`, '#ffcc80', 4); return; }
+  if (false) { standByPortal(); toast(`🔒 The Third Sea needs level ${ISLANDS[j].levelToGo}. Come back when you're stronger!`, '#ffcc80', 4); return; }
   crossSea(j, `💰 Welcome to the THIRD SEA! This is ${ISLANDS[j].name}, a whole town of RICH pirates! Talk to ${npcName()} at the dock.`);
 }
 function goRaidIsland() {           // the portal in Billionaire Town: back to Raid Island in the Second Sea
@@ -11489,13 +11507,11 @@ function shipSpotOk(x, y, dir) {
 function seaBlock(x, y) {
   for (let j = 0; j < ISLANDS.length; j++)   // the Sea of Treats: only Butter Island has a beach you can land on. The others are behind a sugar-glass wall
     if (ISLANDS[j].mirrorOnly && j !== save.island && seaOf(j) === seaOf(save.island) && islandNd(j, x, y) < 1.6) return `🪞 ${ISLANDS[j].name} has a sugar-glass wall all around it! Go through the magic mirror on Butter Island.`;
-  for (let j = 0; j < ISLANDS.length; j++)
-    if (seaOf(j) === seaOf(save.island) && !ISLANDS[j].mid && save.level < ISLANDS[j].levelToGo && islandNd(j, x, y) < 1.9) return `🔒 ${ISLANDS[j].name} needs level ${ISLANDS[j].levelToGo}. Come back when you're stronger!`;
   return '';
 }
 // can you arrive at island j from here? Underwater City has no land on top: you only go there by sailing INTO its whirlpool
 const WHIRL_R = 230;
-const canArrive = (j, x, y, here) => j !== save.island && seaOf(j) === seaOf(save.island) && !ISLANDS[j].mid && !ISLANDS[j].mirrorOnly && !ISLANDS[j].portalOnly && !isl().mid && save.level >= ISLANDS[j].levelToGo && (ISLANDS[j].uw ? Math.hypot(x - islandCenter(j).x, y - islandCenter(j).y) < WHIRL_R : islandNd(j, x, y) < here);
+const canArrive = (j, x, y, here) => j !== save.island && seaOf(j) === seaOf(save.island) && !ISLANDS[j].mid && !ISLANDS[j].mirrorOnly && !ISLANDS[j].portalOnly && !isl().mid && (ISLANDS[j].uw ? Math.hypot(x - islandCenter(j).x, y - islandCenter(j).y) < WHIRL_R : islandNd(j, x, y) < here);
 // riding your power (flying, Slime Tide, Wax Cycle, Flying Kick) over the sea: reached another island?
 function powerTravelCheck() {
   const p = player; if (p.boat || !(p.flying || p.surf || iceWalker() || p.swimming)) return;   // (you can SWIM to the next island too)
@@ -11524,6 +11540,7 @@ function arriveAt(j) {             // switch which island is loaded, but keep th
   if (ISLANDS[j].uw) { diveDown(j); return; }
   const old = save.island, ox = CX, oy = CY;
   save.island = j; persist(); applySize(isl());
+  if (save.level < ISLANDS[j].levelToGo) setTimeout(() => toast(`⚠️ ${ISLANDS[j].name} is for level ${ISLANDS[j].levelToGo}+. The enemies here are STRONG, and the quests are locked until you reach that level!`, '#ffcc80', 5), 1200);   // the designer's rule: you can go anywhere, but not do the quests
   const dx = CX - ox + WORLD_POS[old].x - WORLD_POS[j].x, dy = CY - oy + WORLD_POS[old].y - WORLD_POS[j].y;
   const o = player, keep = { hp: o.hp, camBefore: o.camBefore, boat: o.boat, flying: o.flying, surf: o.surf, h: o.h, dir: o.dir, x: o.x + dx, y: o.y + dy };
   const yaw = camState.yaw, cam = camState.dist;
@@ -11546,7 +11563,7 @@ function skyTravelCheck() {
   const p = player, il = isl();
   if (il.sky && p.h > MID_UP - 200) {                     // flying up past the Lower Skylands' clouds...
     const mid = ISLANDS[midIndex()];
-    if (save.level < mid.levelToGo) {
+    if (false) {   // the designer's rule: no level lock on islands any more
       p.h = Math.min(p.h, MID_UP - 200);
       if (clock - (p.midLockT || -9) > 3) { p.midLockT = clock; toast(`🔒 The ${mid.name} are up there, but you need level ${mid.levelToGo}!`, '#ffcc80', 3); }
       return false;
@@ -11576,7 +11593,6 @@ function midTick() {               // stepping on the blue Teleport Pad in the S
   const p = player, pp = padPos();
   if (dist(p, pp) < 40 && p.h < 20) {
     if (clock - (p.padT || -9) < 3) return; p.padT = clock;
-    if (save.level < 475) { toast('🔒 The Teleport Pad only works at level 475!', '#ffcc80', 3); return; }
     burst(pp.x, pp.y, ['#40c4ff', '#ffffff', '#80d8ff'], 40, 220, 10); ring(pp.x, pp.y, 70, '#40c4ff', 0.6);
     goUpper();
   }
@@ -12995,7 +13011,7 @@ function voidTick0(o, dt, S) {
 function renderMoves() {           // the move buttons in the bottom-left corner, with cooldowns
   const holdingVoid = !!STYLE_MOVES[save.equipped];   // holding a fighting style that has moves
   if (!holdingVoid && !(save.power && save.equipped === 'power')) { setHTML('moves', ''); return; }
-  const pw = holdingVoid ? STYLE_MOVES[save.equipped] : POWERS[save.power], cds = holdingVoid ? (save.equipped === 'voidStep' ? voidCd : save.equipped === 'universeStep' ? usCd : save.equipped === 'sharkmanKarate' ? skCd : save.equipped === 'static' || save.equipped === 'staticHorn' ? stCd : save.equipped === 'dracoBreath' || save.equipped === 'dracoWhisker' ? drCd : save.equipped === 'superhuman' || save.equipped === 'godhuman' ? shCd : save.equipped === 'wayKitsune' ? ktCd : okfCd) : moveCd;
+  const pw = holdingVoid ? STYLE_MOVES[save.equipped] : POWERS[save.power], cds = holdingVoid ? (save.equipped === 'voidStep' ? voidCd : save.equipped === 'universeStep' ? usCd : save.equipped === 'sharkmanKarate' ? skCd : save.equipped === 'static' || save.equipped === 'staticHorn' ? stCd : save.equipped === 'dracoBreath' || save.equipped === 'dracoWhisker' ? drCd : save.equipped === 'superhuman' || save.equipped === 'godhuman' ? shCd : save.equipped === 'wayKitsune' ? ktCd : save.equipped === 'bloodguineArt' ? bgCd : okfCd) : moveCd;
   setHTML('moves', `<div class="pw">${pw.icon} ${pw.name}${holdingVoid ? '' : ' Power'}</div><div class="row5">` + MOVE_KEYS.filter(k => pw.moves[k]).map(k => {
     const mv = pw.moves[k], left = cds[k] || 0; let on = (k === 'c' && (player.flying || player.surf)) || (k === 'y' && slimeFx.some(o => o.kind === 'god' || o.kind === 'config' || o.kind === 'summit' || o.kind === 'combo' || o.kind === 'rcombo' || o.kind === 'godw')) || (k === 'x' && slimeFx.some(o => o.kind === 'hbeam'));
     if (holdingVoid) on = slimeFx.some(o => save.equipped === 'voidStep' ? o.void === k : save.equipped === 'oceanKungFu' ? o.ocean === k : o.sty === save.equipped && o.sk === k);
@@ -14877,7 +14893,7 @@ function xsSync(p, pm, u) {        // every frame: show the gear and do the body
   if (!xsGear) return;
   const st = save.equipped === 'static' || save.equipped === 'staticHorn', dr = save.equipped === 'dracoBreath' || save.equipped === 'dracoWhisker', a = xsAnim && xsAnim.id === save.equipped ? xsAnim : null;
   for (const g of xsGear.st) { g.visible = st; if (st) { g.children[1].scale.setScalar(1 + Math.random() * 0.3); for (const sp of g.userData.sparks) { sp.position.set(rand(-5, 5), rand(-5, 5), rand(-5, 5)); sp.rotation.set(rand(0, 3), rand(0, 3), 0); sp.visible = Math.random() < 0.6; } } }
-  upGearSync(); kitGearSync();
+  upGearSync(); kitGearSync(); bgGearSync();
   for (const g of xsGear.sh) { g.visible = save.equipped === 'superhuman' || save.equipped === 'godhuman'; g.children[1].scale.setScalar(1 + Math.random() * 0.25); }
   const wk = save.equipped === 'dracoWhisker';
   for (const g of xsGear.dr) { g.visible = dr; if (dr) { g.userData.flame.scale.set(1, 0.7 + Math.random() * 0.6, 1);
@@ -14898,6 +14914,7 @@ function xsSync(p, pm, u) {        // every frame: show the gear and do the body
   if (wingOn) { const f = Math.sin(clock * (a.k === 'c' ? 26 : 12)); xsGear.wings.userData.L.rotation.y = 0.5 + f * 0.6; xsGear.wings.userData.R.rotation.y = -0.5 - f * 0.6; }
   if (!a) return;
   const k = Math.min(1, a.t / a.dur), s = Math.sin(k * Math.PI);
+  if (a.id === 'bloodguineArt') { bgBody(a, k, s, p, pm, u); return; }   // 🩸 Bloodguine Art
   if (a.id === 'superhuman' || a.id === 'godhuman') {     // Superhuman body moves
     const f = Math.sin(clock * 40);
     if (a.k === 'z') { u.armR.rotation.set(-1.5 + f * 0.35, 0, 0.1); u.armL.rotation.set(-1.5 - f * 0.35, 0, -0.1); pm.rotation.y = p.dir + f * 0.15; }   // punches so fast they blur
@@ -15877,6 +15894,8 @@ function seaMesh(type, r, g, parts) {
 // ---- what you get ----
 function seaKill(e) {
   if (e.type === 'teParata') { frostWin(e); return; }   // the Frost Dimension's prize and the portal home
+  { const n = { abyssShark: 10, gildedChark: 10, genesius: 20, charybdis: 20 }[e.type];   // the designer's rule: Danger Sea monsters give Mystic Drops of Heaven
+    if (n) { giveItem('mysticDrop', n); floatText(`+${n} 💧 Drops of Heaven`, e.x, e.y, '#84ffff', e.r + 80); } }
   const half = e.type === 'charybdis' ? 'oceanHeartL' : e.type === 'genesius' ? 'oceanHeartR' : null;
   if (!half) return;
   if (save.inv[half]) { toast(`You already have the ${ITEMS[half].icon} ${ITEMS[half].name}, so ${e.def.name.split(' · ')[0]} didn't drop it.`, '#b3e5fc', 3.5); return; }   // the designer's rule: only if you don't have it yet
@@ -16488,7 +16507,7 @@ function sickLabel() {
 }
 function openSick() {
   const sp = sickPos(); if (!sp || sailing || dist(player, sp) > 90) return false;
-  shopMode = 'sick'; closeTalk(); $('inv').hidden = true; $('shop').hidden = false; renderSick(); return true;
+  shopMode = 'sick'; closeTalk(); $('inv').hidden = true; $('shop').hidden = false; if (!raceSick()) renderSick(); return true;
 }
 function renderSick() {
   const q = SQ();
@@ -16725,7 +16744,7 @@ function skOf(id) {                // how many enemies you beat with a fighting 
   return Math.max((save.sk && save.sk[id]) || 0, old || 0);
 }
 const HORN_KILLS = 500, GOD_KILLS = 600, UP_PRICE = 10000000;
-function godNeed() { return Object.keys(ITEMS).filter(k => ITEMS[k].type === 'style' && k !== 'godhuman' && k !== 'wayKitsune'); }   // (Way of the Kitsune is newer than Godhuman, so it's not needed)
+function godNeed() { return Object.keys(ITEMS).filter(k => ITEMS[k].type === 'style' && k !== 'godhuman' && k !== 'wayKitsune' && k !== 'bloodguineArt'); }   // (Way of the Kitsune is newer than Godhuman, so it's not needed)
 function bastionPrice(id) { if (id === 'combat') return 0; if (id === 'staticHorn' || id === 'godhuman') return UP_PRICE; const s = STYLE_SHOP.find(s => s.id === id); return s ? s.price : 0; }
 function bastionReq(id) {          // can you learn it yet?
   const tick = (ok, t) => `<div style="color:${ok ? '#69f0ae' : '#ffab91'}">${ok ? '✅' : '❌'} ${t}</div>`;
@@ -17277,7 +17296,7 @@ function endFrost(msg) {
 }
 function frostWin(e) {             // you beat Te Parata! his prize, and a portal home
   if (!frost) return; frost.won = true;
-  giveItem('parataHeart', 1); toast("🧊 You beat TE PARATA, THE LAKEN! You got Te Parata's Frozen Heart!", '#80d8ff', 6);
+  giveItem('parataHeart', 1); toast("🩵 You beat TE PARATA, THE LAKEN! You got Te Parata's Frozen Heart!", '#80d8ff', 6);
   floatText("+1 🧊 Te Parata's Frozen Heart", e.x, e.y, '#80d8ff', e.r * 2 + 140);
   const s = { x: frost.c.x + (player.x - frost.c.x) * 0.3 + 700, y: frost.c.y + (player.y - frost.c.y) * 0.3 }, m = frostPortal3D(); m.position.set(s.x, 0, s.y); m.scale.setScalar(0.8); scene.add(m);
   frostBack = { x: s.x, y: s.y, mesh: m }; setTimeout(() => toast('🌀 A portal home opened! Sail into it to go back.', '#b3e5fc', 4), 2500);
@@ -17360,7 +17379,7 @@ function lakenMesh(r, g, parts) {  // TE PARATA, THE LAKEN: the front half is a 
 }
 // ================= 🗿 TIKI OUTPOST (the designer's design: the island, the 4 enemies, their levels, the boss Longma and the NPC Shiho) =================
 // Tim made up: the places (Outlaw Camp, Surf Beach, Sun Rock, Champion Ring, Longma's Crater), how everyone looks, Longma's attacks, the drops and the song "Tiki Drums".
-// Shiho will teach BLOODGUINE ART: the designer will tell us how it works next time, so for now Shiho only talks.
+// Shiho teaches BLOODGUINE ART (the designer's price: 3 Caspian Hearts, 1 Te Parata's Frozen Heart, 5 Longma's Fire Manes, 100 Mystic Drops of Heaven).
 var TIKI_TYPES = ['isleOutlaw', 'islandBoy', 'heatKissedWarrior', 'isleChampion', 'longma'], shihoMesh = null;
 function tikiMesh(type, r, g, parts) {
   const skin = flatMat(type === 'heatKissedWarrior' ? 0xc1693c : 0xa1683e), grass = flatMat(0xc0a35c), black = flatMat(0x111111), white = flatMat(0xfafafa), gold = flatMat(0xffc107, { metalness: 0.6 }), wood = flatMat(0x6d4c41);
@@ -17471,7 +17490,196 @@ function tiki3D(a) {               // Tiki Outpost's places
   }
   return g;
 }
-// ---- Shiho (the designer's NPC). He will teach BLOODGUINE ART: the designer will design it next time ----
+// ================= 🧬 RACES (the designer's design: making them one by one. First: 🧑 NORMAL) =================
+// Everyone is Normal for now. Normal V1 = +3 attack.
+// V2 quest (the designer's story): Martillo on Lime Zone (level 850+) -> beat 50 Ocean Lieutenants -> beat Jimothy ->
+// find a note on the ground in The Grand Colosseum -> the Barista translates it: "y * % ^ & @ #" ->
+// press the symbol buttons on the Colosseum wall in that order -> a secret door opens and the imprisoned gladiators run away ->
+// back to Martillo, he gives you the Crimson Feather Hat and sends you to the Sick Man (he used to be a scientist) ->
+// give him the hat -> "I have a new innovation, but I need money. Want to test it?" -> pay 500,000 -> V2!
+// V2 gives a TITLE that fits your race (Normal: "Unsung Hero"). Tim chose Normal V2's new abilities: +10 attack and Second Wind (R).
+var RACES = { normal: { name: 'Normal', icon: '🧑', title: 'Unsung Hero' } };
+var RC_CODE = ['y', '*', '%', '^', '&', '@', '#'], RC_WALL_ORDER = ['%', '@', 'y', '#', '^', '*', '&'];   // the right order, and how the buttons sit on the wall (mixed up)
+var RC_PRICE = 500000, RC_LV = 850, RC_KILLS = 50, rcCdUntil = 0, rcPress = [], rcMeshes = {};
+function RC() { return save.rc || (save.rc = { id: 'normal', v: 1, q: 0, n: 0 }); }
+function raceAtk() { try { const r = save.rc; return r && r.v >= 2 ? 10 : 3; } catch (e) { return 0; } }   // Normal: +3 attack (V2: +10)
+function raceTitle() { const r = RC(); return r.v >= 2 ? RACES[r.id].title : ''; }
+function raceText() { const r = RC(), R = RACES[r.id]; return `${R.icon} ${R.name} V${r.v}${r.v >= 2 ? ' · 🏷️ ' + R.title : ''}`; }
+// ---- where things are ----
+function martilloPos() { const I = isl(); if (!I.martillo) return null; const x = CX + I.martillo.x * RX, y = CY + I.martillo.y * RY; return { x, y, h: 0, rot: Math.atan2(CX - x, CY - y) }; }
+function rcArena() { const I = isl(); if (!I.colosseum || !I.areas) return null; const a = I.areas.find(a => a.style === 'arena'); if (!a) return null; const c = areaPos(a); return { c, R: a.r * 0.95 }; }
+function rcWallPos() { const A = rcArena(); if (!A) return null; return { x: A.c.x - A.R * 0.62, y: A.c.y, h: 0, rot: Math.PI / 2 }; }   // the west side of the arena, facing the middle
+function rcNotePos() { const A = rcArena(); if (!A) return null; return { x: A.c.x + A.R * 0.25, y: A.c.y + A.R * 0.3, h: 0 }; }
+// ---- the looks ----
+function martillo3D() {            // Martillo: a big strong blacksmith with a huge HAMMER on his shoulder, a mustache, a red bandana and a leather apron
+  const g = new THREE.Group(), skin = flatMat(0xc68642), shirt = flatMat(0xeeeeee), apron = flatMat(0x6d4c41), blk = flatMat(0x212121), red = flatMat(0xc62828), steel = flatMat(0x90a4ae, { metalness: 0.7, roughness: 0.3 });
+  for (const sx of [-1, 1]) addTo(g, new THREE.CapsuleGeometry(4.2, 11, 2, 6), flatMat(0x37474f), sx * 5, 8, 0);
+  addTo(g, new THREE.CapsuleGeometry(11, 13, 3, 10), shirt, 0, 29, 0); addTo(g, new THREE.BoxGeometry(18, 22, 2), apron, 0, 26, 10.5);
+  for (const sx of [-1, 1]) { addTo(g, new THREE.CapsuleGeometry(4.4, 12, 2, 6), skin, sx * 14, 30, 0).rotation.z = sx * 0.25; addTo(g, new THREE.SphereGeometry(4, 8, 6), skin, sx * 16, 21, 0); }
+  addTo(g, new THREE.SphereGeometry(8.5, 12, 10), skin, 0, 48, 0);
+  for (const sx of [-1, 1]) { addTo(g, new THREE.SphereGeometry(1.3, 6, 6), blk, sx * 3, 50, 7.8); addTo(g, new THREE.CapsuleGeometry(1.4, 5, 2, 6), blk, sx * 3, 45.5, 7.6).rotation.z = sx * 1.2; }   // eyes and a big mustache
+  addTo(g, new THREE.SphereGeometry(8.9, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2.3), red, 0, 49, 0); addTo(g, new THREE.ConeGeometry(2.5, 8, 5), red, 0, 52, -9).rotation.x = -1.2;   // red bandana
+  const hm = new THREE.Group(); hm.position.set(14, 38, -2); hm.rotation.z = -0.5; g.add(hm);   // the hammer on his shoulder
+  addTo(hm, new THREE.CylinderGeometry(1.6, 1.6, 46, 6), flatMat(0x5d4037), 0, 6, 0); addTo(hm, new THREE.BoxGeometry(22, 12, 12), steel, 0, 28, 0); addTo(hm, new THREE.BoxGeometry(23, 2, 13), flatMat(0xffc107), 0, 28, 0);
+  g.scale.setScalar(1.3); return g;
+}
+function rcSymbolTex(s) {           // a symbol carved on a stone button (drawn on a little canvas)
+  const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d');
+  x.fillStyle = '#8d6e63'; x.fillRect(0, 0, 64, 64); x.fillStyle = '#ffd54f'; x.font = 'bold 46px serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(s, 32, 36);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function rcWall3D(open) {           // a stone wall with 7 symbol buttons and a secret iron door. Behind it: a cell with 3 imprisoned gladiators. (local +z = the side facing the arena)
+  const g = new THREE.Group(), stone = flatMat(0xbcaaa4), dark = flatMat(0x8d6e63), iron = flatMat(0x424242, { metalness: 0.6, roughness: 0.4 });
+  addTo(g, new THREE.BoxGeometry(70, 110, 22), stone, -65, 55, 0); addTo(g, new THREE.BoxGeometry(70, 110, 22), stone, 65, 55, 0); addTo(g, new THREE.BoxGeometry(60, 34, 22), stone, 0, 93, 0);   // the wall, with a doorway
+  addTo(g, new THREE.BoxGeometry(206, 8, 26), dark, 0, 114, 0);
+  addTo(g, new THREE.BoxGeometry(200, 2, 90), dark, 0, 1, -56); for (const sx of [-1, 1]) addTo(g, new THREE.BoxGeometry(10, 110, 90), stone, sx * 98, 55, -56); addTo(g, new THREE.BoxGeometry(206, 110, 10), stone, 0, 55, -100);   // the cell behind
+  const door = new THREE.Group(); door.position.set(0, open ? 70 : 0, 2); g.add(door);   // the secret door: iron bars
+  addTo(door, new THREE.BoxGeometry(60, 6, 4), iron, 0, 72, 0); addTo(door, new THREE.BoxGeometry(60, 6, 4), iron, 0, 6, 0);
+  for (let i = 0; i < 7; i++) addTo(door, new THREE.CylinderGeometry(1.8, 1.8, 72, 6), iron, -24 + i * 8, 39, 0);
+  const btns = [];
+  RC_WALL_ORDER.forEach((s, i) => { const x = (i < 3 ? -90 + i * 25 : 40 + (i - 3) * 25) + (i < 3 ? 0 : 0);
+    const b = addTo(g, new THREE.BoxGeometry(18, 18, 5), new THREE.MeshBasicMaterial({ map: rcSymbolTex(s) }), x, 66, 12.5); b.userData.sym = s; btns.push(b); });
+  const pris = [];
+  if (!open) for (let i = 0; i < 3; i++) { const m = buildEnemy('gladiator'); m.position.set(-50 + i * 50, 2, -50); g.add(m); pris.push(m); }
+  g.userData = { door, btns, pris };
+  return g;
+}
+function rcNote3D() {               // an old crumpled note with strange writing, glowing a little so you can find it
+  const g = new THREE.Group();
+  addTo(g, new THREE.BoxGeometry(14, 0.6, 18), flatMat(0xfff3c4), 0, 1, 0).rotation.y = 0.3;
+  for (let i = 0; i < 4; i++) addTo(g, new THREE.BoxGeometry(9, 0.7, 1), flatMat(0x5d4037), -0.5, 1.4, -5 + i * 3.4).rotation.y = 0.3;
+  addTo(g, new THREE.SphereGeometry(16, 12, 8), new THREE.MeshBasicMaterial({ color: 0xfff59d, transparent: true, opacity: 0.18, depthWrite: false }), 0, 4, 0);
+  return g;
+}
+function raceIsland(g) {            // build the race things on this island (called when an island is set up)
+  rcMeshes = {};
+  const mp = martilloPos(); if (mp) { const m = martillo3D(); m.position.set(mp.x, 2 + groundAt(mp.x, mp.y), mp.y); m.rotation.y = mp.rot; g.add(m); rcMeshes.martillo = m; }
+  const wp = rcWallPos(); if (wp) { const w = rcWall3D(RC().q >= 6); w.position.set(wp.x, groundAt(wp.x, wp.y), wp.y); w.rotation.y = wp.rot; g.add(w); rcMeshes.wall = w; }
+  const np = rcNotePos(); if (np && RC().q === 3) { const n = rcNote3D(); n.position.set(np.x, groundAt(np.x, np.y), np.y); g.add(n); rcMeshes.note = n; }
+}
+function raceLabels() {
+  const lab = (pos, txt, col, near, h = 82, hint = 'Press E to talk') => { if (!pos) return; const d = dist(player, pos), q = d < 1400 && proj(pos.x, pos.y, h); if (q) { label(txt, q.x, q.y, 15, col, 900, 4); if (d < near && $('shop').hidden) label(hint, q.x, q.y + 18, 14, '#ffffff', 800, 4); } };
+  lab(martilloPos(), '🔨 Martillo', '#ffcc80', 90);
+  if (rcMeshes.note) lab(rcNotePos(), '📜 Strange Note', '#fff59d', 70, 20, 'Press E to pick it up');
+  if (rcMeshes.wall && RC().q === 5) lab(rcWallPos(), '🔣 Symbol Buttons', '#ffd54f', 130, 120, 'Press E to press the buttons');
+}
+// ---- Martillo ----
+function openMartillo() {
+  const mp = martilloPos(); if (!mp || sailing || dist(player, mp) > 90) return false;
+  shopMode = 'martillo'; closeTalk(); $('inv').hidden = true; $('shop').hidden = false; renderMartillo(); return true;
+}
+function rcBox(icon, who, text, btns) {
+  $('shopBody').innerHTML = `<h2>${icon} ${who}</h2><div class="mats">${text}</div>` + btns.map(([act, ic, t, off]) => `<div class="item"><div class="ic">${ic}</div><div class="info"><b>${t}</b></div><button data-race="${act}"${off ? ' disabled' : ''}>${off ? '🔒' : 'OK'}</button></div>`).join('');
+}
+function renderMartillo() {
+  const r = RC(), T = '🔨', M = 'Martillo';
+  if (r.v >= 2) return rcBox(T, M, `"Look at you, <b>${RACES[r.id].title}</b>! 🏷️ ${RACES[r.id].icon} ${RACES[r.id].name} V${r.v}. I knew you could do it, friend!"`, [['bye', '👋', 'Thanks, Martillo!']]);
+  if (r.q === 0) {
+    if (save.level < RC_LV) return rcBox(T, M, `"Hola, little one! I'm <b>Martillo</b>. I could help you unlock the hidden power of your race... but you're not strong enough yet. Come back at <b>level ${RC_LV}</b>!"`, [['bye', '👋', 'OK, bye!']]);
+    return rcBox(T, M, `"Hola, fighter! I'm <b>Martillo</b>. 🔨 I can see it... you have hidden power inside you. Your race can grow stronger: <b>V2</b>!<br>But first, show me you're strong. Beat <b>${RC_KILLS} Ocean Lieutenants</b> at the Lieutenant Docks!"`, [['start', '⚓', `Beat ${RC_KILLS} Ocean Lieutenants`]]);
+  }
+  if (r.q === 1) {
+    if (r.n < RC_KILLS) return rcBox(T, M, `"Keep going! Beat the <b>Ocean Lieutenants</b> at the docks. You beat <b>${r.n} / ${RC_KILLS}</b> so far."`, [['bye', '⚓', `${r.n} / ${RC_KILLS} Ocean Lieutenants`]]);
+    return rcBox(T, M, `"¡Increíble! ${RC_KILLS} Ocean Lieutenants! 💪<br>Now the hard part. There's a mad scientist called <b>JIMOTHY</b> in his Mega Lab on <b>Gem Harbor</b>. He's hiding something about the old Colosseum... Go beat him!"`, [['jim', '⚗️', 'Go beat Jimothy']]);
+  }
+  if (r.q === 2) return rcBox(T, M, `"Go beat <b>Jimothy</b> in his Mega Lab on <b>Gem Harbor</b>! ⚗️"`, [['bye', '👋', 'On my way!']]);
+  if (r.q === 3) return rcBox(T, M, `"You beat Jimothy? Then go to <b>Colosseum Island</b>. Search the ground inside <b>The Grand Colosseum</b>... 🏛️"`, [['bye', '👋', 'OK!']]);
+  if (r.q === 4) return rcBox(T, M, `"A note in a strange language? 📜 I can't read that... but the <b>Barista</b> at the top of the <b>Holy Tree</b> knows every language in the world!"`, [['bye', '👋', 'OK!']]);
+  if (r.q === 5) return rcBox(T, M, `"<b>y * % ^ & @ #</b>... Those are the symbols on the old wall in the Colosseum! Go press them in that order!"`, [['bye', '👋', 'OK!']]);
+  if (r.q === 6) return rcBox(T, M, `"You opened the secret door and FREED the gladiators?! 🏃‍♂️ ¡Bravo!<br>Here, take my <b>🪶 Crimson Feather Hat</b>. Now go to the <b>Sick Man</b> in the big igloo on <b>Frost Island</b>. He used to be a great <b>scientist</b>... he can unlock your power."`, [['hat', '🪶', 'Take the Crimson Feather Hat']]);
+  return rcBox(T, M, `"Go see the <b>Sick Man</b> on <b>Frost Island</b>! 🧪"`, [['bye', '👋', 'OK!']]);
+}
+// ---- the note, the Barista, the wall ----
+function openRaceNote() {
+  const np = rcNotePos(); if (!np || !rcMeshes.note || sailing || dist(player, np) > 70) return false;
+  const n = rcMeshes.note; if (n.parent) n.parent.remove(n); rcMeshes.note = null;
+  giveItem('strangeNote', 1); RC().q = 4; persist();
+  toast('📜 You found a STRANGE NOTE! It\'s in a language you can\'t read... Maybe the Barista on the Holy Tree can?', '#fff59d', 6);
+  return true;
+}
+function raceBarista() {            // the Barista translates the note (called from openBarista)
+  if (RC().q !== 4) return false;
+  shopMode = 'barista';
+  rcBox('☕', 'The Barista', `"Hmm? A note? Let me see... 🧐 This is OLD GLADIATOR language! Nobody has written this in a thousand years.<br>It says... <b style="font-size:22px;letter-spacing:6px">y * % ^ & @ #</b><br>Just symbols?! Strange... Maybe it's some kind of <b>code</b>. ☕"`, [['tr', '📜', 'Thanks, Barista!']]);
+  return true;
+}
+function openRaceWall() {
+  const wp = rcWallPos(); if (!wp || !rcMeshes.wall || RC().q !== 5 || sailing || dist(player, wp) > 130) return false;
+  shopMode = 'rcwall'; closeTalk(); $('inv').hidden = true; $('shop').hidden = false; rcPress = []; renderRaceWall(); return true;
+}
+function renderRaceWall(msg) {
+  $('shopBody').innerHTML = `<h2>🔣 The Old Wall</h2><div class="mats">${msg || 'Old stone buttons with symbols carved on them. Press them in the right order...'}<br><b style="font-size:20px;letter-spacing:4px">${rcPress.join(' ') || '&nbsp;'}</b></div>` +
+    `<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0">${RC_WALL_ORDER.map(s => `<button data-race="sym:${s}" style="font-size:26px;width:54px;height:54px;font-family:serif">${s}</button>`).join('')}</div>`;
+}
+function rcPressSym(s) {
+  const btn = rcMeshes.wall && rcMeshes.wall.userData.btns.find(b => b.userData.sym === s); if (btn) { btn.position.z = 10.5; setTimeout(() => btn.position.z = 12.5, 200); }
+  rcPress.push(s);
+  if (RC_CODE[rcPress.length - 1] !== s) { rcPress = []; renderRaceWall('❌ <b>CLUNK!</b> Wrong button... all the buttons pop back out. Try again!'); return; }
+  if (rcPress.length < RC_CODE.length) { renderRaceWall('✅ <b>Click!</b> The button stays in...'); return; }
+  RC().q = 6; persist(); $('shop').hidden = true;
+  const w = rcMeshes.wall, wp = rcWallPos();
+  slimeFx.push({ kind: 'raceFx', t: 0, life: 8, tick: rcFreeTick, w, wp });
+  shake = Math.max(shake, 10); burst(wp.x, wp.y, ['#bcaaa4', '#8d6e63', '#ffffff'], 30, 160, 30);
+  toast('🔓 RUMBLE... A SECRET DOOR OPENS! The imprisoned gladiators are FREE! 🏃‍♂️ Go back to Martillo!', '#ffd54f', 6);
+}
+function rcFreeTick(o, dt) {        // the door slides up, then the gladiators run out of the arena gate and away
+  o.t += dt; const d = o.w.userData.door; d.position.y = Math.min(70, o.t * 60);
+  if (o.t < 1.2) return;
+  const A = rcArena(); if (!A) return;
+  o.w.userData.pris.forEach((m, i) => {
+    const wp = new THREE.Vector3(); m.getWorldPosition(wp);
+    const tx = A.c.x + (i - 1) * 40, ty = A.c.y + A.R + 300, dx = tx - wp.x, dy = ty - wp.z, L = Math.hypot(dx, dy);
+    if (L < 20 || o.life < 0.3) { m.visible = false; return; }
+    const sp = 260 * dt, nx = wp.x + dx / L * sp, ny = wp.z + dy / L * sp;
+    const loc = o.w.worldToLocal(new THREE.Vector3(nx, wp.y, ny)); m.position.copy(loc);
+    m.rotation.y = Math.atan2(dx, dy) - o.w.rotation.y; m.position.y = 2 + Math.abs(Math.sin(o.t * 14 + i)) * 4;
+  });
+}
+// ---- the Sick Man (he used to be a scientist) ----
+function raceSick() {               // called from openSick
+  const r = RC(); if (r.q !== 7 && r.q !== 8) return false;
+  shopMode = 'sick';
+  if (r.q === 7) rcBox('🤒', 'Sick Man', `"*achoo!* 🤧 Brrr... it's SO cold in here... my head is freezing... If only I had a <b>hat</b>..."`, [['givehat', '🪶', (save.inv.crimsonFeatherHat ? 'Give him the Crimson Feather Hat' : 'You need the Crimson Feather Hat'), !save.inv.crimsonFeatherHat]]);
+  else rcBox('🧪', 'Sick Man (the scientist)', `"Ahh, that's MUCH better! Thank you! 🪶<br>You know... before I got sick, I was a <b>SCIENTIST</b>. 🧪 And I have a NEW INNOVATION: a machine that wakes up the hidden power of your race!<br>...But I need money to build it. Do you want to test it? It costs <b>🪙 ${RC_PRICE.toLocaleString()}</b>."`,
+    [['pay', '🧬', save.infAcorns || (save.acorns || 0) >= RC_PRICE ? `YES! Test it (🪙${RC_PRICE.toLocaleString()})` : `Need 🪙${(RC_PRICE - (save.acorns || 0)).toLocaleString()} more`, !(save.infAcorns || (save.acorns || 0) >= RC_PRICE)], ['bye', '🙅', 'No thanks']]);
+  return true;
+}
+// ---- buttons ----
+function raceAct(a) {
+  const r = RC();
+  if (a.startsWith('sym:')) { rcPressSym(a.slice(4)); return; }
+  if (a === 'start' && r.q === 0 && save.level >= RC_LV) { r.q = 1; r.n = 0; persist(); toast(`⚓ Quest: beat ${RC_KILLS} Ocean Lieutenants!`, '#ffcc80', 3); renderMartillo(); return; }
+  if (a === 'jim' && r.q === 1 && r.n >= RC_KILLS) { r.q = 2; persist(); toast('⚗️ Quest: beat Jimothy on Gem Harbor!', '#ffcc80', 3); renderMartillo(); return; }
+  if (a === 'hat' && r.q === 6) { r.q = 7; giveItem('crimsonFeatherHat', 1); persist(); toast('🪶 You got the Crimson Feather Hat! Take it to the Sick Man on Frost Island', '#ff5252', 4); renderMartillo(); return; }
+  if (a === 'tr' && r.q === 4) { r.q = 5; persist(); toast('📜 The note says: y * % ^ & @ #  ...a code? Go back to the Colosseum!', '#fff59d', 5); $('shop').hidden = true; return; }
+  if (a === 'givehat' && r.q === 7 && save.inv.crimsonFeatherHat) { save.inv.crimsonFeatherHat--; r.q = 8; persist(); raceSick(); return; }
+  if (a === 'pay' && r.q === 8 && (save.infAcorns || (save.acorns || 0) >= RC_PRICE)) {
+    if (!save.infAcorns) save.acorns -= RC_PRICE;
+    r.q = 9; r.v = 2; persist(); $('shop').hidden = true; renderPanel();
+    const p = player; burst(p.x, p.y, ['#ffd54f', '#ffffff', '#80d8ff', '#ff5252'], 60, 240, p.h + 30); ring(p.x, p.y, 160, '#ffd54f', 0.8); shake = Math.max(shake, 12);
+    toast(`🧬 BZZZT... ⚡ The machine works! You are now ${RACES[r.id].icon} ${RACES[r.id].name} V2!`, '#ffd54f', 6);
+    setTimeout(() => toast(`🏷️ New title: "${RACES[r.id].title}"!  ⚔️ +10 attack  ·  💨 New move: Second Wind (press R)`, '#80d8ff', 7), 1500);
+    floatText('V2!', p.x, p.y, '#ffd54f', 110);
+    return;
+  }
+  $('shop').hidden = true;
+}
+function raceKill(e) {              // quest kills
+  const r = RC();
+  if (r.q === 1 && e.type === 'oceanLieutenant' && r.n < RC_KILLS) { r.n++; if (r.n === RC_KILLS) toast(`⚓ ${RC_KILLS} Ocean Lieutenants beaten! Go back to Martillo`, '#ffcc80', 4); else if (r.n % 10 === 0) toast(`⚓ ${r.n} / ${RC_KILLS} Ocean Lieutenants`, '#ffcc80', 2); }
+  if (r.q === 2 && e.type === 'jimothy') { r.q = 3; toast('⚗️ You beat Jimothy! He dropped a map... it points to COLOSSEUM ISLAND. Search the ground in The Grand Colosseum!', '#ffcc80', 6); }
+}
+// ---- Normal V2 move: Second Wind (R) ----
+function raceMove() {
+  const r = RC();
+  if (r.v < 2) { toast('🧬 Unlock your race move at V2 (talk to Martillo on Lime Zone)', '#cfd8dc', 2.5); return; }
+  if (clock < rcCdUntil) { toast(`💨 Second Wind is ready in ${Math.ceil(rcCdUntil - clock)} s`, '#cfd8dc', 1.5); return; }
+  rcCdUntil = clock + 40;
+  const p = player, mh = playerMaxHp(save.level); p.hp = Math.min(mh, p.hp + mh * 0.4);
+  burst(p.x, p.y, ['#ffffff', '#69f0ae', '#ffd54f'], 40, 200, p.h + 30); ring(p.x, p.y, 110, '#69f0ae', 0.5);
+  floatText('+40% HEAL', p.x, p.y, '#69f0ae', 80); toast('💨 SECOND WIND!', '#69f0ae', 1.5);
+}
+// ---- Shiho (the designer's NPC). He teaches BLOODGUINE ART ----
 function shihoPos() { const I = isl(); if (!I.shiho) return null; const x = CX + I.shiho.x * RX, y = CY + I.shiho.y * RY; return { x, y, h: 0, rot: Math.atan2(CX - x, CY - y) }; }
 function shiho3D() {               // Shiho: a calm fighter in a dark red gi, a long black ponytail, red wrist wraps and a crimson sash
   const g = new THREE.Group(), gi = flatMat(0x7f0000), skin = flatMat(0xe0ac69), blk = flatMat(0x1a1a1a), red = new THREE.MeshBasicMaterial({ color: 0xff1744 });
@@ -17489,12 +17697,224 @@ function shihoLabel() {
   const d = dist(player, sp), q = d < 1400 && proj(sp.x, sp.y, 82);
   if (q) { label('🩸 Shiho', q.x, q.y, 15, '#ff8a80', 900, 4); if (d < 90 && $('shop').hidden) label('Press E to talk', q.x, q.y + 18, 14, '#ffffff', 800, 4); }
 }
+var BG_NEED = [['caspianHeart', 3], ['parataHeart', 1], ['longmaMane', 5], ['mysticDrop', 100]];   // the designer's price for Bloodguine Art
 function openShiho() {
   const sp = shihoPos(); if (!sp || sailing || dist(player, sp) > 90) return false;
-  shopMode = 'shiho'; closeTalk(); $('inv').hidden = true; $('shop').hidden = false;
-  $('shopBody').innerHTML = `<h2>🩸 Shiho</h2><div class="mats">"...You found me. I am <b>Shiho</b>. I know a secret fighting style: <b>BLOODGUINE ART</b>. 🩸<br>But I'm not ready to teach it yet. Come back soon, fighter."</div>` +
-    `<div class="item"><div class="ic">🩸</div><div class="info"><b>Bloodguine Art</b> <span style="color:#ff8a80;font-size:12px">· Fighting style · coming soon</span></div><button data-shiho="ok">OK</button></div>`;
-  return true;
+  shopMode = 'shiho'; closeTalk(); $('inv').hidden = true; $('shop').hidden = false; renderShiho(); return true;
+}
+function renderShiho() {
+  const have = id => (save.inv[id] || 0), ok = BG_NEED.every(([id, n]) => have(id) >= n), known = !!save.inv.bloodguineArt;
+  const mv = MOVE_KEYS.map(k => `${k.toUpperCase()} ${BG_ST.moves[k].name}`).join(' · ');
+  const list = BG_NEED.map(([id, n]) => `<span style="color:${have(id) >= n ? '#69f0ae' : '#ff8a80'}">${ITEMS[id].icon} ${ITEMS[id].name} ${Math.min(have(id), n)}/${n}</span>`).join('<br>');
+  const btn = known ? '<button disabled>✔ You know it</button>' : ok ? '<button data-shiho="learn">🩸 Learn it</button>' : '<button disabled>🔒 Not enough yet</button>';
+  $('shopBody').innerHTML = `<h2>🩸 Shiho</h2><div class="mats">"...You found me. I am <b>Shiho</b>. I know the most powerful fighting style there is: <b>BLOODGUINE ART</b>. 🩸<br>` +
+    (known ? 'You already carry its crimson power. Use it well, fighter."' : 'I will teach it to you... but only if you bring me the treasures of the strongest beasts of the sea:"') + `</div>` +
+    `<div class="item"><div class="ic">🩸</div><div class="info"><b>Bloodguine Art</b> <span style="color:#ff8a80;font-size:12px">· Fighting style · damage ×${ITEMS.bloodguineArt.dmg} · heals you every hit</span><div class="mvs">${mv}</div><div style="font-size:12px;margin-top:4px">${list}</div></div>${btn}</div>` +
+    `<div class="item"><div class="ic">👋</div><div class="info">Bye, Shiho!</div><button data-shiho="ok">OK</button></div>`;
+}
+function learnBloodguine() {
+  if (save.inv.bloodguineArt || !BG_NEED.every(([id, n]) => (save.inv[id] || 0) >= n)) return;
+  for (const [id, n] of BG_NEED) save.inv[id] -= n;
+  save.inv.bloodguineArt = 1; persist(); equip('bloodguineArt'); renderHotbar();
+  const sp = shihoPos(); if (sp) { burst(sp.x, sp.y, BG_COLS, 50, 220, 40); ring(sp.x, sp.y, 160, '#ff1744', 0.8); }
+  toast('🩸 You learned BLOODGUINE ART! Press Z, X, C, V and Y for its moves!', '#ff1744', 5);
+  renderShiho();
+}
+// ---- 🩸 Bloodguine Art: the moves (all CRIMSON energy). the designer: "make it overpowered" ----
+var bgCd = {}, bgGear = null, BG_COLS = ['#ff1744', '#d50000', '#ff8a80', '#ffffff'];
+const bgGlow = (c, o = 0.8) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, side: THREE.DoubleSide });
+function bgHealAmt(f) { const mh = playerMaxHp(save.level); player.hp = Math.min(mh, player.hp + mh * f); }
+function bgSpear() {                // a spear made of crimson energy
+  const g = new THREE.Group();
+  addTo(g, new THREE.CylinderGeometry(2, 2, 70, 6).rotateX(Math.PI / 2), bgGlow(0xd50000, 0.85), 0, 0, 0);
+  addTo(g, new THREE.ConeGeometry(6, 22, 6).rotateX(Math.PI / 2), bgGlow(0xff1744, 0.9), 0, 0, 44);
+  addTo(g, new THREE.SphereGeometry(8, 8, 6), bgGlow(0xff8a80, 0.35), 0, 0, 30);
+  return g;
+}
+var BG_TRAIL = null;
+function bgRune(r) {               // a glowing crimson MAGIC CIRCLE: 3 rings, a 6-point star, and little rune dots
+  const g = new THREE.Group(), m1 = bgGlow(0xff1744, 0.85), m2 = bgGlow(0xff8a80, 0.6), m3 = bgGlow(0xffffff, 0.7);
+  const flat = geo => geo.rotateX(-Math.PI / 2);
+  g.add(new THREE.Mesh(flat(new THREE.RingGeometry(r * 0.95, r, 48)), m1));
+  g.add(new THREE.Mesh(flat(new THREE.RingGeometry(r * 0.8, r * 0.83, 48)), m2));
+  g.add(new THREE.Mesh(flat(new THREE.RingGeometry(r * 0.3, r * 0.33, 32)), m1));
+  for (let t = 0; t < 2; t++) for (let i = 0; i < 3; i++) {            // two triangles = a 6-point star
+    const a1 = (i / 3 + t / 6) * Math.PI * 2, a2 = ((i + 1) / 3 + t / 6) * Math.PI * 2, x1 = Math.cos(a1) * r * 0.8, z1 = Math.sin(a1) * r * 0.8, x2 = Math.cos(a2) * r * 0.8, z2 = Math.sin(a2) * r * 0.8;
+    const L = Math.hypot(x2 - x1, z2 - z1), bar = new THREE.Mesh(new THREE.PlaneGeometry(L, r * 0.025).rotateX(-Math.PI / 2), m2);
+    bar.position.set((x1 + x2) / 2, 0.1, (z1 + z2) / 2); bar.rotation.y = -Math.atan2(z2 - z1, x2 - x1); g.add(bar);
+  }
+  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2, d = new THREE.Mesh(flat(new THREE.CircleGeometry(r * 0.035, 8)), i % 2 ? m3 : m1); d.position.set(Math.cos(a) * r * 0.9, 0.2, Math.sin(a) * r * 0.9); g.add(d); }
+  return g;
+}
+function bgCircleFx(x, y, h, r, life, spin = 1.5) {   // put a magic circle on the ground: it pops in, spins, and fades away
+  const m = bgRune(r); m.position.set(x, h + 1.5, y); scene.add(m);
+  slimeFx.push({ kind: 'bgcircle', mesh: m, x, y, t: 0, life, max: life, spin });
+  return m;
+}
+function bgSlash(p, ang, tilt, R, delay) {   // a giant glowing crimson CLAW slash: a thin bright crescent with a softer glow around it
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(new THREE.RingGeometry(R * 0.93, R, 32, 1, -0.9, 1.8), bgGlow(0xffffff, 0.95)));
+  g.add(new THREE.Mesh(new THREE.RingGeometry(R * 0.82, R * 1.04, 32, 1, -1.0, 2.0), bgGlow(0xff1744, 0.7)));
+  g.add(new THREE.Mesh(new THREE.RingGeometry(R * 0.7, R * 1.1, 32, 1, -1.05, 2.1), bgGlow(0x7f0000, 0.3)));
+  g.rotation.order = 'YXZ'; g.rotation.set(-Math.PI / 2 + tilt, ang, 0); g.visible = false; scene.add(g);
+  slimeFx.push({ kind: 'bgclaw', mesh: g, x: p.x, y: p.y, h: p.h + 24, dx: Math.sin(ang), dy: Math.cos(ang), t: -delay, life: 0.45 + delay });
+}
+function bgGhost(x, y, h, dir) {    // a red see-through AFTERIMAGE of you (left behind by Red Step)
+  const g = new THREE.Group(), m = bgGlow(0xff1744, 0.45);
+  addTo(g, new THREE.CapsuleGeometry(8, 14, 2, 8), m, 0, 26, 0); addTo(g, new THREE.SphereGeometry(7, 10, 8), m, 0, 44, 0);
+  for (const sx of [-1, 1]) { addTo(g, new THREE.CapsuleGeometry(3, 12, 2, 6), m, sx * 11, 28, 0).rotation.x = 0.9; addTo(g, new THREE.CapsuleGeometry(3.4, 10, 2, 6), m, sx * 4.5, 8, 0).rotation.x = sx * 0.5; }
+  g.position.set(x, h, y); g.rotation.y = dir; scene.add(g);
+  slimeFx.push({ kind: 'bgghost', mesh: g, t: 0, life: 0.5, max: 0.5 });
+}
+function bgPillar(x, y, h, r, H, life) {   // a column of crimson light shooting up into the sky
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(new THREE.CylinderGeometry(r * 0.35, r * 0.35, H, 16, 1, true).translate(0, H / 2, 0), bgGlow(0xffffff, 0.8)));
+  g.add(new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.2, H, 20, 1, true).translate(0, H / 2, 0), bgGlow(0xff1744, 0.45)));
+  g.position.set(x, h, y); scene.add(g);
+  slimeFx.push({ kind: 'bgpillar', mesh: g, t: 0, life, max: life });
+}
+function bgSky(on, a = 0.55) {      // the Eclipse turns the whole screen dark red for a moment
+  let d = document.getElementById('bgSky');
+  if (!d) { d = document.createElement('div'); d.id = 'bgSky'; d.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:5;opacity:0;transition:opacity .35s;background:radial-gradient(circle at 50% 45%, rgba(255,23,68,0.15), rgba(60,0,10,0.85))'; document.body.appendChild(d); }
+  d.style.opacity = on ? a : 0;
+}
+function bgAnim(k, dur) { xsAnim = { id: 'bloodguineArt', k, t: 0, dur }; }
+function bgStyleMove(k) {
+  const mv = BG_ST.moves[k];
+  if (!mv || sailing || !$('inv').hidden || !$('shop').hidden || (bgCd[k] || 0) > 0) return;
+  bgCd[k] = mv.cd;
+  const p = player, fx = Math.sin(p.dir), fy = Math.cos(p.dir);
+  const inCone = (R, w) => enemies.filter(e => { if (e.dead || !sameLevel(e)) return false; const al = (e.x - p.x) * fx + (e.y - p.y) * fy, side = Math.abs((e.x - p.x) * fy - (e.y - p.y) * fx); return al > -10 && al < R + e.r && side < w + al * 0.3 + e.r; });
+  if (k === 'z') {                 // Crimson Claw: you swipe 3 times and 3 giant glowing claw slashes rip forward
+    bgAnim('z', 0.5);
+    [[-0.5, 0], [0.5, 0.08], [0, 0.16]].forEach(([tilt, delay], i) => bgSlash(p, p.dir + (i - 1) * 0.12, tilt, 90 + i * 25, delay));
+    const hit = inCone(300, 60); for (const e of hit) { attack(e, 45); burst(e.x, e.y, BG_COLS, 18, 200, 24); }
+    bgCircleFx(p.x, p.y, groundAt(p.x, p.y), 70, 0.6, 4);
+    if (hit.length) bgHealAmt(0.05); shake = Math.max(shake, 6);
+    toast('🩸 CRIMSON CLAW!', '#ff1744', 1.2);
+  } else if (k === 'x') {          // Scarlet Spears: a magic circle opens behind you, and 5 spinning spears with glowing trails shoot out of it
+    bgAnim('x', 0.55);
+    const cx = p.x - fx * 30, cy = p.y - fy * 30, c = bgCircleFx(cx, cy, 0, 60, 0.9, 3); c.position.y = p.h + 34; c.rotation.order = 'YXZ'; c.rotation.set(Math.PI / 2, p.dir, 0);   // standing up, facing forward
+    [-0.3, -0.15, 0, 0.15, 0.3].forEach((off, i) => { const d = p.dir + off, m = bgSpear(); m.visible = false; m.rotation.y = d; scene.add(m);
+      slimeFx.push({ kind: 'bgspear', sty: 'bloodguineArt', sk: 'x', mesh: m, x: cx, y: cy, h: p.h + 34, dx: Math.sin(d), dy: Math.cos(d), t: -0.08 * i - 0.12, life: 1.0 + 0.08 * i, hit: new Set() }); });
+    toast('🔱 SCARLET SPEARS!', '#ff5252', 1.2);
+  } else if (k === 'c') {          // Red Step: flash forward, leaving red afterimages of yourself behind
+    bgAnim('c', 0.35);
+    const x0 = p.x, y0 = p.y, h0 = p.h; bgGhost(x0, y0, h0, p.dir);
+    let n = 0; const hit = styleDash(p, fx, fy, 360, 35, BG_COLS, (x, y) => { if (++n % 4 === 0) bgGhost(x, y, groundAt(x, y), p.dir); });
+    const L = Math.hypot(p.x - x0, p.y - y0);
+    if (L > 10) { const line = new THREE.Mesh(new THREE.PlaneGeometry(10, L).rotateX(-Math.PI / 2), bgGlow(0xff1744, 0.7)); line.position.set((p.x + x0) / 2, h0 + 3, (p.y + y0) / 2); line.rotation.y = p.dir; scene.add(line); slimeFx.push({ kind: 'bgghost', mesh: line, t: 0, life: 0.45, max: 0.45 }); }
+    for (const e of hit) bgSlash({ x: e.x, y: e.y, h: groundAt(e.x, e.y) }, p.dir + Math.PI / 2, 0.6, 30 + e.r, 0.05);
+    if (hit.size) bgHealAmt(0.05); bgCircleFx(p.x, p.y, groundAt(p.x, p.y), 60, 0.5, 5); burst(p.x, p.y, BG_COLS, 24, 200, p.h + 20);
+    toast('💨 RED STEP!', '#ff5252', 1.2);
+  } else if (k === 'v') {          // Crimson Vortex: a magic circle under you, a red whirlpool of rings and sparks that pulls enemies in
+    bgAnim('v', 4);
+    const g = new THREE.Group();
+    for (let i = 0; i < 3; i++) { const r = new THREE.Mesh(new THREE.TorusGeometry(70 + i * 45, 3, 6, 40), bgGlow(i % 2 ? 0xff8a80 : 0xff1744, 0.7)); r.rotation.x = -Math.PI / 2; r.position.y = 10 + i * 18; g.add(r); }
+    const sp = new THREE.Group(); g.add(sp);                           // sparks that spiral up around you
+    for (let i = 0; i < 24; i++) { const s = new THREE.Mesh(new THREE.OctahedronGeometry(3 + (i % 3)), bgGlow(i % 4 ? 0xff1744 : 0xffffff, 0.9)); s.userData.a = i / 24 * Math.PI * 2; s.userData.r = 60 + (i % 5) * 35; s.userData.h = (i * 13) % 90; sp.add(s); }
+    const rune = bgRune(230); g.add(rune);
+    scene.add(g); slimeFx.push({ kind: 'bgvortex', sty: 'bloodguineArt', sk: 'v', mesh: g, sparks: sp, rune, t: 0, tick: 0, life: 4 });
+    toast('🌀 CRIMSON VORTEX!', '#ff1744', 1.4);
+  } else if (k === 'y') {          // Bloodguine Eclipse: you rise up, the sky goes DARK RED, a giant magic circle appears... and a crimson MOON crashes down
+    bgAnim('y', 1.4);
+    const x = p.x + fx * 160, y = p.y + fy * 160, g = new THREE.Group();
+    addTo(g, new THREE.SphereGeometry(80, 24, 16), bgGlow(0x5d0000, 0.97), 0, 0, 0);
+    addTo(g, new THREE.SphereGeometry(92, 24, 16), bgGlow(0xff1744, 0.3), 0, 0, 0);
+    addTo(g, new THREE.SphereGeometry(120, 20, 14), bgGlow(0xff5252, 0.12), 0, 0, 0);
+    for (let i = 0; i < 12; i++) { const ray = new THREE.Mesh(new THREE.ConeGeometry(9, 70, 4), bgGlow(i % 2 ? 0xff8a80 : 0xff1744, 0.55)); const a = i / 12 * Math.PI * 2; ray.position.set(Math.cos(a) * 118, Math.sin(a) * 118, 0); ray.rotation.z = a - Math.PI / 2; g.add(ray); }   // a crown of red rays
+    const crown = new THREE.Group(); while (g.children.length > 3) crown.add(g.children[3]); g.add(crown);
+    scene.add(g);
+    const rune = bgCircleFx(x, y, groundAt(x, y), 320, 2.2, 0.8);
+    slimeFx.push({ kind: 'bgeclipse', sty: 'bloodguineArt', sk: 'y', mesh: g, crown, rune, x, y, t: 0, life: 2.2, boom: false });
+    bgSky(true, 0.6);
+    toast('🌑 BLOODGUINE ECLIPSE!', '#ff1744', 1.8); floatText('BLOODGUINE ECLIPSE!', p.x, p.y, '#ff5252', 120);
+    musicSound((ac, out, t) => ['D5', 'A4', 'F4', 'D4'].forEach((nn, i) => INSTR.bell(ac, out, t + i * 0.1, freq(nn))));
+  }
+}
+function bgTick(o, dt) {
+  const p = player; o.t += dt;
+  if (o.kind === 'bgcircle') {      // magic circle: pops in, spins, fades out
+    const k = o.t / o.max, pop = Math.min(1, o.t / 0.15);
+    o.mesh.scale.setScalar(0.3 + 0.7 * (1 - Math.pow(1 - pop, 3)) + k * 0.1);
+    o.mesh.rotateY(dt * o.spin);
+    const f = Math.min(1, o.life / 0.3); o.mesh.traverse(m => { if (m.material) { if (m.userData.o0 === undefined) m.userData.o0 = m.material.opacity; m.material.opacity = m.userData.o0 * f; } });
+  } else if (o.kind === 'bgclaw') {  // a claw slash: flies forward, grows, and fades
+    if (o.t < 0) return; o.mesh.visible = true;
+    const k = o.t / 0.45, d = 40 + k * 220;
+    o.mesh.position.set(o.x + o.dx * d, o.h, o.y + o.dy * d); o.mesh.scale.setScalar(0.6 + k * 0.9);
+    o.mesh.children.forEach((m, i) => m.material.opacity = [0.95, 0.7, 0.3][i] * Math.max(0, 1 - k * k));
+    if (Math.random() < 0.6) burst(o.mesh.position.x + rand(-30, 30), o.mesh.position.z + rand(-30, 30), BG_COLS, 1, 40, o.h);
+  } else if (o.kind === 'bgghost') {  // afterimages fade away
+    const f = Math.max(0, o.life / o.max); o.mesh.traverse(m => { if (m.material) { if (m.userData.o0 === undefined) m.userData.o0 = m.material.opacity; m.material.opacity = m.userData.o0 * f; } });
+  } else if (o.kind === 'bgpillar') { // light pillar: shoots up, then gets thinner and fades
+    const k = o.t / o.max; o.mesh.scale.set(1 - k * 0.7, Math.min(1, o.t / 0.12), 1 - k * 0.7);
+    o.mesh.children.forEach((m, i) => m.material.opacity = [0.8, 0.45][i] * (1 - k));
+  } else if (o.kind === 'bgspear') {
+    if (o.t < 0) return;
+    if (!o.mesh.visible) { o.mesh.visible = true; burst(o.x, o.y, BG_COLS, 8, 120, o.h); }
+    o.x += o.dx * 950 * dt; o.y += o.dy * 950 * dt; o.mesh.position.set(o.x, o.h, o.y); o.mesh.rotateZ(dt * 18);
+    if ((o.tr = (o.tr || 0) + 1) % 2 === 0) { BG_TRAIL = BG_TRAIL || new THREE.CylinderGeometry(4, 1, 70, 6).rotateX(Math.PI / 2); const t = new THREE.Mesh(BG_TRAIL, bgGlow(0xff1744, 0.5)); t.position.copy(o.mesh.position); t.rotation.y = o.mesh.rotation.y; scene.add(t); slimeFx.push({ kind: 'bgghost', mesh: t, t: 0, life: 0.16, max: 0.16 }); }   // a glowing trail
+    for (const e of enemies) if (!e.dead && !o.hit.has(e) && sameLevel(e) && Math.hypot(e.x - o.x, e.y - o.y) < 30 + e.r) { o.hit.add(e); attack(e, 40); burst(e.x, e.y, BG_COLS, 16, 180, 24); ring(e.x, e.y, 50, '#ff1744', 0.25); bgHealAmt(0.02); }
+  } else if (o.kind === 'bgvortex') {
+    o.mesh.position.set(p.x, p.h + 2, p.y);
+    o.mesh.children.forEach((r, i) => { if (r.geometry && r.geometry.type === 'TorusGeometry') { r.rotation.z += dt * (i % 2 ? -4 : 5); r.position.y = 10 + i * 18 + Math.sin(o.t * 4 + i) * 6; r.scale.setScalar(1 + Math.sin(o.t * 6 + i) * 0.06); } });
+    o.rune.rotation.y -= dt * 1.2;
+    o.sparks.children.forEach(s => { const a = s.userData.a + o.t * 4, h = (s.userData.h + o.t * 70) % 110, rr = s.userData.r * (1 - h / 220); s.position.set(Math.cos(a) * rr, h, Math.sin(a) * rr); s.rotation.y += dt * 8; });
+    const f = Math.min(1, o.life / 0.4); if (f < 1) o.mesh.traverse(m => { if (m.material) { if (m.userData.o0 === undefined) m.userData.o0 = m.material.opacity; m.material.opacity = m.userData.o0 * f; } });
+    for (const e of enemies) if (!e.dead && !e.def.boss && sameLevel(e)) { const d = dist(e, p); if (d < 260 + e.r && d > 50) { const nx = e.x + (p.x - e.x) / d * 160 * dt, ny = e.y + (p.y - e.y) / d * 160 * dt; if (insideIsland(nx, ny)) { e.x = nx; e.y = ny; } } }
+    o.tick -= dt; if (o.tick <= 0) { o.tick = 0.3; let n = 0;
+      for (const e of enemies) if (!e.dead && sameLevel(e) && dist(e, p) < 180 + e.r) { attack(e, 14); n++; }
+      if (n) { bgHealAmt(0.02); burst(p.x, p.y, BG_COLS, 8, 160, p.h + 20); } }
+  } else if (o.kind === 'bgeclipse') {
+    const k = Math.min(1, o.t / 1.0), gh = groundAt(o.x, o.y);
+    o.crown.rotation.z += dt * 2;
+    if (!o.boom) { o.mesh.position.set(o.x, gh + 60 + 480 * (1 - k * k * k), o.y); o.mesh.lookAt(camera.position);
+      if (Math.random() < 0.8) burst(o.x + rand(-80, 80), o.y + rand(-80, 80), BG_COLS, 1, 50, o.mesh.position.y); }
+    if (k >= 1 && !o.boom) {
+      o.boom = true;
+      for (const e of enemies) if (!e.dead && sameLevel(e) && Math.hypot(e.x - o.x, e.y - o.y) < 320 + e.r) { attack(e, 220); webbed(e, 1.5); }
+      bgHealAmt(0.3);
+      bgPillar(o.x, o.y, gh, 110, 1400, 0.9);
+      for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; bgPillar(o.x + Math.cos(a) * 240, o.y + Math.sin(a) * 240, gh, 22, 500, 0.7); }
+      for (let i = 0; i < 6; i++) bgSlash({ x: o.x, y: o.y, h: gh }, i / 6 * Math.PI * 2, 0, 140, i * 0.03);
+      ring(o.x, o.y, 360, '#ff1744', 1.0); ring(o.x, o.y, 240, '#ff8a80', 0.8); ring(o.x, o.y, 120, '#ffffff', 0.6); burst(o.x, o.y, BG_COLS, 140, 520, 20); shake = Math.max(shake, 28);
+      floatText('💥 ECLIPSE!', o.x, o.y, '#ff5252', 170); floatText('+HEAL', p.x, p.y, '#69f0ae', 70);
+      setTimeout(() => bgSky(false), 500);
+    }
+    if (o.boom) { o.mesh.scale.multiplyScalar(1 + dt * 1.2); o.mesh.traverse(m => { if (m.material) m.material.opacity = Math.max(0, m.material.opacity - dt * 2.5); }); }   // the moon bursts and fades fast
+    if (o.life <= 0.05) bgSky(false);
+  }
+}
+function bgBody(a, k, s, p, pm, u) {   // Bloodguine Art body moves
+  if (a.k === 'z') {               // swipe right, left, then a big two-hand slash down
+    const n = Math.min(2, Math.floor(k * 3)), kk = k * 3 - n, sw = Math.sin(kk * Math.PI);
+    if (n < 2) { const arm = n ? u.armL : u.armR, side = n ? -1 : 1; arm.rotation.set(-1.4, 0, side * (1.2 - 2.4 * kk)); pm.rotation.y = p.dir + side * 0.4 * sw; }
+    else { u.armL.rotation.set(-2.8 + 2.6 * kk, 0, -0.2); u.armR.rotation.set(-2.8 + 2.6 * kk, 0, 0.2); pm.position.y += 10 * sw; }
+  } else if (a.k === 'x') {        // one arm thrust forward, open palm, like you're commanding the spears
+    u.armR.rotation.set(-1.6, 0, 0.1); u.armL.rotation.set(-0.3, 0, -0.9 * s); pm.rotation.y = p.dir - 0.25 * s; u.legL.rotation.x = -0.4 * s; u.legR.rotation.x = 0.3 * s;
+  } else if (a.k === 'c') {        // lean forward like a ninja, arms swept back
+    pm.rotation.x = 0.7 * s; u.armL.rotation.set(1.4 * s, 0, -0.3); u.armR.rotation.set(1.4 * s, 0, 0.3);
+  } else if (a.k === 'v') {        // float a little and spin your arms out wide
+    const up = Math.min(1, a.t / 0.3); pm.position.y += 14 * up + Math.sin(clock * 3) * 3; u.armL.rotation.set(0, 0, -1.4 * up); u.armR.rotation.set(0, 0, 1.4 * up); u.legL.rotation.x = 0.25 * up; u.legR.rotation.x = -0.25 * up;
+  } else if (a.k === 'y') {        // rise up with both arms raised to the moon... then throw them DOWN
+    const up = k < 0.7 ? Math.min(1, k / 0.25) : 1 - (k - 0.7) / 0.3, down = k >= 0.7;
+    pm.position.y += 40 * up; u.armL.rotation.set(down ? -1.0 : -3.0, 0, -0.35); u.armR.rotation.set(down ? -1.0 : -3.0, 0, 0.35); u.legL.rotation.x = 0.4 * up; u.legR.rotation.x = -0.2 * up;
+  }
+}
+function bgGearSync() {            // Bloodguine Art: crimson energy on your fists and a red glow around you
+  if (!playerMesh || !playerMesh.userData.armL) return;
+  const on = save.equipped === 'bloodguineArt';
+  if (!bgGear) {
+    if (!on) return;
+    const u = playerMesh.userData; bgGear = { fists: [], aura: null };
+    for (const arm of [u.armL, u.armR]) { const f = new THREE.Group(); f.position.y = -15; arm.add(f); bgGear.fists.push(f);
+      f.add(new THREE.Mesh(new THREE.SphereGeometry(4.8, 10, 8), new THREE.MeshBasicMaterial({ color: 0xff1744 })));
+      f.add(new THREE.Mesh(new THREE.SphereGeometry(7.5, 10, 8), bgGlow(0xd50000, 0.35))); }
+    bgGear.aura = new THREE.Mesh(new THREE.TorusGeometry(24, 1.6, 6, 32), bgGlow(0xff1744, 0.55)); bgGear.aura.rotation.x = -Math.PI / 2; bgGear.aura.position.y = 2; playerMesh.add(bgGear.aura);
+  }
+  for (const f of bgGear.fists) { f.visible = on; if (on) f.children[1].scale.setScalar(0.9 + Math.random() * 0.3); }
+  bgGear.aura.visible = on; if (on) { bgGear.aura.rotation.z = clock * 2; bgGear.aura.scale.setScalar(1 + Math.sin(clock * 4) * 0.08); }
 }
 // ================= 🥋 SENSEI KURO'S DOJO + 🏹 THE DRAGON HUNTER + 🐉 DRAGONHEARTH (the designer's design) =================
 // Sensei Kuro's Dojo is a REAL island now (Third Sea, Special, level 3000, no enemies). You can only get there through the portal on Hydra Island
@@ -17706,7 +18126,14 @@ var KIT_ST = { name: 'Way of the Kitsune', icon: '🦊', moves: {
   v: { name: 'Foxfire Ring',      icon: '💫', cd: 12 },
   y: { name: "Kitsune's Judgment", icon: '⛩️', cd: 20 },
 } };
-const STYLE_MOVES = { wayKitsune: KIT_ST, sharkmanKarate: SHARK_KARATE, universeStep: UNIVERSE_STEP, voidStep: VOID_STEP, oceanKungFu: OCEAN_KF, static: STATIC_ST, dracoBreath: DRACO_ST, dracoWhisker: DRACOW_ST, superhuman: SUPER_ST, staticHorn: HORN_ST, godhuman: GOD_ST };
+var BG_ST = { name: 'Bloodguine Art', icon: '🩸', moves: {   // the designer said: make it OVERPOWERED. Tim made the moves
+  z: { name: 'Crimson Claw',       icon: '🩸', cd: 3 },
+  x: { name: 'Scarlet Spears',     icon: '🔱', cd: 5 },
+  c: { name: 'Red Step',           icon: '💨', cd: 2.5 },
+  v: { name: 'Crimson Vortex',     icon: '🌀', cd: 9 },
+  y: { name: 'Bloodguine Eclipse', icon: '🌑', cd: 16 },
+} };
+const STYLE_MOVES = { bloodguineArt: BG_ST, wayKitsune: KIT_ST, sharkmanKarate: SHARK_KARATE, universeStep: UNIVERSE_STEP, voidStep: VOID_STEP, oceanKungFu: OCEAN_KF, static: STATIC_ST, dracoBreath: DRACO_ST, dracoWhisker: DRACOW_ST, superhuman: SUPER_ST, staticHorn: HORN_ST, godhuman: GOD_ST };
 const okfCd = {};
 const OCEAN_COLORS = ['#4fc3f7', '#0288d1', '#e1f5fe', '#ffffff'];
 const waterMat = (c, o) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, side: THREE.DoubleSide });
@@ -18135,7 +18562,7 @@ function renderPanel() {
   $('hpFill').style.width = clamp(player.hp / maxHp, 0, 1) * 100 + '%';
   $('hpText').textContent = `HP ${Math.max(0, Math.round(player.hp))} / ${maxHp}`;
   $('sDmg').textContent = playerDmg(L); $('sHp').textContent = maxHp; $('sKills').textContent = save.kills;
-  $('sBoss').textContent = Object.keys(save.bosses).length;
+  $('sBoss').textContent = Object.keys(save.bosses).length; $('sRace').textContent = raceText();
   $('sEquip').textContent = save.equipped === 'power' && save.power ? `${POWERS[save.power].icon} ${POWERS[save.power].name} power${scrollWeapon() ? ' + ' + ITEMS[scrollWeapon()].icon + ' ' + ITEMS[scrollWeapon()].name : ''}` : equippedItem().icon + ' ' + equippedItem().name;
   $('sAcorns').textContent = save.infAcorns ? '∞' : (save.acorns || 0).toLocaleString();
   $('sAbil').textContent = ABILITIES.filter(a => (save.abil || {})[a.id]).map(a => a.icon + ' ' + a.name).join(' · ') || 'None';
