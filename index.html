@@ -80,6 +80,10 @@
   .inv .grid { display: grid; grid-template-columns: repeat(5, 58px); grid-auto-rows: 58px; gap: 6px; align-content: start; max-height: 310px; overflow-y: auto; overflow-x: hidden; padding-right: 4px; }   /* scroll down for more */
   .inv .grid .slot { width: 58px; height: 58px; }
   .inv .side { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .itabs { display: flex; flex-wrap: wrap; gap: 4px; width: 314px; margin: 0 0 8px; }   /* the designer's inventory tabs */
+  .itabs button { flex: 1 0 auto; font-size: 12px; padding: 4px 6px; border-radius: 8px; background: #1c2b3a; border: 2px solid rgba(255,255,255,.25); color: #fff; cursor: pointer; }
+  .itabs button.on { border-color: var(--gold); background: #5d4300; box-shadow: 0 0 8px rgba(255,213,79,.6); }
+  .itabs button:disabled { opacity: .35; cursor: default; }
   .inv h2 { margin: 0 0 10px; font-size: 18px; color: var(--gold); }
   .inv .big { font-size: 46px; }
   .inv .iname { font-size: 17px; font-weight: 800; margin: 4px 0; }
@@ -123,13 +127,13 @@
       <div class="inv admin" id="admin" hidden><button class="close" id="adminClose">✕</button>
         <h2>👑 Admin Panel</h2>
         <div class="sub">Special powers for the game's boss. Press P to open or close.</div>
-        <div class="abtns"><button id="btnLv">⬆️ +5 levels</button><button id="btnRaceV1" style="background:#4a148c;border-color:#b388ff">🧬 Race back to V1</button><button id="btnScroll">📜 +1 Common Scroll</button><button id="btnRare" style="background:#0d47a1;border-color:#42a5f5">📜 +1 Rare Scroll</button><button id="btnLegend" style="background:#8d6e00;border-color:#ffd54f">📜 +1 Legendary Scroll</button><button id="btnAdminScroll" style="background:#006064;border-color:#00e5ff">👑 +1 Admin Scroll</button><button id="btnBosses" style="background:#4a148c;border-color:#e040fb">👹 Respawn all bosses</button><button id="btnVoidKills" style="background:#311b92;border-color:#7c4dff">🦵 +150 Void Step kills</button><button id="btnOkfKills" style="background:#01579b;border-color:#4fc3f7">🌊 +500 Ocean Kung Fu kills</button><button id="btnDracoKills" style="background:#bf360c;border-color:#ff6d00">🐉 +600 Draco Breath kills</button><button id="btnDrops" style="background:#006064;border-color:#84ffff">💧 +500 Mystic Drops of Heaven</button><button id="btnStK" style="background:#4a148c;border-color:#e040fb">⚡ +500 Static kills</button><button id="btnShK" style="background:#7f0000;border-color:#ff5252">💪 +600 kills on every style</button><button id="btnDhearth" style="background:#7f0000;border-color:#ffd54f">🐉 Dragonhearth stuff (items, kills, Red Belt)</button><button id="btnSaber" style="background:#4a148c;border-color:#ffd54f">🔘 Saber Quest: press all 25 buttons</button><button id="btnLuck" style="background:#1b5e20;border-color:#69f0ae">🍀 Luck: +100%</button><button id="btnBossLoot" style="background:#4a148c;border-color:#e040fb">🏆 Boss Loot</button><button id="btnFrost" style="background:#01579b;border-color:#80d8ff">❄️ Frost Dimension portal now (sail first)</button><button id="btnEmbers" style="background:#0d47a1;border-color:#82b1ff">💙 +100 Blazing Blue Embers</button><button id="btnBerries5" style="background:#ad1457;border-color:#ff80ab">🍓 +5 of every berry</button><button data-berry-spawn="berryBlue" style="background:#37474f;border-color:#40c4ff">🫐 Blue Icicle</button><button data-berry-spawn="berryGreen" style="background:#37474f;border-color:#64dd17">🐸 Green Toad</button><button data-berry-spawn="berryOrange" style="background:#37474f;border-color:#ff9100">🍊 Orange</button><button data-berry-spawn="berryPink" style="background:#37474f;border-color:#ff80ab">🐷 Pink Pig</button><button data-berry-spawn="berryPurple" style="background:#37474f;border-color:#b388ff">🍇 Purple Jelly</button><button data-berry-spawn="berryRed" style="background:#37474f;border-color:#ff1744">🍒 Red Cherry</button><button data-berry-spawn="berryWhite" style="background:#37474f;border-color:#ffffff">☁️ White Cloud</button><button data-berry-spawn="berryYellow" style="background:#37474f;border-color:#ffea00">⭐ Yellow Star</button><button id="btnSerenity" style="background:#0277bd;border-color:#ffd54f">🛥️ Get Serenity</button><button id="btnMats">🦀 +30 Crab Claws</button><button id="btnAdmin">👑 Free perms: OFF</button><button id="btnInf">∞ Infinite acorns: OFF</button><button id="btnReset">🗑️ Reset progress</button><div style="grid-column:1/-1;display:flex;gap:8px"><input id="lvInput" type="number" min="0" step="1" placeholder="Type a level, like 699" style="flex:1;font-size:15px;padding:10px;border-radius:10px;border:2px solid #ffd54f;background:#1c2b3a;color:#fff"><button id="btnSetLv" style="background:#8d6e00;border-color:#ffd54f">🎯 Set level</button></div></div>
+        <div class="abtns"><button id="btnLv">⬆️ +5 levels</button><button id="btnRaceV1" style="background:#4a148c;border-color:#b388ff">🧬 Race back to V1</button><div style="grid-column:1/-1;display:flex;gap:8px"><select id="raceSel" style="flex:1;font-size:15px;padding:10px;border-radius:10px;border:2px solid #b388ff;background:#1c2b3a;color:#fff"></select><button id="btnSetRace" style="background:#4a148c;border-color:#b388ff">🧬 Choose race</button></div><button id="btnA3Kills" style="background:#880e4f;border-color:#ff80ab">💅 +100 V3 quest progress</button><button id="btnA3Done" style="background:#880e4f;border-color:#ff80ab">💅 Finish V3 quest now</button><button id="btnV3" style="background:#880e4f;border-color:#ffd54f">💍 Make me V3</button><button id="btnScroll">📜 +1 Common Scroll</button><button id="btnRare" style="background:#0d47a1;border-color:#42a5f5">📜 +1 Rare Scroll</button><button id="btnLegend" style="background:#8d6e00;border-color:#ffd54f">📜 +1 Legendary Scroll</button><button id="btnAdminScroll" style="background:#006064;border-color:#00e5ff">👑 +1 Admin Scroll</button><button id="btnBosses" style="background:#4a148c;border-color:#e040fb">👹 Respawn all bosses</button><button id="btnVoidKills" style="background:#311b92;border-color:#7c4dff">🦵 +150 Void Step kills</button><button id="btnOkfKills" style="background:#01579b;border-color:#4fc3f7">🌊 +500 Ocean Kung Fu kills</button><button id="btnDracoKills" style="background:#bf360c;border-color:#ff6d00">🐉 +600 Draco Breath kills</button><button id="btnDrops" style="background:#006064;border-color:#84ffff">💧 +500 Mystic Drops of Heaven</button><button id="btnStK" style="background:#4a148c;border-color:#e040fb">⚡ +500 Static kills</button><button id="btnShK" style="background:#7f0000;border-color:#ff5252">💪 +600 kills on every style</button><button id="btnDhearth" style="background:#7f0000;border-color:#ffd54f">🐉 Dragonhearth stuff (items, kills, Red Belt)</button><button id="btnSaber" style="background:#4a148c;border-color:#ffd54f">🔘 Saber Quest: press all 25 buttons</button><button id="btnLuck" style="background:#1b5e20;border-color:#69f0ae">🍀 Luck: +100%</button><button id="btnBossLoot" style="background:#4a148c;border-color:#e040fb">🏆 Boss Loot</button><button id="btnFrost" style="background:#01579b;border-color:#80d8ff">❄️ Frost Dimension portal now (sail first)</button><button id="btnEmbers" style="background:#0d47a1;border-color:#82b1ff">💙 +100 Blazing Blue Embers</button><button id="btnBerries5" style="background:#ad1457;border-color:#ff80ab">🍓 +5 of every berry</button><button data-berry-spawn="berryBlue" style="background:#37474f;border-color:#40c4ff">🫐 Blue Icicle</button><button data-berry-spawn="berryGreen" style="background:#37474f;border-color:#64dd17">🐸 Green Toad</button><button data-berry-spawn="berryOrange" style="background:#37474f;border-color:#ff9100">🍊 Orange</button><button data-berry-spawn="berryPink" style="background:#37474f;border-color:#ff80ab">🐷 Pink Pig</button><button data-berry-spawn="berryPurple" style="background:#37474f;border-color:#b388ff">🍇 Purple Jelly</button><button data-berry-spawn="berryRed" style="background:#37474f;border-color:#ff1744">🍒 Red Cherry</button><button data-berry-spawn="berryWhite" style="background:#37474f;border-color:#ffffff">☁️ White Cloud</button><button data-berry-spawn="berryYellow" style="background:#37474f;border-color:#ffea00">⭐ Yellow Star</button><button id="btnSerenity" style="background:#0277bd;border-color:#ffd54f">🛥️ Get Serenity</button><button id="btnMats">🦀 +30 Crab Claws</button><button id="btnAdmin">👑 Free perms: OFF</button><button id="btnInf">∞ Infinite acorns: OFF</button><button id="btnReset">🗑️ Reset progress</button><div style="grid-column:1/-1;display:flex;gap:8px"><input id="lvInput" type="number" min="0" step="1" placeholder="Type a level, like 699" style="flex:1;font-size:15px;padding:10px;border-radius:10px;border:2px solid #ffd54f;background:#1c2b3a;color:#fff"><button id="btnSetLv" style="background:#8d6e00;border-color:#ffd54f">🎯 Set level</button></div></div>
       </div>
       <div class="hotbar" id="hotbar"></div>
       <div class="moves" id="moves"></div>
       <div class="acorns" title="Acorns: you get them from quests"><div class="coin"></div><div><div class="lbl">ACORNS</div><div class="amt" id="sAcorns">0</div></div></div>
       <div class="inv" id="inv" hidden><button class="close" id="invClose">✕</button>
-        <div><h2>🎒 Inventory</h2><div class="grid" id="invGrid"></div></div>
+        <div><h2>🎒 Inventory</h2><div class="itabs" id="invTabs"></div><div class="grid" id="invGrid"></div></div>
         <div class="side" id="invSide"></div></div>
       <div class="inv shop" id="shop" hidden><button class="close" id="shopClose">✕</button><div id="shopBody"></div></div>
       <div class="talk" id="talk" hidden><div class="who" id="talkWho">🧓 Quest Giver</div><div class="say" id="talkText"></div><div class="btns" id="talkBtns"></div></div>
@@ -137,7 +141,7 @@
     <div class="help">
       <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> walk ·
       <b>Left click</b> or <kbd>F</kbd> punch / swing / shoot ·
-      <b>Hold right mouse + drag</b> (or <kbd>←</kbd> <kbd>→</kbd>) turn the camera · <kbd>E</kbd> talk · <kbd>I</kbd> inventory · <kbd>M</kbd> music · <kbd>H</kbd> go home · <kbd>R</kbd> race move ·<span id="adminHelp"> <kbd>P</kbd> admin ·</span> <kbd>1</kbd>–<kbd>4</kbd> hotbar (1 = fighting style, 2 = power, 3 = sword, 4 = gun) ·
+      <b>Hold right mouse + drag</b> (or <kbd>←</kbd> <kbd>→</kbd>) turn the camera · <kbd>E</kbd> talk · <kbd>I</kbd> inventory · <kbd>M</kbd> music · <kbd>H</kbd> go home · <kbd>G</kbd> V3 race move · <kbd>R</kbd> race move ·<span id="adminHelp"> <kbd>P</kbd> admin ·</span> <kbd>1</kbd>–<kbd>4</kbd> hotbar (1 = fighting style, 2 = power, 3 = sword, 4 = gun) ·
       <kbd>Space</kbd> jump · <b>Mouse wheel</b> zoom. Abilities (from the 🏛️ Ability Teacher on Colosseum Island): <kbd>Space</kbd> in the air = Air Jump · <kbd>Q</kbd> Dash · <kbd>T</kbd> Aura on/off.<br>
       Read a scroll in your inventory to get a power, then use its moves with <kbd>Z</kbd> <kbd>X</kbd> <kbd>C</kbd> <kbd>V</kbd> <kbd>Y</kbd>. Flying: <kbd>Space</kbd> up, <kbd>Shift</kbd> down.<br>
       Talk to the <b>Quest Giver</b> (O'll Jim Bob) at the dock to get quests. Finish them and reach the boss level, and the boss will appear! To go to another island, get a ship from the <b>⚓ Ship Seller</b> by the dock and sail there.
@@ -1448,6 +1452,7 @@ function groundAt(x, y, r = 0, fromH = Infinity) {
   let g = Math.max(summit ? summitHeight(x, y) : 0, platH(x, y, fromH));
   for (const b of isl().solids || []) {
     if (b.base && b.base > fromH + STEP_UP + 2) continue;      // a house up in the sky is not in your way down on the ground
+    if (ghostWalk && b.top > fromH + STEP_UP) continue;         // 👻 Phantom V3 walks right through walls (but can still stand on roofs)
     const dx = x - b.x, dy = y - b.y;
     const lx = dx * b.c - dy * b.s, ly = dx * b.s + dy * b.c;   // turn the point into the box's own direction
     if (Math.abs(lx) < b.hw + r && Math.abs(ly) < b.hd + r) g = Math.max(g, b.top);
@@ -2030,6 +2035,7 @@ function onKill(e) {
   save.kills++;
   if (e.def.sea) seaKill(e);   // the Ocean Heart halves
   raceKill(e);   // 🧬 race quest kills
+  race3Kill(e);   // 💅 Auri's V3 quests
   if (e.type === 'rodanielBoss') rodaBeaten(e);
   if (e.type === 'mobLeader') mobBeaten(e);   // 💰 Rich Man's money!
   if (e.type === 'saberPro') saberProBeaten(e);   // ⚔️ THE SABER!   // the Triple Dark Blade quest: he turns back to normal
@@ -2374,9 +2380,26 @@ function gunSound(kind) {
 const ROOF_SAFE = 40;
 const sameLevel = e => (e.def && e.def.sea) || Math.abs(player.h - platH(e.x, e.y)) < ROOF_SAFE;   // (sea monsters can reach you on your ship, and you can reach them)   // on a roof (or a different cloud), enemies can't reach you, and you can't reach them
 const SEA_LIMIT = Infinity;   // no ocean barrier: swim as far as you want (the designer)
+const DIVE_FLOOR = -420;   // how deep a Sharkkin V3 can dive
+let diveSaved = null, seabed = null;
+function sharkDive() { const r = save.rc; return !!(r && r.id === 'sharkkin' && r.v >= 3); }
+function diveTint(on) {            // under the water the screen turns deep blue, with bubbles
+  let d = document.getElementById('diveTint');
+  if (!d) { d = document.createElement('div'); d.id = 'diveTint'; d.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;transition:opacity .4s;background:radial-gradient(circle at 50% 40%, rgba(0,150,220,0.25), rgba(0,40,90,0.7))'; document.body.appendChild(d); }
+  const want = on ? '1' : '0'; if (d.style.opacity !== want) { d.style.opacity = want;
+    if (on) { diveSaved = { bg: scene.background.getHex(), fog: scene.fog.color.getHex() }; scene.background.set(0x0b4f7a); scene.fog.color.set(0x0b4f7a); toast('🦈 You dove UNDER the water! Shift = deeper, Space = up', '#4fc3f7', 2.5); }
+    else if (diveSaved) { scene.background.set(diveSaved.bg); scene.fog.color.set(diveSaved.fog); diveSaved = null; } }
+  if (!seabed) { seabed = new THREE.Mesh(new THREE.PlaneGeometry(40000, 40000).rotateX(-Math.PI / 2), flatMat(0xc2a36b)); seabed.position.y = DIVE_FLOOR - 2; scene.add(seabed); }   // the sandy sea floor
+  if (on && Math.random() < 0.3) burst(player.x + rand(-20, 20), player.y + rand(-20, 20), ['#e1f5fe', '#b3e5fc'], 2, 50, player.h + 30);
+}
 const SWIM_H = -18;      // how low you float when swimming (the water comes up to your belly)   // if you're higher than this, enemies on the ground can't hit you, and you can't hit them
 const angleDiff = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 function knockedOut() {
+  if (isV3('oni') && clock > oniLastT) {   // 👹 Oni V3: LAST STAND. Once a minute, you get back up instead of getting knocked out
+    oniLastT = clock + 60; const p = player; p.hp = playerMaxHp(save.level) * 0.5; rcBuffUntil = Math.max(rcBuffUntil, clock + 5);
+    burst(p.x, p.y, ['#ff3d00', '#ffab00', '#ffffff'], 60, 260, p.h + 30); ring(p.x, p.y, 160, '#ff3d00', 0.7); shake = Math.max(shake, 12);
+    floatText('LAST STAND!', p.x, p.y, '#ff6e40', 110); toast('👹 LAST STAND! The Oni refuses to fall! (+50% health and Oni Rage)', '#ff6e40', 3.5); return;
+  }
   if (isl().trial && trial && trial.kind === 'kuro') { kuroFail(trial.task ? 'You were knocked out! The task failed.' : 'You were knocked out!'); return; }   // in the Big Dojo you just try again
   if (isl().trial) { player.hp = playerMaxHp(save.level); toast(`💫 You were knocked out! The trial failed... Talk to ${trial && trial.kind === 'tyrant' ? 'Tsuchiro Jr.' : trial && trial.kind === 'cdk' ? 'Sensei Kuro' : 'Nakashima'} to try again.`, '#ff8a80', 4.5); leaveTrial(); return; }
   if (hkPos() || hkHome() !== save.island) { player.hp = playerMaxHp(save.level); player.flying = false; player.surf = null; player.h = 0; for (const e of enemies) { e.aggro = false; if (!e.dead) e.hp = e.def.hp; } hkGoHome = true; return; }   // wake up next to Mr. I Like Haikyuu!! (on the next frame)
@@ -2431,7 +2454,8 @@ function update(dt) {
       if (clock - (p.bonkT || -9) > 2.5) { p.bonkT = clock; toast(why, '#ffcc80', 2.5); }
       return false;
     };
-    const canGo = (x, y) => seaOk(x, y) && groundAt(x, y, p.r, walkH(p)) <= walkH(p) + STEP_UP;
+    const wh = p.swimming && p.h < SWIM_H ? 0 : walkH(p);   // 🦈 diving under the sea: swim around like you're at the top of the water
+    const canGo = (x, y) => { ghostWalk = isV3('phantom'); const ok = seaOk(x, y) && groundAt(x, y, p.r, wh) <= wh + STEP_UP; ghostWalk = false; return ok; };
     if (canGo(p.x + mx * sp, p.y)) p.x += mx * sp;     // slide along walls and the beach edge
     if (canGo(p.x, p.y + my * sp)) p.y += my * sp;
     const want = Math.atan2(mx, my);
@@ -2448,6 +2472,7 @@ function update(dt) {
   iceCaveTick(dt);   // the Ice Cave on Frost Island
   iglooTick();   // the big igloo in Frost Village
   saberTick(dt);   // ⚔️ the Saber Quest
+  race3Tick(dt);   // 🧬 V3 regen abilities
   mobCaveTick();   // 🕴️ the Mob's Cave
   const deckH = shipDeckAt(p.x, p.y), onDeck = deckH != null && p.h >= deckH - 30;   // on your ship's deck
   const overSea = !onDeck && !isl().uw && !isl().mid && !p.boat && !p.flying && !p.surf && !iceWalker() && !insideIsland(p.x, p.y, 1.0) && !onDock(p.x, p.y);
@@ -2463,15 +2488,28 @@ function update(dt) {
   }
   if (p.swimming && p.moving && Math.random() < dt * 6) burst(p.x, p.y, ['#ffffff', '#b3e5fc'], 3, 60, 0);
   hydraTick(dt); holyTick(dt); berryTick(dt); emberTick(dt); dojoPortalTick(dt); turtleTick(dt); fddTick(dt); fallTick(dt); seaTick(dt); frostTick(dt);   // splashing through Hydra Island's river
-  const floor = p.boat ? p.h : onDeck ? deckH : overSea ? SWIM_H : groundAt(p.x, p.y, p.r, p.h);
+  const dive = overSea && sharkDive() && p.h <= SWIM_H + 8;   // 🦈 Sharkkin V3 (the designer): dive UNDER the water! Shift = down, Space = up
+  const waterWalk = overSea && isV3('leviathan') && !(keys.shiftleft || keys.shiftright);   // 🐍 Leviathan V3: walk ON the water (hold Shift to swim)
+  ghostWalk = isV3('phantom');   // 👻 Phantom V3: walk through walls
+  const floor = p.boat ? p.h : onDeck ? deckH : overSea ? (dive ? DIVE_FLOOR : waterWalk ? -4 : SWIM_H) : groundAt(p.x, p.y, p.r, p.h);
+  ghostWalk = false;
+  if (waterWalk && p.moving && p.h < 2 && Math.random() < dt * 8) burst(p.x, p.y, ['#18ffff', '#ffffff', '#4fc3f7'], 3, 50, 0);
   if (p.boat) p.vh = 0;
   else if (p.flying) {               // on the glass airplane: no gravity, Space = up, Shift = down
     p.vh = 0;
     if (keys[' ']) p.h += 220 * dt;
     if (keys.shiftleft || keys.shiftright) p.h -= 220 * dt;
     p.h = Math.max(p.h, floor);      // no sky barrier: fly as high as you want (the designer)
-  } else { p.vh -= 900 * raceGrav() * dt; p.h += p.vh * dt; }
-  if (p.h <= floor) { p.h = floor; p.vh = 0; }
+  } else if (dive && p.vh <= 0) {   // underwater: no falling, you float where you are
+    p.vh = 0;
+    if (keys.shiftleft || keys.shiftright) p.h -= 260 * dt;
+    if (keys[' ']) p.h += 260 * dt;
+    p.h = Math.min(p.h, SWIM_H);
+  } else { p.vh -= 900 * raceGrav() * dt;
+    if (isV3('skyborn') && keys[' '] && p.vh < -60) { p.vh = -60; if (Math.random() < dt * 10) burst(p.x, p.y, ['#ffffff', '#e1f5fe'], 2, 40, p.h + 20); }   // ☁️ Skyborn V3: hold Space while falling to GLIDE
+    p.h += p.vh * dt; }
+  if (p.h <= floor) { if (p.vh < -280 && !p.flying && !p.swimming && isV3('titan') && clock > poundT) titanPound(); p.h = floor; p.vh = 0; }
+  diveTint(dive && p.h < SWIM_H - 22);
   p.onGround = p.h <= floor + 0.5;
   if (p.onGround) p.airJumps = 0;
   abilityTick(dt, floor);
@@ -2479,7 +2517,7 @@ function update(dt) {
   if (here !== p.area) { p.area = here; if (here) toast((here.icon || (here.boss ? '👑' : '🦀')) + ' ' + here.name, here.boss ? '#ffd54f' : '#ffccbc', 2); }
   if (!$('talk').hidden && dist(p, npcPos()) > 140 && !(npc2Pos() && dist(p, npc2Pos()) <= 140) && !(talkAt && dist(p, talkAt) <= 140)) closeTalk();   // (talkAt = another NPC you're talking to, like Granny Gumdrop)   // (Hydra Island has a 2nd O'll Jim Bob)
   forgotTick();
-  if (!$('shop').hidden && dist(p, shopMode === 'abil' ? teacherPos() : shopMode === 'style' ? (styleShopPos() || p) : shopMode === 'gun' ? (gunShopPos() || p) : shopMode === 'ship' ? shipSellerPos() : shopMode === 'tp' || shopMode === 'bossloot' ? p : shopMode === 'osahi' ? (osahiPos() || p) : shopMode === 'osahi2' ? (osahi2Pos() || p) : shopMode === 'bastion' ? (bastionPos(bastionWho) || p) : shopMode === 'kshrine' ? (shrinePos() || p) : shopMode === 'kisle' ? (kuroIslePos() || p) : shopMode === 'dhunter' ? (hunterPos() || p) : shopMode === 'shiho' ? (shihoPos() || p) : shopMode === 'martillo' ? (martilloPos() || p) : shopMode === 'oracle' ? (oraclePos() || p) : shopMode === 'rcwall' ? (rcWallPos() || p) : shopMode === 'sick' ? (sickPos() || p) : shopMode === 'rich' ? (richPos() || p) : shopMode === 'crafter' ? (crafterPos() || p) : shopMode === 'verse' ? p : shopMode === 'bhunter' ? (bhunterPos() || p) : shopMode === 'dealer' ? (dealerPos() || p) : shopMode === 'mirror' ? (mirrorPos() || p) : shopMode === 'ghost' ? (ghostPos() || p) : shopMode === 'roda' ? (rodaPos() || p) : shopMode === 'rodaw' ? (fddHidePos() || p) : shopMode === 'piri' ? (piriPos() || p) : shopMode === 'fishy' ? (fishyPos() || p) : shopMode === 'uxon' ? (uxonPos() || p) : shopMode === 'barista' || shopMode === 'mix' ? (baristaPos() || p) : shopMode === 'hk' ? (hkPos() || p) : shopMode === 'naka' ? (nakaPos() || p) : shopMode === 'being' ? npcPos() : shopPos()) > 160) $('shop').hidden = true;
+  if (!$('shop').hidden && dist(p, shopMode === 'abil' ? teacherPos() : shopMode === 'style' ? (styleShopPos() || p) : shopMode === 'gun' ? (gunShopPos() || p) : shopMode === 'ship' ? shipSellerPos() : shopMode === 'tp' || shopMode === 'bossloot' ? p : shopMode === 'osahi' ? (osahiPos() || p) : shopMode === 'osahi2' ? (osahi2Pos() || p) : shopMode === 'bastion' ? (bastionPos(bastionWho) || p) : shopMode === 'kshrine' ? (shrinePos() || p) : shopMode === 'kisle' ? (kuroIslePos() || p) : shopMode === 'dhunter' ? (hunterPos() || p) : shopMode === 'shiho' ? (shihoPos() || p) : shopMode === 'martillo' ? (martilloPos() || p) : shopMode === 'auri' ? (auriPos() || p) : shopMode === 'oracle' ? (oraclePos() || p) : shopMode === 'rcwall' ? (rcWallPos() || p) : shopMode === 'sick' ? (sickPos() || p) : shopMode === 'rich' ? (richPos() || p) : shopMode === 'crafter' ? (crafterPos() || p) : shopMode === 'verse' ? p : shopMode === 'bhunter' ? (bhunterPos() || p) : shopMode === 'dealer' ? (dealerPos() || p) : shopMode === 'mirror' ? (mirrorPos() || p) : shopMode === 'ghost' ? (ghostPos() || p) : shopMode === 'roda' ? (rodaPos() || p) : shopMode === 'rodaw' ? (fddHidePos() || p) : shopMode === 'piri' ? (piriPos() || p) : shopMode === 'fishy' ? (fishyPos() || p) : shopMode === 'uxon' ? (uxonPos() || p) : shopMode === 'barista' || shopMode === 'mix' ? (baristaPos() || p) : shopMode === 'hk' ? (hkPos() || p) : shopMode === 'naka' ? (nakaPos() || p) : shopMode === 'being' ? npcPos() : shopPos()) > 160) $('shop').hidden = true;
   const inFight = enemies.some(e => e.aggro && !e.dead);
   if (!inFight && !(p.swimming && save.power && !leviSwim())) p.hp = Math.min(maxHp, p.hp + maxHp * 0.06 * dt);
 
@@ -2611,7 +2649,7 @@ const flatMat = (color, opts = {}) => new THREE.MeshStandardMaterial({ color, fl
 
 // ocean (always there)
 const ocean = new THREE.Mesh(new THREE.PlaneGeometry(40000, 40000).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x1e88e5, roughness: 0.35, metalness: 0.1 }));
-ocean.position.y = -6; ocean.receiveShadow = true; scene.add(ocean);
+ocean.position.y = -6; ocean.receiveShadow = true; ocean.material.side = THREE.DoubleSide; scene.add(ocean);   // (DoubleSide: a diving shark sees the water from below)
 const snowFall = (() => {          // snowflakes falling around you (only on snowy islands)
   const n = 900, pos = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) { pos[i * 3] = rand(-900, 900); pos[i * 3 + 1] = rand(0, 600); pos[i * 3 + 2] = rand(-900, 900); }
@@ -5595,6 +5633,7 @@ function updateCamera(dt, snap) {
     let k2 = 1; while (k2 > 0.15 && (Math.abs(p.x + (tx - p.x) * k2 - sr.x) > sr.hw - 12 || Math.abs(p.y + (tz - p.y) * k2 - sr.y) > sr.hd - 12)) k2 -= 0.05;
     tx = p.x + (tx - p.x) * k2; tz = p.y + (tz - p.y) * k2; ty = Math.min(ty, SABER.ceil - 8);
   } }
+  if (p.swimming && p.h < SWIM_H - 22) ty = Math.min(ty, p.h + 70, -24);   // 🦈 diving: the camera dives with you
   const up = Math.max(0, -cs.pitch);                                  // looking up: the camera stays just above the ground...
   if (up > 0) ty = Math.max(ty, groundAt(tx, tz, 0, p.h + 40) + 12);
   const k = snap ? 1 : 1 - Math.exp(-dt * 10);
@@ -5912,7 +5951,7 @@ function drawHUD() {
   if (npc2Pos()) { const np = npc2Pos(), d = dist(player, np), q = d < 1200 && proj(np.x, np.y, 66);
     if (q) { const st = npcState(2), hop = Math.abs(Math.sin(clock * 4)) * 5; if (st === 'new') label('!', q.x, q.y - 22 - hop, 30, '#ffd54f', 900, 5); else if (st === 'busy') label('?', q.x, q.y - 22, 24, '#cfd8dc', 900, 4);
       label(npc2Name(), q.x, q.y, 13, '#ffe082', 800, 3); if (d < 90 && $('talk').hidden) label('Press E to talk', q.x, q.y + 18, 14, '#ffffff', 800, 4); } }
-  bastionLabels(); shrineLabels(); dojoLabels(); shihoLabel(); raceLabels(); bhunterLabel(); cabinLabels(); dealerLabel(); iceCaveLabel(); sickLabel(); saberLabels(); richLabel(); crafterLabel(); ghostLabel(); reaperLabel(); mirrorLabel(); grannyLabel();
+  bastionLabels(); auriLabels(); shrineLabels(); dojoLabels(); shihoLabel(); raceLabels(); bhunterLabel(); cabinLabels(); dealerLabel(); iceCaveLabel(); sickLabel(); saberLabels(); richLabel(); crafterLabel(); ghostLabel(); reaperLabel(); mirrorLabel(); grannyLabel();
   { const op = piriPos(); if (op) { const d = dist(player, op), q = d < 1400 && proj(op.x, op.y, 90);
     if (q) { label('🌌 Pirishima the Reformed', q.x, q.y, 15, '#b388ff', 900, 4); if (d < 80 && $('shop').hidden) label('Press E to talk', q.x, q.y + 18, 14, '#ffffff', 800, 4); } } }
   { const op = rodaPos(); if (op && !fddGone()) { const d = dist(player, op), q = d < 1400 && proj(op.x, op.y, 90);
@@ -6026,12 +6065,14 @@ window.addEventListener('keydown', e => {
   if (k === 'q' && !e.repeat) dash();
   if (k === 't' && !e.repeat) toggleAura();
   if (k === 'r' && !e.repeat) raceMove();   // 🧬 race move
+  if (k === 'g' && !e.repeat) race3Move();   // 🧬 V3 race move
+  if (k === 'b' && !e.repeat) dragonFly();   // 🐉 Dragonkin V3: fly
   if (k === 'f') swing();
   if (k === 'e') {
     if (player.boat) leaveShip();
     else if (cabinBed()) {}   // 🛏️ rest in the Beast Hunter's cabin
     else if (nearShip()) boardShip();
-    else if (!saberE() && !openChest() && !openLift() && !openShop() && !openNaka() && !openOsahi() && !openOsahi2() && !openFddHide() && !openRoda() && !openPiri() && !openFishy() && !openUxon() && !openBarista() && !openHk() && !summonDarkbeard() && !openBastion() && !openShrine() && !openKuroIsle() && !openHunter() && !openShiho() && !openMartillo() && !openOracle() && !openRaceNote() && !openRaceWall() && !openSick() && !openRich() && !openCrafter() && !openBHunter() && !openDealer() && !openGhost() && !summonReaper() && !openMirror() && !openGranny() && !openStyleShop() && !openGunShop() && !openShipShop() && !openTeacher()) talk();
+    else if (!saberE() && !dropRing() && !openChest() && !openLift() && !openShop() && !openNaka() && !openOsahi() && !openOsahi2() && !openFddHide() && !openRoda() && !openPiri() && !openFishy() && !openUxon() && !openBarista() && !openHk() && !summonDarkbeard() && !openBastion() && !openShrine() && !openKuroIsle() && !openHunter() && !openShiho() && !openMartillo() && !openOracle() && !openRaceNote() && !openRaceWall() && !openSick() && !openRich() && !openCrafter() && !openBHunter() && !openDealer() && !openGhost() && !summonReaper() && !openMirror() && !openGranny() && !openStyleShop() && !openGunShop() && !openShipShop() && !openTeacher()) talk();
   }
   if (['z', 'x', 'c', 'v', 'y'].includes(k) && !e.repeat) {
     if (save.equipped === 'power') usePower(k);
@@ -6110,7 +6151,7 @@ function bossLootGet(pick) {
   openBossLoot();
 }
 $('btnBossLoot').addEventListener('click', openBossLoot);
-$('btnRaceV1').addEventListener('click', () => { const r = RC(); r.v = 1; r.q = 0; r.n = 0; r.vs = r.vs || {}; r.vs[r.id] = 1; if (r.id === RC().id) rcCdUntil = 0; persist(); renderPanel(); toast(`🧬 You are ${RACES[r.id].icon} ${RACES[r.id].name} V1 again. Martillo's V2 quest starts over!`, '#b388ff', 3); });   // admin: race back to V1
+$('btnRaceV1').addEventListener('click', () => { const r = RC(); r.v = 1; r.q = 0; r.n = 0; r.vs = r.vs || {}; r.vs[r.id] = 1; if (r.a3) delete r.a3[r.id]; if (r.id === RC().id) rcCdUntil = 0; persist(); renderPanel(); toast(`🧬 You are ${RACES[r.id].icon} ${RACES[r.id].name} V1 again. Martillo's V2 quest starts over!`, '#b388ff', 3); });   // admin: race back to V1
 $('btnSaber').addEventListener('click', () => { const q = SQ(); q.btn = []; for (let i = 0; i < SABER.ISL; i++) for (const b of ISLANDS[i].saberBtns || []) q.btn.push(b.k); persist(); $('admin').hidden = true; saberAllDone(); });
 $('btnFrost').addEventListener('click', () => { $('admin').hidden = true; if (!player.boat || !ship) { toast('⛵ Get on a ship and sail out to sea first!', '#80d8ff', 3); return; } if (frost) { toast('❄️ You are already in the Frost Dimension!', '#80d8ff', 2); return; } makeFrostPortal(); });
 $('btnDhearth').addEventListener('click', () => { for (const [id, n] of DH_RECIPE) save.inv[id] = Math.max(save.inv[id] || 0, n); save.sk = save.sk || {}; for (const k of ['dracoBreath', 'dracoWhisker']) save.sk[k] = Math.max(skOf(k), DH_KILLS); save.belt = Math.max(save.belt || 0, DH_BELT); persist(); renderPanel(); toast('🐉 You have everything for Dragonhearth now! Talk to the Dragon Hunter on Hydra Island.', '#ff9100', 3); if (shopMode === 'dhunter' && !$('shop').hidden) renderHunter(); });
@@ -6328,6 +6369,7 @@ const ITEMS = {
   dragonhearth: { name: 'Dragonhearth', icon: '🐉', type: 'weapon', dmg: 480, reach: 52, cd: 0.26, dhearth: true, desc: 'A spear AND a sword, crafted by the Dragon Hunter on Hydra Island! It looks super high-tech, but it is all DRAGON MAGIC: a red dragon-crystal blade with glowing gold runes, dragon-bone horns and a burning dragon heart-fire (the "hearth") inside. Every hit sets enemies on fire, and sometimes it shoots a DRAGON-FIRE LASER.' },
   // 🦊 KITSUNE ISLE (the designer's design): things from the Kitsune Shrine, paid with Blazing Blue Embers
   strangeNote: { name: 'Strange Note', icon: '📜', type: 'item', desc: 'An old note in a strange language, found on the ground in The Grand Colosseum. Who can read it?' },
+  baddieRing: { name: 'Baddie Ring', icon: '💍', type: 'item', desc: 'A sparkly pink ring from Auri. Only a true baddie gets one! Drop it in the fountain in the middle of the Bastion on the Sea to become V3.' },
   crimsonFeatherHat: { name: 'Crimson Feather Hat', icon: '🪶', type: 'item', desc: 'A fancy red hat with a long crimson feather. A gift from Martillo. Someone cold might need it...' },
   bloodguineArt: { name: 'Bloodguine Art', icon: '🩸', type: 'style', dmg: 150, reach: 46, cd: 0.16, bgart: true, desc: 'The most OVERPOWERED fighting style of all! Your fists glow with CRIMSON energy, and every punch heals you. Moves: Crimson Claw, Scarlet Spears, Red Step, Crimson Vortex and Bloodguine Eclipse. Taught by Shiho on Tiki Outpost for 3 Caspian Hearts, 1 Te Parata\'s Frozen Heart, 5 Longma\'s Fire Manes and 100 Mystic Drops of Heaven.' },
   wayKitsune:  { name: 'Way of the Kitsune', icon: '🦊', type: 'style', dmg: 85, reach: 40, cd: 0.2, kfire: true, desc: 'The fighting style of the fox spirits! Your fists burn with BLUE FOXFIRE, every punch burns, and a foxfire jumps to another enemy. Moves: Foxfire Palm, Fox Spirit Rush, Nine-Tail Dash, Foxfire Ring and Kitsune\'s Judgment. Costs 300 💙 embers at the Kitsune Shrine.' },
@@ -6486,7 +6528,8 @@ const hotbarIds = () => [styleId(), save.power ? 'power' : null, swordId(), gunI
 const slotIcon = id => id === 'power' ? POWERS[save.power].icon : ITEMS[id].icon;
 const hasSlot = id => id === 'power' ? !!save.power : !!save.inv[id];
 const equippedItem = () => (save.equipped === 'power' && scrollWeapon() ? ITEMS[scrollWeapon()] : ITEMS[save.equipped]) || ITEMS[styleId()];   // holding your power = you hit with the scroll's weapon, or punch with your fighting style
-let invPick = null;
+let invPick = null, invTab = 'all';
+const INV_TABS = [['all', '🎒', 'All'], ['weapon', '⚔️', 'Weapons'], ['style', '🥋', 'Styles'], ['scroll', '📜', 'Scrolls'], ['food', '🍓', 'Food'], ['item', '🧱', 'Materials'], ['acc', '😎', 'Wear'], ['trophy', '🏆', 'Trophies']];
 function giveItem(id, n) {
   save.inv[id] = (save.inv[id] || 0) + n; persist();
   if (ITEMS[id].type === 'weapon') { toast(isScrollWpn(id) ? `⚔️ You got the ${ITEMS[id].name}! Hold your power (2) and click to use it` : `⚔️ You got the ${ITEMS[id].name}! Press ${hotbarIds().indexOf(id) + 1} to equip it`, '#ffd54f', 4); renderHotbar(); }
@@ -6523,13 +6566,18 @@ function renderHotbar() {
   $('hotbar').innerHTML = hotbarIds().map((id, i) => id && hasSlot(id)
     ? `<div class="slot ${save.equipped === id ? 'on' : ''}" data-hb="${i}" title="${id === 'power' ? POWERS[save.power].name + ' power' : ITEMS[id].name}"><span class="k">${i + 1}</span>${slotIcon(id)}</div>`
     : `<div class="slot empty" data-hb="${i}"><span class="k">${i + 1}</span>–</div>`).join('');
+  movesSpot();
 }
 function toggleInv() { $('inv').hidden = !$('inv').hidden; if (!$('inv').hidden) { closeTalk(); renderInv(); } }
 function renderInv() {
   // no limit! weapons first, then scrolls, food, materials and trophies (so new swords are easy to find)
   const ORDER = { style: 0, weapon: 1, acc: 1.5, scroll: 2, food: 3, item: 4, trophy: 5 };
-  const ids = Object.keys(save.inv).filter(id => save.inv[id] > 0 && ITEMS[id] && !isScrollWpn(id)).sort((a, b) => ORDER[ITEMS[a].type] - ORDER[ITEMS[b].type]);
-  if (!invPick || !save.inv[invPick] || isScrollWpn(invPick)) invPick = ids[0];
+  const all = Object.keys(save.inv).filter(id => save.inv[id] > 0 && ITEMS[id] && !isScrollWpn(id)).sort((a, b) => ORDER[ITEMS[a].type] - ORDER[ITEMS[b].type]);
+  const cnt = t => t === 'all' ? all.length : all.filter(id => ITEMS[id].type === t).length;
+  if (invTab !== 'all' && !cnt(invTab)) invTab = 'all';
+  $('invTabs').innerHTML = INV_TABS.map(([t, ic, nm]) => `<button data-tab="${t}" class="${t === invTab ? 'on' : ''}"${cnt(t) ? '' : ' disabled'}>${ic} ${nm}</button>`).join('');
+  const ids = invTab === 'all' ? all : all.filter(id => ITEMS[id].type === invTab);
+  if (!invPick || !ids.includes(invPick)) invPick = ids[0];
   const slots = [];
   for (let i = 0; i < Math.max(20, Math.ceil(ids.length / 5) * 5); i++) {
     const id = ids[i];
@@ -6548,6 +6596,7 @@ function renderInv() {
     <p class="idesc">${it.desc}${bestTag(invPick)}</p><div>${btn}</div>`;
 }
 $('inv').addEventListener('click', e => {
+  const tb = e.target.closest('[data-tab]'); if (tb) { invTab = tb.dataset.tab; invPick = null; renderInv(); return; }
   const s = e.target.closest('[data-item]'); if (s) { invPick = s.dataset.item; renderInv(); return; }
   const a = e.target.closest('[data-act]'); if (!a) return;
   const it = ITEMS[invPick];
@@ -15960,13 +16009,17 @@ function saberRooms() {
   if (j === 1 && I.lodges) { const a = lodgePos(I); rooms.push({ kind: 'jungle', x: a.x, y: a.y, hw: 170, hd: 120, hole: { x: a.x - 40, y: a.y + 25, r: 17 }, open: saberAll, back: { x: a.x - 5, y: a.y + 25, h: LODGE.deck } }); }
   const dv = (I.areas || []).find(a => a.look === 'desertvillage');
   if (dv) { const h = redHousePos(dv); rooms.push({ kind: 'desert', x: h.x, y: h.y - 40, hw: 160, hd: 115, hole: { x: h.x + 40, y: h.y - 45, r: 16 }, open: () => true, back: { x: h.x + 5, y: h.y - 45, h: 0 } }); }
+  const at = auriTower(I);          // 💅 Auri's secret room under the bottom-left pillar of the Captains' Fortress (the designer's V3 idea)
+  if (at) rooms.push({ kind: 'auri', x: at.x, y: at.y, hw: 150, hd: 110, hole: { x: at.x - 32, y: at.y + 32, r: 16 }, open: () => true, back: { x: at.x - 66, y: at.y + 66, h: 0 } });
   saberRoomCache = { j, rooms }; return rooms;
 }
+function auriTower(I) { if (I.name !== 'Lime Zone') return null; const a = (I.areas || []).find(a => a.style === 'fort'); if (!a) return null; const c = areaPos(a), R = a.r * 0.75; return { x: c.x - R, y: c.y + R }; }   // the bottom-left tower
+function auriPos() { const r = saberRooms().find(r => r.kind === 'auri'); return r ? { x: r.x + 50, y: r.y - 35, h: SABER.floor } : null; }
 function saberSpots(r) { return { item: r.kind === 'jungle' ? { x: r.x + 70, y: r.y - r.hd + 16 } : { x: r.x - 50, y: r.y - 15 }, tablet: { x: r.x - 20, y: r.y - r.hd + 14 } }; }
 function mossBox() { const dv = (isl().areas || []).find(a => a.look === 'desertvillage'); if (!dv) return null; const h = redHousePos(dv); return { x: h.x, y: h.y - 10, hw: 100, hd: 6 }; }
 const walkH = p => p.h < -20 ? p.h : Math.max(p.h, 0);   // how high you are for walking (down in a secret room it's below the ground!)
 function saberFloor(x, y, r, fromH) {
-  const j = save.island; if (j !== 1 && j !== 4) return null;
+  const j = save.island; if (j !== 1 && j !== 4 && !saberRooms().length) return null;
   for (const s of saberRooms()) {
     const dx = Math.abs(x - s.x), dy = Math.abs(y - s.y);
     if (fromH < -20) {               // you are down in the secret room
@@ -15979,7 +16032,7 @@ function saberFloor(x, y, r, fromH) {
   return null;
 }
 function saberRoomAt(p) {
-  if (p.h > -20 || (save.island !== 1 && save.island !== 4)) return null;
+  if (p.h > -20 || !saberRooms().length) return null;
   return saberRooms().find(s => Math.abs(p.x - s.x) < s.hw + 20 && Math.abs(p.y - s.y) < s.hd + 20) || null;
 }
 // --- Sandstone Village (Lost Desert) ---
@@ -16033,8 +16086,8 @@ function saberBtn3D() {
 }
 function saberRoom3D(r) {
   const F = SABER.floor, C = SABER.ceil, H = C - F, g = new THREE.Group(); g.position.set(r.x, 0, r.y);
-  const jungle = r.kind === 'jungle', stone = new THREE.MeshStandardMaterial({ color: jungle ? 0x6d5d4b : 0xc8a165, emissive: jungle ? 0x4a3826 : 0x5e4a2c, flatShading: true, side: THREE.DoubleSide });   // (it glows a little, so the room is not too dark)
-  addTo(g, new THREE.BoxGeometry(r.hw * 2 + 16, 10, r.hd * 2 + 16), flatMat(jungle ? 0x7a6650 : 0xc49a62, { emissive: jungle ? 0x3a2c1e : 0x4e3c20 }), 0, F - 5, 0);   // floor
+  const jungle = r.kind === 'jungle', auri = r.kind === 'auri', stone = new THREE.MeshStandardMaterial({ color: auri ? 0x8e44ad : jungle ? 0x6d5d4b : 0xc8a165, emissive: auri ? 0x4a148c : jungle ? 0x4a3826 : 0x5e4a2c, flatShading: true, side: THREE.DoubleSide });   // (it glows a little, so the room is not too dark)
+  addTo(g, new THREE.BoxGeometry(r.hw * 2 + 16, 10, r.hd * 2 + 16), flatMat(auri ? 0xf8bbd0 : jungle ? 0x7a6650 : 0xc49a62, { emissive: auri ? 0x880e4f : jungle ? 0x3a2c1e : 0x4e3c20 }), 0, F - 5, 0);   // floor
   addTo(g, new THREE.BoxGeometry(r.hw * 2 + 16, 10, r.hd * 2 + 16), stone, 0, C + 5, 0);   // ceiling
   for (const sz of [-1, 1]) addTo(g, new THREE.BoxGeometry(r.hw * 2 + 16, H, 8), stone, 0, F + H / 2, sz * (r.hd + 4));
   for (const sx of [-1, 1]) addTo(g, new THREE.BoxGeometry(8, H, r.hd * 2 + 16), stone, sx * (r.hw + 4), F + H / 2, 0);
@@ -16043,11 +16096,24 @@ function saberRoom3D(r) {
   addTo(g, new THREE.CylinderGeometry(1.6, 1.6, H, 6), flatMat(0xbcaaa4), hx + 9, F + H / 2, hz);   // the rope to climb up
   for (let k = 0; k < 6; k++) addTo(g, new THREE.SphereGeometry(2.6, 6, 4), flatMat(0xa1887f), hx + 9, F + 12 + k * 18, hz);   // knots
   const t = saberSpots(r), tx = t.tablet.x - r.x, tz = t.tablet.y - r.y;   // 📜 the stone tablet with the cryptic saying
-  addTo(g, new THREE.BoxGeometry(64, 44, 4), flatMat(0x9e9e9e), tx, F + 58, tz - 8);
-  for (let k = 0; k < 5; k++) addTo(g, new THREE.BoxGeometry(rand(36, 52), 2, 1), flatMat(0x424242), tx, F + 72 - k * 7, tz - 5.6);
-  for (const [lx, lz] of [[-r.hw * 0.5, -r.hd * 0.4], [r.hw * 0.5, -r.hd * 0.4], [0, r.hd * 0.5]]) { const lamp = new THREE.PointLight(jungle ? 0xffb74d : 0xffe082, 1.4, 420); lamp.position.set(lx, F + 120, lz); g.add(lamp); }
+  if (!auri) { addTo(g, new THREE.BoxGeometry(64, 44, 4), flatMat(0x9e9e9e), tx, F + 58, tz - 8);
+    for (let k = 0; k < 5; k++) addTo(g, new THREE.BoxGeometry(rand(36, 52), 2, 1), flatMat(0x424242), tx, F + 72 - k * 7, tz - 5.6); }
+  for (const [lx, lz] of [[-r.hw * 0.5, -r.hd * 0.4], [r.hw * 0.5, -r.hd * 0.4], [0, r.hd * 0.5]]) { const lamp = new THREE.PointLight(auri ? 0xff80ab : jungle ? 0xffb74d : 0xffe082, 1.4, 420); lamp.position.set(lx, F + 120, lz); g.add(lamp); }
   const out = { g };
-  if (jungle) {                    // 🔥 the TORCH on a wall bracket, and some roots
+  if (auri) {                      // 💅 Auri's fabulous secret room: a disco ball, a big mirror, a pink rug, a clothes rack and Auri himself
+    addTo(g, new THREE.CylinderGeometry(70, 70, 1, 32), flatMat(0xff4081, { emissive: 0x880e4f }), 30, F + 0.6, -10);   // the pink rug
+    const disco = addTo(g, new THREE.IcosahedronGeometry(16, 1), new THREE.MeshStandardMaterial({ color: 0xeeeeee, metalness: 1, roughness: 0.15, flatShading: true, emissive: 0x555555 }), 0, C - 24, 0);
+    addTo(g, new THREE.CylinderGeometry(0.6, 0.6, 14, 4), flatMat(0x9e9e9e), 0, C - 7, 0);
+    addTo(g, new THREE.BoxGeometry(70, 90, 3), new THREE.MeshBasicMaterial({ color: 0xd1c4e9 }), 20, F + 70, -r.hd + 4);   // the big mirror
+    addTo(g, new THREE.BoxGeometry(78, 98, 2), flatMat(0xffd54f, { metalness: 0.6, roughness: 0.3 }), 20, F + 70, -r.hd + 2);   // its gold frame
+    for (let k = 0; k < 8; k++) addTo(g, new THREE.SphereGeometry(2.6, 8, 6), new THREE.MeshBasicMaterial({ color: 0xfff9c4 }), 20 + Math.cos(k / 8 * 6.28) * 42, F + 70 + Math.sin(k / 8 * 6.28) * 52, -r.hd + 6);   // mirror bulbs
+    const rk = new THREE.Group(); rk.position.set(-r.hw + 40, F, -r.hd + 30); g.add(rk);   // the clothes rack, full of fancy dresses
+    for (const sx of [-1, 1]) addTo(rk, new THREE.CylinderGeometry(1.4, 1.4, 70, 6), flatMat(0xffd54f, { metalness: 0.7 }), sx * 34, 35, 0);
+    addTo(rk, new THREE.CylinderGeometry(1.2, 1.2, 70, 6).rotateZ(Math.PI / 2), flatMat(0xffd54f, { metalness: 0.7 }), 0, 68, 0);
+    [0xff4081, 0xb388ff, 0x00e5ff, 0xffea00, 0xff80ab].forEach((c, i) => addTo(rk, new THREE.ConeGeometry(9, 34, 10), flatMat(c), -26 + i * 13, 48, 0));
+    const au = auri3D(), ap = auriPos(); au.position.set(ap.x - r.x, F, ap.y - r.y); au.rotation.y = Math.atan2(r.hole.x - ap.x, r.hole.y - ap.y); g.add(au);
+    out.auri = au; out.disco = disco;
+  } else if (jungle) {                    // 🔥 the TORCH on a wall bracket, and some roots
     const ix = t.item.x - r.x, iz = t.item.y - r.y, torch = new THREE.Group(); torch.position.set(ix, F + 50, iz); g.add(torch);
     addTo(torch, new THREE.CylinderGeometry(2, 1.6, 26, 6), flatMat(0x6d4c41), 0, 0, 0); addTo(torch, new THREE.CylinderGeometry(3, 2.2, 5, 8), flatMat(0x3e2723), 0, 13, 0);
     const fl = addTo(torch, new THREE.ConeGeometry(4.5, 12, 7), new THREE.MeshStandardMaterial({ color: 0xffab40, emissive: 0xff6d00, emissiveIntensity: 1 }), 0, 21, 0); flickers.push(fl);
@@ -16080,6 +16146,12 @@ function saberWorld3D(g, il) {
     addTo(hole, new THREE.TorusGeometry(jr.hole.r + 1, 2, 4, 18).rotateX(Math.PI / 2), flatMat(0x4e342e), 0, 0.5, 0);
     saberObjs.lodgeHole = hole;
   }
+  const ar = rooms.find(r => r.kind === 'auri');
+  if (ar) {                        // 🕳️ the secret hole at the bottom of the fortress pillar
+    const hole = new THREE.Group(); hole.position.set(ar.hole.x, 2.4, ar.hole.y); g.add(hole);
+    addTo(hole, new THREE.CircleGeometry(ar.hole.r, 18).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x050505 }), 0, 0, 0);
+    for (let k = 0; k < 7; k++) { const an = k / 7 * 6.28; addTo(hole, new THREE.DodecahedronGeometry(rand(3, 5), 0), flatMat(0x9e9e9e), Math.cos(an) * (ar.hole.r + 3), 1, Math.sin(an) * (ar.hole.r + 3)); }   // broken stones around it
+  }
 }
 // --- every frame ---
 function saberAllDone() { toast('🔘 You pressed ALL 25 buttons! *RUMBLE*... 🕳️ Something opened in the tall Jungle Lodge!', '#ffd54f', 5); burst(player.x, player.y, ['#ffd54f', '#ffffff', '#ff7043'], 30, 220, player.h + 30); }
@@ -16106,7 +16178,11 @@ function saberTick(dt) {
   saberProTick(q);                 // the short lodge's door, the small room and SABER PRO
   const room = saberRoomAt(p);     // falling in / landing in a secret room
   if (room && p.h > SABER.ceil - 60 && Math.hypot(p.x - room.hole.x, p.y - room.hole.y) > room.hole.r) { p.h = SABER.ceil - 60; p.vh = Math.min(p.vh || 0, 0); }   // bonk! the ceiling
-  if (room && !p.inSaberRoom) toast(room.kind === 'jungle' ? '🕳️ You fell into a SECRET ROOM under the Jungle Lodge!' : '🕳️ You dropped into the BASEMENT!', '#ffcc80', 2.4);
+  if (saberObjs && saberObjs.auri) {   // 💅 Auri poses and the disco ball spins
+    const au = saberObjs.auri; au.userData.spark.rotation.y += dt * 1.5; au.userData.hip.rotation.z = Math.sin(clock * 2) * 0.06; saberObjs.disco.rotation.y += dt * 0.8;
+  }
+  if (room && !p.inSaberRoom && room.kind === 'auri') toast('🕳️ You fell into a SECRET ROOM under the fortress! ✨💅', '#ff80ab', 2.4);
+  else if (room && !p.inSaberRoom) toast(room.kind === 'jungle' ? '🕳️ You fell into a SECRET ROOM under the Jungle Lodge!' : '🕳️ You dropped into the BASEMENT!', '#ffcc80', 2.4);
   p.inSaberRoom = !!room;
   const u = playerMesh.userData;   // 🔥 hold the torch until the moss is burned
   if (!u.saberTorch) { const t = new THREE.Group(); t.position.set(0, -15, 0); addTo(t, new THREE.CylinderGeometry(1.6, 1.3, 18, 6).rotateX(Math.PI / 2), flatMat(0x6d4c41), 0, 0, 6); const f = addTo(t, new THREE.ConeGeometry(3.4, 9, 7).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xffab40, emissive: 0xff6d00, emissiveIntensity: 1 }), 0, 0, 19); flickers.push(f); u.armL.add(t); u.saberTorch = t; }
@@ -16135,6 +16211,7 @@ function saberLabels() {
   if (room) {
     const t = saberSpots(room);
     L('🧗 Press E to climb the rope', room.hole.x, room.hole.y, F + 70, '#ffffff', 40);
+    if (room.kind === 'auri') { const ap = auriPos(); L('💅 Auri · Press E to talk', ap.x, ap.y, F + 92, '#ff80ab', 160); return; }
     L('📜 Press E to read', t.tablet.x, t.tablet.y, F + 92, '#fff59d', 110);
     if (room.kind === 'jungle' && !q.torch) L('🔥 Torch · Press E to take it', t.item.x, t.item.y, F + 90, '#ffab40', 140);
     if (room.kind === 'desert' && !q.chalice) L('🏆 Chalice · Press E to take it', t.item.x, t.item.y, F + 80, '#ffd54f', 140);
@@ -16153,6 +16230,7 @@ function saberE() {                // the E key for the Saber Quest
   if (room) {
     const t = saberSpots(room);
     if (Math.hypot(p.x - room.hole.x, p.y - room.hole.y) < 40) { p.x = room.back.x; p.y = room.back.y; p.h = room.back.h; p.vh = 0; toast('🧗 You climbed up the rope!', '#ffcc80', 1.6); return true; }
+    if (room.kind === 'auri') { const ap = auriPos(); if (Math.hypot(p.x - ap.x, p.y - ap.y) < 90) { openAuri(); return true; } return false; }
     if (room.kind === 'jungle' && !q.torch && Math.hypot(p.x - t.item.x, p.y - t.item.y) < 70) { q.torch = 1; persist(); toast('🔥 You took the TORCH! Read the cryptic saying to find out where to bring it...', '#ffab40', 4); return true; }
     if (room.kind === 'desert' && !q.chalice && Math.hypot(p.x - t.item.x, p.y - t.item.y) < 70) { q.chalice = 1; persist(); toast('🏆 You took the golden CHALICE! Read verse 2 of the cryptic saying...', '#ffd54f', 4); burst(t.item.x, t.item.y, ['#ffd54f', '#ffffff'], 18, 140, F_(40)); return true; }
     if (Math.hypot(p.x - t.tablet.x, p.y - t.tablet.y) < 80) { showVerse(room.kind === 'jungle' ? 1 : 2); return true; }
@@ -17503,9 +17581,9 @@ function tiki3D(a) {               // Tiki Outpost's places
 var RC_CODE = ['y', '*', '%', '^', '&', '@', '#'], RC_WALL_ORDER = ['%', '@', 'y', '#', '^', '*', '&'];   // the right order, and how the buttons sit on the wall (mixed up)
 var RC_PRICE = 500000, RC_LV = 850, RC_KILLS = 50, rcCdUntil = 0, rcPress = [], rcMeshes = {};
 function RC() { return save.rc || (save.rc = { id: rollRace(), v: 1, q: 0, n: 0, pity: 0 }); }   // a new player gets a random race (fair chances)
-function raceAtk() { try { const r = save.rc; if (r && r.id !== 'normal') return 0; return r && r.v >= 2 ? 10 : 3; } catch (e) { return 0; } }   // Normal: +3 attack (V2: +10)
-function raceTitle() { const r = RC(); return r.v >= 2 ? RACES[r.id].title : ''; }
-function raceText() { const r = RC(), R = RACES[r.id]; return `${R.icon} ${R.name} V${r.v}${r.v >= 2 ? ' · 🏷️ ' + R.title : ''}`; }
+function raceAtk() { try { const r = save.rc; if (r && r.id !== 'normal') return 0; return r && r.v >= 3 ? 25 : r && r.v >= 2 ? 10 : 3; } catch (e) { return 0; } }   // Normal: +3 attack (V2: +10, V3: +25)
+function raceTitle() { const r = RC(); return r.v >= 3 ? RACE3[r.id].title : r.v >= 2 ? RACES[r.id].title : ''; }
+function raceText() { const r = RC(), R = RACES[r.id]; return `${R.icon} ${R.name} V${r.v}${r.v >= 2 ? ' · 🏷️ ' + raceTitle() : ''}`; }
 // ---- where things are ----
 function martilloPos() { const I = isl(); if (!I.martillo) return null; const x = CX + I.martillo.x * RX, y = CY + I.martillo.y * RY; return { x, y, h: 0, rot: Math.atan2(CX - x, CY - y) }; }
 function rcArena() { const I = isl(); if (!I.colosseum || !I.areas) return null; const a = I.areas.find(a => a.style === 'arena'); if (!a) return null; const c = areaPos(a); return { c, R: a.r * 0.95 }; }
@@ -17523,6 +17601,52 @@ function martillo3D() {            // Martillo: a big strong blacksmith with a h
   const hm = new THREE.Group(); hm.position.set(14, 38, -2); hm.rotation.z = -0.5; g.add(hm);   // the hammer on his shoulder
   addTo(hm, new THREE.CylinderGeometry(1.6, 1.6, 46, 6), flatMat(0x5d4037), 0, 6, 0); addTo(hm, new THREE.BoxGeometry(22, 12, 12), steel, 0, 28, 0); addTo(hm, new THREE.BoxGeometry(23, 2, 13), flatMat(0xffc107), 0, 28, 0);
   g.scale.setScalar(1.3); return g;
+}
+function auri3D() {                // 💅 Auri (the designer's V3 NPC): SLAY. High heels, a fancy corset outfit, big pink hair, sunglasses and sparkles
+  const g = new THREE.Group(), skin = flatMat(0xf1c27d), pink = flatMat(0xff4081), hot = flatMat(0xf50057), purple = flatMat(0x9c27b0), gold = flatMat(0xffd54f, { metalness: 0.7, roughness: 0.3 }), blk = flatMat(0x212121), white = flatMat(0xffffff);
+  for (const sx of [-1, 1]) {                                   // long legs in pink stockings... and HIGH HEELS
+    addTo(g, new THREE.CapsuleGeometry(2.6, 16, 2, 6), flatMat(0xf8bbd0), sx * 3.6, 12, 0);
+    addTo(g, new THREE.BoxGeometry(4.6, 2.2, 8), hot, sx * 3.6, 2.6, 1.5).rotation.x = 0.35;   // the shoe, tilted up
+    addTo(g, new THREE.CylinderGeometry(0.5, 0.8, 4, 5), hot, sx * 3.6, 2, -2.5);              // the heel
+  }
+  addTo(g, new THREE.ConeGeometry(12, 14, 14), purple, 0, 24, 0);                               // a puffy skirt
+  for (let k = 0; k < 14; k++) addTo(g, new THREE.SphereGeometry(1, 5, 4), white, Math.sin(k / 14 * 6.28) * 11, 18, Math.cos(k / 14 * 6.28) * 11);   // pearls on the hem
+  const hip = new THREE.Group(); hip.position.set(0, 30, 0); g.add(hip);
+  addTo(hip, new THREE.CylinderGeometry(6.5, 5.5, 12, 12), pink, 0, 6, 0);                       // the CORSET
+  for (let k = 0; k < 4; k++) addTo(hip, new THREE.BoxGeometry(5, 0.6, 0.6), blk, 0, 2 + k * 3, 6.4).rotation.z = (k % 2 ? 0.5 : -0.5);   // its laces
+  addTo(hip, new THREE.CylinderGeometry(7.6, 6.5, 4, 12), white, 0, 14, 0);                      // frilly top
+  for (const sx of [-1, 1]) {                                   // arms: one hand on the hip, one waving
+    const arm = addTo(hip, new THREE.CapsuleGeometry(1.8, 11, 2, 6), skin, sx * 9, 9, 0); arm.rotation.z = sx * (sx < 0 ? 0.9 : -0.6);
+    addTo(hip, new THREE.SphereGeometry(2, 6, 6), skin, sx < 0 ? -12 : 13, sx < 0 ? 3 : 16, 0);
+  }
+  addTo(hip, new THREE.CylinderGeometry(1.8, 2, 4, 8), skin, 0, 18, 0);                          // neck
+  addTo(hip, new THREE.TorusGeometry(2.6, 0.5, 5, 12).rotateX(Math.PI / 2), white, 0, 17, 0);    // pearl necklace
+  addTo(hip, new THREE.SphereGeometry(6.5, 12, 10), skin, 0, 25, 0);                              // head
+  addTo(hip, new THREE.SphereGeometry(8, 12, 10, 0, Math.PI * 2, 0, Math.PI / 1.7), flatMat(0xff80ab), 0, 26.5, -1.2);   // big pink hair
+  addTo(hip, new THREE.SphereGeometry(4.5, 10, 8), flatMat(0xff80ab), 0, 34, -3);                 // a fancy hair bun
+  addTo(hip, new THREE.BoxGeometry(11, 2.4, 1), blk, 0, 26, 6.2); addTo(hip, new THREE.BoxGeometry(12, 0.6, 0.6), gold, 0, 27.4, 6.4);   // star sunglasses
+  addTo(hip, new THREE.SphereGeometry(1.4, 6, 4), flatMat(0xe91e63), 0, 21.5, 6).scale.set(1.4, 0.6, 0.6);   // pink lips
+  for (const sx of [-1, 1]) addTo(hip, new THREE.SphereGeometry(1, 6, 6), gold, sx * 6.5, 24, 0);   // gold earrings
+  const spark = new THREE.Group(); spark.position.y = 30; g.add(spark);   // ✨ sparkles flying around him
+  for (let k = 0; k < 10; k++) { const an = k / 10 * 6.28; addTo(spark, new THREE.OctahedronGeometry(1.4, 0), new THREE.MeshBasicMaterial({ color: k % 2 ? 0xfff176 : 0xff80ab }), Math.cos(an) * 18, Math.sin(k * 1.7) * 14, Math.sin(an) * 18); }
+  g.userData = { hip, spark }; g.scale.setScalar(1.3); return g;
+}
+const AURI_LV = 1000, AURI_PRICE = 2000000;   // the designer: you need V2, level 1000+ and 2,000,000 acorns
+function auriReady() { return RC().v >= 2 && save.level >= AURI_LV && (save.infAcorns || (save.acorns || 0) >= AURI_PRICE); }
+function openAuri() {
+  shopMode = 'auri'; closeTalk(); $('inv').hidden = true; $('shop').hidden = false; renderAuri();
+}
+function renderAuri(msg) {
+  const r = RC(), R = RACES[r.id], A = '💅', N = 'Auri';
+  if (msg) return rcBox(A, N, msg, [['bye', '💖', 'Bye, Auri!']]);
+  if (r.v >= 3) return rcBox(A, N, `"Look at you, <b>${raceTitle()}</b>! A V3 baddie! 💅✨ Slay all day!"`, [['bye', '💖', 'Slay!']]);
+  const a = A3(), Q = RACE3[r.id];
+  if (a.s === 3) return rcBox(A, N, `"Girl, you have the 💍 <b>Baddie Ring</b>! Now go to the <b>Bastion on the Sea</b> and drop it in the fountain in the middle! ✨"`, [['bye', '💖', 'OK!']]);
+  if (a.s === 2) { const can = save.infAcorns || (save.acorns || 0) >= AURI_PRICE;
+    return rcBox(A, N, `"Girl, you're so <b>SLAYLICIOUS</b>! 💅 You are DEF a <b>baddie slayer</b>!"`, [['a3pay', '🪙', can ? `Pay 🪙${AURI_PRICE.toLocaleString()}` : `Need 🪙${(AURI_PRICE - (save.acorns || 0)).toLocaleString()} more`, !can], ['bye', '👋', 'Later']]); }
+  if (a.s === 1) return rcBox(A, N, `"Keep slaying, darling! 💅 Your quest: <b>${Q.quest}</b> · ${a.n} / ${Q.need}"`, [['bye', '💖', 'On it!']]);
+  if (!auriReady()) return rcBox(A, N, `"Girl, is my outfit slaying the day? 💅✨"`, [['bye', '💖', 'Yes, Auri!']]);   // the designer: if you're not ready, that's ALL he says
+  return rcBox(A, N, `"Ooh, a ${R.icon} <b>${R.name}</b>! Slaaay! 💅✨ I can help you become <b>V3</b>.<br>Every race gets its OWN quest. Yours is: <b>${Q.quest}</b>!"`, [['a3go', R.icon, Q.quest]]);
 }
 function rcSymbolTex(s) {           // a symbol carved on a stone button (drawn on a little canvas)
   const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d');
@@ -17575,19 +17699,19 @@ function rcBox(icon, who, text, btns) {
 }
 function renderMartillo() {
   const r = RC(), T = '🔨', M = 'Martillo';
-  if (r.v >= 2) return rcBox(T, M, `"Look at you, <b>${RACES[r.id].title}</b>! 🏷️ ${RACES[r.id].icon} ${RACES[r.id].name} V${r.v}. I knew you could do it, friend!"`, [['bye', '👋', 'Thanks, Martillo!']]);
+  if (r.v >= 2) return rcBox(T, M, `"Look at you, <b>${raceTitle()}</b>! 🏷️ ${RACES[r.id].icon} ${RACES[r.id].name} V${r.v}. I knew you could do it, friend!"`, [['bye', '👋', 'Thanks, Martillo!']]);
   if (r.q === 0) {
     if (save.level < RC_LV) return rcBox(T, M, `"Hola, little one! I'm <b>Martillo</b>. I could help you unlock the hidden power of your race... but you're not strong enough yet. Come back at <b>level ${RC_LV}</b>!"`, [['bye', '👋', 'OK, bye!']]);
     return rcBox(T, M, `"Hola, fighter! I'm <b>Martillo</b>. 🔨 I can see it... you have hidden power inside you. Your race can grow stronger: <b>V2</b>!<br>But first, show me you're strong. Beat <b>${RC_KILLS} Ocean Lieutenants</b> at the Lieutenant Docks!"`, [['start', '⚓', `Beat ${RC_KILLS} Ocean Lieutenants`]]);
   }
   if (r.q === 1) {
     if (r.n < RC_KILLS) return rcBox(T, M, `"Keep going! Beat the <b>Ocean Lieutenants</b> at the docks. You beat <b>${r.n} / ${RC_KILLS}</b> so far."`, [['bye', '⚓', `${r.n} / ${RC_KILLS} Ocean Lieutenants`]]);
-    return rcBox(T, M, `"¡Increíble! ${RC_KILLS} Ocean Lieutenants! 💪<br>Now the hard part. There's a mad scientist called <b>JIMOTHY</b> in his Mega Lab on <b>Gem Harbor</b>. He's hiding something about the old Colosseum... Go beat him!"`, [['jim', '⚗️', 'Go beat Jimothy']]);
+    return rcBox(T, M, `"¡Increíble! ${RC_KILLS} Ocean Lieutenants! 💪<br>Now the hard part. There's a mad scientist called <b>JIMOTHY</b> in his Mega Lab on <b>Gem Harbor</b>. Go beat him!"`, [['jim', '⚗️', 'Go beat Jimothy']]);
   }
   if (r.q === 2) return rcBox(T, M, `"Go beat <b>Jimothy</b> in his Mega Lab on <b>Gem Harbor</b>! ⚗️"`, [['bye', '👋', 'On my way!']]);
-  if (r.q === 3) return rcBox(T, M, `"You beat Jimothy? Then go to <b>Colosseum Island</b>. Search the ground inside <b>The Grand Colosseum</b>... 🏛️"`, [['bye', '👋', 'OK!']]);
-  if (r.q === 4) return rcBox(T, M, `"A note in a strange language? 📜 I can't read that... but the <b>Barista</b> at the top of the <b>Holy Tree</b> knows every language in the world!"`, [['bye', '👋', 'OK!']]);
-  if (r.q === 5) return rcBox(T, M, `"<b>y * % ^ & @ #</b>... Those are the symbols on the old wall in the Colosseum! Go press them in that order!"`, [['bye', '👋', 'OK!']]);
+  if (r.q === 3) return rcBox(T, M, `"You beat Jimothy? Good... He was hiding a secret. Now YOU have to find it. 🤫"`, [['bye', '👋', 'OK!']]);
+  if (r.q === 4) return rcBox(T, M, `"A note in a strange language? 📜 I can't read that. You'll have to figure it out yourself!"`, [['bye', '👋', 'OK!']]);
+  if (r.q === 5) return rcBox(T, M, `"<b>y * % ^ & @ #</b>... Hmm. What could it mean? 🤔"`, [['bye', '👋', 'OK!']]);
   if (r.q === 6) return rcBox(T, M, `"You opened the secret door and FREED the gladiators?! 🏃‍♂️ ¡Bravo!<br>Here, take my <b>🪶 Crimson Feather Hat</b>. Now go to the <b>Sick Man</b> in the big igloo on <b>Frost Island</b>. He used to be a great <b>scientist</b>... he can unlock your power."`, [['hat', '🪶', 'Take the Crimson Feather Hat']]);
   return rcBox(T, M, `"Go see the <b>Sick Man</b> on <b>Frost Island</b>! 🧪"`, [['bye', '👋', 'OK!']]);
 }
@@ -17596,13 +17720,13 @@ function openRaceNote() {
   const np = rcNotePos(); if (!np || !rcMeshes.note || sailing || dist(player, np) > 70) return false;
   const n = rcMeshes.note; if (n.parent) n.parent.remove(n); rcMeshes.note = null;
   giveItem('strangeNote', 1); RC().q = 4; persist();
-  toast('📜 You found a STRANGE NOTE! It\'s in a language you can\'t read... Maybe the Barista on the Holy Tree can?', '#fff59d', 6);
+  toast('📜 You found a STRANGE NOTE! It\'s in a language you can\'t read...', '#fff59d', 6);
   return true;
 }
 function raceBarista() {            // the Barista translates the note (called from openBarista)
   if (RC().q !== 4) return false;
   shopMode = 'barista';
-  rcBox('☕', 'The Barista', `"Hmm? A note? Let me see... 🧐 This is OLD GLADIATOR language! Nobody has written this in a thousand years.<br>It says... <b style="font-size:22px;letter-spacing:6px">y * % ^ & @ #</b><br>Just symbols?! Strange... Maybe it's some kind of <b>code</b>. ☕"`, [['tr', '📜', 'Thanks, Barista!']]);
+  rcBox('☕', 'The Barista', `"Hmm? A note? Let me see... 🧐 This is OLD GLADIATOR language! Nobody has written this in a thousand years.<br>It says... <b style="font-size:22px;letter-spacing:6px">y * % ^ & @ #</b><br>Just symbols?! Strange... ☕"`, [['tr', '📜', 'Thanks, Barista!']]);
   return true;
 }
 function openRaceWall() {
@@ -17610,7 +17734,7 @@ function openRaceWall() {
   shopMode = 'rcwall'; closeTalk(); $('inv').hidden = true; $('shop').hidden = false; rcPress = []; renderRaceWall(); return true;
 }
 function renderRaceWall(msg) {
-  $('shopBody').innerHTML = `<h2>🔣 The Old Wall</h2><div class="mats">${msg || 'Old stone buttons with symbols carved on them. Press them in the right order...'}<br><b style="font-size:20px;letter-spacing:4px">${rcPress.join(' ') || '&nbsp;'}</b></div>` +
+  $('shopBody').innerHTML = `<h2>🔣 The Old Wall</h2><div class="mats">${msg || 'Old stone buttons with symbols carved on them...'}<br><b style="font-size:20px;letter-spacing:4px">${rcPress.join(' ') || '&nbsp;'}</b></div>` +
     `<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0">${RC_WALL_ORDER.map(s => `<button data-race="sym:${s}" style="font-size:26px;width:54px;height:54px;font-family:serif">${s}</button>`).join('')}</div>`;
 }
 function rcPressSym(s) {
@@ -17622,7 +17746,7 @@ function rcPressSym(s) {
   const w = rcMeshes.wall, wp = rcWallPos();
   slimeFx.push({ kind: 'raceFx', t: 0, life: 8, tick: rcFreeTick, w, wp });
   shake = Math.max(shake, 10); burst(wp.x, wp.y, ['#bcaaa4', '#8d6e63', '#ffffff'], 30, 160, 30);
-  toast('🔓 RUMBLE... A SECRET DOOR OPENS! The imprisoned gladiators are FREE! 🏃‍♂️ Go back to Martillo!', '#ffd54f', 6);
+  toast('🔓 RUMBLE... A SECRET DOOR OPENS! The imprisoned gladiators are FREE! 🏃‍♂️', '#ffd54f', 6);
 }
 function rcFreeTick(o, dt) {        // the door slides up, then the gladiators run out of the arena gate and away
   o.t += dt; const d = o.w.userData.door; d.position.y = Math.min(70, o.t * 60);
@@ -17651,10 +17775,16 @@ function raceAct(a) {
   const r = RC();
   if (a.startsWith('sym:')) { rcPressSym(a.slice(4)); return; }
   if (a === 'roll') { oracleRoll(); return; }
+  if (a === 'a3go' && auriReady() && A3().s === 0) { const q = A3(); q.s = 1; q.n = 0; persist(); toast(`💅 V3 quest: ${RACE3[r.id].quest}!`, '#ff80ab', 3.5); renderAuri(); return; }
+  if (a === 'a3pay' && A3().s === 2 && (save.infAcorns || (save.acorns || 0) >= AURI_PRICE)) {
+    if (!save.infAcorns) save.acorns -= AURI_PRICE; A3().s = 3; giveItem('baddieRing', 1); persist(); renderPanel();
+    burst(player.x, player.y, ['#ff80ab', '#ffd54f', '#ffffff'], 40, 200, player.h + 30);
+    renderAuri(`"Oh girl, being <b>SASSY</b>! 💅 Here, take my 💍 <b>Baddie Ring</b>. Drop it in the fountain in the middle of the <b>Bastion on the Sea</b>... and you'll see! ✨"`);
+    toast('💍 You got the BADDIE RING!', '#ff80ab', 4); return; }
   if (a === 'start' && r.q === 0 && save.level >= RC_LV) { r.q = 1; r.n = 0; persist(); toast(`⚓ Quest: beat ${RC_KILLS} Ocean Lieutenants!`, '#ffcc80', 3); renderMartillo(); return; }
   if (a === 'jim' && r.q === 1 && r.n >= RC_KILLS) { r.q = 2; persist(); toast('⚗️ Quest: beat Jimothy on Gem Harbor!', '#ffcc80', 3); renderMartillo(); return; }
   if (a === 'hat' && r.q === 6) { r.q = 7; giveItem('crimsonFeatherHat', 1); persist(); toast('🪶 You got the Crimson Feather Hat! Take it to the Sick Man on Frost Island', '#ff5252', 4); renderMartillo(); return; }
-  if (a === 'tr' && r.q === 4) { r.q = 5; persist(); toast('📜 The note says: y * % ^ & @ #  ...a code? Go back to the Colosseum!', '#fff59d', 5); $('shop').hidden = true; return; }
+  if (a === 'tr' && r.q === 4) { r.q = 5; persist(); toast('📜 The note says: y * % ^ & @ #', '#fff59d', 5); $('shop').hidden = true; return; }
   if (a === 'givehat' && r.q === 7 && save.inv.crimsonFeatherHat) { save.inv.crimsonFeatherHat--; r.q = 8; persist(); raceSick(); return; }
   if (a === 'pay' && r.q === 8 && (save.infAcorns || (save.acorns || 0) >= RC_PRICE)) {
     if (!save.infAcorns) save.acorns -= RC_PRICE;
@@ -17670,7 +17800,7 @@ function raceAct(a) {
 function raceKill(e) {              // quest kills
   const r = RC();
   if (r.q === 1 && e.type === 'oceanLieutenant' && r.n < RC_KILLS) { r.n++; if (r.n === RC_KILLS) toast(`⚓ ${RC_KILLS} Ocean Lieutenants beaten! Go back to Martillo`, '#ffcc80', 4); else if (r.n % 10 === 0) toast(`⚓ ${r.n} / ${RC_KILLS} Ocean Lieutenants`, '#ffcc80', 2); }
-  if (r.q === 2 && e.type === 'jimothy') { r.q = 3; toast('⚗️ You beat Jimothy! He dropped a map... it points to COLOSSEUM ISLAND. Search the ground in The Grand Colosseum!', '#ffcc80', 6); }
+  if (r.q === 2 && e.type === 'jimothy') { r.q = 3; toast('⚗️ You beat Jimothy! Go back to Martillo...', '#ffcc80', 4); }
 }
 // ---- Normal V2 move: Second Wind (R) ----
 function raceMove() {
@@ -17704,8 +17834,8 @@ function rollRace(not) {            // a fair roll: the rarer the race, the stro
   for (let i = 0; i < ids.length; i++) { t -= w[i]; if (t <= 0) return ids[i]; }
   return ids[ids.length - 1];
 }
-function rcP() { try { const r = save.rc; if (!r) return {}; const R = RACES[r.id] || RACES.normal; return r.v >= 2 ? R.p2 : R.p1; } catch (e) { return {}; } }
-function raceDmgMult() { return (rcP().dmg || 1) * (clock < rcBuffUntil ? 1.5 : 1); }
+function rcP() { try { const r = save.rc; if (!r) return {}; const R = RACES[r.id] || RACES.normal; return r.v >= 3 ? RACE3[r.id].p : r.v >= 2 ? R.p2 : R.p1; } catch (e) { return {}; } }
+function raceDmgMult() { return (rcP().dmg || 1) * (clock < rcBuffUntil ? 1.5 : 1) * (clock < hardUntil ? 1 + hardStacks * 0.02 : 1); }   // (🧑 Normal V3: Battle Hardened)
 function raceHpMult() { return rcP().hp || 1; }
 function raceSwim() { return rcP().swim || 1; }
 function raceRun() { return rcP().run || 1; }
@@ -17769,6 +17899,16 @@ function oracleRoll() {
     }
   }, 110);
 }
+// ---- admin: choose any race (the designer's idea) ----
+$('raceSel').innerHTML = Object.keys(RACES).map(k => `<option value="${k}">${RACES[k].icon} ${RACES[k].name}</option>`).join('');
+$('btnSetRace').addEventListener('click', () => {
+  const got = $('raceSel').value, r = RC(); if (!RACES[got]) return;
+  r.vs = r.vs || {}; r.vs[r.id] = Math.max(r.vs[r.id] || 1, r.v);   // the old race keeps its V level
+  r.id = got; r.v = r.vs[got] || 1; r.q = r.v >= 2 ? 9 : 0; r.n = 0; rcCdUntil = 0; persist(); renderPanel();
+  if (save.level > 0) player.hp = Math.min(player.hp, playerMaxHp(save.level));
+  const R = RACES[got]; burst(player.x, player.y, ['#e1bee7', '#b388ff', '#ffffff'], 35, 220, player.h + 30);
+  toast(`🧬 Admin: you are now a ${R.icon} ${R.name} V${r.v}!`, '#b388ff', 3);
+});
 // ---- every race's R move (unlocked at V2) ----
 function raceMoveFx(id) {
   const p = player, fx = Math.sin(p.dir), fy = Math.cos(p.dir), near = R => enemies.filter(e => !e.dead && sameLevel(e) && dist(e, p) < R + e.r);
@@ -17785,6 +17925,179 @@ function raceMoveFx(id) {
     for (let i = 1; i <= 7; i++) for (const s of [-1, 0, 1]) burst(p.x + fx * i * 55 + fy * s * 80, p.y + fy * i * 55 - fx * s * 80, ['#18ffff', '#0288d1', '#ffffff'], 6, 120, 10); ring(p.x + fx * 200, p.y + fy * 200, 180, '#18ffff', 0.5); shake = Math.max(shake, 8); }
   toast(`${RACES[id].mi} ${RACES[id].move.toUpperCase()}!`, '#80d8ff', 1.5);
 }
+// ---- 🧬 V3 (the designer's design): Auri (secret room under Lime Zone's fortress) gives each race its OWN quest. Finish it, pay 2,000,000,
+// get the 💍 Baddie Ring, drop it in the fountain in the middle of the Bastion on the Sea -> V3: a new title, a new move (G), an ability and buffs (Tim made those)
+var RACE3 = {
+  normal:    { quest: 'Beat 1,000 enemies', need: 1000, ok: e => true, title: 'Living Legend', move: "Hero's Strike", mi: '⭐', cd: 18, p: {}, ability: 'Battle Hardened: every enemy you beat gives +2% damage for 20 seconds (up to +50%), and you heal 1% of your health every second', regen: 0.01, v3: '+25 attack' },
+  sharkkin:  { quest: 'Beat CHARYBDIS 🌀 in the Danger Sea', need: 1, ok: e => e.type === 'charybdis', title: 'King of the Ocean', move: 'Megalodon', mi: '🦈', cd: 20, p: { swim: 3.5, sea: 1, dmg: 1.22, steal: 0.004 }, ability: 'Deep Diver: swim UNDER the water (Shift = dive, Space = up), and every hit heals you a little', v3: 'swim 3.5× faster, +22% damage' },
+  skyborn:   { quest: 'Beat The Island Empress', need: 1, ok: e => e.type === 'islandEmpress', title: 'Storm Emperor', move: 'Thunderstorm', mi: '⛈️', cd: 18, p: { jump: 1.4, grav: 0.7, run: 1.25, dmg: 1.1 }, ability: 'Glide: hold Space while falling to glide like a bird. Run 25% faster', v3: 'jump even higher, +10% damage' },
+  oni:       { quest: 'Beat 200 enemies while Oni Rage is on', need: 200, ok: e => clock < rcBuffUntil, title: 'Oni Shogun', move: 'Earthsplitter', mi: '🪓', cd: 18, p: { dmg: 1.28, hp: 1.15, armor: 0.9 }, ability: 'Last Stand: once a minute, when you would get knocked out you get back up with half your health and Oni Rage', v3: '+28% damage, +15% health' },
+  phantom:   { quest: 'Beat Skrill Skeleton', need: 1, ok: e => e.type === 'skrillSkeleton', title: 'Lord of Shadows', move: 'Shadow Clones', mi: '👥', cd: 20, p: { dodge: 0.3, run: 1.2, dmg: 1.12 }, ability: 'Ghost Body: walk THROUGH walls, and 30% chance to dodge hits', v3: 'run 20% faster, +12% damage' },
+  titan:     { quest: 'Beat Stone 3 times', need: 3, ok: e => e.type === 'stone', title: 'World Breaker', move: 'Earthquake', mi: '🌋', cd: 22, p: { hp: 1.75, dmg: 1.18, armor: 0.9 }, ability: 'Ground Pound: every time you land from a jump you SMASH the ground and hit enemies around you. You are even BIGGER and take 10% less damage', v3: '+75% health, +18% damage' },
+  demon:     { quest: 'Beat The Magma Sage 3 times', need: 3, ok: e => e.type === 'magmaSage', title: 'Lord of the Underworld', move: 'Inferno Rain', mi: '☄️', cd: 22, p: { dmg: 1.36, steal: 0.015 }, ability: 'Hellfire Trail: you leave burning footprints that burn enemies, and every hit heals you', v3: '+36% damage' },
+  dragonkin: { quest: 'Beat Longma', need: 1, ok: e => e.type === 'longma', title: 'Ancient Dragon', move: 'Dragon Dive', mi: '🐉', cd: 20, p: { armor: 0.65, dmg: 1.3, hp: 1.1 }, ability: 'Dragon Wings: press B to FLY anywhere (Space up, Shift down). Take 35% less damage', v3: '+30% damage, +10% health' },
+  leviathan: { quest: 'Beat TE PARATA 🩵', need: 1, ok: e => e.type === 'teParata', title: 'God of the Abyss', move: 'Abyss Maelstrom', mi: '🌀', cd: 22, p: { dmg: 1.42, hp: 1.35, swim: 4, sea: 1 }, ability: 'Water Walker: walk ON the water (hold Shift to swim), and you heal 0.5% of your health every second', regen: 0.005, v3: '+42% damage, +35% health, swim 4× faster' },
+};
+var rc3CdUntil = 0, hardStacks = 0, hardUntil = 0, poundT = 0, ghostWalk = false, oniLastT = -999, demonTrail = [], demonTrailT = 0;
+function isV3(id) { const r = save.rc; return !!(r && r.id === id && r.v >= 3); }   // is this race V3?
+function A3() { const r = RC(); r.a3 = r.a3 || {}; return r.a3[r.id] || (r.a3[r.id] = { s: 0, n: 0 }); }   // this race's V3 quest: s 0 = not started, 1 = doing it, 2 = done (go back to Auri), 3 = got the ring
+function race3Kill(e) {
+  if (isV3('normal')) { if (clock > hardUntil) hardStacks = 0; hardStacks = Math.min(25, hardStacks + 1); hardUntil = clock + 20;   // 🧑 Battle Hardened: +2% damage per enemy, up to +50%
+    if (hardStacks % 5 === 0) floatText(`💪 +${hardStacks * 2}% DAMAGE`, player.x, player.y, '#ffd54f', 90); }
+  const r = RC(); if (r.v !== 2) return; const a = A3(), Q = RACE3[r.id]; if (a.s !== 1 || !Q.ok(e)) return;
+  a.n++; if (a.n >= Q.need) { a.s = 2; toast(`💅 V3 quest done: ${Q.quest}! Go back to Auri!`, '#ff80ab', 5); }
+  else if (Q.need <= 10 || a.n % 50 === 0) toast(`💅 ${Q.quest}: ${a.n} / ${Q.need}`, '#ff80ab', 2);
+}
+function titanPound() {            // ⚡ Titan V3: GROUND POUND every time you land from a jump
+  const p = player; poundT = clock + 0.5;
+  for (const e of enemies) if (!e.dead && sameLevel(e) && dist(e, p) < 170 + e.r) { attack(e, 12); webbed(e, 0.6); }
+  ring(p.x, p.y, 170, '#ffeb3b', 0.45); ring(p.x, p.y, 100, '#8d6e63', 0.4); burst(p.x, p.y, ['#8d6e63', '#ffeb3b', '#ffffff'], 26, 200, p.h + 4); shake = Math.max(shake, 7);
+}
+function dragonFly() {
+  const p = player; if (!isV3('dragonkin')) { if (save.rc && save.rc.id === 'dragonkin') toast('🐉 Dragonkin V3 can fly with B', '#cfd8dc', 2); return; }
+  if (p.boat || sailing) return;
+  if (!p.flying) { p.flying = true; p.dragonFly = true; p.vh = 0; p.surf = null; p.h = Math.max(p.h, groundAt(p.x, p.y, p.r, p.h)) + 25; toast('🐉 DRAGON WINGS! Space = up, Shift = down, B = land', '#ff9100', 3); burst(p.x, p.y, ['#ff3d00', '#ffd54f', '#2e7d32'], 30, 180, p.h); }
+  else { p.flying = false; p.dragonFly = false; toast('🐉 You folded your wings', '#ff9100', 1.5); }
+}
+function race3Tick(dt) {             // the V3 abilities that run all the time
+  const p = player; if (!p.flying) p.dragonFly = false;
+  if (isV3('demon')) {                 // 😈 Demon V3: you leave a trail of HELLFIRE that burns enemies
+    demonTrailT -= dt;
+    if (p.moving && p.onGround && demonTrailT <= 0) { demonTrailT = 0.12; demonTrail.push({ x: p.x, y: p.y, h: p.h, life: 2 }); burst(p.x, p.y, ['#ff3d00', '#ff6d00', '#212121'], 3, 40, p.h + 2); }
+    for (const f of demonTrail) { f.life -= dt; f.hitT = (f.hitT || 0) - dt;
+      if (f.hitT <= 0) { f.hitT = 0.4; for (const e of enemies) if (!e.dead && Math.hypot(e.x - f.x, e.y - f.y) < 40 + e.r && sameLevel(e)) { attack(e, 1.5); burnE(e, 2); } }
+      if (Math.random() < dt * 3) burst(f.x, f.y, ['#ff3d00', '#ffab00'], 1, 30, f.h + 2); }
+    demonTrail = demonTrail.filter(f => f.life > 0);
+  } else if (demonTrail.length) demonTrail = [];
+  const r = save.rc; if (!r || r.v < 3) return; const g = RACE3[r.id].regen; if (!g || player.hp <= 0) return;
+  const mh = playerMaxHp(save.level); player.hp = Math.min(mh, player.hp + mh * g * dt);
+}
+function bastionFountain() { const I = isl(); if (!I.bastion) return null; const a = (I.areas || []).find(a => a.look === 'bastion'); return a ? areaPos(a) : null; }
+function dropRing() {               // 💍 drop the Baddie Ring in the fountain in the middle of the Bastion
+  const f = bastionFountain(), p = player; if (!f || !save.inv.baddieRing || sailing || Math.hypot(p.x - f.x, p.y - f.y) > 110) return false;
+  const r = RC(), a = A3(), R = RACES[r.id], Q = RACE3[r.id];
+  if (r.v >= 3) { toast(`💍 You are already ${R.name} V3!`, '#ff80ab', 2.5); return true; }
+  if (r.v < 2 || a.s !== 3) { toast(`💍 The ring glows... but nothing happens. It wasn't made for a ${R.name} like you right now.`, '#ff80ab', 3.5); return true; }
+  save.inv.baddieRing--; r.v = 3; r.vs = r.vs || {}; r.vs[r.id] = 3; persist(); renderPanel();
+  for (let i = 0; i < 6; i++) setTimeout(() => { ring(f.x, f.y, 60 + i * 50, ['#ff80ab', '#ffd54f', '#ffffff', '#b388ff'][i % 4], 0.9); burst(f.x, f.y, ['#ff80ab', '#ffd54f', '#ffffff', '#e040fb'], 30, 260, 70); }, i * 160);
+  shake = Math.max(shake, 14); floatText('V3!', p.x, p.y, '#ff80ab', 120);
+  toast(`💍 *PLINK*... the ring sinks into the fountain... ✨ The water glows PINK! You are now ${R.icon} ${R.name} V3!`, '#ff80ab', 6);
+  setTimeout(() => toast(`🏷️ New title: "${Q.title}"!  ${Q.mi} New move: ${Q.move} (press G)  ·  ✨ ${Q.ability}`, '#ffd54f', 8), 1800);
+  return true;
+}
+function auriLabels() {
+  const f = bastionFountain(); if (!f || !save.inv.baddieRing) return;
+  const d = Math.hypot(player.x - f.x, player.y - f.y), q = d < 600 && proj(f.x, f.y, 90);
+  if (q) label(d < 110 ? '💍 Press E to drop the Baddie Ring in the fountain' : '💍 The fountain...', q.x, q.y, 15, '#ff80ab', 900, 4);
+}
+function race3Move() {
+  const r = RC(), Q = RACE3[r.id];
+  if (r.v < 3) { if (r.v >= 2) toast('🧬 Unlock your V3 move with Auri\'s quest', '#cfd8dc', 2.5); return; }
+  if (sailing || !$('shop').hidden) return;
+  if (clock < rc3CdUntil) { toast(`${Q.mi} ${Q.move} is ready in ${Math.ceil(rc3CdUntil - clock)} s`, '#cfd8dc', 1.5); return; }
+  rc3CdUntil = clock + Q.cd; race3Fx(r.id);
+}
+// ---- cooler V3 move animations (the designer) ----
+const G3 = (c, o = 0.8) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, side: THREE.DoubleSide });
+function fx3(mesh, life, tick) { mesh.traverse(m => { if (m.material) m.userData.o0 = m.material.opacity; }); scene.add(mesh); slimeFx.push({ kind: 'raceFx', mesh, t: 0, life, max: life, tick }); return mesh; }
+function fade3(g, a) { g.traverse(m => { if (m.material && m.userData.o0 != null) { m.material.transparent = true; m.material.opacity = m.userData.o0 * Math.max(0, a); } }); }
+function v3Spike(x, y, h, H, r, delay, col) {   // a rock spike with glowing cracks that bursts out of the ground, then sinks back
+  const g = new THREE.Group(); addTo(g, new THREE.ConeGeometry(r, H, 5), flatMat(0x6d4c41, { transparent: true }), 0, H / 2, 0); addTo(g, new THREE.ConeGeometry(r * 0.55, H * 0.85, 5), G3(col, 0.85), 0, H * 0.42 + 2, 0);
+  g.position.set(x, h - H, y); g.rotation.set(rand(-0.3, 0.3), rand(0, 6), rand(-0.3, 0.3)); g.visible = false;
+  fx3(g, 1.15 + delay, (o, dt) => { o.t += dt; const t = o.t - delay; if (t < 0) return; if (!g.visible) { g.visible = true; burst(x, y, ['#8d6e63', '#bcaaa4'], 4, 90, h + 4); }
+    const k = t < 0.1 ? t / 0.1 : t > 0.8 ? Math.max(0, 1 - (t - 0.8) / 0.3) : 1; g.position.y = h - H + H * k; });
+}
+function v3Blade(p, kind) {         // a GIANT spirit weapon that swings down in front of you (⭐ a golden sword, or 🪓 an Oni axe)
+  const g = new THREE.Group(), sword = kind === 'sword', c1 = sword ? 0xffd54f : 0xff3d00, c2 = sword ? 0xffffff : 0xffab00;
+  if (sword) { addTo(g, new THREE.BoxGeometry(26, 300, 4), G3(c1, 0.75), 0, 175, 0); addTo(g, new THREE.BoxGeometry(8, 300, 5), G3(c2, 0.95), 0, 175, 0); addTo(g, new THREE.ConeGeometry(13, 40, 4), G3(c2, 0.9), 0, 345, 0);
+    addTo(g, new THREE.BoxGeometry(90, 12, 12), G3(c1, 0.95), 0, 22, 0); addTo(g, new THREE.SphereGeometry(10, 10, 8), G3(c2, 0.95), 0, 2, 0); }
+  else { addTo(g, new THREE.CylinderGeometry(6, 6, 300, 8), G3(0x5d4037, 0.9), 0, 150, 0); addTo(g, new THREE.CylinderGeometry(70, 70, 10, 24, 1, false, 0, Math.PI), G3(c1, 0.8), 0, 270, 0).rotation.z = Math.PI / 2;
+    addTo(g, new THREE.CylinderGeometry(74, 74, 4, 24, 1, false, 0, Math.PI), G3(c2, 0.9), 0, 270, 0).rotation.z = Math.PI / 2; }
+  g.position.set(p.x, p.h + 10, p.y); g.rotation.order = 'YXZ'; g.rotation.y = p.dir; const fx = Math.sin(p.dir), fy = Math.cos(p.dir);
+  fx3(g, 0.7, (o, dt) => { o.t += dt; const k = Math.min(1, o.t / 0.2); g.rotation.x = -0.5 + k * k * (Math.PI / 2 + 0.5);
+    if (k >= 1 && !o.hit) { o.hit = true; shake = Math.max(shake, 12); for (let i = 1; i <= 8; i++) burst(p.x + fx * i * 42, p.y + fy * i * 42, sword ? ['#ffd54f', '#ffffff'] : ['#ff3d00', '#ffab00', '#5d4037'], 10, 150, p.h + 8); ring(p.x + fx * 200, p.y + fy * 200, 140, sword ? '#ffd54f' : '#ff3d00', 0.5); }
+    if (o.t > 0.3) fade3(g, 1 - (o.t - 0.3) / 0.4); });
+}
+function v3Ghost(e, i) {            // 👥 a shadow clone appears next to an enemy and LUNGES into it
+  const g = new THREE.Group(), m = G3(0x7e57c2, 0.6), dk = G3(0x212121, 0.7), a = rand(0, 6.28), sx0 = Math.sin(a) * 70, sy0 = Math.cos(a) * 70;
+  addTo(g, new THREE.CapsuleGeometry(8, 14, 2, 8), m, 0, 26, 0); addTo(g, new THREE.SphereGeometry(7, 10, 8), dk, 0, 44, 0);
+  for (const sx of [-1, 1]) { addTo(g, new THREE.CapsuleGeometry(3, 12, 2, 6), m, sx * 11, 30, 4).rotation.x = 1.3; addTo(g, new THREE.SphereGeometry(1.4, 6, 6), G3(0xe040fb, 1), sx * 2.6, 46, 6.2); }
+  const h = groundAt(e.x, e.y); g.position.set(e.x + sx0, h, e.y + sy0); g.rotation.y = Math.atan2(-sx0, -sy0);
+  fx3(g, 0.6, (o, dt) => { o.t += dt; const k = Math.min(1, o.t / 0.15); g.position.x = e.x + sx0 * (1 - k); g.position.z = e.y + sy0 * (1 - k);
+    if (o.t < 0.15 && Math.random() < 0.6) burst(g.position.x, g.position.z, ['#7e57c2', '#212121'], 2, 40, h + 26); if (o.t > 0.2) fade3(g, 1 - (o.t - 0.2) / 0.4); });
+}
+function v3Meteor(e, delay) {        // ☄️ a flaming meteor falls on an enemy and EXPLODES
+  const g = new THREE.Group(); addTo(g, new THREE.DodecahedronGeometry(20, 0), flatMat(0x3e2723), 0, 0, 0); addTo(g, new THREE.SphereGeometry(30, 12, 10), G3(0xff6d00, 0.55), 0, 0, 0); addTo(g, new THREE.SphereGeometry(42, 12, 10), G3(0xd50000, 0.25), 0, 0, 0);
+  addTo(g, new THREE.ConeGeometry(26, 120, 10, 1, true), G3(0xffab00, 0.35), 0, 70, 0);   // the fire tail
+  g.visible = false; const sx = rand(-160, 160), sy = rand(-160, 160);
+  fx3(g, 0.45 + delay, (o, dt) => { o.t += dt; const t = o.t - delay; if (t < 0) return; g.visible = true; const k = Math.min(1, t / 0.4), gh = groundAt(e.x, e.y);
+    g.position.set(e.x + sx * (1 - k), gh + 560 * (1 - k) + 10, e.y + sy * (1 - k)); g.rotation.x += dt * 8; if (Math.random() < 0.7) burst(g.position.x, g.position.z, ['#ff6d00', '#ffab00', '#424242'], 2, 40, g.position.y);
+    if (k >= 1 && !o.hit) { o.hit = true; o.life = 0; if (!e.dead) { attack(e, 75); burnE(e, 5); } burst(e.x, e.y, ['#d50000', '#ff6d00', '#ffd54f', '#212121'], 34, 240, gh + 10); ring(e.x, e.y, 90, '#ff3d00', 0.5); shake = Math.max(shake, 6); } });
+}
+function v3Pillar(x, y, h, r, H, col, col2, life) {   // a column of fire / water / light shooting up
+  const g = new THREE.Group(); addTo(g, new THREE.CylinderGeometry(r * 0.4, r * 0.5, H, 12, 1, true).translate(0, H / 2, 0), G3(col2, 0.85), 0, 0, 0); addTo(g, new THREE.CylinderGeometry(r * 0.7, r, H, 14, 1, true).translate(0, H / 2, 0), G3(col, 0.45), 0, 0, 0);
+  g.position.set(x, h, y);
+  fx3(g, life, (o, dt) => { o.t += dt; const k = o.t / o.max; g.scale.set(1 + Math.sin(o.t * 30) * 0.08, Math.min(1, o.t / 0.12), 1 + Math.cos(o.t * 30) * 0.08); g.rotation.y += dt * 4; fade3(g, k > 0.6 ? (1 - k) / 0.4 : 1); });
+}
+function race3Fx(id) {
+  const p = player, fx = Math.sin(p.dir), fy = Math.cos(p.dir), near = R => enemies.filter(e => !e.dead && sameLevel(e) && dist(e, p) < R + e.r);
+  if (id === 'normal') {             // ⭐ HERO'S STRIKE: a giant golden sword of light slams down in front of you
+    v3Blade(p, 'sword'); setTimeout(() => { for (const e of inFront(p, fx, fy, 400, 80)) if (sameLevel(e)) attack(e, 80); }, 200); }
+  else if (id === 'sharkkin') {      // 🦈 MEGALODON: giant shark jaws rise out of the ground around you... and CHOMP
+    const g = new THREE.Group(), R = 240, up = new THREE.Group(), lo = new THREE.Group(); g.add(up, lo); g.position.set(p.x, p.h, p.y);
+    for (let k = 0; k < 22; k++) { const a = k / 22 * 6.28; addTo(up, new THREE.ConeGeometry(14, 60, 5), G3(0xffffff, 0.95), Math.cos(a) * R, -30, Math.sin(a) * R).rotation.x = Math.PI; addTo(lo, new THREE.ConeGeometry(14, 60, 5), G3(0xffffff, 0.95), Math.cos(a + 0.14) * R, 30, Math.sin(a + 0.14) * R); }
+    addTo(up, new THREE.TorusGeometry(R, 18, 8, 40).rotateX(Math.PI / 2), G3(0x0277bd, 0.6), 0, 0, 0); addTo(lo, new THREE.TorusGeometry(R, 18, 8, 40).rotateX(Math.PI / 2), G3(0x01579b, 0.6), 0, 0, 0);
+    addTo(g, new THREE.SphereGeometry(R * 1.05, 24, 12, 0, 6.28, 0, Math.PI / 2), G3(0x4fc3f7, 0.12), 0, 0, 0);
+    fx3(g, 0.9, (o, dt) => { o.t += dt; const k = Math.min(1, o.t / 0.3); up.position.y = 260 - 200 * k * k; lo.position.y = -60 + 60 * Math.min(1, o.t / 0.15);
+      if (k >= 1 && !o.hit) { o.hit = true; for (const e of near(280)) { attack(e, 75); webbed(e, 1); } ring(p.x, p.y, 280, '#4fc3f7', 0.6); shake = Math.max(shake, 14); for (let i = 0; i < 16; i++) { const a = i / 16 * 6.28; burst(p.x + Math.cos(a) * R, p.y + Math.sin(a) * R, ['#ffffff', '#4fc3f7', '#0277bd'], 5, 140, p.h + 30); } }
+      if (o.t > 0.4) fade3(g, 1 - (o.t - 0.4) / 0.5); }); }
+  else if (id === 'skyborn') {       // ⛈️ THUNDERSTORM: a dark storm cloud appears over you and throws lightning
+    const g = new THREE.Group(); g.position.set(p.x, p.h + 250, p.y);
+    for (let k = 0; k < 12; k++) { const a = k / 12 * 6.28, d = rand(40, 260); addTo(g, new THREE.SphereGeometry(rand(60, 100), 10, 8), G3(k % 3 ? 0x37474f : 0x546e7a, 0.85), Math.cos(a) * d, rand(-20, 20), Math.sin(a) * d); }
+    fx3(g, 1.8, (o, dt) => { o.t += dt; g.scale.setScalar(Math.min(1, o.t / 0.25)); g.rotation.y += dt * 0.6; if (Math.random() < dt * 6) g.children[Math.floor(Math.random() * g.children.length)].material.color.set(Math.random() < 0.5 ? 0xfff59d : 0x37474f); if (o.t > 1.3) fade3(g, 1 - (o.t - 1.3) / 0.5); });
+    near(440).sort((a, b) => dist(a, p) - dist(b, p)).slice(0, 8).forEach((e, i) => setTimeout(() => { if (e.dead) return; const gh = groundAt(e.x, e.y);
+      zigBolt(e.x + rand(-60, 60), p.h + 230, e.y + rand(-60, 60), e.x, gh, e.y, 0xfff59d, 7, 0.35); zigBolt(e.x, p.h + 230, e.y, e.x, gh, e.y, 0xffffff, 3, 0.3);
+      attack(e, 70); webbed(e, 0.8); burst(e.x, e.y, ['#fff59d', '#ffffff', '#80d8ff'], 20, 180, gh + 20); ring(e.x, e.y, 60, '#fff59d', 0.35); }, 250 + i * 110));
+    ring(p.x, p.y, 440, '#fff59d', 0.6); }
+  else if (id === 'oni') {           // 🪓 EARTHSPLITTER: a giant spirit axe chops down and the ground SPLITS with rock spikes
+    v3Blade(p, 'axe'); setTimeout(() => { for (const e of inFront(p, fx, fy, 440, 90)) if (sameLevel(e)) { attack(e, 85); webbed(e, 1.5); } shake = Math.max(shake, 16); }, 200);
+    for (let i = 1; i <= 11; i++) { const x = p.x + fx * i * 40, y = p.y + fy * i * 40; v3Spike(x + rand(-14, 14), y + rand(-14, 14), groundAt(x, y), rand(60, 100), rand(12, 18), 0.2 + i * 0.035, 0xff6d00); } }
+  else if (id === 'phantom') {       // 👥 SHADOW CLONES: purple shadow copies of you appear and strike 5 enemies at once
+    p.invis = 2; for (let k = 0; k < 6; k++) burst(p.x, p.y, ['#7e57c2', '#212121', '#cfd8dc'], 6, 120, p.h + 30);
+    near(360).slice(0, 5).forEach((e, i) => setTimeout(() => { if (e.dead) return; v3Ghost(e, i); setTimeout(() => { if (e.dead) return; attack(e, 70); burst(e.x, e.y, ['#7e57c2', '#212121', '#cfd8dc'], 22, 160, e.r + 20); ring(e.x, e.y, 60, '#7e57c2', 0.4); }, 150); }, i * 120)); }
+  else if (id === 'titan') {         // 🌋 EARTHQUAKE: rings of rock spikes burst out of the ground, one after another
+    for (const e of near(380)) { attack(e, 80); webbed(e, 2); }
+    [[12, 110], [18, 220], [24, 330]].forEach(([n, R], w) => { for (let k = 0; k < n; k++) { const a = k / n * 6.28 + w * 0.2, x = p.x + Math.cos(a) * R, y = p.y + Math.sin(a) * R; v3Spike(x, y, groundAt(x, y), rand(70, 120), rand(14, 22), w * 0.14, 0xffeb3b); } setTimeout(() => ring(p.x, p.y, R + 40, '#ffeb3b', 0.5), w * 140); });
+    burst(p.x, p.y, ['#8d6e63', '#ffeb3b', '#ffffff'], 80, 320, 10); shake = Math.max(shake, 24); }
+  else if (id === 'demon') {         // ☄️ INFERNO RAIN: flaming meteors fall from the sky on every enemy around you
+    const t = near(420).slice(0, 10); t.forEach((e, i) => v3Meteor(e, i * 0.1));
+    for (let k = 0; k < 6; k++) { const a = rand(0, 6.28), d = rand(80, 380), e = { x: p.x + Math.cos(a) * d, y: p.y + Math.sin(a) * d, dead: true }; v3Meteor(e, 0.05 + k * 0.12); }   // extra meteors, just for looks
+    shake = Math.max(shake, 8); }
+  else if (id === 'dragonkin') {     // 🐉 DRAGON DIVE: fly up... then DIVE down, and a ring of dragon fire pillars bursts up around you
+    p.vh = 500; setTimeout(() => {
+      for (const e of near(320)) { attack(e, 85); burnE(e, 5); }
+      for (let k = 0; k < 14; k++) { const a = k / 14 * 6.28, x = p.x + Math.cos(a) * 230, y = p.y + Math.sin(a) * 230; setTimeout(() => v3Pillar(x, y, groundAt(x, y), 30, 220, 0xff3d00, 0xffd54f, 1.1), k * 25); }
+      v3Pillar(p.x, p.y, p.h, 60, 300, 0xff9100, 0xffffff, 0.6); ring(p.x, p.y, 320, '#ff9100', 0.7); burst(p.x, p.y, ['#ff3d00', '#ffd54f', '#2e7d32'], 60, 280, p.h + 10); shake = Math.max(shake, 14); }, 700); }
+  else if (id === 'leviathan') {     // 🌀 ABYSS MAELSTROM: a giant spinning whirlpool pulls everyone in, with water pillars around it
+    const g = new THREE.Group(); g.position.set(p.x, p.h + 2, p.y);
+    for (let k = 0; k < 4; k++) addTo(g, new THREE.CylinderGeometry(420 - k * 90, 120 - k * 25, 60 + k * 50, 32, 1, true), G3([0x18ffff, 0x0288d1, 0x01579b, 0x80deea][k], 0.35 - k * 0.07), 0, 30 + k * 25, 0);
+    for (let k = 0; k < 10; k++) { const a = k / 10 * 6.28; addTo(g, new THREE.TorusGeometry(300 - k * 22, 4, 4, 30, 2.2), G3(0xe0f7fa, 0.7), 0, 8 + k * 10, 0).rotation.set(Math.PI / 2, 0, a); }
+    fx3(g, 1.6, (o, dt) => { o.t += dt; g.rotation.y -= dt * 7; g.scale.set(Math.min(1, o.t / 0.2), 1, Math.min(1, o.t / 0.2)); if (o.t > 1.1) fade3(g, 1 - (o.t - 1.1) / 0.5); });
+    for (const e of near(420)) { attack(e, 90); webbed(e, 2); if (!e.def.boss) { const dx = p.x - e.x, dy = p.y - e.y, L = Math.hypot(dx, dy) || 1, nx = e.x + dx / L * Math.min(120, L * 0.6), ny = e.y + dy / L * Math.min(120, L * 0.6); if (insideIsland(nx, ny)) { e.x = nx; e.y = ny; } } }
+    for (let k = 0; k < 8; k++) { const a = k / 8 * 6.28, x = p.x + Math.cos(a) * 360, y = p.y + Math.sin(a) * 360; setTimeout(() => v3Pillar(x, y, groundAt(x, y), 34, 260, 0x0288d1, 0xe0f7fa, 1.0), 150 + k * 40); }
+    shake = Math.max(shake, 14); }
+  toast(`${RACE3[id].mi} ${RACE3[id].move.toUpperCase()}!`, '#ffd54f', 1.5);
+}
+// admin: V3 helpers (the designer asked)
+$('btnA3Kills').addEventListener('click', () => { const r = RC(), a = A3(), Q = RACE3[r.id];
+  if (a.s !== 1) { toast('💅 Start Auri\'s V3 quest first (you need V2, level 1000 and 2,000,000)', '#ff80ab', 3); return; }
+  a.n = Math.min(Q.need, a.n + 100); if (a.n >= Q.need) { a.s = 2; toast(`💅 V3 quest done! Go back to Auri!`, '#ff80ab', 4); } else toast(`💅 ${Q.quest}: ${a.n} / ${Q.need}`, '#ff80ab', 2.5); persist(); });
+$('btnA3Done').addEventListener('click', () => { const r = RC(), a = A3(), Q = RACE3[r.id];
+  if (r.v >= 3) { toast('💅 You are already V3!', '#ff80ab', 2); return; }
+  if (a.s >= 2) { toast('💅 Your V3 quest is already done. Go see Auri!', '#ff80ab', 2.5); return; }
+  a.s = 2; a.n = Q.need; persist(); toast('💅 V3 quest done! Go back to Auri!', '#ff80ab', 3); });
+$('btnV3').addEventListener('click', () => { const r = RC(); r.v = 3; r.q = 9; r.vs = r.vs || {}; r.vs[r.id] = 3; A3().s = 3; rc3CdUntil = 0; persist(); renderPanel();
+  const Q = RACE3[r.id]; toast(`💍 Admin: you are ${RACES[r.id].icon} ${RACES[r.id].name} V3! 🏷️ ${Q.title} · ${Q.mi} ${Q.move} (G)`, '#ffd54f', 4); });
 // ---- the race looks (on your character) ----
 function raceGear3D(id) {
   const g = new THREE.Group(), M = (c, o) => o ? new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false }) : flatMat(c);
@@ -17809,7 +18122,15 @@ function raceGearSync() {
   if (!playerMesh || !playerMesh.userData.armL) return;
   const id = (save.rc && save.rc.id) || 'normal';
   if (!rcGear || rcGear.id !== id || rcGear.g.parent !== playerMesh) { if (rcGear && rcGear.g.parent) rcGear.g.parent.remove(rcGear.g); rcGear = { id, g: raceGear3D(id) }; playerMesh.add(rcGear.g); }
-  if (id === 'titan') { playerMesh.scale.setScalar(save.rc.v >= 2 ? 1.18 : 1.12); rcGear.big = true; } else if (rcGear.big) { playerMesh.scale.setScalar(1); rcGear.big = false; }   // Titans are BIGGER
+  if (id === 'titan') { playerMesh.scale.setScalar(save.rc.v >= 3 ? 1.26 : save.rc.v >= 2 ? 1.18 : 1.12); rcGear.big = true; } else if (rcGear.big) { playerMesh.scale.setScalar(1); rcGear.big = false; }   // Titans are BIGGER
+  if (id === 'dragonkin') {           // 🐉 V3 dragon wings (only while flying)
+    if (!rcGear.wings) { const W = new THREE.Group(); W.position.set(0, 30, -8); rcGear.g.add(W); rcGear.wings = W;
+      for (const sx of [-1, 1]) { const w = new THREE.Group(); w.userData.sx = sx; W.add(w);
+        addTo(w, new THREE.BoxGeometry(26, 1.2, 14), flatMat(0x2e7d32), sx * 15, 0, -3);
+        for (let i = 0; i < 3; i++) addTo(w, new THREE.CylinderGeometry(0.8, 0.8, 26 - i * 5, 5).rotateZ(Math.PI / 2), flatMat(0xffc107), sx * (15 - i * 2), 1, -8 + i * 5); } }
+    rcGear.wings.visible = !!player.dragonFly;
+    if (player.dragonFly) rcGear.wings.children.forEach(w => { w.rotation.z = w.userData.sx * Math.sin(clock * 8) * 0.5; });
+  }
   if (id === 'skyborn') rcGear.g.children.forEach((w, i) => { w.rotation.y = (i ? 1 : -1) * (0.5 + Math.sin(clock * (player.onGround ? 3 : 14)) * 0.25); });
   if (id === 'phantom') rcGear.g.children[0].material.opacity = 0.32 + Math.sin(clock * 3) * 0.08;
   if (clock < rcBuffUntil && Math.random() < 0.3) burst(player.x, player.y, ['#ff3d00', '#ffab00'], 1, 40, player.h + 30);   // Oni Rage flames
@@ -18688,7 +19009,15 @@ function acceptQuest(q) {
 
 // ================= Profile panel =================
 const cache = {};
-function setHTML(id, html) { if (cache[id] !== html) { cache[id] = html; $(id).innerHTML = html; } }
+function setHTML(id, html) { if (cache[id] !== html) { cache[id] = html; $(id).innerHTML = html; if (id === 'moves' || id === 'hotbar') movesSpot(); } }
+function movesSpot() {             // on a small screen the move buttons (bottom-left) would cover the hotbar (bottom-middle): then they sit ABOVE the hotbar
+  const m = $('moves'), h = $('hotbar'); if (!m || !h) return;
+  m.style.bottom = '10px';
+  if (!m.innerHTML) return;
+  const a = m.getBoundingClientRect(), b = h.getBoundingClientRect();
+  if (a.right > b.left - 6 && b.width > 0) m.style.bottom = (b.height + 18) + 'px';
+}
+window.addEventListener('resize', movesSpot);
 function renderPanel() {
   const L = save.level, need = xpToNext(L), maxHp = playerMaxHp(L);
   $('pLevel').textContent = L; $('pIsland').textContent = `📍 ${isl().name}`;
